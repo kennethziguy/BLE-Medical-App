@@ -76,13 +76,16 @@ export class BLESupport {
       if(this.isScanning == true && this.manager instanceof BleManager)
       this.manager.stopDeviceScan();
 
-    if(this.manager instanceof BleManager)
-      this.manager.destroy();
+      this.cancelBLEStateListener();
 
+    // if(this.manager instanceof BleManager){
+    //   this.manager.destroy();
+    //   this.manager = null;
+    // }
+   
 
-    this.cancelBLEStateListener();
+  
 
-    this.manager = null;
     this.isScanning = false;
     this.devices = [];
     this.BLEStatetateListener = null;
@@ -92,6 +95,7 @@ export class BLESupport {
     }
 
   }
+
   cancelBLEStateListener(){
     if(this.BLEStatetateListener != null)
       this.BLEStatetateListener.remove();
@@ -116,7 +120,7 @@ export class BLESupport {
 
   getDeviceConnection(device){
     if(this.isBLEDevice(device) && this.manager instanceof BleManager){
-      return this.manager.connectToDevice(device.id,{autoConnect:true})
+      return this.manager.connectToDevice(device.id,{autoConnect:true,timeout:10000})
       .then((connectedDevice)=>{
         return connectedDevice.isConnected();
       }).then((isConnected)=>{

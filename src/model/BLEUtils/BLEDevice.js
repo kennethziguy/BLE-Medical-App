@@ -1,4 +1,6 @@
-import { Device,BleManager,Subscription } from 'react-native-ble-plx';
+import { classicalElectronRadiusDependencies } from 'mathjs';
+import { Device,BleManager,LogLevel,ConnectionPriority } from 'react-native-ble-plx';
+import { call } from 'react-native-reanimated';
 
 export const TransactionId = "metronome";
 export class BLEDevice{
@@ -13,6 +15,7 @@ export class BLEDevice{
             this.charactListener = null;
             this.characteristics  = null;
             this.onDisconnectedListener = null;
+            this.isDevicedConnected = false;
         }else{
             throw new Error(`${device} is not a BLE Device object`);
         }
@@ -26,114 +29,104 @@ export class BLEDevice{
     }
     
     readECGData(callback){
-       if(this.hasDevice()){
-          
-        const bleManager = new BleManager();
-
-        bleManager.connectToDevice(this.device.id,{autoConnect:true}).then((device)=>{
-
-            //listen for device connection
-        
-            return device.discoverAllServicesAndCharacteristics();
-         
-        }).then((device)=>{
-            this.device = device;
-            const serviceUUID = "3368ffa9-77bf-46b2-a148-1cbeb8ca490c";
-            return device.characteristicsForService(serviceUUID)
-        }).then((characteristics)=>{
-            this.characteristics = characteristics;
-            const desiredCharacteristics =  characteristics[0];
-            const charactListener = desiredCharacteristics._manager.monitorCharacteristicForDevice(this.device.id,desiredCharacteristics.serviceUUID,desiredCharacteristics.uuid,(err,charac)=>{
-      
-            
-                if(err){
-                    const errorObj = JSON.stringify(err);
-                    if(errorObj.errorCode === 201){
-                        console.log("error status 201", errorObj);
-                        this.readECGData(callback);
-                    }
-                    console.log("desiredCharacteristics listener",JSON.stringify(err));
-
-                    charactListener.remove();
-                    bleManager.cancelTransaction(TransactionId)
-                    callback(err);
-                }else{
-                  callback(null,charac.value);
-                }
-                 
-                
-    
-                   
-               
-                },TransactionId)
-                console.log("connection listener",desiredCharacteristics._manager)
-                
-            //  this.charactListener = desiredCharacteristics.monitor((err,charac)=>{
-      
-            //   if(err){
-            //       this.charactListener.remove();
-            //       this.charactListener = null;
-
-            //         callback(err);
-            //   }else{
-            //     callback(null,charac.value);
-            //   }
-               
-              
-  
-                 
-             
-            //   })  
-        }).then(()=>{
-            console.log("adding on Disconnect")
-            return this.device.onDisconnected((err,device)=>{
-            if(err){
-                console.log("error" +JSON.stringify(err) + ", message:" + err)
-                
-               
-            }
-            callback(err, device);
-            console.log("disconnection error",JSON.stringify(err));
-            console.log("disconnection element")
-             })
-        }).catch((BLEError)=>{
-            console.log("error" +JSON.stringify(BLEError) + ", message:" + BLEError)
-            callback(JSON.stringify(BLEError))
-        })
-        
-       }
-    }
-
-    // readECGData(callback){
-    //     if(this.hasDevice()){
+        if(this.hasDevice()){
            
-    //      const bleManager = new BleManager();
-    //      console.log("bleManager",bleManager)
-    //      bleManager.connectToDevice(this.device.id,{autoConnect:true}).then((device)=>{
-    //          this.device = device;
-    //          if(device)return device.discoverAllServicesAndCharacteristics();
-    //          else console.log("lost connection",device)
-    //      }).then((device)=>{
-    //          return device.characteristicsForService("3368ffa9-77bf-46b2-a148-1cbeb8ca490c")
-    //      }).then((characteristics)=>{
-    //          this.characteristics = characteristics;
-    //          const desiredCharacteristics =  characteristics[0];
-    //           this.charactListener = desiredCharacteristics.monitor((err,charac)=>{
-       
-    //            if(err)callback(null,err);
-    //            else  callback(charac.value);
-                 
+         const bleManager = new BleManager();
+
+         //Listen for device connectivity
+         this.isDevicedConnected = true;
+          
+         bleManager.connectToDevice(this.device.id,{autoConnect:true,refreshGatt:"OnConnected"})
+         .then((device)=>{
+            return bleManager.requestMTUForDevice(device.id,187,TransactionId)
+        }).then((device)=>{
+             this.device = device;
+                return bleManager.requestConnectionPriorityForDevice(this.device.id,ConnectionPriority.High,TransactionId)         
+          }).then((device)=>{
+            setInterval(()=>
+            bleManager.isDeviceConnected(this.device.id)
+            .then((connectionState)=>{
+                console.log("determineDeviceConnection",connectionState)
+                if(connectionState === false){
+                    this.isDevicedConnected = false;
+
+                }
+
+            }).catch((err)=>{
+                console.log("Check Connectivity error", JSON.stringify(err))
+            })
+        ,500)
+        
+     
+         return device.discoverAllServicesAndCharacteristics(TransactionId);
+      
+     }).then((device)=>{
+             this.device = device;
+             const serviceUUID = "3368ffa9-77bf-46b2-a148-1cbeb8ca490c";
+             return device.characteristicsForService(serviceUUID)
+         }).then((characteristics)=>{
+             this.characteristics = characteristics;
+             const desiredCharacteristics =  characteristics[0];
               
-    //            })  
-    //      }).catch((BLEError)=>{
-    //          console.log("Reading ECG failed")
-    //          console.log("BLEError",BLEError);
-    //          console.log("BLEError message",BLEError.message);
-    //      })
+             const charactListener = desiredCharacteristics._manager.monitorCharacteristicForDevice(this.device.id,desiredCharacteristics.serviceUUID,desiredCharacteristics.uuid,(err,charac)=>{
+       
+             
+                 if(err){
+                     this.getError(err,callback)
+                     charactListener.remove();
+                     bleManager.cancelTransaction(TransactionId);
+                    //  bleManager.destroy();
+                    //  clearInterval(determineDeviceConnection);
+                 }else if(this.isDevicedConnected === true){
+                   callback(null,charac.value);
+                 }else if(this.isDevicedConnected === false){
+                    charactListener.remove();
+                    bleManager.cancelTransaction(TransactionId);
+                    bleManager.destroy();
+                    callback(`Metronome device ${this.device.id} is disconnected`);
+                    // clearInterval(determineDeviceConnection);
+
+                 } 
+                
+                 },TransactionId)
+                 
+            
+         }).then(()=>{
+             console.log("adding on Disconnect")
+             const subscribe = bleManager.onDeviceDisconnected(this.device.id,(err,device)=>{
+                 subscribe.remove();
+                if(err){
+                   console.log("disconnection error",JSON.stringify(err));
+   
+                   this.getError(err,callback)
+                   
+                }
+                
+                 })
+         }).catch((BLEError)=>{
+             console.log("error" +JSON.stringify(BLEError) + ", message:" + BLEError)
+             this.getError(BLEError,callback);
+         })
          
-    //     }
-    //  }
- 
+        }
+     }
+
+    getError(err,callback){
+        console.log("desiredCharacteristics listener",JSON.stringify(err));
+        console.log("error code ",err.errorCode)
+
+        if(err.errorCode === 201){
+            callback(`${err.message}. Turn on your device and Press play to continue!`)
+        }else if(err.errorCode === 0){
+            callback(`${err.message}. Turn on your device and Press play to continue!`)
+        }else if(err.errorCode === 2){
+            callback(`${err.message}.Turn on your device and Press play to continue!`)
+        }else{
+            callback(`Time to debug, screenshot is needed: ${err}. Press play to continue!`)
+        }
+    }
+    
+  
     stopReadingECGData(){
        
         

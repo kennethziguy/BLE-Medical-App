@@ -1,9 +1,10 @@
-import {min,max, re} from 'mathjs';
+import {min,max} from 'mathjs';
 import { Dimensions,Alert } from 'react-native';
 import {ECG} from '../GraphUtils/ECGTwo';
+import moment from "moment"
 // This constant makes sure that values fall within the range 
 //of values of the graph
-const RANGE = 1; 
+const RANGE = 0.5; 
 
 
 //Timer constants
@@ -11,16 +12,17 @@ const NoTimerSet = -1;
 const TimerBegan = 0;
 const TimerEnded = 1;
 
+const NO_SIGNAL = 0;
+
 export class GraphPlotter{
     
     constructor(){
-        this.time = 0;
         this.recentEcgIndex = -1;//no value in the array
         this.ECGDisplayValues = [];
         this.ECGTimeDislayValues = [];
         this.unSeenECGValues = [];
-        this.minX = 0;
-        this.maxX = 100;
+        this.minX =   Date.now();  
+        this.maxX = this.minX + 30000;
         this.minY = 1500;
         this.maxY = 2500;
         this.yDisplayValues = [];
@@ -35,53 +37,37 @@ export class GraphPlotter{
     displayECGData(newECGReading){
         
         
-
-        // if(this.ecg.isReady()){
-        //     var tempData = this.ecg.tick();
-        //     while(!this.ecg.getLastXYState()){
-                
-
-        //         this.ECGTimeDislayValues.push({x:tempData[0],y:tempData[1]})
-        //         tempData = this.ecg.tick();
-
-        //         if(this.ecg.getLastXYState())this.ECGTimeDislayValues.push({x:tempData[0],y:tempData[1]})
-        //     }
-        // }
         
-        // try{
-        //     if(this.ECGTimeDislayValues[0].x === 0 && this.ECGTimeDislayValues[0].y === 0)
-        //     this.ECGTimeDislayValues.shift()
-        // }catch(err){
-            
-        // }
-        // console.log("this.ECGTimeDislayValues.length: "+this.ECGTimeDislayValues.length + ",max " + this.maxX)
 
         this.ECGDisplayValues.push(newECGReading);
 
-        // if(this.ECGTimeDislayValues.length == this.maxX){
-        //     this.ECGTimeDislayValues.shift() ;
-        //     this.ECGDisplayValues.shift();
-           
-        // }  
 
 
-
-
+        //Filter the data that is outside of an ecg signal
         if(newECGReading>= 1500 && newECGReading <= 2500){
+            //Normalize the value
             const norm = this.normalize(newECGReading);
-            console.log("normalized",norm);
             this.ecg.addECGValue(norm);
-        }else {
-            this.ecg.addECGValue(0);
+        }else{
+            this.ecg.addECGValue(NO_SIGNAL); 
         }
         
         const data = this.ecg.tick();
-        this.ECGTimeDislayValues.push({x:this.time,y:data[1]})
-        this.time = this.time + 2;
+
+        const ecgTime = Date.now();
+        //When Tick returns undefined
+        if(data === undefined ){
+            this.ECGTimeDislayValues.push({x:ecgTime,y:NO_SIGNAL});
+
+        }else{
+            this.ECGTimeDislayValues.push({x:ecgTime,y:data[1]})
+        }
+        //When tick returns a value
+        
+        
         
 
-        this.findMinXDomain();
-        this.findMaxXDomain();
+        this.determineXaxis();
         this.findMinYDomain();// update the min first 
         this.findMaxYDomain();
 
@@ -120,31 +106,30 @@ export class GraphPlotter{
 
         return this.minY;
     }
-    findMinXDomain(){
-        if(this.ECGTimeDislayValues.length === 600){
-            this.ECGTimeDislayValues.shift();
+    determineXaxis(){
+        const time = Date.now();
+
+        if(time >= this.maxX){
+
+            console.log(`min: ${this.minX},max: ${this.maxX}`)
+
+            const scaleIncrements = (this.maxX - this.minX) * 0.3;
+            this.minX = this.minX + scaleIncrements;
+            this.maxX = this.maxX + 10000;
+            //remove every element that has x(time) smaller or equal Minx
+            let found = this.ECGTimeDislayValues.findIndex(element => element.x < this.minX - 5);
+
+            while(found > -1){
+                this.ECGTimeDislayValues.splice(found,1);
+                this.unSeenECGValues.push(...this.ECGDisplayValues.splice(found,1));
+                found = this.ECGTimeDislayValues.findIndex(element => element.x < this.minX - 5);
+            }
+
+            
         }
-        if(this.ECGTimeDislayValues.length > 0){
-           
-            const temp = [];
-            this.ECGTimeDislayValues.forEach(e=>temp.push(e.x));
-         
-            this.minX = min(temp);
-       }
 
-       return this.minX;
     }
-    findMaxXDomain(){
-        if(this.ECGTimeDislayValues.length > 0){
-           
-            const temp = [];
-            this.ECGTimeDislayValues.forEach(e=>temp.push(e.x));
-         
-            this.maxX = max(temp) + RANGE;
-       }
-
-       return this.maxX;
-    }
+    
 
     getMinX(){
         return this.minX;

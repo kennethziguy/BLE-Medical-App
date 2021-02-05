@@ -25,7 +25,10 @@ export class ECG {
     }
 
     addECGValue(ecgData){
-        if(this.norm_array.length === 10)this.emptyNormArray();
+        if(this.norm_array.length === 1){
+            this.data_buffer.push(...this._generatePQRSTWave())
+            this.emptyNormArray();
+        }
 
         this.norm_array.push(ecgData);
     }
@@ -58,9 +61,11 @@ export class ECG {
      * @returns a data point of the form [x, y].
      */
     tick() {
+
         if (this.data_buffer.length == 0){
-            this.data_buffer = this._generatePQRSTWave();
-            this.isLastXY = false;
+            // this.data_buffer = this._generatePQRSTWave();
+            // this.isLastXY = false;
+            return undefined;
         }
            
         this.data_cursor += this.getStepSize();

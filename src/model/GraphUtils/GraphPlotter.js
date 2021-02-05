@@ -1,5 +1,5 @@
-import {min,max, re} from 'mathjs';
-import { Dimensions,Alert } from 'react-native';
+import {min,max} from 'mathjs';
+import { Dimensions } from 'react-native';
 import  {ECG} from '../GraphUtils/ECG';
 // This constant makes sure that values fall within the range 
 //of values of the graph

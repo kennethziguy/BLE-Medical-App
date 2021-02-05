@@ -5,6 +5,11 @@ import {convertBinaryToInt} from '../model/BLEUtils/BinaryToInt';
 import { Chart, VerticalAxis, HorizontalAxis, Line } from 'react-native-responsive-linechart'
 import {GraphPlotter} from '../model/GraphUtils/GraphPlotterTwo'
 import {Alert} from 'react-native';
+import { View } from 'react-native';
+import { TouchableOpacity } from 'react-native-gesture-handler';
+import { Avatar } from 'react-native-elements';
+
+
 // import RnBgTask from 'react-native-bg-thread';
 
 
@@ -16,12 +21,13 @@ export default function ECGGraph(props){
    const connectedDevice = new BLEDevice(props.device);
    //Screen States
    const [graphData,setGraphData] = useState([]);
+   const [replay,setReplay] = useState(false);
 
 
     //Hooks
     useEffect(() => {
-  
-        const unsubscribeFocus = props.navigation.addListener("focus",()=>{
+        console.log("repeating screen")
+    
             // const timer = new GraphTimer();
             // timer.beginTimer();
             connectedDevice.readECGData((err,ecgValue)=>{
@@ -37,7 +43,7 @@ export default function ECGGraph(props){
                    //Display error to user 
                    Alert.alert(err.message);
                 }
-          })
+          
     
         })
     
@@ -49,10 +55,9 @@ export default function ECGGraph(props){
     
     
         return ()=>{
-          unsubscribeFocus,
           unsubscribeBlur
         };
-      }, [props.navigation]);
+      }, [replay]);
     
       
      
@@ -92,13 +97,14 @@ export default function ECGGraph(props){
 
      
     return(
-        <Chart
-        style={{ height: "90%", width: '100%', backgroundColor: '#eee'}}
+        <View style={{flex:1}}>
+            <Chart
+        style={{ height: "80%", width: '100%', backgroundColor: '#eee'}}
         xDomain={{ min: grapPlotter.getMinX(), max: grapPlotter.getMaxX() }}
         yDomain={{ min:grapPlotter.getMinY(), max:grapPlotter.getMaxY() }}
-        padding={{ left: 20, top: 10, bottom: 10, right: 10 }}
+        padding={{ left: 10, top: 10, bottom: 10, right: 10 }}
         viewport={{ 
-            initialOrigin: {x :getXOrigin() ,y:getYOrigin()},
+            initialOrigin: {x :grapPlotter.getMinX() },
             size:{width: graphData.length === 0 ? 1:graphData.length} 
             }}
         padding={{ left: 40, bottom: 30, right: 20,top:30 }}
@@ -107,6 +113,20 @@ export default function ECGGraph(props){
     <HorizontalAxis  />
     <Line data={graphData.length == 0 ?[{x:0,y:0}]:graphData}  smoothing="bezier" theme={{ stroke: { color: 'red', width: 1 } }} />
     </Chart>
+    <TouchableOpacity>
+          <Avatar containerStyle={{alignSelf:"center",width:37,height:37,margin:5,marginBottom:10}} size="small"
+                      rounded
+                      source={require("../assets/icons/playButton.png")}
+                        onPress={()=>{
+                          var toReplay = null;
+                          toReplay = !replay;
+                          console.log("button pressed",toReplay);
+                          setReplay(toReplay);
+
+                        }}
+                      />
+        </TouchableOpacity>
+        </View>
     )
 
 

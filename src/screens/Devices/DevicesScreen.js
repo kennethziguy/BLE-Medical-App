@@ -52,7 +52,7 @@ import BLEDevicesListComponent from '../../components/BLEDevicesList';
         });
     
         const unsubscribeBlur =  props.navigation.addListener('blur',()=>{
-          manager.destroyBLE();
+        //  manager.destroyBLE();
           setPairing(false);
  
         })
@@ -77,8 +77,11 @@ import BLEDevicesListComponent from '../../components/BLEDevicesList';
             if(isConnected === true){
               bleSupport.destroyBLE();
               props.navigation.navigate("HorizontalMetricsScreen")
-            }else 
+            }else{
+              alert("Connecting to metronome device timed out! Is device turned on?")
               setPairing(false);
+            }
+              
 
           }).catch((BleError)=>{
             setPairing(false);

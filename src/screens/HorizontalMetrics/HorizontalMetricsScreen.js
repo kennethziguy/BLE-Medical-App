@@ -8,8 +8,6 @@ import React, {
   } from 'react-native';
 import { BLESupport } from '../../model/BLEUtils/BLESupport';
 import * as ScreenOrientation from 'expo-screen-orientation';
-import { Avatar } from 'react-native-elements';
-import { TouchableOpacity } from 'react-native-gesture-handler';
 import {connect} from 'react-redux';
 import { setConnectedDevice } from '../../redux/actions/DeviceActions/actions'
 import ECGChart from '../../components/ECGChartTwo';
@@ -22,7 +20,6 @@ function HorizontalMetrics(props) {
   const [runningState,setRunningState] = useState(false);
   const connectedDevice = props.connectedDevice;
   const bleSupport = new BLESupport();
-  const [replay,setReplay] = useState(false);
 
    
   useEffect(() => {
@@ -60,16 +57,7 @@ function HorizontalMetrics(props) {
                </Text>
            </View>
         <View style={{flex:4,width:"100%",margin:10}}><ECGChart device={connectedDevice} navigation={props.navigation}/></View>
-        <TouchableOpacity>
-          <Avatar containerStyle={{alignSelf:"center",width:37,height:37,margin:5,marginBottom:10}} size="small"
-                      rounded
-                      source={require("../../assets/icons/playButton.png")}
-                        onPress={()=>{
-                          console.log("Button pressed");
-                          setReplay(!replay)
-                        }}
-                      />
-        </TouchableOpacity>
+        
       </View>
     );
   }
