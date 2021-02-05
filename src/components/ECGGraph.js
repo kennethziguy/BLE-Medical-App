@@ -2,173 +2,112 @@ import React,{useEffect,useState} from 'react';
 import {BLEDevice} from '../model/BLEUtils/BLEDevice';
 import { GraphTimer } from '../model/GraphUtils/GraphTimer';
 import {convertBinaryToInt} from '../model/BLEUtils/BinaryToInt';
-import {
-    Chart, Line, Area, HorizontalAxis, VerticalAxis
-  } from 'react-native-responsive-linechart';
-import { Dimensions  } from 'react-native';
-import {
-  LineChart,
-  BarChart,
-  PieChart,
-  ProgressChart,
-  ContributionGraph,
-  StackedBarChart
-} from "react-native-chart-kit";
-import {std,mean} from 'mathjs';
+import { Chart, VerticalAxis, HorizontalAxis, Line } from 'react-native-responsive-linechart'
+import {GraphPlotter} from '../model/GraphUtils/GraphPlotter'
+import {Alert} from 'react-native';
+// import RnBgTask from 'react-native-bg-thread';
 
 
 
-export default function ECGChart(props){
-   //Variables
+const grapPlotter = new GraphPlotter();
+
+export default function ECGGraph(props){
+      //Variables
    const connectedDevice = new BLEDevice(props.device);
    //Screen States
    const [graphData,setGraphData] = useState([]);
-   
-   
- 
- //Hooks
-   useEffect(() => {
+
+
+    //Hooks
+    useEffect(() => {
   
-     const unsubscribeFocus = props.navigation.addListener("focus",()=>{
-         const timer = new GraphTimer();
-        //  timer.beginTimer();
-         connectedDevice.readECGData((ecgValue)=>{
-          timer.getTime();
-          // console.log("timer.shouldRestart()",timer.shouldRestart())
-         
-         
-            updateUI(ecgValue);
-
-         
-
-
-          //  updateUI(ecgValue,timer.getTime())
-       })
- 
-     })
- 
- 
-     const unsubscribeBlur = props.navigation.addListener("blur",()=>{
-       console.log("removing everything")
-        connectedDevice.stopReadingECGData();
-      })
- 
- 
-     return ()=>{
-       unsubscribeFocus,
-       unsubscribeBlur
-     };
-   }, [props.navigation]);
- 
-   
-  
-   
-   
-     function updateUI(base64Value){
-       
-         const tempData = [];  
-         const graphValue = convertBinaryToInt(base64Value);
-
-
-      
-          graphData.push(graphValue);
-         
-          setTimeout(()=>graphData.shift(),1000)
-
-        graphData.forEach(ele=>{
-           tempData.push(ele);
-         })
-        //  console.log("tempData",tempData)
-          setGraphData(tempData);
-
-               
-        }
-
-        function cleanData(base64Value){
-          const graphValue = convertBinaryToInt(base64Value);
-          graphData.length = 0;
-
-          if(graphValue >= 1500 && graphValue <= 2500){
-            const data = [];
-            data.push(graphValue);
-            console.log("graphData",graphData)
-            setGraphData(data);
+        const unsubscribeFocus = props.navigation.addListener("focus",()=>{
+            // const timer = new GraphTimer();
+            // timer.beginTimer();
+            connectedDevice.readECGData((err,ecgValue)=>{
+             // console.log("timer.shouldRestart()",timer.shouldRestart())
             
-          }
+                
+                if(err === null && ecgValue){
+                    // WriteBLEValues(convertBinaryToInt(ecgValue));
+                    updateUI(ecgValue);
 
-        }
- 
- 
-    function normalizeData(list,ecgNoise){
-      if(graphData.length === 0)return 1500;
+                }else{
+                    connectedDevice.stopReadingECGData();
+                   //Display error to user 
+                   Alert.alert(err.message);
+                }
+          })
+    
+        })
+    
+    
+        const unsubscribeBlur = props.navigation.addListener("blur",()=>{
+        //   console.log("removing everything")
+           connectedDevice.stopReadingECGData();
+         })
+    
+    
+        return ()=>{
+          unsubscribeFocus,
+          unsubscribeBlur
+        };
+      }, [props.navigation]);
+    
       
-      const tempList = []; 
-      graphData.forEach(ele=>{
-        tempList.push(ele);
-      }) 
-      tempList.push(ecgNoise);
-
-      const min = Math.min(tempList);
-      const max = Math.max(tempList);
-      const newMin = 1500;
-      const newMax = 2500;
-
-      
-     return ( ((newMax-newMin) * (ecgNoise - min)) / (max - min) ) + newMin;
      
-    }
-    function scaleBetween(unscaledNum, minAllowed, maxAllowed, min, max) {
-      const unscaled = unscaledNum % 2500;
-      return ((maxAllowed - minAllowed) * (unscaled - min)) / (max - min) + minAllowed;
-    }
-   return(
-    <LineChart
-    data={{
-      labels: [],
-      datasets: [
-        {
-          data: graphData.length == 0 ? [0]: graphData
-        }
-      ]
-    }}
-    width={Dimensions.get("window").width} // from react-native
-    height={220}
-    yAxisLabel=""
-    yAxisSuffix=""
-    withDots={false}
-    chartConfig={{
-      backgroundColor: "#F2F2F2",
-      backgroundGradientFrom: "#fb8c00",
-      backgroundGradientTo: "#ffa726",
-      decimalPlaces: 0.1, // optional, defaults to 2dp
-      color: (opacity = 1) => `rgba(255, 255, 255, ${opacity})`,
-      propsForVerticalLabels:{
-        originY:graphData.length === 0 ? 0 : graphData[0],
-        scaleX:5
-      }
       
-    }}
-    style={{
-      margin: 8,
-    }}
-    
-    
-  />
-   )
+      
+        function updateUI(base64Value){
+          
+            const graphValue = convertBinaryToInt(base64Value);
+            
+                const tempData = [];  
+                 
+                grapPlotter.displayECGData(graphValue).forEach(ele=>{
+                   tempData.push(ele);
+                 })
+
+                //  console.log("tempData",tempData);
+                  setGraphData(tempData);
+            
+                
+           }
+
+        function getXOrigin(){
+            if(graphData.length > 0){
+                return graphData[0].x;
+            }else{
+                return 0;
+            }
+        }
+
+        function getYOrigin(){
+            if(graphData.length > 0){
+                return graphData[0].y;
+            }else{
+                return 0;
+            }
+        }
+
+     
+    return(
+        <Chart
+        style={{ height: "90%", width: '100%', backgroundColor: '#eee'}}
+        xDomain={{ min: grapPlotter.getMinX(), max: grapPlotter.getMaxX() }}
+        yDomain={{ min:grapPlotter.getMinY(), max:grapPlotter.getMaxY() }}
+        padding={{ left: 20, top: 10, bottom: 10, right: 10 }}
+        viewport={{ 
+            initialOrigin: {x :getXOrigin() ,y:getYOrigin()},
+            size:{width: graphData.length === 0 ? 1:graphData.length} 
+            }}
+        padding={{ left: 40, bottom: 30, right: 20,top:30 }}
+    >
+    <VerticalAxis />
+    <HorizontalAxis  />
+    <Line data={graphData.length == 0 ?[{x:0,y:0}]:graphData}  smoothing="none" theme={{ stroke: { color: 'red', width: 1 } }} />
+    </Chart>
+    )
+
+
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

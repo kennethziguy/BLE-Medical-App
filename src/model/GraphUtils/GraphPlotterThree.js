@@ -114,7 +114,7 @@ var iirCalculator = new Fili.CalcCascades();
 
 // calculate filter coefficients
 var iirFilterCoeffs = iirCalculator.lowpass({
-    order: 1, // cascade 3 biquad filters (max: 12)
+    order: 2, // cascade 3 biquad filters (max: 12)
     characteristic: 'bessel',
     Fs: 250, // sampling frequency
     Fc: 60, // cutoff frequency / center frequency for bandpass, bandstop, peak
@@ -133,7 +133,7 @@ var iirCalculator = new Fili.CalcCascades();
 
 // calculate filter coefficients
 var iirFilterCoeffs = iirCalculator.highpass({
-    order: 1, // cascade 3 biquad filters (max: 12)
+    order: 2, // cascade 3 biquad filters (max: 12)
     characteristic: 'bessel',
     Fs: 250, // sampling frequency
     Fc: 60, // cutoff frequency / center frequency for bandpass, bandstop, peak

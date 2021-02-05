@@ -1,6 +1,7 @@
-import {min,max} from 'mathjs';
-import { Dimensions } from 'react-native';
+import {min,max, re} from 'mathjs';
+import { Dimensions,Alert } from 'react-native';
 import  {ECG} from '../GraphUtils/ECG';
+import {RunningNormer} from '../BLEUtils/RunningNormer'
 // This constant makes sure that values fall within the range 
 //of values of the graph
 const RANGE = 0.1; 
@@ -28,130 +29,95 @@ export class GraphPlotter{
 
         this.graphTimerState = NoTimerSet;
         this.ECG_Generator = new ECG();
+        this.runningNormer = new RunningNormer()
 
     }
-    // displayECGData(newECGReading){
-    //     this.time = this.time + 1;
-    //     this.recentEcgIndex = this.recentEcgIndex + 1;
+    displayECGData(newECGReading){
+        this.time = this.time + 1;
+        this.recentEcgIndex = this.recentEcgIndex + 1;
 
-    //     //Start the timer if there are timer set yet and we just started
+        //Start the timer if there are timer set yet and we just started
 
-    //     this.ECGDisplayValues.push(newECGReading);
-    //     this.ECGTimeDislayValues.push({x:this.time,y:newECGReading})
+        this.ECGDisplayValues.push(newECGReading);
+        this.ECGTimeDislayValues.push({x:this.time,y:this.normalize(newECGReading)})
         
-        // if(this.graphTimerState === NoTimerSet){
-        //     this.graphTimerState = TimerBegan;
-        //     // this.maxX = this.determineMaxX();
-        //     //This allows the ecg arrays to collect enough data to display
-        //     //before moving the array
-        //     setTimeout(()=>this.graphTimerState = TimerEnded,1000)
-        // }
+        if(this.graphTimerState === NoTimerSet){
+            this.graphTimerState = TimerBegan;
+            // this.maxX = this.determineMaxX();
+            //This allows the ecg arrays to collect enough data to display
+            //before moving the array
+            setTimeout(()=>this.graphTimerState = TimerEnded,3000)
+        }
 
-    //     if(this.graphTimerState  === TimerEnded){
-    //         console.log("value",this.ECGTimeDislayValues.length);
-    //         this.unSeenECGValues.push(this.ECGDisplayValues.shift());
-    //         this.ECGTimeDislayValues.shift(); 
-    //         this.recentEcgIndex = this.recentEcgIndex - 1;
+        if(this.graphTimerState  === TimerEnded){
+            console.log("value",this.ECGTimeDislayValues.length);
+            this.unSeenECGValues.push(this.ECGDisplayValues.shift());
+            this.ECGTimeDislayValues.shift(); 
+            this.recentEcgIndex = this.recentEcgIndex - 1;
          
            
     
-    //         // this.maxX = this.ECGTimeDislayValues.length;
+            // this.maxX = this.ECGTimeDislayValues.length;
     
-    //         //Update the range of Y values
-    //         this.findMinYDomain();// update the min first 
-    //         this.findMaxYDomain(); //update the max
-    //         this.findMinYDomain();// update the min first 
-    //         this.findMaxYDomain()
-    //         return this.ECGTimeDislayValues;
+            //Update the range of Y values
+           
     
-    //     }
+        }
                
         
-        
-
-        
+        this.findMinXDomain(); //update the max
+        this.findMaxXDomain()
+        this.findMinYDomain();// update the min first 
+        this.findMaxYDomain();// update the min first 
         
 
        
-    //     return [{x:0,y:0}];
-    // }
+        return this.ECGTimeDislayValues;
+    }
 
-    displayECGData(newECGReading){
-        this.recentEcgIndex = this.recentEcgIndex + 1;
-        this.time = this.time + 1;
+    // displayECGData(newECGReading){
+    //     this.recentEcgIndex = this.recentEcgIndex + 1;
+    //     this.time = this.time + 1;
 
-        if(this.graphTimerState === NoTimerSet){
-                this.graphTimerState = TimerBegan;
-                // this.maxX = this.determineMaxX();
-                //This allows the ecg arrays to collect enough data to display
-                //before moving the array
-                setTimeout(()=>this.graphTimerState = TimerEnded,1000)
-            }
+    //     if(this.graphTimerState === NoTimerSet){
+    //             this.graphTimerState = TimerBegan;
+    //             // this.maxX = this.determineMaxX();
+    //             //This allows the ecg arrays to collect enough data to display
+    //             //before moving the array
+    //             setTimeout(()=>this.graphTimerState = TimerEnded,1000)
+    //         }
         
         
        
-        //Make sure you get enough data to plot
+    //     //Make sure you get enough data to plot
  
         
            
             
 
         
-        this.ECGDisplayValues.push(newECGReading);
-        this.determineYDisplay(newECGReading)
+    //     this.ECGDisplayValues.push(newECGReading);
+    //     this.determineYDisplay(newECGReading)
        
-        if(this.graphTimerState  === TimerEnded){
-            this.unSeenECGValues.push(this.ECGDisplayValues.shift());
-            this.ECGTimeDislayValues.splice(0,1); 
-        }
+    //     if(this.graphTimerState  === TimerEnded){
+    //         this.unSeenECGValues.push(this.ECGDisplayValues.shift());
+    //         this.ECGTimeDislayValues.splice(0,1); 
+    //     }
 
        
-        this.findMinXDomain();
-        this.findMaxXDomain();
-        this.findMinYDomain();// update the min first 
-        this.findMaxYDomain();
-        // console.log("this.maxX: " + this.maxX +",this.time: " + this.time)
+    //     this.findMinXDomain();
+    //     this.findMaxXDomain();
+    //     this.findMinYDomain();// update the min first 
+    //     this.findMaxYDomain();
+    //     // console.log("this.maxX: " + this.maxX +",this.time: " + this.time)
 
-           return this.ECGTimeDislayValues;
-    }
-    determineYDisplay(ecgValue){
-        if(ecgValue >= 1500 && ecgValue <= 2500){
-            const result = ecgValue% 0.9;
-            this.ECG_Generator.addData(result.toFixed(1));
+    //        return this.ECGTimeDislayValues;
+    // }
+    normalize(x){
 
-            if(this.ECG_Generator.isReady()){
-                var value  = this.ECG_Generator.tick();
+        const normalizedECG = (x - min(this.ECGDisplayValues))/(max(this.ECGDisplayValues) - min(this.ECGDisplayValues));
 
-                while(!this.ECG_Generator.isBufferEmpty()){
-                   
-                     const yValue = value[1].toFixed(1);
-                     const xValue = value[0].toFixed(1);
-                    this.ECGTimeDislayValues.push({x:this.time,y:yValue});
-                  
-                 
-                    value  = this.ECG_Generator.tick();
-                    if(!this.ECG_Generator.isBufferEmpty()){
-                        this.time = this.time + 1;
-                    }
-                   
-
-                    
-            
-                }
-                this.ECG_Generator.empty();
-               
-                // console.log("this.ECGTimeDislayValues",this.ECGTimeDislayValues)
-                // console.log("\n")
-            }else{
-                this.ECGTimeDislayValues.push({x:this.time,y:0});
-               
-               
-            }
-        }else{
-            this.ECGTimeDislayValues.push({x:this.time,y:0});
-            
-
-        }
+        return isNaN(normalizedECG) || normalizedECG === Infinity ? 0 : normalizedECG;
     }
     
      findMaxYDomain(){

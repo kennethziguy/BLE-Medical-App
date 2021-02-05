@@ -10,7 +10,7 @@ import { BLESupport } from '../../model/BLEUtils/BLESupport';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import {connect} from 'react-redux';
 import { setConnectedDevice } from '../../redux/actions/DeviceActions/actions'
-import ECGChart from '../../components/ECGChartThree';
+import ECGChart from '../../components/ECGGraph';
 
 
 
