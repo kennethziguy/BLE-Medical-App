@@ -39,7 +39,6 @@ export class GraphPlotter{
         //Start the timer if there are timer set yet and we just started
 
         this.ECGDisplayValues.push(newECGReading);
-        this.ECGTimeDislayValues.push({x:this.time,y:this.normalize(newECGReading)})
         
         if(this.graphTimerState === NoTimerSet){
             this.graphTimerState = TimerBegan;
@@ -50,18 +49,22 @@ export class GraphPlotter{
         }
 
         if(this.graphTimerState  === TimerEnded){
-            console.log("value",this.ECGTimeDislayValues.length);
+            console.log("newECGReading",newECGReading);
+            this.ECGDisplayValues.shift();
             this.unSeenECGValues.push(this.ECGDisplayValues.shift());
             this.ECGTimeDislayValues.shift(); 
             this.recentEcgIndex = this.recentEcgIndex - 1;
-         
-           
-    
-            // this.maxX = this.ECGTimeDislayValues.length;
-    
-            //Update the range of Y values
-           
-    
+        }
+
+
+
+        if(newECGReading>= 1500 && newECGReading <= 2500){
+            this.ECGDisplayValues.push(newECGReading)
+            this.ECGTimeDislayValues.push({x:this.time,y:this.normalize(newECGReading)})
+
+        }else{
+            this.ECGDisplayValues.push(0)
+            this.ECGTimeDislayValues.push({x:this.time,y:0})  
         }
                
         
