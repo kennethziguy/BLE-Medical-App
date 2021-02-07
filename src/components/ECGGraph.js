@@ -28,7 +28,7 @@ export default function ECGGraph(props){
     useEffect(() => {
         console.log("repeating screen")
 
-        const unsubscribeFocus = props.navigation.addListener("focus",()=>{
+   
             // const timer = new GraphTimer();
             // timer.beginTimer();
             connectedDevice.readECGData((err,ecgValue)=>{
@@ -46,7 +46,7 @@ export default function ECGGraph(props){
                 }
           })
     
-        })
+        
     
     
         const unsubscribeBlur = props.navigation.addListener("blur",()=>{
@@ -56,7 +56,6 @@ export default function ECGGraph(props){
     
     
         return ()=>{
-          unsubscribeFocus,
           unsubscribeBlur
         };
       }, [replay]);
