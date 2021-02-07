@@ -120,7 +120,7 @@ export class BLESupport {
 
   getDeviceConnection(device){
     if(this.isBLEDevice(device) && this.manager instanceof BleManager){
-      return this.manager.connectToDevice(device.id,{autoConnect:true,timeout:10000})
+      return this.manager.connectToDevice(device.id,{timeout:10000,refreshGatt:"OnConnected"})
       .then((connectedDevice)=>{
         return connectedDevice.isConnected();
       }).then((isConnected)=>{

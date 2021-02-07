@@ -25,7 +25,6 @@ export default function ECGGraph(props){
 
     //Hooks
     useEffect(() => {
-        console.log("repeating screen")
     
             // const timer = new GraphTimer();
             // timer.beginTimer();

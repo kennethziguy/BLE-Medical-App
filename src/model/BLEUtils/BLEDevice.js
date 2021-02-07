@@ -28,89 +28,146 @@ export class BLEDevice{
         return this.isDevice(this.device);
     }
     
+    // readECGData(callback){
+    //     if(this.hasDevice()){
+           
+    //      const bleManager = new BleManager();
+
+    //      //Listen for device connectivity
+    //      this.isDevicedConnected = true;
+          
+    //      bleManager.connectToDevice(this.device.id,{refreshGatt:"OnConnected"})
+    //      .then((device)=>{
+    //          this.device = device;
+    //             return bleManager.requestConnectionPriorityForDevice(this.device.id,ConnectionPriority.High,TransactionId)         
+    //       }).then((device)=>{
+            
+        
+     
+    //      return device.discoverAllServicesAndCharacteristics(TransactionId);
+      
+    //  }).then((device)=>{
+    //          this.device = device;
+    //          const serviceUUID = "3368ffa9-77bf-46b2-a148-1cbeb8ca490c";
+    //          return device.characteristicsForService(serviceUUID)
+    //      }).then((characteristics)=>{
+    //          this.characteristics = characteristics;
+    //          const desiredCharacteristics =  characteristics[0];
+              
+    //          const charactListener = desiredCharacteristics._manager.monitorCharacteristicForDevice(this.device.id,desiredCharacteristics.serviceUUID,desiredCharacteristics.uuid,(err,charac)=>{
+       
+             
+    //              if(err){
+    //                  this.getError(err,callback)
+    //                  charactListener.remove();
+    //                  bleManager.cancelTransaction(TransactionId);
+    //                 //  bleManager.destroy();
+    //                 //  clearInterval(determineDeviceConnection);
+    //              }else if(this.isDevicedConnected === true){
+    //                callback(null,charac.value);
+    //              }else if(this.isDevicedConnected === false){
+    //                 charactListener.remove();
+    //                 bleManager.cancelTransaction(TransactionId);
+    //                 bleManager.destroy();
+    //                 callback(`Metronome device ${this.device.id} is disconnected`);
+    //                 // clearInterval(determineDeviceConnection);
+
+    //              } 
+                
+    //              },TransactionId)
+                 
+            
+    //      }).then(()=>{
+    //          console.log("adding on Disconnect")
+    //          const subscribe = bleManager.onDeviceDisconnected(this.device.id,(err,device)=>{
+    //              subscribe.remove();
+    //             if(err){
+    //                console.log("disconnection error",JSON.stringify(err));
+   
+    //                this.getError(err,callback)
+                   
+    //             }
+                
+    //              })
+    //      }).catch((BLEError)=>{
+    //          console.log("error" +JSON.stringify(BLEError) + ", message:" + BLEError)
+    //          this.getError(BLEError,callback);
+    //      })
+         
+    //     }
+    //  }
     readECGData(callback){
         if(this.hasDevice()){
            
          const bleManager = new BleManager();
-
-         //Listen for device connectivity
-         this.isDevicedConnected = true;
+ 
+         bleManager.connectToDevice(this.device.id,{autoConnect:true,timeout:10000}).then((device)=>{
+ 
+             //listen for device connection
+         
+             return device.discoverAllServicesAndCharacteristics();
           
-         bleManager.connectToDevice(this.device.id,{autoConnect:true,refreshGatt:"OnConnected"})
-         .then((device)=>{
-            return bleManager.requestMTUForDevice(device.id,187,TransactionId)
-        }).then((device)=>{
-             this.device = device;
-                return bleManager.requestConnectionPriorityForDevice(this.device.id,ConnectionPriority.High,TransactionId)         
-          }).then((device)=>{
-            setInterval(()=>
-            bleManager.isDeviceConnected(this.device.id)
-            .then((connectionState)=>{
-                console.log("determineDeviceConnection",connectionState)
-                if(connectionState === false){
-                    this.isDevicedConnected = false;
-
-                }
-
-            }).catch((err)=>{
-                console.log("Check Connectivity error", JSON.stringify(err))
-            })
-        ,500)
-        
-     
-         return device.discoverAllServicesAndCharacteristics(TransactionId);
-      
-     }).then((device)=>{
+         }).then((device)=>{
              this.device = device;
              const serviceUUID = "3368ffa9-77bf-46b2-a148-1cbeb8ca490c";
              return device.characteristicsForService(serviceUUID)
          }).then((characteristics)=>{
              this.characteristics = characteristics;
              const desiredCharacteristics =  characteristics[0];
-              
              const charactListener = desiredCharacteristics._manager.monitorCharacteristicForDevice(this.device.id,desiredCharacteristics.serviceUUID,desiredCharacteristics.uuid,(err,charac)=>{
        
              
                  if(err){
-                     this.getError(err,callback)
+                     
+                     console.log("desiredCharacteristics listener",JSON.stringify(err));
+ 
                      charactListener.remove();
-                     bleManager.cancelTransaction(TransactionId);
-                    //  bleManager.destroy();
-                    //  clearInterval(determineDeviceConnection);
-                 }else if(this.isDevicedConnected === true){
+                     bleManager.cancelTransaction(TransactionId)
+                     this.getError(err,callback)                 
+                    }else{
                    callback(null,charac.value);
-                 }else if(this.isDevicedConnected === false){
-                    charactListener.remove();
-                    bleManager.cancelTransaction(TransactionId);
-                    bleManager.destroy();
-                    callback(`Metronome device ${this.device.id} is disconnected`);
-                    // clearInterval(determineDeviceConnection);
-
-                 } 
+                 }
+                  
+                 
+     
+                    
                 
                  },TransactionId)
+                 console.log("connection listener",desiredCharacteristics._manager)
                  
-            
+             //  this.charactListener = desiredCharacteristics.monitor((err,charac)=>{
+       
+             //   if(err){
+             //       this.charactListener.remove();
+             //       this.charactListener = null;
+ 
+             //         callback(err);
+             //   }else{
+             //     callback(null,charac.value);
+             //   }
+                
+               
+   
+                  
+              
+             //   })  
          }).then(()=>{
              console.log("adding on Disconnect")
-             const subscribe = bleManager.onDeviceDisconnected(this.device.id,(err,device)=>{
-                 subscribe.remove();
-                if(err){
-                   console.log("disconnection error",JSON.stringify(err));
-   
-                   this.getError(err,callback)
-                   
-                }
+             return this.device.onDisconnected((err,device)=>{
+             if(err){
+                this.getError(err,callback)                 
                 
-                 })
-         }).catch((BLEError)=>{
-             console.log("error" +JSON.stringify(BLEError) + ", message:" + BLEError)
-             this.getError(BLEError,callback);
-         })
+             }
+            
+              })
+         }).catch((err)=>{
+             console.log("error" +JSON.stringify(err) + ", message:" + err)
+             this.getError(err,callback)                 
+            })
          
         }
      }
-
+ 
     getError(err,callback){
         console.log("desiredCharacteristics listener",JSON.stringify(err));
         console.log("error code ",err.errorCode)

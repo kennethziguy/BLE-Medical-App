@@ -56,16 +56,16 @@ export class GraphPlotter{
             this.recentEcgIndex = this.recentEcgIndex - 1;
         }
 
+        this.ECGDisplayValues.push(newECGReading)
+        this.ECGTimeDislayValues.push({x:this.time,y:this.normalize(newECGReading)})
 
+        // if(newECGReading>= 1500 && newECGReading <= 2500){
+           
 
-        if(newECGReading>= 1500 && newECGReading <= 2500){
-            this.ECGDisplayValues.push(newECGReading)
-            this.ECGTimeDislayValues.push({x:this.time,y:this.normalize(newECGReading)})
-
-        }else{
-            this.ECGDisplayValues.push(0)
-            this.ECGTimeDislayValues.push({x:this.time,y:0})  
-        }
+        // }else{
+        //     this.ECGDisplayValues.push(0)
+        //     this.ECGTimeDislayValues.push({x:this.time,y:0})  
+        // }
                
         
         this.findMinXDomain(); //update the max
