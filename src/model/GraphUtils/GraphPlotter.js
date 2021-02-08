@@ -5,7 +5,7 @@ import {RunningNormer} from '../BLEUtils/RunningNormer';
 import {FilterECG} from '../ECGFilters/HighPassFilter'
 // This constant makes sure that values fall within the range 
 //of values of the graph
-const RANGE = 10; 
+const RANGE = 0.01; 
 
 
 //Timer constants
@@ -52,7 +52,11 @@ export class GraphPlotter{
 
         
       
-        this.ECGDisplayValues.push(newECGReading)
+        if(newECGReading >= 1500 && newECGReading <= 2500){
+            this.ECGDisplayValues.push(this.runningNormer.norm_value(newECGReading))
+        }else{
+            this.ECGDisplayValues.push(null)
+        }
         this.tempTimeECG.push({x:this.time,y:newECGReading})
 
         if(this.graphTimerState === TimerEnded){
@@ -62,8 +66,6 @@ export class GraphPlotter{
 
         const filtered_array = this.filter.filter(this.ECGDisplayValues)
         this.ECGTimeDislayValues = this.replaceForFilteredArray(filtered_array,this.tempTimeECG);
-        console.log("this.ECGTimeDislayValues ",this.ECGTimeDislayValues);
-        console.log("\n");
         // this.ECGTimeDislayValues.push({x:this.time,y:this.normalize(newECGReading)})
 
         // if(newECGReading>= 1500 && newECGReading <= 2500){

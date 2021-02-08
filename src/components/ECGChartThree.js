@@ -3,7 +3,7 @@ import {BLEDevice} from '../model/BLEUtils/BLEDevice';
 import { GraphTimer } from '../model/GraphUtils/GraphTimer';
 import {convertBinaryToInt} from '../model/BLEUtils/BinaryToInt';
 import {LineChart} from "react-native-chart-kit";
-import {GraphPlotter} from '../model/GraphUtils/GraphPlotterThree'
+import {GraphPlotter} from '../model/GraphUtils/GraphPlotter'
 import {Alert,Dimensions,View} from 'react-native';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import { Avatar } from 'react-native-elements';

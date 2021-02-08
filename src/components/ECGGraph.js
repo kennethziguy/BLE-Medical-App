@@ -112,7 +112,7 @@ export default function ECGGraph(props){
             >
                 <VerticalAxis />
                 <HorizontalAxis  />
-                <Line data={graphData.length == 0 ?[{x:0,y:0}]:graphData}  smoothing="none" theme={{ stroke: { color: 'red', width: 1 } }} />
+                <Line data={graphData.length == 0 ?[{x:0,y:0}]:graphData}  smoothing="bezier" theme={{ stroke: { color: 'red', width: 1 } }} />
             </Chart>
             <TouchableOpacity>
                 <Avatar containerStyle={{alignSelf:"center",width:37,height:37,margin:5,marginBottom:10}} size="small"
