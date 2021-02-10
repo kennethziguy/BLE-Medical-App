@@ -1,5 +1,5 @@
 export class RunningNormer {
-    constructor(mu_smoothing=0.01, sigma_smoothing=0.0025, n_mu_smooths=2) {
+    constructor(mu_smoothing=0.004, sigma_smoothing= 0.001, n_mu_smooths=2) {
         this.mu_smoothing = mu_smoothing;
         this.sigma_smoothing = sigma_smoothing;
         this.n_mu_smooths = n_mu_smooths;
