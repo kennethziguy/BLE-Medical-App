@@ -21,6 +21,7 @@ export const convertBinaryToInt = (base64)=>{
 
   })
 
+  console.log("resultRawECGArray",resultRawECGArray)
   // const height = binaryBuf[1];
   // const down = binaryBuf[0];
   // console.log("binaryBuf.readUInt16BE()",.readUInt16BE() )

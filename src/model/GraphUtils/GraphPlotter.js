@@ -72,7 +72,7 @@ export class GraphPlotter{
                 this.time = this.time + 1;
             
         })
-        console.log("this.ECGTimeDislayValues",this.ECGTimeDislayValues);
+        // console.log("this.ECGTimeDislayValues",this.ECGTimeDislayValues);
 
         // const filtered_array = this.filter.filter(this.ECGDisplayValues)
         // this.ECGTimeDislayValues = this.replaceForFilteredArray(filtered_array,this.tempTimeECG);

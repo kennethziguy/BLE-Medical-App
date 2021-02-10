@@ -101,7 +101,7 @@ export class BLEDevice{
            
          const bleManager = new BleManager();
  
-         bleManager.connectToDevice(this.device.id,{autoConnect:true,refreshGatt:'OnConnected',timeout:10000}).then((device)=>{
+         bleManager.connectToDevice(this.device.id,{autoConnect:true,refreshGatt:'OnConnected',timeout:10000,requestMTU:187}).then((device)=>{
  
              //listen for device connection
          
