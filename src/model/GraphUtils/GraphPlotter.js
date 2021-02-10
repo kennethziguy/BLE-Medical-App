@@ -53,30 +53,29 @@ export class GraphPlotter{
         
       
         newECGReadingList.forEach((ecg,index)=>{
-            if(ecg >= 1500 && ecg <= 2000){
-                this.ECGDisplayValues.push(this.runningNormer.norm_value(ecg))
-            }else{
-                this.ECGDisplayValues.push(null)
-            }
+      
+            this.ECGDisplayValues.push(ecg)
+            
 
             
-            this.tempTimeECG.push({x:this.time,y:ecg})
-            // this.ECGTimeDislayValues.push({x:this.time,y:ecg})
+            // this.tempTimeECG.push({x:this.time,y:ecg})
+            this.ECGTimeDislayValues.push({x:this.time,y:this.runningNormer.norm_value(ecg)})
     
             if(this.graphTimerState === TimerEnded){
                 this.unSeenECGValues.push(this.ECGDisplayValues.shift());
-                this.tempTimeECG.shift()
-                // this.ECGTimeDislayValues.shift();
+                // this.tempTimeECG.shift()
+                this.ECGTimeDislayValues.shift();
             }
 
             if(index < newECGReadingList.length - 1)
                 this.time = this.time + 1;
             
         })
-        // console.log("this.ECGTimeDislayValues",this.ECGTimeDislayValues);
 
-        const filtered_array = this.filter.filter(this.ECGDisplayValues)
-        this.ECGTimeDislayValues = this.replaceForFilteredArray(filtered_array,this.tempTimeECG);
+        console.log("this.ECGTimeDislayValues",this.ECGTimeDislayValues);
+
+        // const filtered_array = this.filter.filter(this.ECGDisplayValues)
+        // this.ECGTimeDislayValues = this.replaceForFilteredArray(filtered_array,this.tempTimeECG);
         // this.ECGTimeDislayValues.push({x:this.time,y:this.normalize(newECGReading)})
 
         // if(newECGReading>= 1500 && newECGReading <= 2500){
