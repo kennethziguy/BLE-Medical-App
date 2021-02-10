@@ -101,7 +101,7 @@ export class BLEDevice{
            
          const bleManager = new BleManager();
  
-         bleManager.connectToDevice(this.device.id,{autoConnect:true,refreshGatt:'OnConnected',timeout:10000,requestMTU:187}).then((device)=>{
+         bleManager.connectToDevice(this.device.id,{autoConnect:true,timeout:10000}).then((device)=>{
  
              //listen for device connection
          
@@ -116,13 +116,13 @@ export class BLEDevice{
              const desiredCharacteristics =  characteristics[0];
              const charactListener = desiredCharacteristics._manager.monitorCharacteristicForDevice(this.device.id,desiredCharacteristics.serviceUUID,desiredCharacteristics.uuid,(err,charac)=>{
        
-                // console.log("charac",charac)
-                 if(err && charac === null){
+             
+                 if(err){
                      
-                    //  console.log("desiredCharacteristics listener",JSON.stringify(err));
+                     console.log("desiredCharacteristics listener",JSON.stringify(err));
  
                      charactListener.remove();
-                     bleManager.cancelTransaction(TransactionId)
+                     this.stopReadingECGData()
                      this.getError(err,callback)                 
                     }else{
                    callback(null,charac.value);
@@ -133,28 +133,12 @@ export class BLEDevice{
                     
                 
                  },TransactionId)
-                //  console.log("connection listener",desiredCharacteristics._manager)
                  
-             //  this.charactListener = desiredCharacteristics.monitor((err,charac)=>{
-       
-             //   if(err){
-             //       this.charactListener.remove();
-             //       this.charactListener = null;
- 
-             //         callback(err);
-             //   }else{
-             //     callback(null,charac.value);
-             //   }
-                
-               
-   
-                  
-              
-             //   })  
+            
          }).then(()=>{
-             console.log("adding on Disconnect")
              return this.device.onDisconnected((err,device)=>{
              if(err){
+                 this.stopReadingECGData();
                 this.getError(err,callback)                 
                 
              }
@@ -169,31 +153,27 @@ export class BLEDevice{
      }
  
     getError(err,callback){
-        // console.log("desiredCharacteristics listener",JSON.stringify(err));
-        // console.log("error code ",err.errorCode)
+        console.log("desiredCharacteristics listener",JSON.stringify(err));
+        console.log("error code ",err.errorCode)
 
         if(err.errorCode === 201){
             callback(`${err.message}. Turn on your device and Press play to continue!`)
         }else if(err.errorCode === 0){
             callback(`${err.message}. Turn on your device and Press play to continue!`)
         }else if(err.errorCode === 2){
-            callback(`${err.message}.Turn on your device and Press play to continue!`)
+            console.log(`${err.message}.Turn on your device and Press play to continue!`)
         }else{
             callback(`Time to debug, screenshot is needed: ${err}. Press play to continue!`)
         }
     }
     
   
-    stopReadingECGData(){
-       
-        
-        if(this.characteristics !== null){
-            this.characteristics = null;
-        }
+    stopReadingECGData(){ 
+        this.characteristics[0]._manager.cancelTransaction(TransactionId)   
+    }
 
-        if(this.onDisconnectedListener !== null){
-            this.onDisconnectedListener.remove();
-            this.onDisconnectedListener = null;
-        }
+    releaseResources(){
+        this.stopReadingECGData()
+        this.characteristics[0]._manager.destroy(); 
     }
 }

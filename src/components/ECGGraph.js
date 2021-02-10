@@ -9,60 +9,41 @@ import { TouchableOpacity } from 'react-native-gesture-handler';
 import { Avatar } from 'react-native-elements';
 
 
-// import RnBgTask from 'react-native-bg-thread';
 
 
 
 const grapPlotter = new GraphPlotter();
 
 export default function ECGGraph(props){
-      //Variables
-   const connectedDevice = new BLEDevice(props.device);
    //Screen States
    const [graphData,setGraphData] = useState([]);
-   const [replay,setReplay] = useState(false);
+   const [play,setPlay] = useState(true);
+   const [connectedDevice,setDevice] = useState(new BLEDevice(props.device));
 
 
 
     //Hooks
-    useEffect(() => {
-        console.log("repeating screen")
 
-   
-            // const timer = new GraphTimer();
-            // timer.beginTimer();
-            connectedDevice.readECGData((err,ecgValue)=>{
-             // console.log("timer.shouldRestart()",timer.shouldRestart())
-                // console.log('ecgValue',ecgValue);
-                
-                if(err === null && ecgValue){
-                    // WriteBLEValues(convertBinaryToInt(ecgValue));
-                    updateUI(ecgValue);
-
-                }else{
-                    connectedDevice.stopReadingECGData();
-                   //Display error to user 
-                   Alert.alert(err);
-                }
-          })
     
-        
-    
-    
+      useEffect(() => {
+      
         const unsubscribeBlur = props.navigation.addListener("blur",()=>{
-        //   console.log("removing everything")
-           connectedDevice.stopReadingECGData();
+            connectedDevice.stopReadingECGData();
          })
     
     
         return ()=>{
           unsubscribeBlur
         };
-      }, [replay]);
-    
-      
+      }, [props.navigation]);
+     
+      useEffect(()=>{
+        startReadingECG(play);
+
+      },[play])
      
       
+    //Methods
       
         function updateUI(base64Value){
           
@@ -97,6 +78,33 @@ export default function ECGGraph(props){
         }
 
      
+        function startReadingECG(isReadingECG){
+        
+           if(isReadingECG === true){ // Start reading ecg
+            connectedDevice.readECGData((err,ecgValue)=>{
+                
+                
+                if(err === null && ecgValue){
+                    // WriteBLEValues(convertBinaryToInt(ecgValue));
+                    updateUI(ecgValue);
+
+                }else{
+                    // connectedDevice.stopReadingECGData();
+                    //Display error to user 
+                    Alert.alert(err);
+                }
+            })
+           }else{ //disconnect from device to stop reading ecg
+               connectedDevice.stopReadingECGData();
+              
+               Alert.alert("Disconnection from metronome device was successful")
+
+               
+           }
+           
+        }
+      
+     console.log("replay",play)      
     return(
         <View style={{flex:1}}>
             <Chart
@@ -119,10 +127,8 @@ export default function ECGGraph(props){
                             rounded
                             source={require("../assets/icons/playButton.png")}
                                 onPress={()=>{
-                                var toReplay = null;
-                                toReplay = !replay;
-                                console.log("button pressed",toReplay);
-                                setReplay(toReplay);
+                                    var tempPlayState = !play;
+                                    setPlay(tempPlayState)
                                 }}
                             />
             </TouchableOpacity>
