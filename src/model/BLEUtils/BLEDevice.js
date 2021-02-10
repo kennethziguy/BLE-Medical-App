@@ -101,7 +101,7 @@ export class BLEDevice{
            
          const bleManager = new BleManager();
  
-         bleManager.connectToDevice(this.device.id,{autoConnect:true,timeout:10000}).then((device)=>{
+         bleManager.connectToDevice(this.device.id,{autoConnect:true,refreshGatt:'OnConnected',timeout:10000}).then((device)=>{
  
              //listen for device connection
          
@@ -116,10 +116,10 @@ export class BLEDevice{
              const desiredCharacteristics =  characteristics[0];
              const charactListener = desiredCharacteristics._manager.monitorCharacteristicForDevice(this.device.id,desiredCharacteristics.serviceUUID,desiredCharacteristics.uuid,(err,charac)=>{
        
-             
-                 if(err){
+                // console.log("charac",charac)
+                 if(err && charac === null){
                      
-                     console.log("desiredCharacteristics listener",JSON.stringify(err));
+                    //  console.log("desiredCharacteristics listener",JSON.stringify(err));
  
                      charactListener.remove();
                      bleManager.cancelTransaction(TransactionId)
@@ -133,7 +133,7 @@ export class BLEDevice{
                     
                 
                  },TransactionId)
-                 console.log("connection listener",desiredCharacteristics._manager)
+                //  console.log("connection listener",desiredCharacteristics._manager)
                  
              //  this.charactListener = desiredCharacteristics.monitor((err,charac)=>{
        
@@ -169,8 +169,8 @@ export class BLEDevice{
      }
  
     getError(err,callback){
-        console.log("desiredCharacteristics listener",JSON.stringify(err));
-        console.log("error code ",err.errorCode)
+        // console.log("desiredCharacteristics listener",JSON.stringify(err));
+        // console.log("error code ",err.errorCode)
 
         if(err.errorCode === 201){
             callback(`${err.message}. Turn on your device and Press play to continue!`)

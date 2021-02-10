@@ -12,16 +12,29 @@ export const convertBinaryToInt = (base64)=>{
  if(typeof base64 === "string"){
   const binaryBuf = Buffer.from(base64,'base64');
 
+  const ecgArrayValues = binaryBuf.toString("utf8").split(",");
+  var resultRawECGArray = [];
+  ecgArrayValues.forEach((ecg)=>{
+    if(isNumeric(ecg) === true){
+      resultRawECGArray.push(parseInt(ecg))
+    }
+
+  })
+
   // const height = binaryBuf[1];
   // const down = binaryBuf[0];
-
-  // console.log("binaryBuf.readUInt16BE()",binaryBuf.readUInt16BE() )
+  // console.log("binaryBuf.readUInt16BE()",.readUInt16BE() )
 //   const intUBE =  binaryBuf.readUInt16BE();
 //  if(intUBE >= 1500 && intUBE <= 2500)return intUBE ;
 //  else;
- 
   // console.log("binaryBuf", binaryBuf.readUInt16BE(0))
-  return binaryBuf.readUInt16LE()%4095;
+  return resultRawECGArray;
  }
  return undefined;
+}
+
+function isNumeric(str) {
+  if (typeof str != "string") return false // we only process strings!  
+  return !isNaN(str) && // use type coercion to parse the _entirety_ of the string (`parseFloat` alone does not do this)...
+         !isNaN(parseFloat(str)) // ...and ensure strings of whitespace fail
 }

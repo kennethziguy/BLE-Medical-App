@@ -33,7 +33,7 @@ export default function ECGGraph(props){
             // timer.beginTimer();
             connectedDevice.readECGData((err,ecgValue)=>{
              // console.log("timer.shouldRestart()",timer.shouldRestart())
-            
+                // console.log('ecgValue',ecgValue);
                 
                 if(err === null && ecgValue){
                     // WriteBLEValues(convertBinaryToInt(ecgValue));

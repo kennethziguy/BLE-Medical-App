@@ -5,7 +5,7 @@ import {RunningNormer} from '../BLEUtils/RunningNormer';
 import {FilterECG} from '../ECGFilters/HighPassFilter'
 // This constant makes sure that values fall within the range 
 //of values of the graph
-const RANGE = 0.01; 
+const RANGE = 500; 
 
 
 //Timer constants
@@ -35,7 +35,7 @@ export class GraphPlotter{
         this.filter = new FilterECG();
 
     }
-    displayECGData(newECGReading){
+    displayECGData(newECGReadingList = []){
 
         if(this.graphTimerState === NoTimerSet){
             this.graphTimerState = TimerBegan;
@@ -52,20 +52,30 @@ export class GraphPlotter{
 
         
       
-        if(newECGReading >= 1500 && newECGReading <= 2500){
-            this.ECGDisplayValues.push(this.runningNormer.norm_value(newECGReading))
-        }else{
-            this.ECGDisplayValues.push(null)
-        }
-        this.tempTimeECG.push({x:this.time,y:newECGReading})
+        newECGReadingList.forEach((ecg,index)=>{
+            // if(ecg >= 1500 && ecg <= 2500){
+            //     this.runningNormer.norm_value(ecg))
+            // }else{
+            //     this.ECGDisplayValues.push(null)
+            // }
+            this.ECGDisplayValues.push(ecg)
+            // this.tempTimeECG.push({x:this.time,y:ecg})
+            this.ECGTimeDislayValues.push({x:this.time,y:ecg})
+    
+            if(this.graphTimerState === TimerEnded){
+                this.unSeenECGValues.push(this.ECGDisplayValues.shift());
+                // this.tempTimeECG.shift()
+                this.ECGTimeDislayValues.shift();
+            }
 
-        if(this.graphTimerState === TimerEnded){
-            this.unSeenECGValues.push(this.ECGDisplayValues.shift());
-            this.tempTimeECG.shift()
-        }
+            if(index < newECGReadingList.length - 1)
+                this.time = this.time + 1;
+            
+        })
+        console.log("this.ECGTimeDislayValues",this.ECGTimeDislayValues);
 
-        const filtered_array = this.filter.filter(this.ECGDisplayValues)
-        this.ECGTimeDislayValues = this.replaceForFilteredArray(filtered_array,this.tempTimeECG);
+        // const filtered_array = this.filter.filter(this.ECGDisplayValues)
+        // this.ECGTimeDislayValues = this.replaceForFilteredArray(filtered_array,this.tempTimeECG);
         // this.ECGTimeDislayValues.push({x:this.time,y:this.normalize(newECGReading)})
 
         // if(newECGReading>= 1500 && newECGReading <= 2500){
