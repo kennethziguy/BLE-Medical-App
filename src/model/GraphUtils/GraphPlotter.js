@@ -2,23 +2,26 @@ import {min,max, re} from 'mathjs';
 import { Dimensions,Alert } from 'react-native';
 import  {ECG} from '../GraphUtils/ECG';
 import {RunningNormer} from '../BLEUtils/RunningNormer';
-import {FilterECG} from '../ECGFilters/HighPassFilter'
+import {FilterECG} from '../ECGUtils/ECGFilters'
 // This constant makes sure that values fall within the range 
 //of values of the graph
-const RANGE = 0.1; 
+const RANGE = 1e-100; 
+
+//ECG_FREQUENCY ~200HZ
+const ECG_FREQUENCY = 200;
 
 
 //Timer constants
 const NoTimerSet = -1;
 const TimerBegan = 0;
 const TimerEnded = 1;
-
+const NormalizationPoint = 2000;
 export class GraphPlotter{
     
     constructor(){
         this.time = 0;
         this.recentEcgIndex = -1;//no value in the array
-        this.ECGDisplayValues = [];
+        this.rawECGDataList = [];
         this.ECGTimeDislayValues =[];
         this.unSeenECGValues = [];
         this.tempTimeECG = [];
@@ -42,7 +45,7 @@ export class GraphPlotter{
             // this.maxX = this.determineMaxX();
             //This allows the ecg arrays to collect enough data to display
             //before moving the array
-            setTimeout(()=>this.graphTimerState = TimerEnded,3000)
+            setTimeout(()=>this.graphTimerState = TimerEnded,5000)
         }
 
         this.time = this.time + 1;
@@ -54,39 +57,49 @@ export class GraphPlotter{
       
         newECGReadingList.forEach((ecg,index)=>{
       
-            this.ECGDisplayValues.push(ecg)
-            
+            // this.rawECGDataList.push(this.runningNormer.norm_value(ecg))
+        
+               
+                this.rawECGDataList.push(ecg)
 
+                this.tempTimeECG.push({x:this.time,y:ecg})
+    
+                
+                  this.ECGTimeDislayValues.push({x:this.time,y:ecg})
             
-            // this.tempTimeECG.push({x:this.time,y:ecg})
-            this.ECGTimeDislayValues.push({x:this.time,y:this.runningNormer.norm_value(ecg)})
+            
     
             if(this.graphTimerState === TimerEnded){
-                this.unSeenECGValues.push(this.ECGDisplayValues.shift());
+                this.unSeenECGValues.push(this.rawECGDataList.shift());
                 // this.tempTimeECG.shift()
                 this.ECGTimeDislayValues.shift();
             }
 
             if(index < newECGReadingList.length - 1)
                 this.time = this.time + 1;
+
+                
+            
             
         })
 
-        console.log("this.ECGTimeDislayValues",this.ECGTimeDislayValues);
+        console.log('this.rawECGDataList',this.rawECGDataList)
+        const filtered_array = this.filter.filter(this.rawECGDataList);
+        this.ECGTimeDislayValues = this.replaceForFilteredArray(filtered_array,this.tempTimeECG);
+        ////console.log("this.ECGTimeDislayValues",this.ECGTimeDislayValues);
 
-        // const filtered_array = this.filter.filter(this.ECGDisplayValues)
-        // this.ECGTimeDislayValues = this.replaceForFilteredArray(filtered_array,this.tempTimeECG);
+        
         // this.ECGTimeDislayValues.push({x:this.time,y:this.normalize(newECGReading)})
 
         // if(newECGReading>= 1500 && newECGReading <= 2500){
            
 
         // }else{
-        //     this.ECGDisplayValues.push(0)
+        //     this.rawECGDataList.push(0)
         //     this.ECGTimeDislayValues.push({x:this.time,y:0})  
         // }
                
-        
+       //console.log("this.ECGTimeDislayValues",this.ECGTimeDislayValues)
         this.findMinXDomain(); //update the max
         this.findMaxXDomain()
         this.findMinYDomain();// update the min first 
@@ -118,11 +131,11 @@ export class GraphPlotter{
             
 
         
-    //     this.ECGDisplayValues.push(newECGReading);
+    //     this.rawECGDataList.push(newECGReading);
     //     this.determineYDisplay(newECGReading)
        
     //     if(this.graphTimerState  === TimerEnded){
-    //         this.unSeenECGValues.push(this.ECGDisplayValues.shift());
+    //         this.unSeenECGValues.push(this.rawECGDataList.shift());
     //         this.ECGTimeDislayValues.splice(0,1); 
     //     }
 
@@ -131,7 +144,7 @@ export class GraphPlotter{
     //     this.findMaxXDomain();
     //     this.findMinYDomain();// update the min first 
     //     this.findMaxYDomain();
-    //     // console.log("this.maxX: " + this.maxX +",this.time: " + this.time)
+    //     ////console.log("this.maxX: " + this.maxX +",this.time: " + this.time)
 
     //        return this.ECGTimeDislayValues;
     // }
@@ -145,26 +158,28 @@ export class GraphPlotter{
        
         return result;
     }
-    normalize(x){
+    normalize(raw_ecg){
 
-        const normalizedECG = (x - min(this.ECGDisplayValues))/(max(this.ECGDisplayValues) - min(this.ECGDisplayValues));
+        const normalizedECG = (raw_ecg - min(this.rawECGDataList))/(max(this.rawECGDataList) - min(this.rawECGDataList));
 
         return isNaN(normalizedECG) || normalizedECG === Infinity ? 0 : normalizedECG;
     }
     
      findMaxYDomain(){
+
         if(this.ECGTimeDislayValues.length > 0){
             const temp = [];
             this.ECGTimeDislayValues.forEach(e=>temp.push(e.y));
-            
-            this.maxY = max(temp) + RANGE;
-        }
-        const min = this.findMinYDomain();
+            const tempMaxY = max(temp);
+            if(tempMaxY < 0)
+                this.maxY =  tempMaxY - (0.1 * tempMaxY);
+            else
+                this.maxY =  tempMaxY + (0.1 * tempMaxY);
 
-        //Make sure that the max Domain/Range value of the graph
-        //Is always bigger than the min Domain/Range
-        if(min > this.maxY || min === this.maxY)
-            this.maxY = min + RANGE;
+           
+        }
+
+       
 
         return this.maxY;
     }
@@ -173,8 +188,15 @@ export class GraphPlotter{
         if(this.ECGTimeDislayValues.length > 0){
             const temp = [];
             this.ECGTimeDislayValues.forEach(e=>temp.push(e.y));
-            
-             this.minY = min(temp) - RANGE;
+
+            const tempMin = min(temp);
+            if(tempMin < 0)
+                this.minY =  tempMin + (0.1 * tempMin);
+            else
+                this.minY =  tempMin - (0.1 * tempMin);
+                
+           //console.log("this.minY",this.minY)
+    
         }
 
         return this.minY;
@@ -186,6 +208,8 @@ export class GraphPlotter{
             this.ECGTimeDislayValues.forEach(e=>temp.push(e.x));
          
             this.minX = min(temp) ;
+           //console.log("this.minX",this.minX)
+
        }
 
        return this.minX;
@@ -196,7 +220,9 @@ export class GraphPlotter{
             const temp = [];
             this.ECGTimeDislayValues.forEach(e=>temp.push(e.x));
          
-            this.maxX = max(temp) + 5;
+            this.maxX = max(temp) + 1;
+           //console.log("this.maxX",this.maxX)
+
        }
 
        return this.maxX;

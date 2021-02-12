@@ -16,68 +16,93 @@ import { Avatar } from 'react-native-elements';
 const grapPlotter = new GraphPlotter();
 
 export default function ECGGraph(props){
-      //Variables
-   const connectedDevice = new BLEDevice(props.device);
-   //Screen States
-   const [graphData,setGraphData] = useState([]);
-   const [replay,setReplay] = useState(false);
+  const [graphData,setGraphData] = useState([]);
+  const [play,setPlay] = useState(true);
+  const [connectedDevice,setDevice] = useState(new BLEDevice(props.device));
 
 
-    //Hooks
-    useEffect(() => {
-    
-            // const timer = new GraphTimer();
-            // timer.beginTimer();
-            connectedDevice.readECGData((err,ecgValue)=>{
-             // console.log("timer.shouldRestart()",timer.shouldRestart())
-            
-                
-                if(err === null && ecgValue){
-                    // WriteBLEValues(convertBinaryToInt(ecgValue));
-                    updateUI(ecgValue);
 
-                }else{
-                    connectedDevice.stopReadingECGData();
-                   //Display error to user
-                   console.log("error",typeof err) 
-                   Alert.alert(err);
-                }
-          
-    
-        })
-    
-    
-        const unsubscribeBlur = props.navigation.addListener("blur",()=>{
-        //   console.log("removing everything")
-           connectedDevice.stopReadingECGData();
-         })
-    
-    
-        return ()=>{
-          unsubscribeBlur
-        };
-      }, [replay]);
-    
-      
+   //Hooks
+
+   
+     useEffect(() => {
      
-      
-      
-        function updateUI(base64Value){
-          
-            const graphValue = convertBinaryToInt(base64Value);
-            
-                const tempData = [];  
-                 
-                grapPlotter.displayECGData(graphValue).forEach(ele=>{
-                   tempData.push(ele);
-                 })
+       const unsubscribeBlur = props.navigation.addListener("blur",()=>{
+           connectedDevice.stopReadingECGData();
+        })
+   
+   
+       return ()=>{
+         unsubscribeBlur
+       };
+     }, [props.navigation]);
+    
+     useEffect(()=>{
+       startReadingECG(play);
 
+     },[play])
+    
+     
+   //Methods
+     
+       function updateUI(base64Value){
+         
+           const graphValue = convertBinaryToInt(base64Value);
+           
+               const tempData = [];  
+                
+               grapPlotter.displayECGData(graphValue).forEach(ele=>{
+                  tempData.push(ele);
+                })
 
-                  setGraphData(tempData);
-            
+               //  console.log("tempData",tempData);
+                 setGraphData(tempData);
+           
+               
+          }
 
+       function getXOrigin(){
+           if(graphData.length > 0){
+               return graphData[0].x;
+           }else{
+               return 0;
            }
+       }
 
+       function getYOrigin(){
+           if(graphData.length > 0){
+               return graphData[0].y;
+           }else{
+               return 0;
+           }
+       }
+
+    
+       function startReadingECG(isReadingECG){
+       
+          if(isReadingECG === true){ // Start reading ecg
+           connectedDevice.readECGData((err,ecgValue)=>{
+               
+               
+               if(err === null && ecgValue){
+                   // WriteBLEValues(convertBinaryToInt(ecgValue));
+                   updateUI(ecgValue);
+
+               }else{
+                   // connectedDevice.stopReadingECGData();
+                   //Display error to user 
+                   Alert.alert(err);
+               }
+           })
+          }else{ //disconnect from device to stop reading ecg
+              connectedDevice.stopReadingECGData();
+             
+              Alert.alert("Disconnection from metronome device was successful")
+
+              
+          }
+          
+       }
       
 
     return(
@@ -117,17 +142,14 @@ export default function ECGGraph(props){
            
        
     <TouchableOpacity>
-          <Avatar containerStyle={{alignSelf:"center",width:37,height:37,margin:5,marginBottom:10}} size="small"
-                      rounded
-                      source={require("../assets/icons/playButton.png")}
-                        onPress={()=>{
-                          var toReplay = null;
-                          toReplay = !replay;
-                          console.log("button pressed",toReplay);
-                          setReplay(toReplay);
-
-                        }}
-                      />
+      <Avatar containerStyle={{alignSelf:"center",width:37,height:37,margin:5,marginBottom:10}} size="small"
+                            rounded
+                            source={require("../assets/icons/playButton.png")}
+                                onPress={()=>{
+                                    var tempPlayState = !play;
+                                    setPlay(tempPlayState)
+                                }}
+                            />
         </TouchableOpacity>
         </View>
     )
