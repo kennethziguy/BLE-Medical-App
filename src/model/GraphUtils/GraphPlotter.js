@@ -23,7 +23,7 @@ export class GraphPlotter{
         this.recentEcgIndex = -1;//no value in the array
         this.rawECGDataList = [];
         this.ECGTimeDislayValues =[];
-        this.unSeenECGValues = [];
+        this.backendRawECGList = [];
         this.tempTimeECG = [];
         this.minX = 0;
         this.maxX = 100;
@@ -45,7 +45,7 @@ export class GraphPlotter{
             // this.maxX = this.determineMaxX();
             //This allows the ecg arrays to collect enough data to display
             //before moving the array
-            setTimeout(()=>this.graphTimerState = TimerEnded,5000)
+            setTimeout(()=>this.graphTimerState = TimerEnded,3000)
         }
 
         this.time = this.time + 1;
@@ -65,14 +65,12 @@ export class GraphPlotter{
                 this.tempTimeECG.push({x:this.time,y:ecg})
     
                 
-                  this.ECGTimeDislayValues.push({x:this.time,y:ecg})
             
             
     
             if(this.graphTimerState === TimerEnded){
-                this.unSeenECGValues.push(this.rawECGDataList.shift());
-                // this.tempTimeECG.shift()
-                this.ECGTimeDislayValues.shift();
+                this.backendRawECGList.push(this.rawECGDataList.shift());
+                this.tempTimeECG.shift()
             }
 
             if(index < newECGReadingList.length - 1)
@@ -82,11 +80,16 @@ export class GraphPlotter{
             
             
         })
-
+        //Normalize raw signal
+        const normalizedData = this.normalize(this.rawECGDataList);
         console.log('this.rawECGDataList',this.rawECGDataList)
-        const filtered_array = this.filter.filter(this.rawECGDataList);
-            this.ECGTimeDislayValues = this.replaceForFilteredArray(filtered_array,this.tempTimeECG);
-        ////console.log("this.ECGTimeDislayValues",this.ECGTimeDislayValues);
+        console.log('normalizedData',normalizedData)
+
+        // const filtered_array = this.filter.filter(this.rawECGDataList);
+        this.ECGTimeDislayValues = this.replaceForFilteredArray(normalizedData,this.tempTimeECG);
+        console.log("this.ECGTimeDislayValues",this.ECGTimeDislayValues);
+        console.log("\n")
+
 
         
         // this.ECGTimeDislayValues.push({x:this.time,y:this.normalize(newECGReading)})
@@ -102,8 +105,8 @@ export class GraphPlotter{
        //console.log("this.ECGTimeDislayValues",this.ECGTimeDislayValues)
         this.findMinXDomain(); //update the max
         this.findMaxXDomain()
-        this.findMinYDomain();// update the min first 
-        this.findMaxYDomain();// update the min first 
+        const minY = this.findMinYDomain();// update the min first 
+        this.findMaxYDomain(minY);// update the min first 
         
 
        
@@ -135,7 +138,7 @@ export class GraphPlotter{
     //     this.determineYDisplay(newECGReading)
        
     //     if(this.graphTimerState  === TimerEnded){
-    //         this.unSeenECGValues.push(this.rawECGDataList.shift());
+    //         this.backendRawECGList.push(this.rawECGDataList.shift());
     //         this.ECGTimeDislayValues.splice(0,1); 
     //     }
 
@@ -158,27 +161,50 @@ export class GraphPlotter{
        
         return result;
     }
-    normalize(raw_ecg){
-
-        const normalizedECG = (raw_ecg - min(this.rawECGDataList))/(max(this.rawECGDataList) - min(this.rawECGDataList));
-
-        return isNaN(normalizedECG) || normalizedECG === Infinity ? 0 : normalizedECG;
-    }
+     normalize(list) {
+        var minMax = list.reduce((acc, value) => {
+           if (value < acc.min) {
+              acc.min = value;
+           }
+     
+           if (value > acc.max) {
+              acc.max = value;
+           }
+     
+           return acc;
+        }, {min: Number.POSITIVE_INFINITY, max: Number.NEGATIVE_INFINITY});
+     
+        return list.map(value => {
+           // Verify that you're not about to divide by zero
+           if (minMax.max === minMax.min) {
+              return 1 / list.length
+           }
+     
+           var diff = minMax.max - minMax.min;
+           return (value - minMax.min) / diff;
+        });
+     }
     
-     findMaxYDomain(){
+     findMaxYDomain(minY){
 
         if(this.ECGTimeDislayValues.length > 0){
             const temp = [];
             this.ECGTimeDislayValues.forEach(e=>temp.push(e.y));
             const tempMaxY = max(temp);
+            const factor = (0.1 * tempMaxY)
             if(tempMaxY < 0)
-                this.maxY =  tempMaxY - (0.1 * tempMaxY);
+                this.maxY =  tempMaxY - factor;
             else
-                this.maxY =  tempMaxY + (0.1 * tempMaxY);
+                this.maxY =  tempMaxY + factor
 
-           
+            if(minY > this.maxY || minY === this.maxY)
+                this.maxY = minY + factor;
         }
 
+
+        //Make sure that the max Domain/Range value of the graph
+        //Is always bigger than the min Domain/Range
+        
        
 
         return this.maxY;
