@@ -69,7 +69,6 @@ export class GraphPlotter{
             
     
             if(this.graphTimerState === TimerEnded){
-                // console.log("this.rawECGDataList",this.rawECGDataList.length)
                 this.backendRawECGList.push(this.rawECGDataList.shift());
                 this.tempTimeECG.shift()
             }
@@ -81,19 +80,16 @@ export class GraphPlotter{
             
             
         })
-        //Normalize raw signal
-        // console.log('this.rawECGDataList',this.rawECGDataList)
-        // console.log('normalizedData',normalizedData)
-
+       
         const filtered_array = this.filter.filter(this.rawECGDataList);
 
         const normalizedData = this.normalize(filtered_array);
-        
+        // console.log('this.rawECGDataList',this.rawECGDataList)
+        // console.log('normalizedData',normalizedData)
 
-        console.log("filtered_array",filtered_array)
         this.ECGTimeDislayValues = this.replaceForFilteredArray(normalizedData,this.tempTimeECG);
-        console.log("this.ECGTimeDislayValues",this.ECGTimeDislayValues);
-        console.log("\n")
+        // console.log("this.ECGTimeDislayValues",this.ECGTimeDislayValues);
+        // console.log("\n")
 
 
         
