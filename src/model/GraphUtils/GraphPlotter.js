@@ -85,7 +85,7 @@ export class GraphPlotter{
 
         console.log('this.rawECGDataList',this.rawECGDataList)
         const filtered_array = this.filter.filter(this.rawECGDataList);
-        this.ECGTimeDislayValues = this.replaceForFilteredArray(filtered_array,this.tempTimeECG);
+            this.ECGTimeDislayValues = this.replaceForFilteredArray(filtered_array,this.tempTimeECG);
         ////console.log("this.ECGTimeDislayValues",this.ECGTimeDislayValues);
 
         
