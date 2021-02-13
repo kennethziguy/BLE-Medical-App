@@ -16,6 +16,9 @@ export class FilterECG{
     filter(raw_ecg_array){
         // const highpassFilterArray = this.apply_high_pass_filter(raw_ecg_array);
         // const lowpassFilterArray = this.apply_low_pass_filter(highpassFilterArray);
+        
+        // const dftMagnitude = util.fftMag(dftResult)
+        // console.log("dftMagnitude",dftMagnitude)
         return this.notchFilter(raw_ecg_array);
         // return normalizedecg;
     }
@@ -55,8 +58,8 @@ export class FilterECG{
     var iirFilterCoeffs = this.iirCalculator.highpass({
         order: 0, // cascade 3 biquad filters (max: 12)
         characteristic: 'butterworth',
-        Fs: 250, // sampling frequency
-        Fc: 0.5, // cutoff frequency / center frequency for bandpass, bandstop, peak
+        Fs: 500, // sampling frequency
+        Fc: 180, // cutoff frequency / center frequency for bandpass, bandstop, peak
         preGain: false // adds one constant multiplication for highpass and lowpass
         // k = (1 + cos(omega)) * 0.5 / k = 1 with preGain == false
       });
@@ -121,4 +124,6 @@ export class FilterECG{
         return result;
         
     }
+
+    
 }

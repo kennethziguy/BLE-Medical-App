@@ -3,6 +3,8 @@ import { Dimensions,Alert } from 'react-native';
 import  {ECG} from '../GraphUtils/ECG';
 import {RunningNormer} from '../BLEUtils/RunningNormer';
 import {FilterECG} from '../ECGUtils/ECGFilters'
+import {dft,fft,util} from 'fft-js'
+
 // This constant makes sure that values fall within the range 
 //of values of the graph
 const RANGE = 1e-100; 
@@ -24,6 +26,7 @@ export class GraphPlotter{
         this.rawECGDataList = [];
         this.ECGTimeDislayValues =[];
         this.backendRawECGList = [];
+        this.fftList = [];
         this.tempTimeECG = [];
         this.minX = 0;
         this.maxX = 100;
@@ -53,36 +56,28 @@ export class GraphPlotter{
 
         //Start the timer if there are timer set yet and we just started
 
-        
+        this.rawECGDataList.push(...newECGReadingList);
+        const fftNewValues = this.performFFT(newECGReadingList);
       
-        newECGReadingList.forEach((ecg,index)=>{
-      
-            // this.rawECGDataList.push(this.runningNormer.norm_value(ecg))
-        
-               
-                this.rawECGDataList.push(ecg)
+        fftNewValues.forEach((fft_ecg,index)=>{
+            this.fftList.push(fft_ecg)
+            this.tempTimeECG.push({x:this.time,y:fft_ecg})
 
-                this.tempTimeECG.push({x:this.time,y:ecg})
-    
-                
-            
-            
-    
             if(this.graphTimerState === TimerEnded){
                 this.backendRawECGList.push(this.rawECGDataList.shift());
-                this.tempTimeECG.shift()
+                this.tempTimeECG.shift();
+                this.fftList.shift()
             }
 
-            if(index < newECGReadingList.length - 1)
-                this.time = this.time + 1;
-
-                
+            if(index < fftNewValues.length - 1)
+                this.time = this.time + 1;        
             
             
         })
        
-        const filtered_array = this.filter.filter(this.rawECGDataList);
-
+        const filtered_array = this.filter.filter(this.fftList);
+        console.log("this.fftList",this.fftList)
+        // console.log('filtered_array',filtered_array)
         const normalizedData = this.normalize(filtered_array);
         // console.log('this.rawECGDataList',this.rawECGDataList)
         // console.log('normalizedData',normalizedData)
@@ -185,6 +180,19 @@ export class GraphPlotter{
            return (value - minMax.min) / diff;
         });
      }
+     performFFT(signalList){
+        const resultFFT = []
+        while(signalList.length > 0){
+            let exponentValueOfBase2 = Math.pow(2,parseInt(Math.log2(signalList.length)));
+            const fftSignal = util.fftMag(fft(signalList.splice(0,exponentValueOfBase2)),10);
+                resultFFT.push(...fftSignal);
+            }
+
+            // resultFFT.push(...fftSignal);
+        
+        
+        return resultFFT;
+    }
     
      findMaxYDomain(minY){
 

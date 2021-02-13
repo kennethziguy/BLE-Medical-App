@@ -19,6 +19,7 @@
     "expo-splash-screen": "~0.8.0",
     "expo-status-bar": "~1.0.3",
     "expo-updates": "~0.4.0",
+    "fft-js": "0.0.12",
     "fili": "^2.0.3",
     "js-base64": "^3.6.0",
     "mathjs": "^9.0.0",
