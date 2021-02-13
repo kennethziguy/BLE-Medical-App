@@ -3,7 +3,7 @@ import { Dimensions,Alert } from 'react-native';
 import  {ECG} from '../GraphUtils/ECG';
 import {RunningNormer} from '../BLEUtils/RunningNormer';
 import {FilterECG} from '../ECGUtils/ECGFilters'
-import {dft,fft,util} from 'fft-js'
+import {dft,fft,util,fftInPlace} from 'fft-js'
 
 // This constant makes sure that values fall within the range 
 //of values of the graph
@@ -180,6 +180,8 @@ export class GraphPlotter{
            return (value - minMax.min) / diff;
         });
      }
+
+     /**FFT and return  Magnitudes */
      performFFT(signalList){
         const resultFFT = []
         while(signalList.length > 0){
@@ -193,6 +195,25 @@ export class GraphPlotter{
         
         return resultFFT;
     }
+
+    // performFFT(signalList){
+    //     const resultFFT = []
+    //     while(signalList.length > 0){
+    //         let exponentValueOfBase2 = Math.pow(2,parseInt(Math.log2(signalList.length)));
+    //         const currentList = signalList.splice(0,exponentValueOfBase2)
+    //         // console.log("fftInPlace",fftInPlace(currentList))
+    //         const fftSignal = fftInPlace(currentList);
+    //             // fftSignal.forEach((value)=>{
+    //             //     resultFFT.push(value[1]);
+    //             // })
+    //             resultFFT.push(...fftSignal);
+    //         }
+
+    //         // resultFFT.push(...fftSignal);
+        
+        
+    //     return resultFFT;
+    // }
     
      findMaxYDomain(minY){
 
