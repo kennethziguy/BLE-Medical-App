@@ -105,7 +105,7 @@ export class FilterECG{
     notchFilter(filteredECG){
         // calculate filter coefficients
     var iirFilterCoeffs = this.iirCalculator.bandstop({
-        order: 0, // cascade 3 biquad filters (max: 12)
+        order: 2, // cascade 3 biquad filters (max: 12)
         characteristic: 'butterworth',
         Fs: 500, // sampling frequency
         Fc: 180, // cutoff frequency / center frequency for bandpass, bandstop, peak
