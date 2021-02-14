@@ -1,6 +1,7 @@
 //explains steps: http://ems12lead.com/2014/03/10/understanding-ecg-filtering/#gref
 
 import Fili from 'fili';
+import SG from 'ml-savitzky-golay-generalized'
 
 
 const Low_Cut_Off_Frequency = 40;
@@ -19,7 +20,8 @@ export class FilterECG{
         
         // const dftMagnitude = util.fftMag(dftResult)
         // console.log("dftMagnitude",dftMagnitude)
-        return this.notchFilter(raw_ecg_array);
+        console.log("this.Savitzky_Golay(raw_ecg_array)",this.Savitzky_Golay(raw_ecg_array))
+        return this.Savitzky_Golay(raw_ecg_array);
         // return normalizedecg;
     }
 
@@ -105,7 +107,7 @@ export class FilterECG{
     notchFilter(filteredECG){
         // calculate filter coefficients
     var iirFilterCoeffs = this.iirCalculator.bandstop({
-        order: 2, // cascade 3 biquad filters (max: 12)
+        order: 0, // cascade 3 biquad filters (max: 12)
         characteristic: 'butterworth',
         Fs: 500, // sampling frequency
         Fc: 180, // cutoff frequency / center frequency for bandpass, bandstop, peak
@@ -123,6 +125,16 @@ export class FilterECG{
     
         return result;
         
+    }
+
+    Savitzky_Golay(raw_ecg_list){
+        const options = {
+            windowSize: 7,
+            derivative: 0,
+            polynomial: 3,
+          };
+          
+        return SG(raw_ecg_list,raw_ecg_list,options)
     }
 
     

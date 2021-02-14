@@ -57,26 +57,24 @@ export class GraphPlotter{
         //Start the timer if there are timer set yet and we just started
 
         this.rawECGDataList.push(...newECGReadingList);
-        const fftNewValues = this.performFFT(newECGReadingList);
       
-        fftNewValues.forEach((fft_ecg,index)=>{
-            this.fftList.push(fft_ecg)
-            this.tempTimeECG.push({x:this.time,y:fft_ecg})
+        newECGReadingList.forEach((rawECG,index)=>{
+            this.tempTimeECG.push({x:this.time,y:rawECG})
 
             if(this.graphTimerState === TimerEnded){
                 this.backendRawECGList.push(this.rawECGDataList.shift());
                 this.tempTimeECG.shift();
-                this.fftList.shift()
+                // this.fftList.shift()
             }
 
-            if(index < fftNewValues.length - 1)
+            if(index < newECGReadingList.length - 1)
                 this.time = this.time + 1;        
             
             
         })
        
-        const filtered_array = this.filter.filter(this.fftList);
-        console.log("this.fftList",this.fftList)
+        const filtered_array = this.filter.filter(this.rawECGDataList);
+        // console.log("filtered_array(Savitzku-Golay): ",filtered_array)
         // console.log('filtered_array',filtered_array)
         const normalizedData = this.normalize(filtered_array);
         // console.log('this.rawECGDataList',this.rawECGDataList)

@@ -23,6 +23,7 @@
     "fili": "^2.0.3",
     "js-base64": "^3.6.0",
     "mathjs": "^9.0.0",
+    "ml-savitzky-golay-generalized": "^2.0.3",
     "moment": "^2.29.1",
     "react": "16.13.1",
     "react-dom": "16.13.1",
