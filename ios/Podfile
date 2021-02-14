@@ -2,7 +2,7 @@ require_relative '../node_modules/react-native/scripts/react_native_pods'
 require_relative '../node_modules/react-native-unimodules/cocoapods.rb'
 require_relative '../node_modules/@react-native-community/cli-platform-ios/native_modules'
 
-platform :ios, '10.0'
+platform :ios, '11.0'
 
 target 'bluetoothapp' do
   use_unimodules!
@@ -21,17 +21,4 @@ target 'bluetoothapp' do
   #  post_install do |installer|
   #    flipper_post_install(installer)
   #  end
-  pod 'RNSVG', :path => '../node_modules/react-native-svg'
-
-  pod 'RNGestureHandler', :path => '../node_modules/react-native-gesture-handler'
-
-  pod 'react-native-ble-plx', :path => '../node_modules/react-native-ble-plx'
-
-  pod 'RNVectorIcons', :path => '../node_modules/react-native-vector-icons'
-
-  pod 'RNFS', :path => '../node_modules/react-native-fs'
-  
-  pod 'react-native-bg-thread', :path => '../node_modules/react-native-bg-thread/react-native-bg-thread.podspec'
-  pod 'react-native-webview', :path => '../node_modules/react-native-webview'
-
 end
