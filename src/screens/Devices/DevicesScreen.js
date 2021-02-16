@@ -21,23 +21,23 @@ import BLEDevicesListComponent from '../../components/BLEDevicesList';
     const [device,setDevice] = useState(null);
     const [pairing,setPairing] = useState(false);
     const [permission, askForPermission ] = Permissions.usePermissions(Permissions.LOCATION, { ask: true });
-
+    const [manager,setManager] = useState(new BLESupport())
  
       
       
    
 
     useEffect(() => {
-      let manager = new BLESupport();
 
         const unsubscribeFocus = props.navigation.addListener('focus', () => {
           
           askForPermission().then(()=>{
-            manager.findDevices();
+            // manager.findDevices();
 
             manager.checkBLEStateListener(state=>{
+              console.log("manager status",state)
+
               if (state === 'PoweredOn') {
-                console.log("state we work with PoweredOn");
                 manager.findDevices();
 
               }
@@ -52,7 +52,7 @@ import BLEDevicesListComponent from '../../components/BLEDevicesList';
         });
     
         const unsubscribeBlur =  props.navigation.addListener('blur',()=>{
-        //  manager.destroyBLE();
+         manager.destroyBLE();
           setPairing(false);
  
         })
@@ -64,18 +64,17 @@ import BLEDevicesListComponent from '../../components/BLEDevicesList';
   
       
 
-      // Methods
+    //   // Methods
       function pairDevice(){
-        let bleSupport = new BLESupport();
-        if(bleSupport.isBLEDevice(device) && props.connectedDevice !== null){
-          if(Platform.OS === "ios" && device.isConnectable() === false){
+        if(manager.isBLEDevice(device) && props.connectedDevice !== null){
+          
+          if(Platform.OS === "ios" && device.isConnectable === false){
             setPairing(false);
             return;
           }
-
-          bleSupport.getDeviceConnection(device).then((isConnected)=>{
+          manager.getDeviceConnection(device).then((isConnected)=>{
             if(isConnected === true){
-              bleSupport.destroyBLE();
+              manager.destroyBLE();
               props.navigation.navigate("HorizontalMetricsScreen")
             }else{
               alert("Connecting to metronome device timed out! Is device turned on?")
@@ -101,7 +100,7 @@ import BLEDevicesListComponent from '../../components/BLEDevicesList';
         <View style={{flex:1}}>
            
            <View style={{flex:1,backgroundColor:"#FBB03B"}}>
-               <Text style={{fontFamily:"bold",fontSize:27,color:"#000000",
+               <Text style={{fontSize:27,color:"#000000",
                        alignSelf:"center",flex:1,margin:2,marginTop:5,}}>
                        NumberOne AI
                </Text>

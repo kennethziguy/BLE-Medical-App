@@ -4,7 +4,8 @@ import { NavigationContainer } from '@react-navigation/native';
 import AppScreens from './src/navigations';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import {Provider} from "react-redux";
-import {store} from "./src/redux/index"
+import {store} from "./src/redux/index";
+
 
 
 

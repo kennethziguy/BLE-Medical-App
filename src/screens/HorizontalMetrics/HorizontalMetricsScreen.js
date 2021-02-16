@@ -51,7 +51,7 @@ function HorizontalMetrics(props) {
       <View style={styles.container}>
         <View style={{flex:1,backgroundColor:"#FBB03B",flexDirection:"row",width:"100%"}}>
               <Image style={{flex:1,alignSelf:"center",width:93,height:70}} resizeMode="contain" source={require("../../assets/icons/Frame1.png")} />
-               <Text style={{fontFamily:"bold",fontSize:27,color:"#000000",
+               <Text style={{fontSize:27,color:"#000000",
                        alignSelf:"center",flex:5,margin:2,marginTop:5,}}>
                        NumberOne AI
                </Text>

@@ -12,12 +12,15 @@
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		13B07FC11A68108700A75B9A /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB71A68108700A75B9A /* main.m */; };
 		3E461D99554A48A4959DE609 /* SplashScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */; };
+		5518895F25DB07A500F8FDF2 /* bleplx.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5518895E25DB07A500F8FDF2 /* bleplx.swift */; };
 		96905EF65AED1B983A6B3ABC /* libPods-bluetoothapp.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 58EEBF8E8E6FB1BC6CAF49B5 /* libPods-bluetoothapp.a */; };
 		BB2F792D24A3F905000567C9 /* Expo.plist in Resources */ = {isa = PBXBuildFile; fileRef = BB2F792C24A3F905000567C9 /* Expo.plist */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		008F07F21AC5B25A0029DE68 /* main.jsbundle */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = main.jsbundle; sourceTree = "<group>"; };
+		0CCDE90DE3654F4D9FC9A146 /* FontAwesome5_Brands.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = FontAwesome5_Brands.ttf; path = "../node_modules/react-native-vector-icons/Fonts/FontAwesome5_Brands.ttf"; sourceTree = "<group>"; };
+		0DD19101646F469EAECAC57A /* MaterialIcons.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = MaterialIcons.ttf; path = "../node_modules/react-native-vector-icons/Fonts/MaterialIcons.ttf"; sourceTree = "<group>"; };
 		13B07F961A680F5B00A75B9A /* bluetoothapp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = bluetoothapp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		13B07FAF1A68108700A75B9A /* AppDelegate.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = AppDelegate.h; path = bluetoothapp/AppDelegate.h; sourceTree = "<group>"; };
 		13B07FB01A68108700A75B9A /* AppDelegate.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = AppDelegate.m; path = bluetoothapp/AppDelegate.m; sourceTree = "<group>"; };
@@ -25,11 +28,33 @@
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = bluetoothapp/Images.xcassets; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = bluetoothapp/Info.plist; sourceTree = "<group>"; };
 		13B07FB71A68108700A75B9A /* main.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = main.m; path = bluetoothapp/main.m; sourceTree = "<group>"; };
+		2DF20D1C3C534B9E868BF8F6 /* Octicons.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = Octicons.ttf; path = "../node_modules/react-native-vector-icons/Fonts/Octicons.ttf"; sourceTree = "<group>"; };
+		4B5E82150687416AA9ED37F2 /* FontAwesome5_Solid.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = FontAwesome5_Solid.ttf; path = "../node_modules/react-native-vector-icons/Fonts/FontAwesome5_Solid.ttf"; sourceTree = "<group>"; };
+		4D0323ADC9A647B48259627B /* FontAwesome5_Regular.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = FontAwesome5_Regular.ttf; path = "../node_modules/react-native-vector-icons/Fonts/FontAwesome5_Regular.ttf"; sourceTree = "<group>"; };
+		4D3F42B8ABDE4441BECF2478 /* AntDesign.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = AntDesign.ttf; path = "../node_modules/react-native-vector-icons/Fonts/AntDesign.ttf"; sourceTree = "<group>"; };
+		5518895D25DB07A400F8FDF2 /* bluetoothapp-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "bluetoothapp-Bridging-Header.h"; sourceTree = "<group>"; };
+		5518895E25DB07A500F8FDF2 /* bleplx.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = bleplx.swift; sourceTree = "<group>"; };
+		557D4BB725D9D7C700CF1343 /* AvenirNextLTPro-Bold.otf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "AvenirNextLTPro-Bold.otf"; path = "Fonts/AvenirNextLTPro-Bold.otf"; sourceTree = "<group>"; };
+		557D4BBA25D9D7E000CF1343 /* roboto-regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "roboto-regular.ttf"; path = "Fonts/roboto-regular.ttf"; sourceTree = "<group>"; };
+		557D4C0125D9DCC500CF1343 /* Arial Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "Arial Bold.ttf"; path = "Fonts/Arial Bold.ttf"; sourceTree = "<group>"; };
 		58EEBF8E8E6FB1BC6CAF49B5 /* libPods-bluetoothapp.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-bluetoothapp.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		659EC486E9ED47A997D92FE8 /* Ionicons.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = Ionicons.ttf; path = "../node_modules/react-native-vector-icons/Fonts/Ionicons.ttf"; sourceTree = "<group>"; };
+		68EF0325C1F54C40A1C81087 /* FontAwesome.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = FontAwesome.ttf; path = "../node_modules/react-native-vector-icons/Fonts/FontAwesome.ttf"; sourceTree = "<group>"; };
 		6C2E3173556A471DD304B334 /* Pods-bluetoothapp.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-bluetoothapp.debug.xcconfig"; path = "Target Support Files/Pods-bluetoothapp/Pods-bluetoothapp.debug.xcconfig"; sourceTree = "<group>"; };
+		72AB819FFFB94A17B49138D3 /* Foundation.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = Foundation.ttf; path = "../node_modules/react-native-vector-icons/Fonts/Foundation.ttf"; sourceTree = "<group>"; };
+		78E6948FCF384A4BBB5FE7A1 /* Fontisto.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = Fontisto.ttf; path = "../node_modules/react-native-vector-icons/Fonts/Fontisto.ttf"; sourceTree = "<group>"; };
 		7A4D352CD337FB3A3BF06240 /* Pods-bluetoothapp.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-bluetoothapp.release.xcconfig"; path = "Target Support Files/Pods-bluetoothapp/Pods-bluetoothapp.release.xcconfig"; sourceTree = "<group>"; };
+		8A8CF6753769470CAB629C88 /* Entypo.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = Entypo.ttf; path = "../node_modules/react-native-vector-icons/Fonts/Entypo.ttf"; sourceTree = "<group>"; };
+		9D1A234103C646B1819DA2B9 /* Feather.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = Feather.ttf; path = "../node_modules/react-native-vector-icons/Fonts/Feather.ttf"; sourceTree = "<group>"; };
+		9E769F40C8D645DFA62FA3FA /* roboto-regular.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "roboto-regular.ttf"; path = "../src/assets/Fonts/roboto-regular.ttf"; sourceTree = "<group>"; };
+		9F777382856C438894BFFA3F /* Arial Bold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Arial Bold.ttf"; path = "../src/assets/Fonts/Arial Bold.ttf"; sourceTree = "<group>"; };
 		AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = SplashScreen.storyboard; path = bluetoothapp/SplashScreen.storyboard; sourceTree = "<group>"; };
+		AF9A6963B6E04E90BA590FF3 /* AvenirNextLTPro-Bold.otf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "AvenirNextLTPro-Bold.otf"; path = "../src/assets/Fonts/AvenirNextLTPro-Bold.otf"; sourceTree = "<group>"; };
 		BB2F792C24A3F905000567C9 /* Expo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = Expo.plist; sourceTree = "<group>"; };
+		D121775C71DF49BDB11C0BFC /* SimpleLineIcons.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = SimpleLineIcons.ttf; path = "../node_modules/react-native-vector-icons/Fonts/SimpleLineIcons.ttf"; sourceTree = "<group>"; };
+		DF10FCF56C7D432F86F54DF7 /* MaterialCommunityIcons.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = MaterialCommunityIcons.ttf; path = "../node_modules/react-native-vector-icons/Fonts/MaterialCommunityIcons.ttf"; sourceTree = "<group>"; };
+		E67C170855BC4863BF74B7FE /* EvilIcons.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = EvilIcons.ttf; path = "../node_modules/react-native-vector-icons/Fonts/EvilIcons.ttf"; sourceTree = "<group>"; };
+		EBE0FE97F2544C47A871C7B6 /* Zocial.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = Zocial.ttf; path = "../node_modules/react-native-vector-icons/Fonts/Zocial.ttf"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 		ED2971642150620600B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = Platforms/AppleTVOS.platform/Developer/SDKs/AppleTVOS12.0.sdk/System/Library/Frameworks/JavaScriptCore.framework; sourceTree = DEVELOPER_DIR; };
 /* End PBXFileReference section */
@@ -49,6 +74,7 @@
 		13B07FAE1A68108700A75B9A /* bluetoothapp */ = {
 			isa = PBXGroup;
 			children = (
+				557D4BB625D9D73C00CF1343 /* Fonts */,
 				BB2F792B24A3F905000567C9 /* Supporting */,
 				008F07F21AC5B25A0029DE68 /* main.jsbundle */,
 				13B07FAF1A68108700A75B9A /* AppDelegate.h */,
@@ -72,6 +98,13 @@
 			name = Frameworks;
 			sourceTree = "<group>";
 		};
+		557D4BB625D9D73C00CF1343 /* Fonts */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = Fonts;
+			sourceTree = "<group>";
+		};
 		832341AE1AAA6A7D00B99B32 /* Libraries */ = {
 			isa = PBXGroup;
 			children = (
@@ -82,11 +115,17 @@
 		83CBB9F61A601CBA00E9B192 = {
 			isa = PBXGroup;
 			children = (
+				5518895E25DB07A500F8FDF2 /* bleplx.swift */,
+				557D4C0125D9DCC500CF1343 /* Arial Bold.ttf */,
+				557D4BBA25D9D7E000CF1343 /* roboto-regular.ttf */,
+				557D4BB725D9D7C700CF1343 /* AvenirNextLTPro-Bold.otf */,
 				13B07FAE1A68108700A75B9A /* bluetoothapp */,
 				832341AE1AAA6A7D00B99B32 /* Libraries */,
 				83CBBA001A601CBA00E9B192 /* Products */,
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
 				D65327D7A22EEC0BE12398D9 /* Pods */,
+				E8AA669EB8AD48E39CB94FD0 /* Resources */,
+				5518895D25DB07A400F8FDF2 /* bluetoothapp-Bridging-Header.h */,
 			);
 			indentWidth = 2;
 			sourceTree = "<group>";
@@ -117,6 +156,32 @@
 				7A4D352CD337FB3A3BF06240 /* Pods-bluetoothapp.release.xcconfig */,
 			);
 			path = Pods;
+			sourceTree = "<group>";
+		};
+		E8AA669EB8AD48E39CB94FD0 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				9F777382856C438894BFFA3F /* Arial Bold.ttf */,
+				AF9A6963B6E04E90BA590FF3 /* AvenirNextLTPro-Bold.otf */,
+				9E769F40C8D645DFA62FA3FA /* roboto-regular.ttf */,
+				4D3F42B8ABDE4441BECF2478 /* AntDesign.ttf */,
+				8A8CF6753769470CAB629C88 /* Entypo.ttf */,
+				E67C170855BC4863BF74B7FE /* EvilIcons.ttf */,
+				9D1A234103C646B1819DA2B9 /* Feather.ttf */,
+				68EF0325C1F54C40A1C81087 /* FontAwesome.ttf */,
+				0CCDE90DE3654F4D9FC9A146 /* FontAwesome5_Brands.ttf */,
+				4D0323ADC9A647B48259627B /* FontAwesome5_Regular.ttf */,
+				4B5E82150687416AA9ED37F2 /* FontAwesome5_Solid.ttf */,
+				78E6948FCF384A4BBB5FE7A1 /* Fontisto.ttf */,
+				72AB819FFFB94A17B49138D3 /* Foundation.ttf */,
+				659EC486E9ED47A997D92FE8 /* Ionicons.ttf */,
+				DF10FCF56C7D432F86F54DF7 /* MaterialCommunityIcons.ttf */,
+				0DD19101646F469EAECAC57A /* MaterialIcons.ttf */,
+				2DF20D1C3C534B9E868BF8F6 /* Octicons.ttf */,
+				D121775C71DF49BDB11C0BFC /* SimpleLineIcons.ttf */,
+				EBE0FE97F2544C47A871C7B6 /* Zocial.ttf */,
+			);
+			name = Resources;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -153,7 +218,7 @@
 				TargetAttributes = {
 					13B07F861A680F5B00A75B9A = {
 						DevelopmentTeam = JF528TNMBU;
-						LastSwiftMigration = 1120;
+						LastSwiftMigration = 1230;
 					};
 				};
 			};
@@ -304,6 +369,7 @@
 			files = (
 				13B07FBC1A68108700A75B9A /* AppDelegate.m in Sources */,
 				13B07FC11A68108700A75B9A /* main.m in Sources */,
+				5518895F25DB07A500F8FDF2 /* bleplx.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -346,6 +412,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = org.example.bluetoothapp;
 				PRODUCT_NAME = bluetoothapp;
+				SWIFT_OBJC_BRIDGING_HEADER = "bluetoothapp-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
@@ -371,6 +438,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = org.example.bluetoothapp;
 				PRODUCT_NAME = bluetoothapp;
+				SWIFT_OBJC_BRIDGING_HEADER = "bluetoothapp-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
 			};

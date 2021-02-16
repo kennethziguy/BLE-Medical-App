@@ -20,7 +20,7 @@ export class FilterECG{
         
         // const dftMagnitude = util.fftMag(dftResult)
         // console.log("dftMagnitude",dftMagnitude)
-        console.log("this.Savitzky_Golay(raw_ecg_array)",this.Savitzky_Golay(raw_ecg_array))
+        // console.log("this.Savitzky_Golay(raw_ecg_array)",this.Savitzky_Golay(raw_ecg_array))
         return this.Savitzky_Golay(raw_ecg_array);
         // return normalizedecg;
     }

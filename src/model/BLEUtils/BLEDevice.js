@@ -1,6 +1,7 @@
 import { classicalElectronRadiusDependencies } from 'mathjs';
 import { Device,BleManager,LogLevel,ConnectionPriority } from 'react-native-ble-plx';
 import { call } from 'react-native-reanimated';
+import {Platform} from 'react-native'
 
 export const TransactionId = "metronome";
 export class BLEDevice{
@@ -100,54 +101,57 @@ export class BLEDevice{
         if(this.hasDevice()){
            
          const bleManager = new BleManager();
- 
-         bleManager.connectToDevice(this.device.id,{autoConnect:true,timeout:10000,requestMTU:287}).then((device)=>{
- 
-             //listen for device connection
-         
-             return device.discoverAllServicesAndCharacteristics();
-          
-         }).then((device)=>{
-             this.device = device;
-             const serviceUUID = "3368ffa9-77bf-46b2-a148-1cbeb8ca490c";
-             return device.characteristicsForService(serviceUUID)
-         }).then((characteristics)=>{
-             this.characteristics = characteristics;
-             const desiredCharacteristics =  characteristics[0];
-             const charactListener = desiredCharacteristics._manager.monitorCharacteristicForDevice(this.device.id,desiredCharacteristics.serviceUUID,desiredCharacteristics.uuid,(err,charac)=>{
-       
-             
-                 if(err){
-                     
-                     console.log("desiredCharacteristics listener",JSON.stringify(err));
- 
-                     charactListener.remove();
-                     this.stopReadingECGData()
-                     this.getError(err,callback)                 
-                    }else{
-                   callback(null,charac.value);
-                 }
-                  
-                 
-     
+                const subscription = bleManager.onStateChange((state) => {
+                    if (state === 'PoweredOn') {
+                       bleManager.connectToDevice(this.device.id,{autoConnect:true,timeout:10000,requestMTU:287})
+                        .then((device)=>{
+                            return device.discoverAllServicesAndCharacteristics();
+                        }).then((device)=>{
+                            this.device = device;
+                            const serviceUUID = "3368ffa9-77bf-46b2-a148-1cbeb8ca490c";
+                            return device.characteristicsForService(serviceUUID)
+                        }).then((characteristics)=>{
+                            this.characteristics = characteristics;
+                            const desiredCharacteristics =  characteristics[0];
+                            const charactListener = desiredCharacteristics._manager.monitorCharacteristicForDevice(this.device.id,desiredCharacteristics.serviceUUID,desiredCharacteristics.uuid,(err,charac)=>{
+                      
+                            
+                                if(err){
+                                    
+                                    console.log("desiredCharacteristics listener",JSON.stringify(err));
+                
+                                    charactListener.remove();
+                                    this.stopReadingECGData()
+                                    this.getError(err,callback)                 
+                                   }else{
+                                  callback(null,charac.value);
+                                }
+                                 
+                                
                     
-                
-                 },TransactionId)
-                 
+                                   
+                               
+                                },TransactionId)
+                                
+                           
+                        }).then(()=>{
+                            return this.device.onDisconnected((err,device)=>{
+                            if(err){
+                                this.stopReadingECGData();
+                               this.getError(err,callback)                 
+                               
+                            }
+                           
+                             })
+                        }).catch((err)=>{
+                            console.log("error" +JSON.stringify(err) + ", message:" + err)
+                            this.getError(err,callback)                 
+                           })
+                        subscription.remove();
+                    }
+                }, true);
+               
             
-         }).then(()=>{
-             return this.device.onDisconnected((err,device)=>{
-             if(err){
-                 this.stopReadingECGData();
-                this.getError(err,callback)                 
-                
-             }
-            
-              })
-         }).catch((err)=>{
-             console.log("error" +JSON.stringify(err) + ", message:" + err)
-             this.getError(err,callback)                 
-            })
          
         }
      }
@@ -169,6 +173,7 @@ export class BLEDevice{
     
   
     stopReadingECGData(){ 
+        console.log("charac",this.characteristics[0])
         this.characteristics[0]._manager.cancelTransaction(TransactionId)   
     }
 

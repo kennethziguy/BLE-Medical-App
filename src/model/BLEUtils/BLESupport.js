@@ -3,6 +3,7 @@
 import { BleManager,Device } from 'react-native-ble-plx';
 import {addMetronomeDevice} from "../../model/BLEUtils/BLEDeviceFilter";
 import {addDevice} from "../../redux/actions/DeviceActions/actions";
+import {Platform} from "react-native"
 
 export class BLESupport {
   constructor() {
@@ -38,7 +39,6 @@ export class BLESupport {
      * there was an error while scanning for a device
      */
   findDevices() {
-    this.initBLEManager();
       if(this.manager instanceof BleManager && this.isScanning === false){
         const scanOptions = {allowDuplicates:true};
 
@@ -120,7 +120,22 @@ export class BLESupport {
 
   getDeviceConnection(device){
     if(this.isBLEDevice(device) && this.manager instanceof BleManager){
-      return this.manager.connectToDevice(device.id,{timeout:10000,refreshGatt:"OnConnected"})
+      if(Platform.OS === "ios"){
+        return this.manager.devices([device.id]).then((devices)=>{
+          return devices[0].connect({timeout:10000,refreshGatt:"OnConnected"})
+        }).then((connectedDevice)=>{
+          console.log("connected device",connectedDevice)
+  
+          return connectedDevice.isConnected();
+        }).then((isConnected)=>{
+          return isConnected;
+  
+        }).catch((BleError)=>{
+          console.log("BLESupport Error",BleError)
+          return BleError;
+        }).catch((err)=>console.log("devices err",err))
+      }if(Platform.OS === "android"){
+        return this.manager.connectToDevice(device.id,{timeout:10000,refreshGatt:"OnConnected"})
       .then((connectedDevice)=>{
         return connectedDevice.isConnected();
       }).then((isConnected)=>{
@@ -130,6 +145,8 @@ export class BLESupport {
       }).catch((BleError)=>{
         console.log("BLESupport Error",BleError)
         return BleError;})
+      }
+      
     }else{
       throw Error(`${device} is not a device`);
     }

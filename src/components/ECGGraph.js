@@ -79,7 +79,7 @@ export default function ECGGraph(props){
 
      
         function startReadingECG(isReadingECG){
-        
+            console.log("isReadingECG",isReadingECG)
            if(isReadingECG === true){ // Start reading ecg
             connectedDevice.readECGData((err,ecgValue)=>{
                 
@@ -121,14 +121,14 @@ export default function ECGGraph(props){
                 <HorizontalAxis  />
                 <Line data={graphData.length == 0 ?[{x:0,y:0}]:graphData}  smoothing="none" theme={{ stroke: { color: 'red', width: 1 } }} />
             </Chart>
-            <TouchableOpacity>
+            <TouchableOpacity onPress={()=>{
+                                    var tempPlayState = !play;
+                                    setPlay(tempPlayState)
+                                }}>
                 <Avatar containerStyle={{alignSelf:"center",width:37,height:37,margin:5,marginBottom:10}} size="small"
                             rounded
                             source={require("../assets/icons/playButton.png")}
-                                onPress={()=>{
-                                    var tempPlayState = !play;
-                                    setPlay(tempPlayState)
-                                }}
+                                
                             />
             </TouchableOpacity>
         </View>

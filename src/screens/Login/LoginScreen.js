@@ -25,7 +25,7 @@ export default function login({navigation}) {
     return (
         <View style={{flex:1}}>
             <View style={{flex:2.5,backgroundColor:"#FBB03B"}}>
-                <Text style={{fontFamily:"bold",fontSize:27,color:"#000000",
+                <Text style={{fontSize:27,color:"#000000",
                     alignSelf:"center",flex:1,margin:2,marginTop:5,}}>
                     NumberOne AI
                 </Text>
