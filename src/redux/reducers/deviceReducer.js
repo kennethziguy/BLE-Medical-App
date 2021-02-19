@@ -1,5 +1,7 @@
 import * as deviceActions from "../actions/DeviceActions/types";
 import {addMetronomeDevice} from "../../model/BLEUtils/BLEDeviceFilter";
+import {BLEDevice} from '../../model/BLEUtils/BLEDevice';
+
 
 const stateObject = {
     devices:[],
@@ -21,7 +23,7 @@ export const deviceReducer = (state = stateObject,action)=>{
             state = currentState;
             break;
         case deviceActions.GET_DEVICE_AT_INDEX:
-            state.connectedDevice = state.devices[action.index];
+            state.connectedDevice = new BLEDevice(state.devices[action.index]);
 
             state = Object.assign({},state);
             

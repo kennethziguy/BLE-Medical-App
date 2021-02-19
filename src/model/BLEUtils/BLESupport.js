@@ -126,10 +126,7 @@ export class BLESupport {
         }).then((connectedDevice)=>{
           console.log("connected device",connectedDevice)
   
-          return connectedDevice.isConnected();
-        }).then((isConnected)=>{
-          return isConnected;
-  
+          return true;
         }).catch((BleError)=>{
           console.log("BLESupport Error",BleError)
           return BleError;
@@ -137,11 +134,7 @@ export class BLESupport {
       }if(Platform.OS === "android"){
         return this.manager.connectToDevice(device.id,{timeout:10000,refreshGatt:"OnConnected"})
       .then((connectedDevice)=>{
-        return connectedDevice.isConnected();
-      }).then((isConnected)=>{
-        console.log("device connected",isConnected)
-        return isConnected;
-
+        return true;
       }).catch((BleError)=>{
         console.log("BLESupport Error",BleError)
         return BleError;})

@@ -4,6 +4,7 @@ import  {ECG} from '../GraphUtils/ECG';
 import {RunningNormer} from '../BLEUtils/RunningNormer';
 import {FilterECG} from '../ECGUtils/ECGFilters'
 import {dft,fft,util,fftInPlace} from 'fft-js'
+import {BLESampleRate} from '../BLEUtils/BLESampleRate'
 
 // This constant makes sure that values fall within the range 
 //of values of the graph
@@ -43,12 +44,19 @@ export class GraphPlotter{
     }
     displayECGData(newECGReadingList = []){
 
+        if(BLESampleRate.wasSampleRateUpdated() === true){
+            this.graphTimerState = NoTimerSet;
+            this.backendRawECGList.push(this.rawECGDataList.splice(0,this.rawECGDataList.length));
+            this.tempTimeECG.length = 0;
+            this.ECGTimeDislayValues.length = 0;
+        }
+
         if(this.graphTimerState === NoTimerSet){
             this.graphTimerState = TimerBegan;
             // this.maxX = this.determineMaxX();
             //This allows the ecg arrays to collect enough data to display
             //before moving the array
-            setTimeout(()=>this.graphTimerState = TimerEnded,3000)
+            setTimeout(()=>this.graphTimerState = TimerEnded,BLESampleRate.getSampleRateInMills())
         }
 
         this.time = this.time + 1;

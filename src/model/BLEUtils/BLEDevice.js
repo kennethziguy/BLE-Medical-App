@@ -99,7 +99,7 @@ export class BLEDevice{
     //  }
     readECGData(callback){
         if(this.hasDevice()){
-           
+            this.stopReadingECGData();
          const bleManager = new BleManager();
                 const subscription = bleManager.onStateChange((state) => {
                     if (state === 'PoweredOn') {
@@ -115,7 +115,6 @@ export class BLEDevice{
                             const desiredCharacteristics =  characteristics[0];
                             const charactListener = desiredCharacteristics._manager.monitorCharacteristicForDevice(this.device.id,desiredCharacteristics.serviceUUID,desiredCharacteristics.uuid,(err,charac)=>{
                       
-                            
                                 if(err){
                                     
                                     console.log("desiredCharacteristics listener",JSON.stringify(err));
@@ -173,12 +172,20 @@ export class BLEDevice{
     
   
     stopReadingECGData(){ 
-        console.log("charac",this.characteristics[0])
-        this.characteristics[0]._manager.cancelTransaction(TransactionId)   
+     try{
+        this.characteristics[0]._manager.cancelTransaction(TransactionId);
+     }catch(err){
+         console.log(err)
+         return;
+     }
+       
     }
 
     releaseResources(){
         this.stopReadingECGData()
         this.characteristics[0]._manager.destroy(); 
+    }
+    getCancellationId(){
+        return TransactionId;
     }
 }

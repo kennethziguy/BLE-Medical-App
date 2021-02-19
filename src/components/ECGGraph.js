@@ -6,19 +6,19 @@ import { Chart, VerticalAxis, HorizontalAxis, Line } from 'react-native-responsi
 import {GraphPlotter} from '../model/GraphUtils/GraphPlotter'
 import {Alert,View} from 'react-native';
 import { TouchableOpacity } from 'react-native-gesture-handler';
-import { Avatar } from 'react-native-elements';
-
-
+import { Avatar,Overlay,Slider,Button } from 'react-native-elements';
+import {connect} from 'react-redux';
+import { setConnectedDevice} from '../redux/actions/DeviceActions/actions'
 
 
 
 const grapPlotter = new GraphPlotter();
 
-export default function ECGGraph(props){
+function ECGGraph(props){
    //Screen States
    const [graphData,setGraphData] = useState([]);
    const [play,setPlay] = useState(true);
-   const [connectedDevice,setDevice] = useState(new BLEDevice(props.device));
+   const [connectedDevice,setDevice] = useState(props.connectedDevice);
 
 
 
@@ -38,12 +38,15 @@ export default function ECGGraph(props){
       }, [props.navigation]);
      
       useEffect(()=>{
-        startReadingECG(play);
+            startReadingECG(play);
 
       },[play])
+
      
+   
       
-    //Methods
+   
+
       
         function updateUI(base64Value){
           
@@ -51,11 +54,9 @@ export default function ECGGraph(props){
             
                 const tempData = [];  
                  
-                grapPlotter.displayECGData(graphValue).forEach(ele=>{
+                grapPlotter.displayECGData(graphValue,props.sampleRate).forEach(ele=>{
                    tempData.push(ele);
                  })
-
-                //  console.log("tempData",tempData);
                   setGraphData(tempData);
             
                 
@@ -79,7 +80,7 @@ export default function ECGGraph(props){
 
      
         function startReadingECG(isReadingECG){
-            console.log("isReadingECG",isReadingECG)
+
            if(isReadingECG === true){ // Start reading ecg
             connectedDevice.readECGData((err,ecgValue)=>{
                 
@@ -103,6 +104,8 @@ export default function ECGGraph(props){
            }
            
         }
+
+       
       
     return(
         <View style={{flex:1}}>
@@ -137,3 +140,7 @@ export default function ECGGraph(props){
 
 
 }
+const mapStateToProps = state =>({
+    connectedDevice: state.devicesObject.connectedDevice,
+  })
+export default connect(mapStateToProps,{setConnectedDevice})(ECGGraph);
