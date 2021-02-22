@@ -6,6 +6,8 @@ import SG from 'ml-savitzky-golay-generalized'
 
 
 export class FilterECG{
+
+    //Parameters of the Savitzky-Golay Filter
     static #windowSize = 17;
     static #derivative = 1;
     static #polynomial= 3;
@@ -24,7 +26,6 @@ export class FilterECG{
         // console.log("dftMagnitude",dftMagnitude)
         // console.log("this.Savitzky_Golay(raw_ecg_array)",this.Savitzky_Golay(raw_ecg_array))
         const filter_result = this.replace_unwanted(this.Savitzky_Golay(raw_ecg_array));
-        console.log("filter result",filter_result)
         return filter_result;
         // return normalizedecg;
     }

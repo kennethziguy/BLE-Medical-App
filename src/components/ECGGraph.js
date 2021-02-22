@@ -6,7 +6,8 @@ import {Alert,View} from 'react-native';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import { Avatar,Overlay,Slider,Button } from 'react-native-elements';
 import {connect} from 'react-redux';
-import { setConnectedDevice} from '../redux/actions/DeviceActions/actions'
+import { setConnectedDevice} from '../redux/actions/DeviceActions/actions';
+import BLESampleRate from '../model/BLEUtils/BLESampleRate'
 
 
 
@@ -22,14 +23,20 @@ function ECGGraph(props){
 
     //Hooks
       useEffect(() => {
-      
+        // Add your events here
         const unsubscribeBlur = props.navigation.addListener("blur",()=>{
             connectedDevice.stopReadingECGData().then().catch();
          })
     
+         const callback = ()=>{
+            startReadingECG(true)
+         }
+         const EventEmitter = BLESampleRate.getEventEmitter();
+         EventEmitter.on(BLESampleRate.samplerate_event_name,callback);
     
         return ()=>{
-          unsubscribeBlur
+          unsubscribeBlur,
+          EventEmitter.removeListener(BLESampleRate.samplerate_event_name,callback)
         };
       }, [props.navigation]);
      
@@ -37,12 +44,7 @@ function ECGGraph(props){
             startReadingECG(play);
 
       },[play])
-      useEffect(()=>{
-          console.log("\nprops.sampleRate: " +props.sampleRate)
-          if(props.sampleRate)
-            startReadingECG(props.sampleRate);
-
-     },[props.sampleRate])
+      
 
 
      

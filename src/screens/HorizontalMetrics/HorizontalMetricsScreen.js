@@ -7,13 +7,12 @@ import React, {
     Animated
   } from 'react-native';
 import { BLESupport } from '../../model/BLEUtils/BLESupport';
-import BLESampleRate from '../../model/BLEUtils/BLESampleRate';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import {connect} from 'react-redux';
 import { setConnectedDevice } from '../../redux/actions/DeviceActions/actions'
 import ECGChart from '../../components/ECGGraph';
 import { TouchableOpacity } from 'react-native-gesture-handler';
-import { Overlay,Slider,Button } from 'react-native-elements';
+import GraphSettingsComponent from '../../components/GraphSettingsComponent'
 
 
 
@@ -23,7 +22,6 @@ var hasSelectedSampleRate = false;
 function HorizontalMetrics(props) {
   const [runningState,setRunningState] = useState(false);
   const [visible, setVisible] = useState(false);
-  const [sampleRate,setSampleRate] = useState(BLESampleRate.getSampleRate())
   const [bleSupport,setBleSupport] = useState(new BLESupport())
 
 
@@ -54,51 +52,6 @@ function HorizontalMetrics(props) {
   
 
 
-    //Components
-    function GraphSettingsComponent(){
-       //Methods
-    const toggleOverlay = () => {
-      setVisible(!visible);
-  };
-      return(
-             
-        <Overlay isVisible={visible} onBackdropPress={toggleOverlay} overlayStyle={{width:"70%",height:"70%"}}>
-                <View style={{flex:1}}>
-                  <Text style={{width:"30%",textAlign:"center"}}>Choose your sampling rate</Text>
-                <Text style={{fontSize:62,width:"100%",textAlign:"center",margin:5}}>{sampleRate} seconds</Text>
-                  <Slider
-                    maximumValue={5}
-                    minimumValue={0}
-                    style={{margin:5}}
-                    step={0.5}
-                    value={sampleRate}
-                    onValueChange={(value) =>{
-                      setSampleRate(value)
-                    }}
-                    thumbStyle={{ height: 18, width: 18, backgroundColor: '#FBB03B' }}
-                    thumbProps={{
-                      Component: Animated.Image,
-                      source: {
-                        uri: 'https://s3.amazonaws.com/uifaces/faces/twitter/ladylexy/128.jpg',
-                      },
-                    }}
-                    
-                  />
-                  <Button
-                    title="Select"
-                    containerStyle={{margin:24,marginLeft:100,marginRight:100,padding:10}}
-                    onPress={()=>{
-                      BLESampleRate.setSampleRate(sampleRate);
-                      hasSelectedSampleRate = true;
-                      setTimeout(()=>hasSelectedSampleRate = false,1000)
-                      setVisible(!visible)    
-                    }}
-                  />
-                  
-                </View>
-            </Overlay>
-      )
-    }
    
   
     return (
@@ -123,7 +76,7 @@ function HorizontalMetrics(props) {
 
            </View>
         <View style={{flex:4,width:"100%",margin:10}}><ECGChart  navigation={props.navigation} sampleRate={hasSelectedSampleRate} /></View>
-          <GraphSettingsComponent/>
+          <GraphSettingsComponent setVisible={setVisible} visible={visible}/>
       </View>
     );
   }
