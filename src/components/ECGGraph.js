@@ -21,12 +21,10 @@ function ECGGraph(props){
 
 
     //Hooks
-
-    
       useEffect(() => {
       
         const unsubscribeBlur = props.navigation.addListener("blur",()=>{
-            connectedDevice.stopReadingECGData();
+            connectedDevice.stopReadingECGData().then().catch();
          })
     
     
@@ -39,9 +37,15 @@ function ECGGraph(props){
             startReadingECG(play);
 
       },[play])
+      useEffect(()=>{
+          console.log("\nprops.sampleRate: " +props.sampleRate)
+          if(props.sampleRate)
+            startReadingECG(props.sampleRate);
+
+     },[props.sampleRate])
+
 
      
-   
       
    
 
@@ -93,12 +97,13 @@ function ECGGraph(props){
                     Alert.alert(err);
                 }
             })
-           }else{ //disconnect from device to stop reading ecg
-               connectedDevice.stopReadingECGData();
-              
-               Alert.alert("Disconnection from metronome device was successful")
 
-               
+           }else{ //disconnect from device to stop reading ecg
+               connectedDevice.stopReadingECGData().then(()=>{
+                Alert.alert("Disconnection from metronome device was successful")   
+
+               }).catch((err)=>{console.log(err)})
+              
            }
            
         }

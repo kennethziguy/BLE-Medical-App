@@ -99,57 +99,67 @@ export class BLEDevice{
     //  }
     readECGData(callback){
         if(this.hasDevice()){
-         const bleManager = new BleManager();
-                const subscription = bleManager.onStateChange((state) => {
-                    if (state === 'PoweredOn') {
-                       bleManager.connectToDevice(this.device.id,{autoConnect:true,timeout:10000,requestMTU:287})
-                        .then((device)=>{
-                            return device.discoverAllServicesAndCharacteristics();
-                        }).then((device)=>{
-                            this.device = device;
-                            const serviceUUID = "3368ffa9-77bf-46b2-a148-1cbeb8ca490c";
-                            return device.characteristicsForService(serviceUUID)
-                        }).then((characteristics)=>{
-                            this.characteristics = characteristics;
-                            const desiredCharacteristics =  characteristics[0];
-                            const charactListener = desiredCharacteristics._manager.monitorCharacteristicForDevice(this.device.id,desiredCharacteristics.serviceUUID,desiredCharacteristics.uuid,(err,charac)=>{
-                      
-                                if(err){
-                                    
-                                    console.log("desiredCharacteristics listener",JSON.stringify(err));
-                
-                                    charactListener.remove();
-                                    this.stopReadingECGData()
-                                    this.getError(err,callback)                 
-                                   }else{
-                                  callback(null,charac.value);
-                                }
-                                 
-                                
-                    
-                                   
-                               
-                                },TransactionId)
-                                
-                           
-                        }).then(()=>{
-                            return this.device.onDisconnected((err,device)=>{
+         
+         this.stopReadingECGData()
+         .then()
+         .catch()
+         .finally(()=>{
+            const bleManager = new BleManager();
+            const subscription = bleManager.onStateChange((state) => {
+                if (state === 'PoweredOn') {
+                   bleManager.connectToDevice(this.device.id,{autoConnect:true,timeout:10000,requestMTU:287})
+                    .then((device)=>{
+                        return device.discoverAllServicesAndCharacteristics();
+                    }).then((device)=>{
+                        this.device = device;
+                        const serviceUUID = "3368ffa9-77bf-46b2-a148-1cbeb8ca490c";
+                        return device.characteristicsForService(serviceUUID)
+                    }).then((characteristics)=>{
+                        this.characteristics = characteristics;
+                        const desiredCharacteristics =  characteristics[0];
+                        const charactListener = desiredCharacteristics._manager.monitorCharacteristicForDevice(this.device.id,desiredCharacteristics.serviceUUID,desiredCharacteristics.uuid,(err,charac)=>{
+                  
                             if(err){
-                                this.stopReadingECGData();
-                               this.getError(err,callback)                 
-                               
-                            }
-                           
-                             })
-                        }).catch((err)=>{
-                            console.log("error" +JSON.stringify(err) + ", message:" + err)
-                            this.getError(err,callback)                 
-                           })
-                        subscription.remove();
-                    }
-                }, true);
-               
+                                
+                                console.log("desiredCharacteristics listener",JSON.stringify(err));
             
+                                charactListener.remove();
+                                this.stopReadingECGData()
+                                .then()
+                                .catch()
+                                .finally(()=>{
+                                    //Decide what to do
+                                })
+                                this.getError(err,callback)                 
+                               }else{
+                              callback(null,charac.value);
+                            }
+                             
+                            
+                
+                               
+                           
+                            },TransactionId)
+                            
+                       
+                    }).then(()=>{
+                        return this.device.onDisconnected((err,device)=>{
+                        if(err){
+                            this.stopReadingECGData();
+                           this.getError(err,callback)                 
+                           
+                        }
+                       
+                         })
+                    }).catch((err)=>{
+                        console.log("error" +JSON.stringify(err) + ", message:" + err)
+                        this.getError(err,callback)                 
+                       })
+                    subscription.remove();
+                }
+            }, true);
+           
+         })   
          
         }
      }
@@ -170,13 +180,18 @@ export class BLEDevice{
     }
     
   
-    stopReadingECGData(){ 
-     try{
-        this.characteristics[0]._manager.cancelTransaction(TransactionId);
-     }catch(err){
-         console.log(err)
-         return;
-     }
+    async stopReadingECGData(){ 
+
+        return new Promise((resolve,reject)=>{
+            try{
+                const cancelTransaction = this.characteristics[0]._manager.cancelTransaction(TransactionId);
+                resolve(cancelTransaction);
+             }catch(err){
+                 console.log(err)
+                 reject(err)
+                 return;
+             }
+        })
        
     }
 
