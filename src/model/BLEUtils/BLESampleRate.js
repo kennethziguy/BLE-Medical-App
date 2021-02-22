@@ -1,5 +1,5 @@
 
-export class BLESampleRate{
+export default class BLESampleRate{
 
     static #SampleRate = 3;
     static #PreviousSampleRate = this.#SampleRate;

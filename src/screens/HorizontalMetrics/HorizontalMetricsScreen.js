@@ -7,7 +7,7 @@ import React, {
     Animated
   } from 'react-native';
 import { BLESupport } from '../../model/BLEUtils/BLESupport';
-import {BLESampleRate} from '../../model/BLEUtils/BLESampleRate';
+import BLESampleRate from '../../model/BLEUtils/BLESampleRate';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import {connect} from 'react-redux';
 import { setConnectedDevice } from '../../redux/actions/DeviceActions/actions'

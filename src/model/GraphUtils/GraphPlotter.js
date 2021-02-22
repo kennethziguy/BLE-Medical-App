@@ -4,7 +4,7 @@ import  {ECG} from '../GraphUtils/ECG';
 import {RunningNormer} from '../BLEUtils/RunningNormer';
 import {FilterECG} from '../ECGUtils/ECGFilters'
 import {dft,fft,util,fftInPlace} from 'fft-js'
-import {BLESampleRate} from '../BLEUtils/BLESampleRate'
+import BLESampleRate from '../BLEUtils/BLESampleRate'
 
 // This constant makes sure that values fall within the range 
 //of values of the graph
