@@ -99,7 +99,6 @@ export class BLEDevice{
     //  }
     readECGData(callback){
         if(this.hasDevice()){
-            this.stopReadingECGData();
          const bleManager = new BleManager();
                 const subscription = bleManager.onStateChange((state) => {
                     if (state === 'PoweredOn') {

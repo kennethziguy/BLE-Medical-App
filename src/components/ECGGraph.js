@@ -1,6 +1,4 @@
 import React,{useEffect,useState} from 'react';
-import {BLEDevice} from '../model/BLEUtils/BLEDevice';
-import { GraphTimer } from '../model/GraphUtils/GraphTimer';
 import {convertBinaryToInt} from '../model/BLEUtils/BinaryToInt';
 import { Chart, VerticalAxis, HorizontalAxis, Line } from 'react-native-responsive-linechart'
 import {GraphPlotter} from '../model/GraphUtils/GraphPlotter'

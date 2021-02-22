@@ -4,24 +4,28 @@ import Fili from 'fili';
 import SG from 'ml-savitzky-golay-generalized'
 
 
-const Low_Cut_Off_Frequency = 40;
-const High_Cut_Off_Frequency = 0.5;
 
 export class FilterECG{
+    static #windowSize = 17;
+    static #derivative = 1;
+    static #polynomial= 3;
+
     constructor(){
         this.iirCalculator = new Fili.CalcCascades();
         
 
     }
 
-    filter(raw_ecg_array){
+    static filter(raw_ecg_array){
         // const highpassFilterArray = this.apply_high_pass_filter(raw_ecg_array);
         // const lowpassFilterArray = this.apply_low_pass_filter(highpassFilterArray);
         
         // const dftMagnitude = util.fftMag(dftResult)
         // console.log("dftMagnitude",dftMagnitude)
         // console.log("this.Savitzky_Golay(raw_ecg_array)",this.Savitzky_Golay(raw_ecg_array))
-        return this.Savitzky_Golay(raw_ecg_array);
+        const filter_result = this.replace_unwanted(this.Savitzky_Golay(raw_ecg_array));
+        console.log("filter result",filter_result)
+        return filter_result;
         // return normalizedecg;
     }
 
@@ -127,15 +131,29 @@ export class FilterECG{
         
     }
 
-    Savitzky_Golay(raw_ecg_list){
+    static Savitzky_Golay(raw_ecg_list){
         const options = {
-            windowSize: 7,
-            derivative: 0,
-            polynomial: 3,
+            windowSize: this.#windowSize,
+            derivative: this.#derivative,
+            polynomial: this.#polynomial,
           };
           
         return SG(raw_ecg_list,raw_ecg_list,options)
     }
 
+    static set_Savitzky_Golay_Params(windowSize = this.#windowSize,derivative = this.#derivative,polynomial = this.#polynomial){
+        this.#windowSize = windowSize;
+        this.#derivative = derivative;
+        this.#polynomial = polynomial;
+    }
+    static replace_unwanted(list = []){
+        return list.map((value,index)=>{
+            if(value === Infinity || value === -Infinity || isNaN(value)){
+               return list[index] = 0;
+            }else{
+                return value;
+            }
+        })
+    }
     
 }

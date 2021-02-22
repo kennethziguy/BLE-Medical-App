@@ -1,6 +1,4 @@
-import {min,max, re} from 'mathjs';
-import { Dimensions,Alert } from 'react-native';
-import  {ECG} from '../GraphUtils/ECG';
+import {min,max} from 'mathjs';
 import {RunningNormer} from '../BLEUtils/RunningNormer';
 import {FilterECG} from '../ECGUtils/ECGFilters'
 import {dft,fft,util,fftInPlace} from 'fft-js'
@@ -8,38 +6,29 @@ import BLESampleRate from '../BLEUtils/BLESampleRate'
 
 // This constant makes sure that values fall within the range 
 //of values of the graph
-const RANGE = 1e-100; 
 
-//ECG_FREQUENCY ~200HZ
-const ECG_FREQUENCY = 200;
 
 
 //Timer constants
 const NoTimerSet = -1;
 const TimerBegan = 0;
 const TimerEnded = 1;
-const NormalizationPoint = 2000;
+
 export class GraphPlotter{
     
     constructor(){
         this.time = 0;
-        this.recentEcgIndex = -1;//no value in the array
         this.rawECGDataList = [];
         this.ECGTimeDislayValues =[];
         this.backendRawECGList = [];
-        this.fftList = [];
         this.tempTimeECG = [];
         this.minX = 0;
         this.maxX = 100;
         this.minY = 1500;
         this.maxY = 2500;
-        this.yDisplayValues = [];
-        this.xDisplayValues = [];
 
         this.graphTimerState = NoTimerSet;
-        this.ECG_Generator = new ECG();
         this.runningNormer = new RunningNormer()
-        this.filter = new FilterECG();
 
     }
     displayECGData(newECGReadingList = []){
@@ -60,7 +49,6 @@ export class GraphPlotter{
         }
 
         this.time = this.time + 1;
-        this.recentEcgIndex = this.recentEcgIndex + 1;
 
         //Start the timer if there are timer set yet and we just started
 
@@ -72,7 +60,6 @@ export class GraphPlotter{
             if(this.graphTimerState === TimerEnded){
                 this.backendRawECGList.push(this.rawECGDataList.shift());
                 this.tempTimeECG.shift();
-                // this.fftList.shift()
             }
 
             if(index < newECGReadingList.length - 1)
@@ -81,7 +68,7 @@ export class GraphPlotter{
             
         })
        
-        const filtered_array = this.filter.filter(this.rawECGDataList);
+        const filtered_array = FilterECG.filter(this.rawECGDataList);
         // console.log("filtered_array(Savitzku-Golay): ",filtered_array)
         // console.log('filtered_array',filtered_array)
         const normalizedData = this.normalize(filtered_array);
@@ -115,44 +102,7 @@ export class GraphPlotter{
         return this.ECGTimeDislayValues;
     }
 
-    // displayECGData(newECGReading){
-    //     this.recentEcgIndex = this.recentEcgIndex + 1;
-    //     this.time = this.time + 1;
-
-    //     if(this.graphTimerState === NoTimerSet){
-    //             this.graphTimerState = TimerBegan;
-    //             // this.maxX = this.determineMaxX();
-    //             //This allows the ecg arrays to collect enough data to display
-    //             //before moving the array
-    //             setTimeout(()=>this.graphTimerState = TimerEnded,1000)
-    //         }
-        
-        
-       
-    //     //Make sure you get enough data to plot
- 
-        
-           
-            
-
-        
-    //     this.rawECGDataList.push(newECGReading);
-    //     this.determineYDisplay(newECGReading)
-       
-    //     if(this.graphTimerState  === TimerEnded){
-    //         this.backendRawECGList.push(this.rawECGDataList.shift());
-    //         this.ECGTimeDislayValues.splice(0,1); 
-    //     }
-
-       
-    //     this.findMinXDomain();
-    //     this.findMaxXDomain();
-    //     this.findMinYDomain();// update the min first 
-    //     this.findMaxYDomain();
-    //     ////console.log("this.maxX: " + this.maxX +",this.time: " + this.time)
-
-    //        return this.ECGTimeDislayValues;
-    // }
+    
     replaceForFilteredArray(filtered_array = [],objArray){
         const result =  objArray.map((ecgTimeObj,index)=>{
             
@@ -202,24 +152,7 @@ export class GraphPlotter{
         return resultFFT;
     }
 
-    // performFFT(signalList){
-    //     const resultFFT = []
-    //     while(signalList.length > 0){
-    //         let exponentValueOfBase2 = Math.pow(2,parseInt(Math.log2(signalList.length)));
-    //         const currentList = signalList.splice(0,exponentValueOfBase2)
-    //         // console.log("fftInPlace",fftInPlace(currentList))
-    //         const fftSignal = fftInPlace(currentList);
-    //             // fftSignal.forEach((value)=>{
-    //             //     resultFFT.push(value[1]);
-    //             // })
-    //             resultFFT.push(...fftSignal);
-    //         }
-
-    //         // resultFFT.push(...fftSignal);
-        
-        
-    //     return resultFFT;
-    // }
+ 
     
      findMaxYDomain(minY){
 
@@ -304,13 +237,6 @@ export class GraphPlotter{
     getMinY(){
         return this.minY;
     }
-    getLastECGPos(){
-        return this.recentEcgIndex;
-    }
-
-    determineMaxX(){
-        const {width} = Dimensions.get("screen");
-        // alert("value " + (width/411.42857142857144) * 100)
-        return (width/411.42857142857144) * 100;
-    }
+    
+   
 }
