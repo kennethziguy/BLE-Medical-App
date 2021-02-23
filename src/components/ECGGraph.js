@@ -58,7 +58,7 @@ function ECGGraph(props){
             
                 const tempData = [];  
                  
-                grapPlotter.displayECGData(graphValue,props.sampleRate).forEach(ele=>{
+                grapPlotter.displayECGData(graphValue).forEach(ele=>{
                    tempData.push(ele);
                  })
                   setGraphData(tempData);
@@ -90,12 +90,9 @@ function ECGGraph(props){
                 
                 
                 if(err === null && ecgValue){
-                    // WriteBLEValues(convertBinaryToInt(ecgValue));
                     updateUI(ecgValue);
 
-                }else{
-                    // connectedDevice.stopReadingECGData();
-                    //Display error to user 
+                }else{ 
                     Alert.alert(err);
                 }
             })

@@ -7,10 +7,10 @@ import SG from 'ml-savitzky-golay-generalized'
 
 export class FilterECG{
 
-    //Parameters of the Savitzky-Golay Filter
-    static #windowSize = 17;
-    static #derivative = 1;
-    static #polynomial= 3;
+    //Parameters of the Savitzky-Golay Filter savitzkyGolay_
+    static SavitzkyGolay_windowSize = 7;
+    static SavitzkyGolay_derivative = 0;
+    static SavitzkyGolay_polynomial= 3;
 
     constructor(){
         this.iirCalculator = new Fili.CalcCascades();
@@ -134,18 +134,20 @@ export class FilterECG{
 
     static Savitzky_Golay(raw_ecg_list){
         const options = {
-            windowSize: this.#windowSize,
-            derivative: this.#derivative,
-            polynomial: this.#polynomial,
+            windowSize: this.SavitzkyGolay_windowSize,
+            derivative: this.SavitzkyGolay_derivative,
+            polynomial: this.SavitzkyGolay_polynomial,
           };
+
+          console.log("savitzky Options",JSON.stringify(options));
           
         return SG(raw_ecg_list,raw_ecg_list,options)
     }
 
-    static set_Savitzky_Golay_Params(windowSize = this.#windowSize,derivative = this.#derivative,polynomial = this.#polynomial){
-        this.#windowSize = windowSize;
-        this.#derivative = derivative;
-        this.#polynomial = polynomial;
+    static set_Savitzky_Golay_Params(SavitzkyGolay_windowSize = this.SavitzkyGolay_windowSize,SavitzkyGolay_derivative = this.SavitzkyGolay_derivative,SavitzkyGolay_polynomial = this.SavitzkyGolay_polynomial){
+        this.SavitzkyGolay_windowSize = SavitzkyGolay_windowSize;
+        this.SavitzkyGolay_derivative = SavitzkyGolay_derivative;
+        this.SavitzkyGolay_polynomial = SavitzkyGolay_polynomial;
     }
     static replace_unwanted(list = []){
         return list.map((value,index)=>{
