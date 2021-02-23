@@ -2,41 +2,98 @@
 
 import Fili from 'fili';
 import SG from 'ml-savitzky-golay-generalized'
+import EventEmitter from 'events';
 
 
 
-export class FilterECG{
+export class FilterECG extends EventEmitter{
 
-    //Parameters of the Savitzky-Golay Filter savitzkyGolay_
+
+    //Listener events
+    static pick_a_filter_listener = "Filter Listener";
+
+    //Order of the filters added
+    static Filters_order = [];
+
+    //Filters ids
+    static Savitzky_Golay = "Savitzky_Golay";
+    static Notch = "Notch Filter";
+    static High_Pass_Filter = "High Pass Filter";
+    static Low_Pass_Filter = "Low Pass Filter";
+
+
+    //Parameters of the Savitzky-Golay Filter 
     static SavitzkyGolay_windowSize = 7;
     static SavitzkyGolay_derivative = 0;
     static SavitzkyGolay_polynomial= 3;
 
+
+    //Parameters for High Pass Filter
+    static HighPassFilter_order = 0;
+    static HighPassFilter_characteristic = 'butterworth';
+    static HighPassFilter_SamplingFrequency = 500;
+    static HighPassFilter_CuttOffFrequency = 40;
+
+    //Parameters for Low Pass Filter
+    static LowPassFilter_order = 0;
+    static LowPassFilter_characteristic = 'butterworth';
+    static LowPassFilter_SamplingFrequency = 250;
+    static LowPassFilter_CuttOffFrequency = 40;
+
+    //Parameters for a notch Pass Filter
+    static NotchFilter_order = 0;
+    static NotchFilter_characteristic = 'butterworth';
+    static NotchFilter_SamplingFrequency = 500;
+    static NotchFilter_CuttOffFrequency = 180;
+    static NotchFilter_Bandwidth = 100;
+
     constructor(){
-        this.iirCalculator = new Fili.CalcCascades();
-        
+        super();
 
     }
 
     static filter(raw_ecg_array){
-        // const highpassFilterArray = this.apply_high_pass_filter(raw_ecg_array);
-        // const lowpassFilterArray = this.apply_low_pass_filter(highpassFilterArray);
-        
-        // const dftMagnitude = util.fftMag(dftResult)
-        // console.log("dftMagnitude",dftMagnitude)
-        // console.log("this.Savitzky_Golay(raw_ecg_array)",this.Savitzky_Golay(raw_ecg_array))
-        const filter_result = this.replace_unwanted(this.Savitzky_Golay(raw_ecg_array));
-        return filter_result;
+
+        let filter_result = this.performFiltersInOrder(raw_ecg_array);
+
+       
+        return this.replace_unwanted(filter_result);
         // return normalizedecg;
     }
 
+    static performFiltersInOrder(rawdata){
+        let FiltteredData = rawdata;
+        this.Filters_order.forEach((value)=>{
+            if(value === this.Notch){
+                FiltteredData =  this.apply_notchFilter(FiltteredData);
+                console.log("apply_notchFilter")
+            }
+
+            if(value === this.High_Pass_Filter){
+                FiltteredData =  this.apply_high_pass_filter(FiltteredData);
+                console.log("apply_high_pass_filter")
+            }
+
+            if(value === this.Low_Pass_Filter){
+                FiltteredData =  this.apply_low_pass_filter(FiltteredData);
+                console.log("apply_low_pass_filter")
+            }
+
+            if(value === this.Savitzky_Golay){
+                FiltteredData =  this.apply_Savitzky_Golay(FiltteredData);
+                console.log("apply_Savitzky_Golay")
+            }
+        })
+        return FiltteredData;
+    }
     /**
      * This high pass filter normalizes the ecg signal baseline
      * @param {*number} raw_ecg 
      */
     get_peak(raw_ecg){
+        const iirCalculator = new Fili.CalcCascades();
         // calculate filter coefficients
-    var iirFilterCoeffs = this.iirCalculator.peak({
+    var iirFilterCoeffs = iirCalculator.peak({
         order: 2, // cascade 3 biquad filters (max: 12)
         characteristic: 'butterworth',
         Fs: 250, // sampling frequency
@@ -60,13 +117,15 @@ export class FilterECG{
      * This high pass filter normalizes the ecg signal baseline
      * @param {*number} raw_ecg 
      */
-    apply_high_pass_filter(raw_ecg_array){
+   static apply_high_pass_filter(raw_ecg_array){
         // calculate filter coefficients
-    var iirFilterCoeffs = this.iirCalculator.highpass({
-        order: 0, // cascade 3 biquad filters (max: 12)
-        characteristic: 'butterworth',
-        Fs: 500, // sampling frequency
-        Fc: 180, // cutoff frequency / center frequency for bandpass, bandstop, peak
+        const iirCalculator = new Fili.CalcCascades();
+
+    var iirFilterCoeffs = iirCalculator.highpass({
+        order: this.HighPassFilter_order, // cascade 3 biquad filters (max: 12)
+        characteristic:this.HighPassFilter_characteristic,
+        Fs: this.HighPassFilter_SamplingFrequency, // sampling frequency
+        Fc: this.HighPassFilter_CuttOffFrequency, // cutoff frequency / center frequency for bandpass, bandstop, peak
         preGain: false // adds one constant multiplication for highpass and lowpass
         // k = (1 + cos(omega)) * 0.5 / k = 1 with preGain == false
       });
@@ -82,13 +141,14 @@ export class FilterECG{
         
     }
 
-    apply_low_pass_filter(high_pass_result_array){
+    static apply_low_pass_filter(high_pass_result_array){
+        const iirCalculator = new Fili.CalcCascades();
         // calculate filter coefficients
-    var iirFilterCoeffs = this.iirCalculator.lowpass({
-        order: 0, // cascade 3 biquad filters (max: 12)
-        characteristic: 'butterworth',
-        Fs: 250, // sampling frequency
-        Fc: 40, // cutoff frequency / center frequency for bandpass, bandstop, peak
+    var iirFilterCoeffs = iirCalculator.lowpass({
+        order: this.LowPassFilter_order, // cascade 3 biquad filters (max: 12)
+        characteristic: this.LowPassFilter_characteristic,
+        Fs: this.LowPassFilter_SamplingFrequency, // sampling frequency
+        Fc: this.LowPassFilter_CuttOffFrequency, // cutoff frequency / center frequency for bandpass, bandstop, peak
         preGain: false // adds one constant multiplication for highpass and lowpass
         // k = (1 + cos(omega)) * 0.5 / k = 1 with preGain == false
       });
@@ -109,15 +169,16 @@ export class FilterECG{
      * This high pass filter normalizes the ecg signal baseline
      * @param {*number} raw_ecg 
      */
-    notchFilter(filteredECG){
+    static apply_notchFilter(filteredECG){
+        const iirCalculator = new Fili.CalcCascades();
         // calculate filter coefficients
-    var iirFilterCoeffs = this.iirCalculator.bandstop({
-        order: 0, // cascade 3 biquad filters (max: 12)
-        characteristic: 'butterworth',
-        Fs: 500, // sampling frequency
-        Fc: 180, // cutoff frequency / center frequency for bandpass, bandstop, peak
-        BW: 100, // bandwidth only for bandstop and bandpass filters - optional
-        preGain: true // adds one constant multiplication for highpass and lowpass
+    var iirFilterCoeffs = iirCalculator.bandstop({
+        order: this.NotchFilter_order, // cascade 3 biquad filters (max: 12)
+        characteristic: this.NotchFilter_characteristic,
+        Fs: this.NotchFilter_SamplingFrequency, // sampling frequency
+        Fc: this.NotchFilter_CuttOffFrequency, // cutoff frequency / center frequency for bandpass, bandstop, peak
+        BW: this.NotchFilter_Bandwidth, // bandwidth only for bandstop and bandpass filters - optional
+        preGain: false // adds one constant multiplication for highpass and lowpass
         // k = (1 + cos(omega)) * 0.5 / k = 1 with preGain == false
       });
     
@@ -132,7 +193,7 @@ export class FilterECG{
         
     }
 
-    static Savitzky_Golay(raw_ecg_list){
+    static apply_Savitzky_Golay(raw_ecg_list){
         const options = {
             windowSize: this.SavitzkyGolay_windowSize,
             derivative: this.SavitzkyGolay_derivative,
