@@ -1,3 +1,4 @@
+import './src/database/ polyfills';
 import { registerRootComponent } from 'expo';
 import App from './App';
 

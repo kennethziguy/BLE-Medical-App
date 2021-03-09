@@ -1,23 +1,30 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import AppScreens from './src/navigations';
-import * as ScreenOrientation from 'expo-screen-orientation';
 import {Provider} from "react-redux";
-import {store} from "./src/redux/index";
+import {store,persistor} from "./src/redux/index";
+import { PersistGate } from 'redux-persist/integration/react'
+
 
 
 
 
 
 export default function App() {
-    ScreenOrientation.unlockAsync().then().catch();
     
+
     return (
             <Provider store={store}>
-                <View style={{flex:1}}>
-                    <AppScreens/>
-                </View>
+                <PersistGate loading={null} persistor={persistor}>
+                    <View style={{flex:1}}>
+                       <AppScreens/>   
+                    </View>
+                </PersistGate>
+               
             </Provider>
     )
 }
+
+
+

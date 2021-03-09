@@ -4,7 +4,7 @@ require_relative '../node_modules/@react-native-community/cli-platform-ios/nativ
 
 platform :ios, '11.0'
 
-target 'bluetoothapp' do
+target 'ECGPatient' do
   use_unimodules!
   config = use_native_modules!
 
@@ -25,5 +25,9 @@ target 'bluetoothapp' do
   pod 'RNVectorIcons', :path => '../node_modules/react-native-vector-icons'
 
   pod 'react-native-ble-plx', :path => '../node_modules/react-native-ble-plx'
+
+  pod 'RNSqlite2', :path => '../node_modules/react-native-sqlite-2'
+
+  pod 'RealmJS', :path => '../node_modules/realm'
 
 end

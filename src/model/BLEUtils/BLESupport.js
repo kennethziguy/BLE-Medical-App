@@ -63,7 +63,7 @@ export class BLESupport {
 
       })
       }else{
-        console.log("this.manager",this.manager)
+        // console.log("this.manager",this.manager)
       }
     
   }
@@ -71,7 +71,7 @@ export class BLESupport {
 
   destroyBLE(){
     try{
-      console.log(`destroying ${this.manager}`)
+      // console.log(`destroying ${this.manager}`)
 
       if(this.isScanning == true && this.manager instanceof BleManager)
       this.manager.stopDeviceScan();
@@ -124,11 +124,11 @@ export class BLESupport {
         return this.manager.devices([device.id]).then((devices)=>{
           return devices[0].connect({timeout:10000,refreshGatt:"OnConnected"})
         }).then((connectedDevice)=>{
-          console.log("connected device",connectedDevice)
+          // console.log("connected device",connectedDevice)
   
           return true;
         }).catch((BleError)=>{
-          console.log("BLESupport Error",BleError)
+          // console.log("BLESupport Error",BleError)
           return BleError;
         }).catch((err)=>console.log("devices err",err))
       }if(Platform.OS === "android"){
@@ -136,7 +136,7 @@ export class BLESupport {
       .then((connectedDevice)=>{
         return true;
       }).catch((BleError)=>{
-        console.log("BLESupport Error",BleError)
+        // console.log("BLESupport Error",BleError)
         return BleError;})
       }
       

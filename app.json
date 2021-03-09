@@ -5,11 +5,16 @@
     "name": "bluetoothapp",
     "slug": "bluetoothapp",
     "ios":{
-      "requireFullScreen": true
+      "requireFullScreen": true,
+      "infoPlist": {
+        "NSLocationAlwaysUsageDescription": "This is required to provide your info with your physician(s)"
+      }
     },
     "version": "1.0.0",
     "assetBundlePatterns": [
       "**/*"
-    ]
+    ],
+    "orientation":"portrait",
+    "backgroundColor":"#E5E5E5"
   }
 }

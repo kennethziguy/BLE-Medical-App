@@ -7,11 +7,16 @@ import { TouchableOpacity } from 'react-native-gesture-handler';
 import { Avatar,Overlay,Slider,Button } from 'react-native-elements';
 import {connect} from 'react-redux';
 import { setConnectedDevice} from '../redux/actions/DeviceActions/actions';
-import BLESampleRate from '../model/BLEUtils/BLESampleRate'
+import BLESampleRate from '../model/BLEUtils/BLESampleRate';
+import {DataPersister} from '../database/DataPersister'
+import {TempLocalDatabase} from '../database/TempLocalDatabase'
+
 
 
 
 const grapPlotter = new GraphPlotter();
+
+const dataPersister = new DataPersister()
 
 function ECGGraph(props){
    //Screen States
@@ -21,10 +26,16 @@ function ECGGraph(props){
 
 
 
+
     //Hooks
       useEffect(() => {
+          //Get ready to save  raw ecg signal both locally and remotely
+        dataPersister.init_dataPersister_storage_bucket(new TempLocalDatabase())
+        dataPersister.persist_raw_ecg_signal();
+
         // Add your events here
         const unsubscribeBlur = props.navigation.addListener("blur",()=>{
+            dataPersister.stop_persisting_raw_ecg_signal()
             connectedDevice.stopReadingECGData().then().catch();
          })
     
@@ -55,13 +66,17 @@ function ECGGraph(props){
         function updateUI(base64Value){
           
             const graphValue = convertBinaryToInt(base64Value);
+
+            //persist the raw ecg data
+            dataPersister.collect_raw_ecg_signal(graphValue);
             
+            //Plot the data 
                 const tempData = [];  
                  
                 grapPlotter.displayECGData(graphValue).forEach(ele=>{
                    tempData.push(ele);
                  })
-                  setGraphData(tempData);
+                setGraphData(tempData);
             
                 
            }

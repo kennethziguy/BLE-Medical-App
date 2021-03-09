@@ -165,7 +165,7 @@ export class BLEDevice{
      }
  
     getError(err,callback){
-        console.log("desiredCharacteristics listener",JSON.stringify(err));
+        // console.log("desiredCharacteristics listener",JSON.stringify(err));
         console.log("error code ",err.errorCode)
 
         if(err.errorCode === 201){
@@ -187,7 +187,7 @@ export class BLEDevice{
                 const cancelTransaction = this.characteristics[0]._manager.cancelTransaction(TransactionId);
                 resolve(cancelTransaction);
              }catch(err){
-                 console.log(err)
+                //  console.log(err)
                  reject(err)
                  return;
              }

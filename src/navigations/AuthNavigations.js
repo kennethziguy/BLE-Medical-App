@@ -1,0 +1,18 @@
+import React from 'react';
+import { createStackNavigator } from '@react-navigation/stack';
+import LoginScreen from '../screens/Login/LoginScreen';
+import RegistrationScreen from '../screens/Registration/RegistrationScreen';
+
+
+
+const Stack = createStackNavigator();
+
+export default function MainNavigation() {
+
+    return (
+       <Stack.Navigator headerMode='none'>
+            <Stack.Screen name="LoginScreen" component={LoginScreen}  />
+            <Stack.Screen name="RegistrationScreen" component={RegistrationScreen}  />
+      </Stack.Navigator>
+    )
+}
