@@ -232,6 +232,7 @@
 					13B07F861A680F5B00A75B9A = {
 						DevelopmentTeam = JF528TNMBU;
 						LastSwiftMigration = 1230;
+						ProvisioningStyle = Automatic;
 					};
 				};
 			};
@@ -408,6 +409,8 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = JF528TNMBU;
 				ENABLE_BITCODE = NO;
@@ -425,8 +428,9 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.metronome.ecgpatient;
+				PRODUCT_BUNDLE_IDENTIFIER = com.metronome.ecgpatient01;
 				PRODUCT_NAME = ECGPatient;
+				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_OBJC_BRIDGING_HEADER = "bluetoothapp-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
@@ -454,7 +458,7 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.metronome.ecgpatient;
+				PRODUCT_BUNDLE_IDENTIFIER = com.metronome.ecgpatient01;
 				PRODUCT_NAME = ECGPatient;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_OBJC_BRIDGING_HEADER = "bluetoothapp-Bridging-Header.h";

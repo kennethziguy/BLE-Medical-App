@@ -6,6 +6,7 @@ import android.net.Uri;
 
 import com.facebook.react.PackageList;
 import com.facebook.react.ReactApplication;
+import com.reactnativecommunity.checkbox.ReactCheckBoxPackage;
 import io.realm.react.RealmReactPackage;
 import dog.craftz.sqlite_2.RNSqlite2Package;
 import dog.craftz.sqlite_2.RNSqlite2Package;

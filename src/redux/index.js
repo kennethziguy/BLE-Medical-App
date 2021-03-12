@@ -14,7 +14,7 @@ const middleware = [thunk];
 const persistConfig = {
     key: 'root',
     storage:AsyncStorage,
-    whitelist: ['authRespObject']
+    whitelist: ['authRespObject','userDataStorageObject']
   }
   
 

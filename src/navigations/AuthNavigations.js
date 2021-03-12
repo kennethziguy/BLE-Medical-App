@@ -2,6 +2,7 @@ import React from 'react';
 import { createStackNavigator } from '@react-navigation/stack';
 import LoginScreen from '../screens/Login/LoginScreen';
 import RegistrationScreen from '../screens/Registration/RegistrationScreen';
+import ForgotPasswordScreen from '../screens/ForgotPassword/ForgotPasswordScreen'
 
 
 
@@ -13,6 +14,7 @@ export default function MainNavigation() {
        <Stack.Navigator headerMode='none'>
             <Stack.Screen name="LoginScreen" component={LoginScreen}  />
             <Stack.Screen name="RegistrationScreen" component={RegistrationScreen}  />
+            <Stack.Screen name="ForgotPasswordScreen" component={ForgotPasswordScreen}  />
       </Stack.Navigator>
     )
 }
