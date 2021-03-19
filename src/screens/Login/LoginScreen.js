@@ -1,10 +1,12 @@
 import React,{useState} from 'react'
 import { View, Text,TouchableOpacity,Image,ScrollView,KeyboardAvoidingView } from 'react-native'
 import {} from './style';
-import { Input,Divider } from 'react-native-elements';
+import { Input,Divider,Button } from 'react-native-elements';
 import {BoxShadow} from 'react-native-shadow';
 import * as AuthAPI from '../../authentication/authentication'
 import CompanySignatureComponent from '../../components/CompanySignatureComponent'
+
+
 
 
 
@@ -13,6 +15,10 @@ export default function login({navigation}) {
     const [email,setEmail] = useState('')
     const [pssword,setpssword] = useState('')
     const [psswordSecure,setPsswordSecure] = useState(true)
+    const [isLoading,setIsLoading] = useState(false)
+
+    
+
     const shadowOpt = {
         width:304,
         height:47,
@@ -101,15 +107,24 @@ export default function login({navigation}) {
                     </TouchableOpacity>
 
                     <BoxShadow setting={shadowOpt}>
-                        <TouchableOpacity style={{backgroundColor:"#8DC9AA",width:311, height:52,borderRadius:100,elevation:200,alignItems:"center",justifyContent:'center',
-                                    shadowColor:"#000",shadowOffset:{width:0,height:2},
-                                        shadowOpacity:0.1,shadowRadius:2 ,elevation:2}} onPress={()=>{
-                                            if(validateEmail(email) === true && pssword.length >= 6)
-                                                AuthAPI.login({username:email,password:pssword})
-                                        }}>
-                            <Text style={{fontSize:18,textAlign:"center",
-                                        textAlignVertical:"center"}}>Sign In</Text>
-                        </TouchableOpacity>
+                        <Button 
+                        TouchableComponent={TouchableOpacity}
+                        buttonStyle={{backgroundColor:"#8DC9AA",width:311, height:52,borderRadius:100,elevation:200,alignItems:"center",justifyContent:'center',
+                            shadowColor:"#000",shadowOffset:{width:0,height:2},
+                                shadowOpacity:0.1,shadowRadius:2 ,elevation:2}} 
+                                onPress={()=>{
+                                                 if(validateEmail(email) === true && pssword.length >= 6){
+                                                    AuthAPI.login({username:email,password:pssword}).then((failedResponse)=>{
+                                                        setIsLoading(failedResponse)
+                                                    })
+                                                    setIsLoading(true)
+                                                 }
+                                                     
+                                            }}
+                                title="Sign In"
+                                titleStyle={{color:"black"}}
+                                loading={isLoading}/>
+                        
                     </BoxShadow>
                 </View>
                 <CompanySignatureComponent style={{marginTop:30}}/>

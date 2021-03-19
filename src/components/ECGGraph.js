@@ -2,7 +2,7 @@ import React,{useEffect,useState} from 'react';
 import {convertBinaryToInt} from '../model/BLEUtils/BinaryToInt';
 import { Chart, VerticalAxis, HorizontalAxis, Line } from 'react-native-responsive-linechart'
 import {GraphPlotter} from '../model/GraphUtils/GraphPlotter'
-import {Alert,View} from 'react-native';
+import {Alert,View,Text} from 'react-native';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import { Avatar,Overlay,Slider,Button } from 'react-native-elements';
 import {connect} from 'react-redux';
@@ -10,20 +10,18 @@ import { setConnectedDevice} from '../redux/actions/DeviceActions/actions';
 import BLESampleRate from '../model/BLEUtils/BLESampleRate';
 import {DataPersister} from '../database/DataPersister'
 import {TempLocalDatabase} from '../database/TempLocalDatabase'
-
-
-
+import { LineChart,XAxis,YAxis } from 'react-native-svg-charts'
 
 const grapPlotter = new GraphPlotter();
 
-const dataPersister = new DataPersister()
+
 
 function ECGGraph(props){
    //Screen States
    const [graphData,setGraphData] = useState([]);
    const [play,setPlay] = useState(true);
    const [connectedDevice,setDevice] = useState(props.connectedDevice);
-
+   const [dataPersister,setDataPersister] = useState(new DataPersister(props.token))
 
 
 
@@ -126,28 +124,35 @@ function ECGGraph(props){
       
     return(
         <View style={{flex:1}}>
-            <Chart
-                style={{ height: "80%", width: '100%', backgroundColor: '#eee'}}
-                xDomain={{ min: grapPlotter.getMinX(), max: grapPlotter.getMaxX() }}
-                yDomain={{ min:grapPlotter.getMinY(), max:grapPlotter.getMaxY() }}
-                padding={{ left: 20, top: 10, bottom: 10, right: 10 }}
-                viewport={{ 
-                    initialOrigin: {x :getXOrigin() ,y:getYOrigin()},
-                    size:{width: graphData.length === 0 ? 1:graphData.length} 
-                    }}
-                padding={{ left: 40, bottom: 30, right: 20,top:30 }}
-            >
-                <VerticalAxis />
-                <HorizontalAxis  />
-                <Line data={graphData.length == 0 ?[{x:0,y:0}]:graphData}  smoothing="none" theme={{ stroke: { color: 'red', width: 1 } }} />
-            </Chart>
+            <View style={{flex:2}}>
+               <View style={{flexDirection:"row",flex:1}}>
+                <Text style={[
+                    {color:"white",textAlign:"center",justifyContent:"center"},
+                   
+                ]}>mVolts</Text>
+                    <LineChart
+                        style={{ height: "100%", width: '89%',alignSelf:"center", backgroundColor: 'black',borderLeftWidth:2,borderBottomWidth:2,borderColor:"grey"}}
+                        data={graphData}
+                        svg={{ 
+                            stroke: '#8DC9AA' ,
+                            scale:2,
+                            
+                        }}
+                        contentInset={{ top: 20, bottom: 20 }} >
+                
+                    </LineChart>
+               </View>
+               <Text style={{color:"white",textAlign:"right",marginRight:30,justifyContent:"flex-end"}}>Time(ms)</Text>
+            </View>
+             
             <TouchableOpacity onPress={()=>{
                                     var tempPlayState = !play;
                                     setPlay(tempPlayState)
-                                }}>
-                <Avatar containerStyle={{alignSelf:"center",width:37,height:37,margin:5,marginBottom:10}} size="small"
+                                }}
+                                style={{width:37,height:37,alignSelf:"center"}}>
+                <Avatar containerStyle={{alignSelf:"center",margin:5,marginBottom:10}} size="small"
                             rounded
-                            source={require("../assets/icons/playButton.png")}
+                            source={require("../assets/icons/play.png")}
                                 
                             />
             </TouchableOpacity>

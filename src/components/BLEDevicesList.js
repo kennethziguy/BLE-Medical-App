@@ -16,7 +16,7 @@ function BLEDevicesList(props){
 
     const renderItem = ({ item, index }) => (
       <TouchableOpacity style={{flex:1,borderBottomColor:"black",
-      borderBottomWidth:1,padding:15,margin:10}}
+          padding:10,margin:10,backgroundColor:"#FFFFFF",borderRadius:10}}
       onPress={()=>{
         setDevice(devicesList[index]);
         setConnectedDevice(index);

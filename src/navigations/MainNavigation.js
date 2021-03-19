@@ -1,19 +1,58 @@
-import React from 'react';
+import React,{useState,useEffect} from 'react';
 import { View, Text } from 'react-native';
 import { createStackNavigator } from '@react-navigation/stack';
-import LoginScreen from '../screens/Login/LoginScreen';
 import DashboardNavigations from './DashboardNavigations';
-import HorizontalMetricsScreen from '../screens/HorizontalMetrics/HorizontalMetricsScreen';
-
+import DevicesScreen from '../screens/Devices/DevicesScreen';
+import PatientDashboardSettingsScreen from '../screens/DashboardSettings/PatientDashboardSettingsScreen'
+import PatientProfileScreen from "../screens/ProfileScreens/PatientProfileScreen"
+import ForgotPasswordScreen from '../screens/ForgotPassword/ForgotPasswordScreen'
+import ECGScreen from "../screens/ECGScreen/ECGScreen"
+import {store_user_information} from '../redux/actions/UserDataStorageActions/actions'
+import {connect} from 'react-redux'
+import ProviderDashboardScreen from "../screens/ProviderDashboard/ProviderDashboardScreen"
+import ProviderProfileScreen from "../screens/ProfileScreens/ProviderProfileScreen"
+import {MainUserManagement} from '../model/UserManagement/MainUserManagement'
+import {updateUserSettings} from '../redux/actions/UserDataStorageActions/actions'
 
 const Stack = createStackNavigator();
 
-export default function MainNavigation() {
+ function MainNavigation(props) {
+    const [userManager,setUserManager] = useState(new MainUserManagement(props.userProfile))
+  const [isProvider,setIsProvider] = useState(userManager.getUserType() === "Provider" ? true:false)
+  const [isPatient,setIsPatient] = useState(userManager.getUserType() === "Patient" ? true:false)
+
+
+
 
     return (
-       <Stack.Navigator headerMode='none'>
-            <Stack.Screen name="DashboardScreens" component={DashboardNavigations} />
-            <Stack.Screen name="HorizontalMetricsScreen" component={HorizontalMetricsScreen} />
+       <Stack.Navigator headerMode='none' >
+         
+           {
+             isProvider === true?
+             <>
+              <Stack.Screen name="ProviderDashboardScreen"  component={ProviderDashboardScreen} />
+              <Stack.Screen name="ProviderProfileScreen" component={ProviderProfileScreen} />
+              <Stack.Screen name="DashboardScreens" component={DashboardNavigations} />  
+              <Stack.Screen name="ForgotPasswordScreen" component={ForgotPasswordScreen} />  
+              <Stack.Screen name="ECGScreen" component={ECGScreen} />            
+             </>
+             :isPatient === true?
+             <>
+             <Stack.Screen name="DashboardScreens" component={DashboardNavigations} />
+             <Stack.Screen name="DevicesScreen" component={DevicesScreen} />
+             <Stack.Screen name="PatientProfileScreen" component={PatientProfileScreen} />                  
+             <Stack.Screen name="PatientDashboardSettingsScreen" component={PatientDashboardSettingsScreen} />
+             <Stack.Screen name="ForgotPasswordScreen" component={ForgotPasswordScreen} />
+             <Stack.Screen name="ECGScreen" component={ECGScreen} /> 
+            </>:<Text style={{flex:1,fontSize:32}}>Nurse</Text>
+           }
       </Stack.Navigator>
     )
 }
+
+const mapStateToProps  = state =>({
+  userProfile:state.userDataStorageObject.userProfile,
+  userSettings :state.userDataStorageObject.userSettings
+
+})
+export default connect(mapStateToProps,{store_user_information,updateUserSettings})(MainNavigation)

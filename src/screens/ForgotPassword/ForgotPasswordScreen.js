@@ -1,12 +1,15 @@
 import React,{useState} from 'react'
 import { View, Text,ScrollView,TouchableOpacity,KeyboardAvoidingView } from 'react-native'
-import { Input } from 'react-native-elements';
+import { Input,Button } from 'react-native-elements';
 import {BoxShadow} from 'react-native-shadow';
 import CompanySignatureComponent from '../../components/CompanySignatureComponent'
 import * as AuthAPI from '../../authentication/authentication'
 
 
+
+
 export default function ForgotPasswordScreen() {
+    
     const [email,setEmail] = useState('')
     const [currentPassword,setCurrentPssword] = useState('');
     const [currentPasswordSecure,setCurrentPasswordSecure] = useState(true);
@@ -14,7 +17,8 @@ export default function ForgotPasswordScreen() {
     const [newPasswordSecure,setNewPasswordSecure] = useState(true);
     const [repeatNewPassword,setRepeatNewPssword] = useState('');
     const [repeatPasswordSecure,setRepeatPasswordSecure] = useState(true);
-   
+    const [isLoading,setIsLoading] = useState(false)
+
 
     const shadowOpt = {
         width:304,
@@ -109,7 +113,7 @@ export default function ForgotPasswordScreen() {
                     />
 
                     <BoxShadow setting={shadowOpt}>
-                        <TouchableOpacity style={{backgroundColor:"#8DC9AA",width:311, height:52,borderRadius:100,elevation:200,alignItems:"center",justifyContent:'center',
+                        {/* <TouchableOpacity style={{backgroundColor:"#8DC9AA",width:311, height:52,borderRadius:100,elevation:200,alignItems:"center",justifyContent:'center',
                                     shadowColor:"#000",shadowOffset:{width:0,height:2},
                                         shadowOpacity:0.1,shadowRadius:2 ,elevation:2}} onPress={()=>{
                                             if(validateEmail(email) === true && currentPassword.length >= 6 
@@ -120,7 +124,32 @@ export default function ForgotPasswordScreen() {
                                         }}>
                             <Text style={{fontSize:18,textAlign:"center",
                                         textAlignVertical:"center"}}>Save</Text>
-                        </TouchableOpacity>
+                        </TouchableOpacity> */}
+                        <Button 
+                        TouchableComponent={TouchableOpacity}
+                        buttonStyle={{backgroundColor:"#8DC9AA",width:311, height:52,borderRadius:100,elevation:200,alignItems:"center",justifyContent:'center',
+                        shadowColor:"#000",shadowOffset:{width:0,height:2},
+                            shadowOpacity:0.1,shadowRadius:2 ,elevation:2}}
+                                onPress={()=>{
+                                                 if(validateEmail(email) === true && pssword.length >= 6){
+                                                    if(validateEmail(email) === true && currentPassword.length >= 6 
+                                                    && newPassword === repeatNewPassword 
+                                                    && newPassword.length >= 6 && repeatNewPassword.length >= 6){
+
+                                                    AuthAPI.changePassword({username:email,password:currentPassword,new_password:newPassword}).then((failedResponse)=>{
+                                                        setIsLoading(failedResponse)
+                                                    })
+                                                    setIsLoading(true)
+                                                  }
+                                                    
+                                                    
+                                                 }
+                                                     
+                                            }}
+                                title="Save"
+                                titleStyle={{color:"black"}}
+                                loading={isLoading}/>
+                        
                     </BoxShadow>
                     <CompanySignatureComponent style={{marginTop:120}}/>
             </ScrollView>

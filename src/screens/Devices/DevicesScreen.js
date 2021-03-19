@@ -1,6 +1,6 @@
 import React,{useEffect,useState} from 'react';
-import { View, Text,Image, FlatList,Platform  } from 'react-native';
-import { Input } from 'react-native-elements';
+import { View, Text,Image, FlatList,Platform,ScrollView  } from 'react-native';
+import { Input,Divider,Button } from 'react-native-elements';
 import {connect} from 'react-redux';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import { TouchableOpacity } from 'react-native-gesture-handler';
@@ -8,13 +8,14 @@ import {addDevice,setConnectedDevice} from '../../redux/actions/DeviceActions/ac
 import  * as Permissions from 'expo-permissions';
 import {BLESupport} from '../../model/BLEUtils/BLESupport';
 import BLEDevicesListComponent from '../../components/BLEDevicesList';
+import CompanySignatureComponent from '../../components/CompanySignatureComponent';
+
 
 
 
 
  function DevicesScreen(props) {
   
-
   
   
     //Hooks
@@ -25,39 +26,17 @@ import BLEDevicesListComponent from '../../components/BLEDevicesList';
  
       
       
-   
 
     useEffect(() => {
 
-        const unsubscribeFocus = props.navigation.addListener('focus', () => {
-          
-          askForPermission().then(()=>{
-            // manager.findDevices();
-
-            manager.checkBLEStateListener(state=>{
-              console.log("manager status",state)
-
-              if (state === 'PoweredOn') {
-                manager.findDevices();
-
-              }
-            })
-          }).catch((err)=>{
-            console.log("permission err",err);
-
-          });
-           // lock screen orientation to portrait
-          ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT);
-
-        });
-    
+       
         const unsubscribeBlur =  props.navigation.addListener('blur',()=>{
          manager.destroyBLE();
           setPairing(false);
  
         })
         // Return the function to unsubscribe from the event so it gets removed on unmount
-        return ()=>{unsubscribeFocus; unsubscribeBlur};
+        return ()=>{ unsubscribeBlur};
       }, [props.navigation]);
       
 
@@ -75,7 +54,8 @@ import BLEDevicesListComponent from '../../components/BLEDevicesList';
           manager.getDeviceConnection(device).then((isConnected)=>{
             if(isConnected === true){
               manager.destroyBLE();
-              props.navigation.navigate("HorizontalMetricsScreen")
+              props.navigation.goBack()
+              // props.navigation.navigate("HorizontalMetricsScreen")
             }else{
               alert("Connecting to metronome device timed out! Is device turned on?")
               setPairing(false);
@@ -97,37 +77,59 @@ import BLEDevicesListComponent from '../../components/BLEDevicesList';
         setDevice: setDevice
       }
     return (
-        <View style={{flex:1}}>
+        <View style={{flex:1,backgroundColor:"black"}}>
+           <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:100}}> 
+           <View>
+                    <Image  source={require("../../assets/icons/company.png")} resizeMode='center' style={{alignSelf:"center"}}/>
+                    <Divider style={{height:2,marginRight:30,marginLeft:30}}/>
+                    <Image  source={require("../../assets/icons/device.png")} resizeMode='contain' style={{alignSelf:"center",width:110,height:90,marginTop:20}}/>
+
+                    <Button 
+                  TouchableComponent={TouchableOpacity}
+                  buttonStyle={{backgroundColor:"#8DC9AA",width:311, height:52,borderRadius:100,elevation:200,alignSelf:"center",
+                  shadowColor:"#000",shadowOffset:{width:0,height:2},
+                  shadowOpacity:0.1,shadowRadius:2 ,elevation:2,marginTop:20}}
+                  title="Discover"
+                  titleStyle={{color:"black"}}
+                  onPress={()=>{
+                    askForPermission().then(()=>{
+                      // manager.findDevices();
+          
+                      manager.checkBLEStateListener(state=>{
+                        console.log("manager status",state)
+          
+                        if (state === 'PoweredOn') {
+                          manager.findDevices();
+          
+                        }
+                      })
+                    }).catch((err)=>{
+                      console.log("permission err",err);
+          
+                    });
+                  }}
+                  />
+              </View>
+           <View style={{height:"50%",backgroundColor:"#C4C4C4",margin:20}}>
+              
            
-           <View style={{flex:1,backgroundColor:"#FBB03B"}}>
-               <Text style={{fontSize:27,color:"#000000",
-                       alignSelf:"center",flex:1,margin:2,marginTop:5,}}>
-                       NumberOne AI
-               </Text>
-               <Image style={{flex:5,alignSelf:"center",width:239,height:185}} resizeMode="contain" source={require("../../assets/icons/Frame1.png")} />
-           </View>
-           <View style={{flex:2,}}>
-              <View style={{flex:1}}>
-                  <Input
-                        placeholder={device == null?"Pick a device":device.id} 
-                        label="Devices"
-                        labelStyle={{color:"#000000"}}
-                        inputStyle={{color:"#000000",padding:10}}
-                        containerStyle={{margin:5,alignSelf:"center",marginTop:10}}
-                        inputContainerStyle={{borderWidth:1,borderColor:"#000000",borderRadius:10}}
-                        editable={false}
-                        rightIcon={<Text style={{fontSize:16,color:"#000000",paddingRight:16}}>Ardruino</Text>}/>
-                    <TouchableOpacity style={{backgroundColor:"#FBB03B",alignSelf:"center",
-                                            width:165,height:57,borderRadius:100,justifyContent:"center",alignItems:"center"}}
-                                            onPress={()=>pairDevice()}>
-                      <Text style={{flex:1,textAlign:"center",fontSize:18,color:"#000000",textAlignVertical:"center"}}>{pairing? "Pairing...":"Pair"}</Text>
-                  </TouchableOpacity>
-                
-              </View>
-              <View style={{flex:2,marginTop:60}}>
                 <BLEDevicesListComponent parentProps={devicesListValues}/>
-              </View>
+              
            </View> 
+
+            <Button 
+                  TouchableComponent={TouchableOpacity}
+                  buttonStyle={{backgroundColor:"#8DC9AA",width:311, height:52,borderRadius:100,elevation:200,alignSelf:"center",
+                  shadowColor:"#000",shadowOffset:{width:0,height:2},
+                  shadowOpacity:0.1,shadowRadius:2 ,elevation:2,marginTop:20}}
+                  title="Pair"
+                  titleStyle={{color:"black"}}
+                  onPress={()=>pairDevice()}
+                  loading={pairing?true:false}
+                  />
+                <CompanySignatureComponent/>
+           </ScrollView>
+          
            
         </View>
     )
