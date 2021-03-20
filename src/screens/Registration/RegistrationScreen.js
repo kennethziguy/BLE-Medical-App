@@ -3,11 +3,12 @@ import { View, Text,TouchableOpacity,
     ScrollView,KeyboardAvoidingView ,
     Image
 } from 'react-native'
-import { Input,CheckBox,Divider,Icon } from 'react-native-elements';
+import { Input,CheckBox,Divider,Icon,Button } from 'react-native-elements';
 import {BoxShadow} from 'react-native-shadow';
 import * as AuthAPI from '../../authentication/authentication'
 import CompanySignatureComponent from '../../components/CompanySignatureComponent'
 import {USER_IS_PATIENT,USER_IS_PROVIDER} from '../../redux/actions/UserDataStorageActions/type'
+
 
 
 export default function RegistrationScreen(props) {
@@ -21,6 +22,8 @@ export default function RegistrationScreen(props) {
     const [registrationCode,setRegistrationCode] = useState('');
     const [isPatient,setIsPatient] = useState(false)
     const [isProvider,setIsProvider] = useState(false)
+    const [isLoading,setIsLoading] = useState(false)
+
 
     const shadowOpt = {
         width:304,
@@ -181,6 +184,8 @@ export default function RegistrationScreen(props) {
                             <Text style={{fontSize:18,textAlign:"center",
                                         textAlignVertical:"center"}}>Register</Text>
                         </TouchableOpacity>
+
+                        
                     </BoxShadow>
               <CompanySignatureComponent/>
           </ScrollView> 

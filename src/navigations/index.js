@@ -7,15 +7,23 @@ import * as authMethods from '../authentication/authentication'
 import AuthScreens from './AuthNavigations'
 
 
-
+    let hasCheckedToken = false
  function Index(props) {
 
-    console.log("props.session_token",props.session_token)
     
     useEffect(()=>{
-        setInterval(()=>{
+
+        if(hasCheckedToken === false){
             authMethods.check_token_session({session_token: props.session_token})
-        },900000)
+            hasCheckedToken = true;
+
+        }else{
+            setInterval(()=>{
+    
+                authMethods.check_token_session({session_token: props.session_token})
+            },900000)
+        }
+        
     },[props.navigation])
    
  

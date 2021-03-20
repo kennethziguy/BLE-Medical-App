@@ -14,7 +14,6 @@ export  const authReducer = (state = stateObject,action)=>{
             auth_state:action.auth_state,
             token:action.token
             }
-          
             //Save the session token locally using async storage first
             state = currentState;
             break;

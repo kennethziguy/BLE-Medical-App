@@ -75,7 +75,7 @@ export class GraphPlotter{
         // console.log('this.rawECGDataList',this.rawECGDataList)
         // console.log('normalizedData',normalizedData)
 
-        this.ECGTimeDislayValues = this.replaceForFilteredArray(normalizedData,this.tempTimeECG);
+        // this.ECGTimeDislayValues = this.replaceForFilteredArray(normalizedData,this.tempTimeECG);
         // console.log("this.ECGTimeDislayValues",this.ECGTimeDislayValues);
         // console.log("\n")
 
@@ -92,14 +92,14 @@ export class GraphPlotter{
         // }
                
        //console.log("this.ECGTimeDislayValues",this.ECGTimeDislayValues)
-        this.findMinXDomain(); //update the max
-        this.findMaxXDomain()
-        const minY = this.findMinYDomain();// update the min first 
-        this.findMaxYDomain(minY);// update the min first 
+        // this.findMinXDomain(); //update the max
+        // this.findMaxXDomain()
+        // const minY = this.findMinYDomain();// update the min first 
+        // this.findMaxYDomain(minY);// update the min first 
         
 
        
-        return this.ECGTimeDislayValues;
+        return normalizedData;
     }
 
     
