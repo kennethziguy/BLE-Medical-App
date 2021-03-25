@@ -1,9 +1,9 @@
-import { classicalElectronRadiusDependencies } from 'mathjs';
-import { Device,BleManager,LogLevel,ConnectionPriority } from 'react-native-ble-plx';
-import { call } from 'react-native-reanimated';
-import {Platform} from 'react-native'
+
+import { Device,BleManager } from 'react-native-ble-plx';
+
 
 export const TransactionId = "metronome";
+
 export class BLEDevice{
 
     constructor(device){
@@ -29,74 +29,7 @@ export class BLEDevice{
         return this.isDevice(this.device);
     }
     
-    // readECGData(callback){
-    //     if(this.hasDevice()){
-           
-    //      const bleManager = new BleManager();
-
-    //      //Listen for device connectivity
-    //      this.isDevicedConnected = true;
-          
-    //      bleManager.connectToDevice(this.device.id,{refreshGatt:"OnConnected"})
-    //      .then((device)=>{
-    //          this.device = device;
-    //             return bleManager.requestConnectionPriorityForDevice(this.device.id,ConnectionPriority.High,TransactionId)         
-    //       }).then((device)=>{
-            
-        
-     
-    //      return device.discoverAllServicesAndCharacteristics(TransactionId);
-      
-    //  }).then((device)=>{
-    //          this.device = device;
-    //          const serviceUUID = "3368ffa9-77bf-46b2-a148-1cbeb8ca490c";
-    //          return device.characteristicsForService(serviceUUID)
-    //      }).then((characteristics)=>{
-    //          this.characteristics = characteristics;
-    //          const desiredCharacteristics =  characteristics[0];
-              
-    //          const charactListener = desiredCharacteristics._manager.monitorCharacteristicForDevice(this.device.id,desiredCharacteristics.serviceUUID,desiredCharacteristics.uuid,(err,charac)=>{
-       
-             
-    //              if(err){
-    //                  this.getError(err,callback)
-    //                  charactListener.remove();
-    //                  bleManager.cancelTransaction(TransactionId);
-    //                 //  bleManager.destroy();
-    //                 //  clearInterval(determineDeviceConnection);
-    //              }else if(this.isDevicedConnected === true){
-    //                callback(null,charac.value);
-    //              }else if(this.isDevicedConnected === false){
-    //                 charactListener.remove();
-    //                 bleManager.cancelTransaction(TransactionId);
-    //                 bleManager.destroy();
-    //                 callback(`Metronome device ${this.device.id} is disconnected`);
-    //                 // clearInterval(determineDeviceConnection);
-
-    //              } 
-                
-    //              },TransactionId)
-                 
-            
-    //      }).then(()=>{
-    //          console.log("adding on Disconnect")
-    //          const subscribe = bleManager.onDeviceDisconnected(this.device.id,(err,device)=>{
-    //              subscribe.remove();
-    //             if(err){
-    //                console.log("disconnection error",JSON.stringify(err));
-   
-    //                this.getError(err,callback)
-                   
-    //             }
-                
-    //              })
-    //      }).catch((BLEError)=>{
-    //          console.log("error" +JSON.stringify(BLEError) + ", message:" + BLEError)
-    //          this.getError(BLEError,callback);
-    //      })
-         
-    //     }
-    //  }
+  
     readECGData(callback){
         if(this.hasDevice()){
          
@@ -133,13 +66,8 @@ export class BLEDevice{
                                 this.getError(err,callback)                 
                                }else{
                               callback(null,charac.value);
-                            }
-                             
-                            
-                
-                               
-                           
-                            },TransactionId)
+                            }                 
+                        },TransactionId)
                             
                        
                     }).then(()=>{
@@ -201,5 +129,11 @@ export class BLEDevice{
     }
     getCancellationId(){
         return TransactionId;
+    }
+
+     stopDeviceConnection(){
+     
+        return this.device.cancelConnection()
+      
     }
 }

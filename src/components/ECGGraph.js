@@ -11,6 +11,7 @@ import BLESampleRate from '../model/BLEUtils/BLESampleRate';
 import {DataPersister} from '../database/DataPersister'
 import {TempLocalDatabase} from '../database/TempLocalDatabase'
 import { LineChart,XAxis,YAxis } from 'react-native-svg-charts'
+import { BLELongBackgroundTask } from '../model/BLEUtils/BLELongBackgroundReading';
 
 const grapPlotter = new GraphPlotter();
 
@@ -22,38 +23,41 @@ function ECGGraph(props){
    const [play,setPlay] = useState(true);
    const [connectedDevice,setDevice] = useState(props.connectedDevice);
    const [dataPersister,setDataPersister] = useState(new DataPersister(props.token))
-
+   const [raw_signal_Listener,setSignalListener] = useState(BLELongBackgroundTask.BLEemitter);
 
 
     //Hooks
       useEffect(() => {
           //Get ready to save  raw ecg signal both locally and remotely
-        dataPersister.init_dataPersister_storage_bucket(new TempLocalDatabase())
-        dataPersister.persist_raw_ecg_signal();
-
+        // dataPersister.init_dataPersister_storage_bucket(new TempLocalDatabase())
+        // dataPersister.persist_raw_ecg_signal();
+        const raw_signal_callback = (emittedData)=>{
+            updateUI(emittedData.raw_signal)
+            // console.log("Data", emittedData)
+        }
+        
+       
         // Add your events here
+        const subscribeFocus = props.navigation.addListener("focus",()=>{
+            raw_signal_Listener.on(BLELongBackgroundTask.ECG_MONITORING,raw_signal_callback)
+
+         })
         const unsubscribeBlur = props.navigation.addListener("blur",()=>{
-            dataPersister.stop_persisting_raw_ecg_signal()
-            connectedDevice.stopReadingECGData().then().catch();
+            raw_signal_Listener.removeListener(BLELongBackgroundTask.ECG_MONITORING,raw_signal_callback)
          })
     
-         const callback = ()=>{
-            startReadingECG(true)
-         }
-         const EventEmitter = BLESampleRate.getEventEmitter();
-         EventEmitter.on(BLESampleRate.samplerate_event_name,callback);
+        //  const callback = ()=>{
+        //     startReadingECG(true)
+        //  }
+      
     
         return ()=>{
           unsubscribeBlur,
-          EventEmitter.removeListener(BLESampleRate.samplerate_event_name,callback)
+          subscribeFocus
         };
       }, [props.navigation]);
      
-      useEffect(()=>{
-            startReadingECG(play);
-
-      },[play])
-      
+    
 
 
      
@@ -61,17 +65,17 @@ function ECGGraph(props){
    
 
       
-        function updateUI(base64Value){
+        function updateUI(raw_signal){
           
-            const graphValue = convertBinaryToInt(base64Value);
+            // const graphValue = convertBinaryToInt(base64Value);
 
             //persist the raw ecg data
-            dataPersister.collect_raw_ecg_signal(graphValue);
+            // dataPersister.collect_raw_ecg_signal(graphValue);
             
             //Plot the data 
                 const tempData = [];  
                  
-                grapPlotter.displayECGData(graphValue).forEach(ele=>{
+                grapPlotter.displayECGData(raw_signal).forEach(ele=>{
                    tempData.push(ele);
                  })
                 setGraphData(tempData);
@@ -145,17 +149,7 @@ function ECGGraph(props){
                <Text style={{color:"white",textAlign:"right",marginRight:30,justifyContent:"flex-end"}}>Time(ms)</Text>
             </View>
              
-            <TouchableOpacity onPress={()=>{
-                                    var tempPlayState = !play;
-                                    setPlay(tempPlayState)
-                                }}
-                                style={{width:37,height:37,alignSelf:"center"}}>
-                <Avatar containerStyle={{alignSelf:"center",margin:5,marginBottom:10}} size="small"
-                            rounded
-                            source={require("../assets/icons/play.png")}
-                                
-                            />
-            </TouchableOpacity>
+           
         </View>
        
     )

@@ -1,6 +1,7 @@
 import React,{useEffect,useState} from 'react';
 import { View, Text,Image, FlatList,Platform,ScrollView  } from 'react-native';
 import { Input,Divider,Button } from 'react-native-elements';
+import {update_auth_state} from "../../redux/actions/AuthActions/authActions"
 import {connect} from 'react-redux';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import { TouchableOpacity } from 'react-native-gesture-handler';
@@ -9,6 +10,7 @@ import  * as Permissions from 'expo-permissions';
 import {BLESupport} from '../../model/BLEUtils/BLESupport';
 import BLEDevicesListComponent from '../../components/BLEDevicesList';
 import CompanySignatureComponent from '../../components/CompanySignatureComponent';
+import { BLELongBackgroundTask } from '../../model/BLEUtils/BLELongBackgroundReading';
 
 
 
@@ -19,7 +21,7 @@ import CompanySignatureComponent from '../../components/CompanySignatureComponen
   
   
     //Hooks
-    const [device,setDevice] = useState(null);
+    const [device,setDevice] = useState(props.connectedDevice);
     const [pairing,setPairing] = useState(false);
     const [permission, askForPermission ] = Permissions.usePermissions(Permissions.LOCATION, { ask: true });
     const [manager,setManager] = useState(new BLESupport())
@@ -29,7 +31,7 @@ import CompanySignatureComponent from '../../components/CompanySignatureComponen
 
     useEffect(() => {
 
-       
+     
         const unsubscribeBlur =  props.navigation.addListener('blur',()=>{
          manager.destroyBLE();
           setPairing(false);
@@ -53,9 +55,9 @@ import CompanySignatureComponent from '../../components/CompanySignatureComponen
           }
           manager.getDeviceConnection(device).then((isConnected)=>{
             if(isConnected === true){
+              BLELongBackgroundTask.readECGSignalInBackground(device,props.token).then().catch()
               manager.destroyBLE();
               props.navigation.goBack()
-              // props.navigation.navigate("HorizontalMetricsScreen")
             }else{
               alert("Connecting to metronome device timed out! Is device turned on?")
               setPairing(false);
@@ -138,6 +140,7 @@ import CompanySignatureComponent from '../../components/CompanySignatureComponen
 const mapStateToProps  = state =>({
     devicesList: state.devicesObject.devices,
     connectedDevice: state.devicesObject.connectedDevice,
+    token: state.authRespObject.token
 
   })
-export default connect(mapStateToProps,{addDevice,setConnectedDevice})(DevicesScreen);
+export default connect(mapStateToProps,{addDevice,setConnectedDevice,update_auth_state})(DevicesScreen);
