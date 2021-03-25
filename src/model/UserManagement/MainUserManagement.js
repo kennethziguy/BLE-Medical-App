@@ -1,20 +1,21 @@
 
-
+import {BASE_URL} from '../../apis/BaseUrls'
 export class MainUserManagement{
 
     #signedInUserProfile = {};
     #secondaryUserProfile = {} // this stores the profile information
     
     constructor(user_profile = {},secondary_user = {}){
+        console.log('user_profile',user_profile)
         this.#signedInUserProfile= user_profile;
         this.#secondaryUserProfile = secondary_user;
     }
 
 
      getUserType(){
-        if(this.#signedInUserProfile.is_provider === true)
+        if(this.#signedInUserProfile.user_type === "provider")
             return "Provider"
-        else if(this.#signedInUserProfile.is_patient === true)
+        else if(this.#signedInUserProfile.user_type === "patient")
             return "Patient"
         else
             return "undefined"

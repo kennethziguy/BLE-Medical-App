@@ -5,10 +5,11 @@ import {MainUserManagement} from "../../model/UserManagement/MainUserManagement"
 import CompanySignatureComponent from '../../components/CompanySignatureComponent'
 import {connect} from 'react-redux';
 import {store_user_information} from '../../redux/actions/UserDataStorageActions/actions'
-import {logout} from '../../authentication/authentication'
+import {logout} from '../../apis/authentication/authentication'
+import {get_invite_token} from '../../apis/authentication/authentication'
 import {update_auth_state} from '../../redux/actions/AuthActions/authActions'
 import {get_remote_user_data} from '../../redux/actions/RemoteUserData/actions'
-
+// "MlqMpWIOewsE54Dn"
 
 
 function ProviderDashboardScreen(props) {
@@ -25,6 +26,7 @@ function ProviderDashboardScreen(props) {
                 onPress={()=>{
                     console.log("Item",item)
                     props.navigation.navigate("DashboardScreens")
+                    get_invite_token({session_token:props.token,requested_user_type:userManager.getUserType() === "Provider"? "patient":"provider"})
                     get_remote_user_data(item)
                 }}> 
                     <Avatar source={item.profile_picture} rounded={true} size='medium' />
@@ -80,8 +82,13 @@ function ProviderDashboardScreen(props) {
                 <Divider style={{height:2,marginRight:"70%",marginTop:5}}/>
 
                 <TouchableOpacity onPress={()=>{
-                    logout({session_token:props.token})
-                    toggleOverlay()
+                    logout({session_token:props.token}).then((response)=>{
+                        if(response.logout_succeeded === true){
+                            update_auth_state(false,response.previous_token)
+                        }
+                    }).finally(()=>{
+                        toggleOverlay()
+                    })
                 }}>
                     <Text style={{fontSize:22,padding:8,color:"white"}}>Logoff</Text>
                 </TouchableOpacity>

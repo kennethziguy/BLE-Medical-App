@@ -5,7 +5,7 @@ import { View, Text,TouchableOpacity,
 } from 'react-native'
 import { Input,CheckBox,Divider,Icon,Button } from 'react-native-elements';
 import {BoxShadow} from 'react-native-shadow';
-import * as AuthAPI from '../../authentication/authentication'
+import * as AuthAPI from '../../apis/authentication/authentication'
 import CompanySignatureComponent from '../../components/CompanySignatureComponent'
 import {USER_IS_PATIENT,USER_IS_PROVIDER} from '../../redux/actions/UserDataStorageActions/type'
 
@@ -168,17 +168,17 @@ export default function RegistrationScreen(props) {
                                                 && pssword.length >= 6 && repeat_password.length >= 6
                                                 && registrationCode.length > 0 && typeof getUserType() === "string")
                                                 {
-                                                    console.log("registering")
+                                                    
+                                                    console.log("registering")  
                                                     AuthAPI.register({username:email,
                                                                       password:pssword,
                                                                       invite_token:registrationCode,
-                                                                      is_patient:isPatient,
-                                                                      is_provider:isProvider,
-                                                                      user_profile:{
+                                                                       user_type:getUserType(),
+                                                                       user_profile:{
                                                                          first_name:firstname,
                                                                          last_name:lastname
                                                                       }
-                                                                },getUserType())
+                                                            })                                                    
                                                 }
                                         }}>
                             <Text style={{fontSize:18,textAlign:"center",

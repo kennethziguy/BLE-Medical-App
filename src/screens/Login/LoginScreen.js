@@ -3,10 +3,11 @@ import { View, Text,TouchableOpacity,Image,ScrollView,KeyboardAvoidingView } fro
 import {} from './style';
 import { Input,Divider,Button } from 'react-native-elements';
 import {BoxShadow} from 'react-native-shadow';
-import * as AuthAPI from '../../authentication/authentication'
+import * as AuthAPI from '../../apis/authentication/authentication'
+import {get_user_profile,get_user_config} from "../../apis/userprofile/Profile"
 import CompanySignatureComponent from '../../components/CompanySignatureComponent'
-
-
+import {update_auth_state} from '../../redux/actions/AuthActions/authActions'
+import {updateUserSettings} from "../../redux/actions/UserDataStorageActions/actions"
 
 
 
@@ -37,6 +38,15 @@ export default function login({navigation}) {
     function validateEmail(email) {
         const re = /^(([^<>()[\]\\.,;:\s@\"]+(\.[^<>()[\]\\.,;:\s@\"]+)*)|(\".+\"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
         return re.test(email);
+      }
+
+      function isObjectEmpty(object = {}){
+        for(var key in object) {
+          if (object.hasOwnProperty(key)) {
+              return false;
+          }
+        }
+        return true;
       }
       
     return (
@@ -114,10 +124,27 @@ export default function login({navigation}) {
                                 shadowOpacity:0.1,shadowRadius:2 ,elevation:2}} 
                                 onPress={()=>{
                                                  if(validateEmail(email) === true && pssword.length >= 6){
-                                                    AuthAPI.login({username:email,password:pssword}).then((failedResponse)=>{
-                                                        setIsLoading(failedResponse)
+                                                    AuthAPI.login({username:email,password:pssword}).then((response)=>{
+                                                        if(response.login_succeeded === false){
+                                                            setIsLoading(false);
+                                                        }else if (response.login_succeeded === true){
+                                                            setIsLoading(true);
+                                                             return get_user_profile(response.session_token).then(()=>{
+                                                                return get_user_config(response.session_token);
+                                                             }).then(()=>{
+                                                                update_auth_state(true,response.session_token);
+                                                             }).catch().finally(()=>{
+                                                                setIsLoading(false);
+                                                             })
+                                                             
+                                                            
+                                                              
+                                                        }
+                                                        
+                                                    }).catch((err)=>{
+                                                        setIsLoading(false)
                                                     })
-                                                    setIsLoading(true)
+                                                    
                                                  }
                                                      
                                             }}

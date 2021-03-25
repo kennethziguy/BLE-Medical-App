@@ -33,6 +33,11 @@ export default class RemoteDatabase{
           });
     }
 
+
+    /**
+     * 
+     * DEPRECATED
+     */
     static save_user_profile(profile = {},userSettings = {},token = ""){
 
         const requestBody = {
@@ -42,7 +47,7 @@ export default class RemoteDatabase{
 
         for(const key in profile){
             requestBody.profile_metadata[`${key}`] = profile[`${key}`];
-        }
+        } 
         requestBody.profile_metadata['userSettings'] = userSettings;
       
         return fetch(Endpoints.BASE_URL + Endpoints.USER_PROFILE_UPDATE_ENDPOINT, {

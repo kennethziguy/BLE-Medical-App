@@ -3,7 +3,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import DashboardScreen from '../screens/Dashboard/DashboardScreen';
 import TrendsScreen from '../screens/Trends/TrendsScreen';
 import ECGScreen from '../screens/ECGScreen/ECGScreen'
-import { View, Text, TouchableOpacity,Image } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 import {connect} from 'react-redux'
 import { setConnectedDevice } from '../redux/actions/DeviceActions/actions'
 import {store_user_information} from '../redux/actions/UserDataStorageActions/actions'
@@ -104,7 +104,7 @@ function DashboardNavigations(prop) {
       return <CustomButtonTab {...props}/>}
     }>
       <Tab.Screen name="ECG" component={ECGScreen} />
-        <Tab.Screen name="Dashboard" component={DashboardScreen} />
+        <Tab.Screen name="Dashboard" component={DashboardScreen} initialParams={prop.connectedDevice}/>
         <Tab.Screen name="Trends" component={TrendsScreen} />
     </Tab.Navigator>
     )

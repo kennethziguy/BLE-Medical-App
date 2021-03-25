@@ -16,28 +16,6 @@ const stateObject = {
 
 export  const userDataReducer = (state = stateObject,action)=>{
     switch(action.type){
-        case type.INIT_USER_INFO_STORAGE:
-            let initState = null;
-
-            const settings = action.userProfile.user_settings;
-            if(settings === undefined || settings === null){
-                initState = {
-                    userProfile : action.userProfile,
-                    userSettings: stateObject.userSettings
-                }
-            }else{
-                delete action.userProfile.user_settings;
-
-                initState = {
-                    userProfile : action.userProfile,
-                    userSettings: settings
-                }
-            }
-           
-
-            //Save the session token locally using async storage first
-            state = initState;
-            break;
         case type.USER_INFO_STORAGE:
             const currentState = {
                 userProfile: action.userProfile,
@@ -47,10 +25,19 @@ export  const userDataReducer = (state = stateObject,action)=>{
             state = currentState;
             break;
         case type.UPDATE_USER_SETTINGS:
-            const newState = {
-                userProfile: state.userProfile,
-                userSettings:action.newUserSettings
+            let newState = {};
+            if(action.newUserSettings.length > 0){
+                newState = {
+                    userProfile: state.userProfile,
+                    userSettings:action.newUserSettings
+                }
+            }else{
+                newState = {
+                    userProfile: state.userProfile,
+                    userSettings:state.userSettings
+                }  
             }
+            
             //Save the session token locally using async storage first
             state = newState;
             break;

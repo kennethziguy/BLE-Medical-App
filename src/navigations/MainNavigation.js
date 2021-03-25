@@ -13,14 +13,14 @@ import ProviderDashboardScreen from "../screens/ProviderDashboard/ProviderDashbo
 import ProviderProfileScreen from "../screens/ProfileScreens/ProviderProfileScreen"
 import {MainUserManagement} from '../model/UserManagement/MainUserManagement'
 import {updateUserSettings} from '../redux/actions/UserDataStorageActions/actions'
+import {setConnectedDevice} from '../redux/actions/DeviceActions/actions';
 
 const Stack = createStackNavigator();
 
  function MainNavigation(props) {
-    const [userManager,setUserManager] = useState(new MainUserManagement(props.userProfile))
+  const [userManager,setUserManager] = useState(new MainUserManagement(props.userProfile))
   const [isProvider,setIsProvider] = useState(userManager.getUserType() === "Provider" ? true:false)
   const [isPatient,setIsPatient] = useState(userManager.getUserType() === "Patient" ? true:false)
-
 
 
 
@@ -38,7 +38,7 @@ const Stack = createStackNavigator();
              </>
              :isPatient === true?
              <>
-             <Stack.Screen name="DashboardScreens" component={DashboardNavigations} />
+             <Stack.Screen name="DashboardScreens" component={DashboardNavigations} initialParams={props.connectedDevice}/>
              <Stack.Screen name="DevicesScreen" component={DevicesScreen} />
              <Stack.Screen name="PatientProfileScreen" component={PatientProfileScreen} />                  
              <Stack.Screen name="PatientDashboardSettingsScreen" component={PatientDashboardSettingsScreen} />
@@ -52,7 +52,12 @@ const Stack = createStackNavigator();
 
 const mapStateToProps  = state =>({
   userProfile:state.userDataStorageObject.userProfile,
-  userSettings :state.userDataStorageObject.userSettings
+  userSettings :state.userDataStorageObject.userSettings,
+  connectedDevice: state.devicesObject.connectedDevice,
 
 })
-export default connect(mapStateToProps,{store_user_information,updateUserSettings})(MainNavigation)
+export default connect(mapStateToProps,{
+  store_user_information,
+  updateUserSettings,
+  setConnectedDevice
+})(MainNavigation)

@@ -78,10 +78,7 @@ export class BLESupport {
 
       this.cancelBLEStateListener();
 
-    // if(this.manager instanceof BleManager){
-    //   this.manager.destroy();
-    //   this.manager = null;
-    // }
+    
    
 
   

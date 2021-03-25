@@ -7,7 +7,7 @@ import {updateUserSettings} from '../../redux/actions/UserDataStorageActions/act
 import {store_user_information} from '../../redux/actions/UserDataStorageActions/actions';
 import {update_auth_state} from "../../redux/actions/AuthActions/authActions"
 import RemoteDatabase from '../../database/RemoteDatabase'
-
+import {update_user_config} from '../../apis/userprofile/Profile'
  function DashboardSettingsScreen(props) {
     const [updatedSettings,setUpdatedSettings] = useState(false)
 
@@ -49,7 +49,9 @@ import RemoteDatabase from '../../database/RemoteDatabase'
                     title="Save"
                     titleStyle={{color:"black"}}
                     onPress={()=>{
-                        RemoteDatabase.save_user_profile(props.userProfile,newSettingsList,props.token) 
+                        update_user_config({
+                            user_settings:newSettingsList
+                        },props.token)
                        
                         updateUserSettings(newSettingsList)
                         props.navigation.goBack()

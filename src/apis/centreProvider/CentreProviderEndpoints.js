@@ -1,0 +1,1 @@
+export const GET_PROVIDER_PATIENT = "centre/provider/enum_patients";

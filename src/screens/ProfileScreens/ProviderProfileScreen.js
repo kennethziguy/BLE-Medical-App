@@ -6,8 +6,7 @@ import {store_user_information} from '../../redux/actions/UserDataStorageActions
 import {update_auth_state} from "../../redux/actions/AuthActions/authActions"
 import {connect} from 'react-redux'
 import {MainUserManagement} from "../../model/UserManagement/MainUserManagement"
-import RemoteDatabase from '../../database/RemoteDatabase'
-
+import {update_user_profile} from '../../apis/userprofile/Profile'
 
 function ProviderProfileScreen(props) {
     const [userManager,setUserManager] = useState(new MainUserManagement(props.userProfile))
@@ -105,7 +104,7 @@ function ProviderProfileScreen(props) {
                                 updatedUserProfile['zip_code'] = zipCode;
                                 updatedUserProfile['country'] = country;
 
-                            RemoteDatabase.save_user_profile(updatedUserProfile,props.userSettings,props.token) 
+                                update_user_profile(updatedUserProfile,props.token) 
                             store_user_information(updatedUserProfile)
                             props.navigation.goBack()
                         }}/>

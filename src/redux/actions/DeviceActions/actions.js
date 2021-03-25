@@ -6,6 +6,7 @@ export const addDevice = (newDevice)=>{
     store.dispatch({
         type: actions.ADD_DEVICE,
         newDevice : newDevice
+        
     })
 }
 

@@ -8,7 +8,7 @@ import {update_auth_state} from "../../redux/actions/AuthActions/authActions"
 import RemoteDatabase from '../../database/RemoteDatabase'
 import {connect} from 'react-redux';
 import {MainUserManagement} from "../../model/UserManagement/MainUserManagement"
-
+import {update_user_profile} from '../../apis/userprofile/Profile'
 
 
 function PatientProfileScreen(props) {
@@ -219,8 +219,8 @@ function PatientProfileScreen(props) {
                                     updatedUserProfile['weight'] = weight;
                                     updatedUserProfile['height_in_feet'] = heightinFeet;
                                     updatedUserProfile['height_in_inches'] = heightinInches;
+                            update_user_profile(updatedUserProfile,props.token)
                             store_user_information(updatedUserProfile)
-                            RemoteDatabase.save_user_profile(updatedUserProfile,props.userSettings,props.token)
                             props.navigation.goBack()
                         }}/>
                     <Button 

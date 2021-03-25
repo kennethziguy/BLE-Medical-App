@@ -3,7 +3,7 @@ import { View, Text,ScrollView,TouchableOpacity,KeyboardAvoidingView } from 'rea
 import { Input,Button } from 'react-native-elements';
 import {BoxShadow} from 'react-native-shadow';
 import CompanySignatureComponent from '../../components/CompanySignatureComponent'
-import * as AuthAPI from '../../authentication/authentication'
+import * as AuthAPI from '../../apis/authentication/authentication'
 
 
 
@@ -113,37 +113,28 @@ export default function ForgotPasswordScreen() {
                     />
 
                     <BoxShadow setting={shadowOpt}>
-                        {/* <TouchableOpacity style={{backgroundColor:"#8DC9AA",width:311, height:52,borderRadius:100,elevation:200,alignItems:"center",justifyContent:'center',
-                                    shadowColor:"#000",shadowOffset:{width:0,height:2},
-                                        shadowOpacity:0.1,shadowRadius:2 ,elevation:2}} onPress={()=>{
-                                            if(validateEmail(email) === true && currentPassword.length >= 6 
-                                                && newPassword === repeatNewPassword 
-                                                && newPassword.length >= 6 && repeatNewPassword.length >= 6){
-                                                AuthAPI.changePassword({username:email,password:currentPassword,new_password:newPassword})
-                                            }
-                                        }}>
-                            <Text style={{fontSize:18,textAlign:"center",
-                                        textAlignVertical:"center"}}>Save</Text>
-                        </TouchableOpacity> */}
                         <Button 
                         TouchableComponent={TouchableOpacity}
                         buttonStyle={{backgroundColor:"#8DC9AA",width:311, height:52,borderRadius:100,elevation:200,alignItems:"center",justifyContent:'center',
                         shadowColor:"#000",shadowOffset:{width:0,height:2},
                             shadowOpacity:0.1,shadowRadius:2 ,elevation:2}}
                                 onPress={()=>{
-                                                 if(validateEmail(email) === true && pssword.length >= 6){
+                                                 
                                                     if(validateEmail(email) === true && currentPassword.length >= 6 
                                                     && newPassword === repeatNewPassword 
                                                     && newPassword.length >= 6 && repeatNewPassword.length >= 6){
-
-                                                    AuthAPI.changePassword({username:email,password:currentPassword,new_password:newPassword}).then((failedResponse)=>{
-                                                        setIsLoading(failedResponse)
+                                                        
+                                                    AuthAPI.changePassword({username:email,password:currentPassword,new_password:newPassword}).then((response)=>{
+                                                        setIsLoading(response.login_succeeded);
+                                                        
+                                                    }).catch((err)=>{
+                                                        setIsLoading(false)
                                                     })
-                                                    setIsLoading(true)
+                                                    setIsLoading(true);
                                                   }
                                                     
                                                     
-                                                 }
+                                                 
                                                      
                                             }}
                                 title="Save"

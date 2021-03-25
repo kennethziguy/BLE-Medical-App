@@ -1,7 +1,6 @@
 import BackgroundTimer from 'react-native-background-timer';
 import {TempLocalDatabase} from './TempLocalDatabase';
 import RemoteDatabase from './RemoteDatabase';
-import {Buffer} from 'buffer';
 import Pako from 'pako'
 
 
@@ -52,7 +51,7 @@ export class DataPersister {
 
             }
 
-        },3000)
+        },60000)
     }
    
     stop_persisting_raw_ecg_signal(){

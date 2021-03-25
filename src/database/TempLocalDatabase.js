@@ -22,8 +22,8 @@ export class TempLocalDatabase{
     #sequenceId
     #realm
 
-    constructor(){
-        this.#sequenceId = generateUniqueId().toString();
+    constructor(sequence_id){
+        this.#sequenceId = sequence_id;
         Realm.open({schema:[RAW_SIGNAL_SCHEMA]}).then((realm)=>{
             this.#realm = realm;
         }).catch((err)=>{
