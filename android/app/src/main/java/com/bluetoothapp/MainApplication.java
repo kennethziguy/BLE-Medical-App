@@ -3,9 +3,9 @@ package com.bluetoothapp;
 import android.app.Application;
 import android.content.Context;
 import android.net.Uri;
-
 import com.facebook.react.PackageList;
 import com.facebook.react.ReactApplication;
+import com.dieam.reactnativepushnotification.ReactNativePushNotificationPackage;
 import com.asterinet.react.bgactions.BackgroundActionsPackage;
 import com.bitgo.randombytes.RandomBytesPackage;
 import com.reactnativecommunity.asyncstorage.AsyncStoragePackage;

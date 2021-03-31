@@ -38,4 +38,7 @@ target 'ECGPatient' do
 
   pod 'react-native-background-actions', :path => '../node_modules/react-native-background-actions'
 
+
+  pod 'RNCPushNotificationIOS', :path => '../node_modules/@react-native-community/push-notification-ios'
+
 end
