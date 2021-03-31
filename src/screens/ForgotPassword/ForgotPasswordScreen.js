@@ -35,13 +35,13 @@ export default function ForgotPasswordScreen() {
 
     }
     function validateEmail(email) {
-        const re = /^(([^<>()[\]\\.,;:\s@\"]+(\.[^<>()[\]\\.,;:\s@\"]+)*)|(\".+\"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+        const re = /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/;
         return re.test(email);
       }
 
     return (
         <View style={{flex:1,backgroundColor:'#000000'}}>
-            <KeyboardAvoidingView behavior="padding" enabled={true}>
+            <KeyboardAvoidingView behavior="height" enabled={true}>
             <ScrollView style={{marginTop:50,padding:5}}>
                 <Text style={{color:"#8DC9AA",alignSelf:"center",fontSize:32}}>PASSWORD RESET</Text>
             <Input

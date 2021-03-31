@@ -13,6 +13,7 @@ export class BLEDevice{
     initBLEDevice(device){
         if(this.isDevice(device)){
             this.device = device;
+            this.DeviceID = device.id;
             this.charactListener = null;
             this.characteristics  = null;
             this.onDisconnectedListener = null;
@@ -135,5 +136,26 @@ export class BLEDevice{
      
         return this.device.cancelConnection()
       
+    }
+     disconnectDevice(){
+        if(typeof this.DeviceID === "string"){
+          
+            const manager = this.characteristics[0]._manager;
+            manager.cancelTransaction(TransactionId);
+            manager.destroy(); 
+       
+        }
+      }
+      disconnectFromDevice(device){
+          if(device instanceof BLEDevice){
+            const manager = device.characteristics[0]._manager;
+            // console.log("manager",manager)
+
+            manager.cancelTransaction(TransactionId);
+            // manager.destroy(); 
+          }
+      }
+    getDeviceID(){
+        return this.DeviceID;
     }
 }

@@ -1,5 +1,5 @@
 import React,{useState} from 'react'
-import { View, Text,Image,ScrollView,TouchableOpacity } from 'react-native'
+import { View, Text,Dimensions,ScrollView,TouchableOpacity } from 'react-native'
 import {Divider,Button} from 'react-native-elements'
 import CompanySignatureComponent from '../../components/CompanySignatureComponent';
 import {connect} from 'react-redux'
@@ -8,23 +8,24 @@ import {store_user_information} from '../../redux/actions/UserDataStorageActions
 import {update_auth_state} from "../../redux/actions/AuthActions/authActions"
 import RemoteDatabase from '../../database/RemoteDatabase'
 import {update_user_config} from '../../apis/userprofile/Profile'
+import CentreAI from '../../components/CentreAI';
  function DashboardSettingsScreen(props) {
     const [updatedSettings,setUpdatedSettings] = useState(false)
+    const [scrollviewHeight,setScrollViewheight] = useState(Dimensions.get('window').height * 0.6)
 
     let newSettingsList = [...props.userSettings];
     
     
      
     return (
-        <View style={{flex:1,backgroundColor:"black"}}>
-            <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} contentContainerStyle={{height:"100%",paddingBottom:20}}> 
-                <View >
-                    <Image  source={require("../../assets/icons/company.png")} resizeMode='center' style={{alignSelf:"center"}}/>
-                    <Divider style={{height:2,marginRight:30,marginLeft:30}}/>
-                </View>
-                <View style={{backgroundColor:"#43464B",height:"55%",margin:20}}>
+        <View style={{flex:1,backgroundColor:"#000000"}}>
+            
+               <CentreAI/>
+               
+                 <View style={{backgroundColor:"#000000",height:"65%",margin:20}}>
+                 <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} > 
                     <Text style={{color:"white",textAlign:"center",marginTop:10,marginBottom:10,fontSize:18}}>Dashboard Settings</Text>
-                    <View style={{flex:2,flexWrap:"wrap",flexDirection:"row",justifyContent:"center"}}>
+                    <View style={{height:200,flexWrap:"wrap",flexDirection:"row",justifyContent:"center",borderWidth:3,paddingTop:3,borderColor:"white",margin:7,padding:2}}>
                         {
                             newSettingsList.map((setting,index)=>{
                                 return(
@@ -33,14 +34,34 @@ import {update_user_config} from '../../apis/userprofile/Profile'
                                     //    updateUserSettings(userSettingsList)
                                        setUpdatedSettings(!updatedSettings)
                                    }} style={{backgroundColor:setting.selected?setting.color:setting.defaultColor,padding:5,
-                                   borderRadius:2,borderWidth:3,borderColor:"white",margin:2,width:"25%",height:"20%",justifyContent:"center"}}>
+                                   borderRadius:2,borderWidth:3,borderColor:"white",margin:2,width:"23.5%",height:"30%",justifyContent:"center"}}>
                                         <Text style={{textAlign:"center",color:"white"}}>{setting.type}</Text>
                                    </TouchableOpacity>
                                 )
                             })
                         }
                     </View>
-                </View>
+                    <Text style={{color:"white",textAlign:"center",marginTop:10,marginBottom:10,fontSize:18}}>Centre AI</Text>
+                    <View style={{flex:2,borderWidth:3,borderColor:"white",margin:10}}>
+                        <View style={{flexDirection:"row",alignItems:"center",alignContent:"center"}}>
+                            <Text style={{color:"#8DC9AA",flex:3,fontSize:18,padding:10,marginLeft:10,textAlign:"left"}}>App version:</Text>
+                            <Text style={{color:"white",flex:3,fontSize:12}}>0.0.1</Text>
+                        </View>
+                        <View style={{flexDirection:"row",alignItems:"center",alignContent:"center"}}>
+                            <Text style={{color:"#8DC9AA",flex:3,fontSize:18,padding:10,marginLeft:10,textAlign:"left"}}>Hardware version:</Text>
+                            <Text style={{color:"white",flex:3,fontSize:12}}>0.0.1</Text>
+                        </View>
+                        <View style={{flexDirection:"row",alignItems:"center",alignContent:"center"}}>
+                            <Text style={{color:"#8DC9AA",flex:3,fontSize:18,padding:10,marginLeft:10,textAlign:"left"}}>Firmware version:</Text>
+                            <Text style={{color:"white",flex:3,fontSize:12}}>0.0.1</Text>
+                        </View>
+                        
+                    </View>
+                    
+                    
+                    </ScrollView>
+                 </View>
+                
                 <Button 
                     TouchableComponent={TouchableOpacity}
                     buttonStyle={{backgroundColor:"#8DC9AA",width:311, height:52,borderRadius:100,elevation:200,alignItems:"center",justifyContent:'center',
@@ -58,7 +79,7 @@ import {update_user_config} from '../../apis/userprofile/Profile'
 
                     }}/>
                     <CompanySignatureComponent/>
-            </ScrollView>
+            
         </View>
     )
 }

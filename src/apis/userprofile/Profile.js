@@ -2,6 +2,7 @@ import {BASE_URL} from '../BaseUrls';
 import * as ProfileAPI from "./ProfileEndpoint"
 import {updateUserSettings} from "../../redux/actions/UserDataStorageActions/actions"
 import {store_user_information} from '../../redux/actions/UserDataStorageActions/actions'
+import { RemoteNotifications } from '../../model/Notifications/RemoteNotifications';
 
  export function get_user_profile(session_token= ""){
     return fetch(BASE_URL + ProfileAPI.GET_USER_PROFILE_ENDPOINT, {
@@ -165,27 +166,31 @@ export function get_user_notifications(session_token= ""){
       return response.json()
     }).then((json) => {
          console.log("update_user_profile API response",json)
-      if(json.response_status === 'ok'){
+      if(json.response_status === 'ok' && json.notifications.length > 0 ){
       
           //trigger local notifications
           triggerNotifications(session_token,json.notifications)
       }else{
-        alert("Settings update failed")
+        // alert("Settings update failed")
       }
     }).catch((err) => {
-        alert("Settings update failed")
+        // alert("Settings update failed")
         // Alert.alert('Login Failed', 'Some error occured, please retry');
         console.log(err);
       });
 }
 
 export function mark_notification_read(session_token= "",notificationIDs = []){
+    const request = {
+      n_ids: notificationIDs
+   }
     return fetch(BASE_URL + ProfileAPI.MARK_NOTIFICATION_ENDPOINT, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'N1-Session-Token': session_token
       },
+      body:JSON.stringify(request)
     }).then((response) => {
       
       return response.json()
@@ -210,6 +215,15 @@ function triggerNotifications(session_token= "",notificationsObjectList = []){
     mark_notification_read(session_token,notificationIDs).then((notificationUpdate)=>{
         if(notificationUpdate.response_status === "ok"){
             // Display the notifications
+            const remoteNotifications = new RemoteNotifications();
+            const notificationInterval = setInterval(()=>{
+              if(notificationsObjectList.length > 0){
+                remoteNotifications.triggerRemoteNotifications(notificationsObjectList.shift())
+              }else{
+                clearInterval(notificationInterval)
+              }
+            },1000)
+           
         }
     }).catch((err)=>{
         console.log("Notification errors",err)

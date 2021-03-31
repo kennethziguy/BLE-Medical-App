@@ -67,9 +67,9 @@ function ProviderDashboardScreen(props) {
                  
       ]
     return (
-        <View style={{flex:1,backgroundColor:"black"}}> 
+        <View style={{flex:1,backgroundColor:"#000000"}}> 
            <Overlay isVisible={visible} onBackdropPress={toggleOverlay}
-                    overlayStyle={{position:"absolute",top:"10%",left:"5%",height:270,width:253,backgroundColor:"#43464B"}}>
+                    overlayStyle={{position:"absolute",top:"10%",left:"5%",height:270,width:253,backgroundColor:"#000000"}}>
                 <View style={{flex:1}}>
                
                 <TouchableOpacity onPress={()=>{

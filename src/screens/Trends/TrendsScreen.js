@@ -10,12 +10,13 @@ import {get_remote_user_data} from '../../redux/actions/RemoteUserData/actions'
 
 
 import {
-    LineChart,
-  
-  } from "react-native-chart-kit";
+    LineChart
+} from "react-native-chart-kit";
   import {connect} from 'react-redux'
   import {updateUserSettings} from '../../redux/actions/UserDataStorageActions/actions'
 import NavigationOverlayMenu from '../../components/NavigationOverlayMenu'
+import UsersControlMenu from '../../components/UsersControlMenu';
+import CentreAI from '../../components/CentreAI';
 
 
 function TrendsScreen(props)   {
@@ -37,60 +38,17 @@ function TrendsScreen(props)   {
         })
     },[])
     return (
-        <View style={{flex:1,backgroundColor:"black"}}>
+        <View style={{flex:1,backgroundColor:"#000000"}}>
 
             <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false}>
-            <NavigationOverlayMenu visible={visible} setVisible={setVisible} navigation={props.navigation}/>
-
+          
             
-             <View style={{flex:1}}>
-                <Image  source={require("../../assets/icons/company.png")} resizeMode='center' style={{alignSelf:"center"}}/>
-                <Divider style={{height:2,marginRight:30,marginLeft:30}}/>
-             </View>
-            <View style={{flexDirection:"row",width:"100%",justifyContent:"space-evenly",flex:1,marginTop:10}}>
-                
-                <TouchableOpacity style={{alignSelf:"center",marginLeft:20,marginTop:20}} onPress={()=>setVisible(!visible)}>
-                    <Image style={{width:40,height:32}}
-                        source={require("../../assets/icons/hamburger.png")}/>
-                </TouchableOpacity>
-                {userManager.getUserType() === "Patient"?<>
-                <Avatar
-                        rounded
-                        source={require("../../assets/icons/stuart.png")}
-                        containerStyle={{marginRight:"-10%"}}
-                        size='large'
-                    />
-                    <Avatar
-                        rounded
-                        source={require("../../assets/icons/physician.png")}
-                        size='large'
-                        containerStyle={{marginLeft:"-5%"}}
-                    />
-                  
-                </>:
-                    <Avatar
-                    rounded
-                    source={remoteUserManager.getRemoteUser_profile_picture()}
-                    containerStyle={{alignSelf:"center"}}
-                    size='large'
-                    containerStyle={{marginRight:40}}
-                    />
-                    }
-           
-                    
-           {userManager.getUserType() === "Patient"?
-               
-                <TouchableOpacity style={{alignSelf:"center",marginRight:20,marginTop:20}} onPress={()=>props.navigation.navigate("DevicesScreen")}>
-                    <Image style={{width:50,height:42}}
-                    source={require("../../assets/icons/device.png")}/>
-                </TouchableOpacity>:
-                 <View style={{alignSelf:"center",marginRight:20,marginTop:20}} />
-                
-            }
-               
-            </View>
+            <CentreAI/>
+            
+            <UsersControlMenu visible={visible} setVisible={setVisible} navigation={props.navigation} remoteUser={props.remoteUser}/>
             <View style={{flex:2.5,height:"10%"}}>
-                <Text style={{color:"#8DC9AA",fontSize:24,justifyContent:"center",textAlign:"center",marginTop:20}}>Trends</Text>
+                <Text style={{color:"#8DC9AA",fontSize:24,justifyContent:"center",textAlign:"center",marginTop:20,marginBottom:20}}>Trends</Text>
+                <Divider style={{height:2,marginLeft:50,marginRight:50}}/>
             <LineChart
             data={{
             labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun","Jul"],
@@ -106,8 +64,7 @@ function TrendsScreen(props)   {
 
                 ],
                 color: (opacity = 1) => `#00A1E0`,
-                strokeWidth: 2
-                
+                strokeWidth: 2,
                 },
                 {
                     data: [
@@ -152,12 +109,12 @@ function TrendsScreen(props)   {
             width={Dimensions.get("window").width } // from react-native
             height={Dimensions.get("window").height * 0.5}
             chartConfig={{
-            backgroundColor: "black",
-            backgroundGradientFrom: "black",
-            backgroundGradientTo: "black",
+            backgroundColor:"#000000",
+            backgroundGradientFrom: "#000000",
+            backgroundGradientTo: "#000000",
             decimalPlaces: 0, // optional, defaults to 2dp
-            color: (opacity = 1) => `rgba(255, 255, 255, ${opacity})`,
-            labelColor: (opacity = 1) => `rgba(255, 255, 255, ${opacity})`,
+            color: (opacity = 1) => `#43464B`,
+            labelColor: (opacity = 1) => `white`,
             style: {
                 borderRadius: 0,
             },

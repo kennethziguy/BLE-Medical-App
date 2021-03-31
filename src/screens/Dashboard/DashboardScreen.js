@@ -7,12 +7,13 @@ import {update_auth_state} from '../../redux/actions/AuthActions/authActions'
 import {get_remote_user_data} from '../../redux/actions/RemoteUserData/actions'
 import {MainUserManagement} from "../../model/UserManagement/MainUserManagement"
 import {RemoteUserManagement} from "../../model/UserManagement/RemoteUserManagement"
-import NavigationOverlayMenu from '../../components/NavigationOverlayMenu'
 import { setConnectedDevice} from '../../redux/actions/DeviceActions/actions';
 import {DataPersister} from '../../database/DataPersister'
 import { ECGToolBoxCalculator } from '../../model/ECGUtils/ECGToolBoxCalculator';
 import { BLELongBackgroundTask } from '../../model/BLEUtils/BLELongBackgroundReading';
 import {TouchableOpacity} from 'react-native-gesture-handler'
+import UsersControlMenu from '../../components/UsersControlMenu';
+import CentreAI from '../../components/CentreAI';
 
  function DashboardScreen(props) {
     const [userManager,setUserManager] = useState(new MainUserManagement(props.userProfile))
@@ -70,60 +71,22 @@ import {TouchableOpacity} from 'react-native-gesture-handler'
     
     
     return (
-        <View style={{flex:1,backgroundColor:"black"}}>
-                    <NavigationOverlayMenu visible={visible} setVisible={setVisible} navigation={props.navigation}/>
-            <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom: 100}}>
+        <View style={{flex:1,backgroundColor:"#000000"}}>
+                    
+            <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:30}}>
 
-            <View style={{flex:1}}>
-                <Image  source={require("../../assets/icons/company.png")} resizeMode='center' style={{alignSelf:"center"}}/>
-                <Divider style={{height:2,marginRight:30,marginLeft:30}}/>
-             </View>
-            <View style={{flexDirection:"row",width:"100%",justifyContent:"space-between",flex:1}}>
-                
-                <TouchableOpacity style={{alignSelf:"center",marginLeft:20,marginTop:20}} onPress={()=>setVisible(!visible)}>
-                    <Image style={{width:40,height:32}}
-                        source={require("../../assets/icons/hamburger.png")}/>
-                </TouchableOpacity>
-               
-               <View style={{alignSelf:"center"}}>
-                    
-                    {userManager.getUserType() === "Patient"?<View style={{flexDirection:"row",flex:3}} >
-                    <Avatar
-                        rounded
-                        source={require("../../assets/icons/stuart.png")}
-                        containerStyle={{alignSelf:"center",marginTop:20}}
-                        size='large'
-                    /><Avatar
-                        rounded
-                        source={require("../../assets/icons/physician.png")}
-                        containerStyle={{alignSelf:"center",marginTop:20,marginStart:-20}}
-                        size='large'
-                    />
-                    </View>:
-                    <Avatar
-                    rounded
-                    source={remoteUserManager.getRemoteUser_profile_picture()}
-                    containerStyle={{alignSelf:"center",marginTop:20}}
-                    size='large'
-                />
-                    }
-                   
-                    
+            <CentreAI/>
+            <UsersControlMenu  visible={visible} setVisible={setVisible} navigation={props.navigation} remoteUser={props.remoteUser}/>
+            {
+            userManager.getUserType() === "Patient"?< >
+            <Text style={{color:"#CCFFE5",fontSize:12,flex:1,paddingTop:5,justifyContent:"center",alignSelf:"center"}}>CARDIOLOGY MONITORING </Text>
+            <Text style={{color:"#CCFFE5",fontSize:12,flex:1,justifyContent:"center",alignSelf:"center",marginTop:-5}}>IN PROGRESS</Text>
+            </>:
                 <Text style={{color:"#CCFFE5",fontSize:12,flex:1,paddingTop:20,justifyContent:"center",alignSelf:"center"}}>{
-                    userManager.getUserType() === "Patient"? "CARDIOLOGY MONITORING\n\tIN PROGRESS":`${remoteUserManager.getRemoteUser_firstName()} ${remoteUserManager.getRemoteUser_lastName()}\n${remoteUserManager.getRemoteUser_location()}`
+                    `${remoteUserManager.getRemoteUser_firstName()} ${remoteUserManager.getRemoteUser_lastName()}\n${remoteUserManager.getRemoteUser_location()}`
                 }</Text>
-               </View>
-               {
-                   userManager.getUserType() === "Patient"?
-                   <TouchableOpacity style={{alignSelf:"center",marginRight:20,marginTop:20}} onPress={()=>props.navigation.navigate("DevicesScreen")}>
-                   <Image style={{width:50,height:42}}
-                   source={require("../../assets/icons/device.png")}/>
-               </TouchableOpacity>:
-                <View style={{alignSelf:"center",marginRight:20,marginTop:20}} />
-                }
-               
-               
-            </View>
+           } 
+          
             <View style={{flexDirection:"row",justifyContent:'space-between',marginTop:10,width:'100%',flex:1}}>
                 {
                     dates.map((value,index,list)=>{
@@ -151,40 +114,51 @@ import {TouchableOpacity} from 'react-native-gesture-handler'
                     })
                 }
             </View>
-
-            <View style={{borderColor:"#E5E1E6",height:'50%',margin:12,marginLeft:25,marginRight:25,alignContent:"space-between",flexWrap:"wrap",flexDirection:"row",justifyContent:"center"}}>
-               <View style={{width:"42%",alignSelf:"center",backgroundColor:'#43464B',height:"55%",margin:10,justifyContent:"center"}}>
+            <View style={{flexDirection:"row",marginLeft:60,marginRight:60,marginTop:20}}>
+                <Divider style={{height:2,flex:1,alignSelf:"center"}}/>
+                <Text style={{color:"white",textAlign:"center",flex:1,fontSize:14}}>Vital Statistics</Text>
+                <Divider style={{height:2,flex:1,alignSelf:"center"}}/>
+           </View>
+            <View style={{borderColor:"#E5E1E6",borderWidth:2,margin:5,marginLeft:25,marginRight:25,marginTop:5,flexWrap:"wrap",flexDirection:"row",justifyContent:"space-between",padding:5}}>
+               <View style={{alignSelf:"center",backgroundColor:'#43464B',
+                        justifyContent:"center",flexBasis:"49.2%",height:167,margin:1}}>
                    <Text style={{fontSize:52,color:"#8DC9AA",textAlign:'center'}}>{
                        metrics.heartRate
                     }</Text>
-                   <Text style={{fontSize:14,color:"white",textAlign:"center"}}>Heart Rate</Text>
+                   <Text style={{fontSize:13,color:"white",textAlign:"center"}}>Heart Rate</Text>
                 </View> 
-                <View style={{width:"42%",alignSelf:"center",backgroundColor:'#43464B',height:"55%",marginLeft:10,marginRight:10,justifyContent:"center"}}>
+                <View style={{alignSelf:"center",backgroundColor:'#43464B',flexBasis:"49.2%",
+                            justifyContent:"center",height:167,width:167,margin:1}}>
                    <Text style={{fontSize:52,color:"#E3A69F",textAlign:"center"}}>{
                        metrics.heartRateVariability
                        }</Text>
-                   <Text style={{fontSize:14,color:"white",textAlign:'center'}}>{"Heart Rate\nVariability\n(HRV)"}</Text>
+                   <Text style={{fontSize:13,color:"white",textAlign:'center'}}>Heart Rate Variability</Text>
+                   <Text style={{fontSize:13,color:"white",alignSelf:'center',position:"absolute",top:120}}>(HRV)</Text>
                 </View> 
-                <View style={{width:"42%",alignSelf:"center",backgroundColor:'#43464B',height:"55%",marginLeft:10,marginRight:10,justifyContent:"center"}}>
+                <View style={{alignSelf:"center",backgroundColor:'#43464B',flexBasis:"49.2%",
+                            justifyContent:"center",height:167,width:167,margin:1}}>
                    <Text style={{fontSize:52,color:"#E3A69F",textAlign:'center'}}>42</Text>
                    <Text style={{fontSize:14,color:"white",textAlign:'center'}}>Movement</Text>
                 </View> 
-                <View style={{width:"42%",alignSelf:"center",backgroundColor:'#43464B',height:"55%",marginLeft:10,marginRight:10,justifyContent:"center"}}>
-                   <Text style={{fontSize:52,color:"#D63031",textAlign:'center'}}>90</Text>
-                   <Text style={{fontSize:18,color:"#D63031",textAlign:'center'}}>over</Text>
-                   <Text style={{fontSize:52,color:"#D63031",textAlign:'center'}}>50</Text>
-                   <Text style={{fontSize:14,color:"white",textAlign:'center'}}>{"Blood\nPressure"}</Text>
+                <View style={{alignSelf:"center",backgroundColor:'#43464B',flexBasis:"49.2%",
+                            justifyContent:"center",height:167,width:167,margin:1,}}>
+                   <Text style={{fontSize:52,color:"#D63031",textAlign:'center',position:"relative",right:25,top:20}}>90</Text>
+                   <Text style={{fontSize:14,color:"white",position:"absolute",top:70,left:36}}>Systolic</Text>
+                   <Text style={{fontSize:25,color:"#D63031",textAlign:'center',fontWeight:"bold"}}>/</Text>
+                   <Text style={{fontSize:52,color:"#D63031",textAlign:'center',position:"relative",left:35,bottom:30}}>50</Text>
+                   <Text style={{fontSize:14,color:"white",position:"absolute",top:107,left:95}}>Diastolic</Text>
+                   <Text style={{fontSize:14,color:"white",textAlign:'center',position:"relative",bottom:15}}>Blood Pressure</Text>
                 </View> 
-               {
+             
+            </View>
+            {
                    userManager.getUserType() === "Patient"?
                    <View style={{width:"100%"}}>
-                   <TouchableOpacity style={{marginTop:10,alignSelf:"flex-end",marginRight:40}} onPress={()=>props.navigation.navigate("PatientDashboardSettingsScreen")}>
+                   <TouchableOpacity style={{marginTop:10,alignSelf:"flex-end",marginRight:26.5}} onPress={()=>props.navigation.navigate("PatientDashboardSettingsScreen")}>
                        <Image source={require("../../assets/icons/settings.png")} style={{height:27,width:27,alignSelf:"flex-end"}}/>
                    </TouchableOpacity>
                </View>:<></>
                }
-            </View>
-            
             </ScrollView>
         </View>
     )

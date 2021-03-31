@@ -38,7 +38,7 @@ export default function RegistrationScreen(props) {
     }
   
     function validateEmail(email) {
-        const re = /^(([^<>()[\]\\.,;:\s@\"]+(\.[^<>()[\]\\.,;:\s@\"]+)*)|(\".+\"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+        const re = /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/;
         return re.test(email);
       }
       function getUserType(){
@@ -50,8 +50,8 @@ export default function RegistrationScreen(props) {
 
     return (
         <View style={{flex:1,backgroundColor:'#000000'}}>
-            <KeyboardAvoidingView style={{flex:1}} enabled={true} behavior='padding'>
-            <ScrollView >
+            <KeyboardAvoidingView style={{flex:1}} behavior="height" enabled={true}>
+            <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} >
               <View>
                     <Image  source={require("../../assets/icons/company.png")} resizeMode='center' style={{alignSelf:"center"}}/>
                     <Divider style={{height:2,marginRight:30,marginLeft:30}}/>

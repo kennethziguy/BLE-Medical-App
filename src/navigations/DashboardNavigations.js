@@ -1,15 +1,21 @@
 import React,{useState} from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import DashboardScreen from '../screens/Dashboard/DashboardScreen';
+import CompanySignatureComponent from '../components/CompanySignatureComponent'
 import TrendsScreen from '../screens/Trends/TrendsScreen';
 import ECGScreen from '../screens/ECGScreen/ECGScreen'
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text, TouchableOpacity,Image } from 'react-native';
 import {connect} from 'react-redux'
 import { setConnectedDevice } from '../redux/actions/DeviceActions/actions'
 import {store_user_information} from '../redux/actions/UserDataStorageActions/actions'
 import {MainUserManagement} from '../model/UserManagement/MainUserManagement'
+import { registerCustomIconType,Divider,Icon } from 'react-native-elements';
+import Heartbottomnavigation from '../assets/icons/HeartbottomnavigationIcon'
+import CompanyIcon from '../assets/icons/CompanyIcon';
 
+// MaterialCommunityIcons: chart-timeline-variant
 function CustomButtonTab({ state, descriptors, navigation,connectedDevice,isPatient }) {
+    registerCustomIconType
     const focusedOptions = descriptors[state.routes[state.index].key].options;
   
     if (focusedOptions.tabBarVisible === false) {
@@ -59,14 +65,14 @@ function CustomButtonTab({ state, descriptors, navigation,connectedDevice,isPati
             });
           };
   
-          // function getLogo(){
-          //   if(label === "ECG")
-          //     return require("../assets/icons/ECG.png")
-          //   else if(label === "Dashboard")
-          //     return require("../assets/icons/Dashboard.png")
-          //   else if(label === Trends) 
-          //     return require("../assets/icons/Trends.png")
-          // }
+           function getLogo(){ 
+            if(label === "ECG")
+              return require("../assets/icons/heartbottomnavigation.png")
+            else if(label === "Dashboard")
+               return require("../assets/icons/dashboardbottomnavigation.png")
+             else if(label === "Trends") 
+               return require("../assets/icons/trendsbottomnavigation.png")
+            }
           return (
             <TouchableOpacity
               accessibilityState={isFocused ? { selected: true } : {}}
@@ -74,13 +80,27 @@ function CustomButtonTab({ state, descriptors, navigation,connectedDevice,isPati
               testID={options.tabBarTestID}
               onPress={onPress}
               onLongPress={onLongPress}
-              style={{ flex: 1,height:20,margin:20,elevation:100, }}
+              style={{ flex: 1,backgroundColor:"#000000" }}
               key={index}
-            >
-              <Text style={{ color: isFocused ? '#E9151C' : '#000000' ,fontSize:18}}>
-                {label}
-              </Text>
-              {/* <Image source={getLogo()}/> */}
+              activeOpacity={1}
+              >
+                {label === "ECG"?
+                <Heartbottomnavigation width={53} height={53} fill={"white"} alignSelf="center"/>:
+                label === "Dashboard"?<CompanyIcon width={53} height={53} fill={isFocused ? '#8DC9AA' : 'white'} alignSelf="center"/>:
+                <Icon
+                  name='timeline'
+                  type='MaterialIcons'
+                  color={isFocused ? '#8DC9AA' : 'white'}
+                  size={53}
+                />}
+                  <Divider style={{height:2,marginLeft:30,marginRight:30,marginTop:10,backgroundColor: isFocused ? '#8DC9AA' : 'white'}}/>
+                  <Text style={{ color: isFocused ? '#8DC9AA' : 'white' ,fontSize:18,textAlign:"center"}}>
+                    {label}
+                  </Text>
+                  {label === "ECG"?<CompanySignatureComponent style={{
+                    marginTop:10
+                  }}/>:<></>}
+              
             </TouchableOpacity>
           );
         })}

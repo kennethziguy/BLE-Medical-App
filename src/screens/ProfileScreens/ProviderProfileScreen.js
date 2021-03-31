@@ -7,6 +7,7 @@ import {update_auth_state} from "../../redux/actions/AuthActions/authActions"
 import {connect} from 'react-redux'
 import {MainUserManagement} from "../../model/UserManagement/MainUserManagement"
 import {update_user_profile} from '../../apis/userprofile/Profile'
+import CentreAI from '../../components/CentreAI';
 
 function ProviderProfileScreen(props) {
     const [userManager,setUserManager] = useState(new MainUserManagement(props.userProfile))
@@ -20,15 +21,12 @@ function ProviderProfileScreen(props) {
 
     
     return (
-        <View style={{flex:1,backgroundColor:"black"}}> 
+        <View style={{flex:1,backgroundColor:"#000000"}}> 
             <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} > 
             <View style={{flex:3}}>
-            <View >
-                    <Image  source={require("../../assets/icons/company.png")} resizeMode='center' style={{alignSelf:"center"}}/>
-                    <Divider style={{height:2,marginRight:30,marginLeft:30}}/>
-                </View>
+            <CentreAI/>
             <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} > 
-                <View style={{backgroundColor:"#43464B",height:"100%",margin:20}}>
+                <View style={{backgroundColor:"#000000",height:"100%",margin:20}}>
                     
                     <Avatar
                         rounded

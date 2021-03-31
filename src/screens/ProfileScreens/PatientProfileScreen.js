@@ -9,6 +9,7 @@ import RemoteDatabase from '../../database/RemoteDatabase'
 import {connect} from 'react-redux';
 import {MainUserManagement} from "../../model/UserManagement/MainUserManagement"
 import {update_user_profile} from '../../apis/userprofile/Profile'
+import CentreAI from '../../components/CentreAI'
 
 
 function PatientProfileScreen(props) {
@@ -27,18 +28,14 @@ function PatientProfileScreen(props) {
     const genderButtons = ['Male', 'Female', 'Other'];
     
     return (
-        <View style={{flex:1,backgroundColor:"black"}}> 
-            <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} > 
+        <View style={{flex:1,backgroundColor:"#000000"}}> 
+            <CentreAI style={{flex:1,marginBottom:"-20%"}}/>
             <View style={{flex:3}}>
-            <View >
-                    <Image  source={require("../../assets/icons/company.png")} resizeMode='center' style={{alignSelf:"center"}}/>
-                    <Divider style={{height:2,marginRight:30,marginLeft:30}}/>
-                </View>
-             <KeyboardAvoidingView behavior="height" enabled={true}> 
+            
                 <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} > 
                 
-                <View style={{backgroundColor:"#43464B",height:"100%",margin:20}}>
-                    
+                <View style={{backgroundColor:"#000000",height:"100%",margin:20}}>
+                    <Text style={{fontSize:21,color:"white",textAlign:"center",paddingTop:5}}>Health Profile</Text> 
                     <Avatar
                         rounded
                         source={require("../../assets/icons/stuart.png")}
@@ -90,7 +87,7 @@ function PatientProfileScreen(props) {
                     />
                      <Divider style={{height:2,marginRight:30,marginLeft:30,marginTop:10}}/>
                         <View style={{flexDirection:"row",alignContent:"center",justifyContent:"center"}}>
-                            <Text style={{color:"#8DC9AA",textAlign:"center",marginTop:5,marginRight:10,marginLeft:10}}>Doctor</Text>
+                            <Text style={{color:"#8DC9AA",textAlignVertical:"center",marginTop:5,marginRight:10,marginLeft:10}}>Doctor</Text>
                             <Avatar
                                 rounded
                                 source={require("../../assets/icons/physician.png")}
@@ -131,7 +128,7 @@ function PatientProfileScreen(props) {
                                 />
                         </View>
                         <View style={{flexDirection:"row",marginTop:5}}>
-                            <Text style={{color:"#8DC9AA",margin:5,marginTop:12,}}>Age</Text>
+                            <Text style={{color:"#8DC9AA",margin:5,marginLeft:19,marginTop:12,paddingRight:30}}>Age</Text>
                             <Input
                                 value={age}
                                 placeholder={"45"}
@@ -141,13 +138,11 @@ function PatientProfileScreen(props) {
                                         setAge(text)
                                 }}
                                 containerStyle={{alignSelf:"flex-start",width:79,height:29,marginBottom:20}}
-                                inputContainerStyle={{paddingLeft:10,borderWidth:1,borderColor:"#BDBDBD",backgroundColor:"white"}}
-                               
-                                
+                                inputContainerStyle={{paddingLeft:10,borderWidth:1,borderColor:"#BDBDBD",backgroundColor:"white"}} 
                                 />
                         </View>
                         <View style={{flexDirection:"row",marginTop:5}}>
-                            <Text style={{color:"#8DC9AA",margin:5,marginTop:12}}>Weight</Text>
+                            <Text style={{color:"#8DC9AA",margin:5,marginLeft:18,marginTop:12,paddingRight:15}}>Weight</Text>
                             <Input
                                 value={weight}
                                 placeholder={"195"}
@@ -163,7 +158,7 @@ function PatientProfileScreen(props) {
 
                         </View>
                         <View style={{flexDirection:"row",marginTop:5}}>
-                            <Text style={{color:"#8DC9AA",margin:5,marginTop:12}}>Height</Text>
+                            <Text style={{color:"#8DC9AA",margin:5,marginTop:12,marginLeft:18,paddingRight:16}}>Height</Text>
                             <Input
                                 value={heightinFeet}
                                 placeholder={"5"}
@@ -197,9 +192,10 @@ function PatientProfileScreen(props) {
                
 
                 </ScrollView>
-            </KeyboardAvoidingView>
+            
             </View>
-           <View style={{flex:1,marginTop:7}}>
+           
+         <View style={{flex:1,marginTop:7}}>
                 <Button 
                         TouchableComponent={TouchableOpacity}
                         buttonStyle={{backgroundColor:"#8DC9AA",width:311, height:52,borderRadius:100,elevation:200,alignItems:"center",justifyContent:'center',
@@ -233,8 +229,8 @@ function PatientProfileScreen(props) {
                         onPress={()=>props.navigation.navigate("ForgotPasswordScreen")}/>
                     
                     <CompanySignatureComponent />
+ 
            </View>
-            </ScrollView>
         </View>
     )
 }

@@ -1,5 +1,5 @@
 import React,{useState} from 'react'
-import { View, Text,TouchableOpacity,BackHandler } from 'react-native';
+import { View, Text,TouchableOpacity,ScrollView } from 'react-native';
 import {Divider,Overlay} from 'react-native-elements'
 import {logout} from '../apis/authentication/authentication'
 import {connect} from 'react-redux'
@@ -7,26 +7,27 @@ import {store_user_information} from '../redux/actions/UserDataStorageActions/ac
 import {update_auth_state} from '../redux/actions/AuthActions/authActions'
 import {MainUserManagement} from "../model/UserManagement/MainUserManagement"
 import {setConnectedDevice} from '../redux/actions/DeviceActions/actions';
+import { Platform } from 'react-native';
 
  function NavigationOverlayMenu(props) {
     const [userManager,setUserManager] = useState(new MainUserManagement(props.userProfile))
-    
-
+    const [navigation,setNavigation] = useState(props.navigation)
+    console.log("NavigationOverlayMenu: props",)
     const toggleOverlay = () => {
       props.setVisible(!props.visible);
     };
   
     return (
         <Overlay isVisible={props.visible} onBackdropPress={toggleOverlay}
-        overlayStyle={[{position:"absolute",top:"10%",left:"5%",height:370,width:253,backgroundColor:"#43464B"},props.style]}>
-    <View style={{flex:1}}>
+    overlayStyle={[{position:"absolute",top:"10%",left:"5%",height:250,width:253,backgroundColor:"#43464B"},props.style]}>
+    <ScrollView style={{flex:1}}>
 
     {
         userManager.getUserType() === "Patient"  ? <TouchableOpacity onPress={()=>{
             if(props.connectedDevice === null)
-                props.navigation.navigate("DevicesScreen")
+                navigation.navigate("DevicesScreen")
             else if(props.connectedDevice !== null)
-                props.navigation.navigate("ECGScreen")
+                navigation.navigate("ECGScreen")
             
             toggleOverlay()
         }}>
@@ -38,14 +39,14 @@ import {setConnectedDevice} from '../redux/actions/DeviceActions/actions';
     {
         userManager.getUserType() === "Patient"?
         <TouchableOpacity onPress={()=>{
-            props.navigation.navigate("DashboardScreens")
+            navigation.navigate("DashboardScreens")
             toggleOverlay()
         }}>
             <Text style={{fontSize:22,padding:8,color:"white"}}>Dashboard</Text>
          </TouchableOpacity>
          :
          <TouchableOpacity onPress={()=>{
-            props.navigation.navigate("ProviderDashboardScreen")
+            navigation.navigate("ProviderDashboardScreen")
             toggleOverlay()
          }}>
         <Text style={{fontSize:22,padding:8,color:"white"}}>Dashboard</Text>
@@ -55,7 +56,7 @@ import {setConnectedDevice} from '../redux/actions/DeviceActions/actions';
     }
     {
         userManager.getUserType() === "Patient"? <TouchableOpacity onPress={()=>{
-            props.navigation.navigate("Trends")
+            navigation.navigate("Trends")
             toggleOverlay()
          }}>
             <Text style={{fontSize:22,padding:8,color:"white"}}>Trends</Text>
@@ -66,13 +67,13 @@ import {setConnectedDevice} from '../redux/actions/DeviceActions/actions';
     {
         userManager.getUserType() === "Patient"?
         <TouchableOpacity onPress={()=>{
-            props.navigation.navigate("PatientProfileScreen");
+            navigation.navigate("PatientProfileScreen");
             toggleOverlay()
         }}>
             <Text style={{fontSize:22,padding:8,color:"white"}}>Profile</Text>
         </TouchableOpacity>
         :<TouchableOpacity onPress={()=>{
-            props.navigation.navigate("ProviderProfileScreen");
+            navigation.navigate("ProviderProfileScreen");
             toggleOverlay()
         }}>
             <Text style={{fontSize:22,padding:8,color:"white"}}>Profile</Text>
@@ -81,7 +82,7 @@ import {setConnectedDevice} from '../redux/actions/DeviceActions/actions';
     
     {userManager.getUserType() === "Patient"?
         <TouchableOpacity onPress={()=>{
-            props.navigation.navigate("PatientDashboardSettingsScreen");
+            navigation.navigate("PatientDashboardSettingsScreen");
             toggleOverlay()
         }}>
             <Text style={{fontSize:22,padding:8,color:"white"}}>Settings</Text>
@@ -106,15 +107,8 @@ import {setConnectedDevice} from '../redux/actions/DeviceActions/actions';
     <TouchableOpacity>
         <Text style={{fontSize:22,padding:8,color:"white"}}>Help</Text>
     </TouchableOpacity> 
-    <TouchableOpacity onPress={()=>{
-        BackHandler.exitApp();
-        toggleOverlay()
-    }}>
-        <Text style={{fontSize:22,padding:8,color:"white"}}>Quit</Text>
-    </TouchableOpacity>
-
-
-    </View>
+    
+    </ScrollView>
 </Overlay>
     )
 }

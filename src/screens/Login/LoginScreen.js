@@ -36,7 +36,7 @@ export default function login({navigation}) {
     }
 
     function validateEmail(email) {
-        const re = /^(([^<>()[\]\\.,;:\s@\"]+(\.[^<>()[\]\\.,;:\s@\"]+)*)|(\".+\"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+        const re = /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/;
         return re.test(email);
       }
 
@@ -51,8 +51,9 @@ export default function login({navigation}) {
       
     return (
         <View style={{flex:1,backgroundColor:'#000000'}}>
-            <KeyboardAvoidingView style={{flex:1}} behavior="padding" enabled={true}>
+            
             <ScrollView  showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false}>
+            <KeyboardAvoidingView style={{flex:1}} behavior="height" enabled={true}>
              <View style={{marginTop:30}}>
                     <Image  source={require("../../assets/icons/company.png")} resizeMode='center' style={{alignSelf:"center"}}/>
                     <Divider style={{height:2,marginRight:30,marginLeft:30,textTransform: 'capitalize'}}/>
@@ -157,8 +158,9 @@ export default function login({navigation}) {
                 <CompanySignatureComponent style={{marginTop:30}}/>
             </View>
             
-            </ScrollView>
+            
             </KeyboardAvoidingView>
+          </ScrollView>
         </View>
     )
 }

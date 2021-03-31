@@ -7,7 +7,6 @@ import React, {
     ScrollView
   } from 'react-native';
 import { BLESupport } from '../../model/BLEUtils/BLESupport';
-import * as ScreenOrientation from 'expo-screen-orientation';
 import {connect} from 'react-redux';
 import { setConnectedDevice } from '../../redux/actions/DeviceActions/actions'
 import ECGChart from '../../components/ECGGraph';
@@ -20,6 +19,8 @@ import {get_remote_user_data} from '../../redux/actions/RemoteUserData/actions'
 import {update_auth_state} from '../../redux/actions/AuthActions/authActions'
 import {MainUserManagement} from "../../model/UserManagement/MainUserManagement"
 import {RemoteUserManagement} from "../../model/UserManagement/RemoteUserManagement"
+import CentreAI from '../../components/CentreAI';
+import { LockOrientationInLandscape, LockOrientationToPortrait } from '../ScreenOrientations';
 
 
 
@@ -41,13 +42,12 @@ function HorizontalMetrics(props) {
 
     const subscribe = props.navigation.addListener('focus', () => {
       
-      ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE).then().catch()
-      
+      LockOrientationInLandscape()      
     });
     
     const unsubscribe = props.navigation.addListener('blur', () => {
       bleSupport.destroyBLE();
-      ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT).then().catch()
+      LockOrientationToPortrait()
       
     });
 
@@ -65,10 +65,7 @@ function HorizontalMetrics(props) {
               <TouchableOpacity style={{alignSelf:"center",marginLeft:20}} onPress={()=>props.navigation.goBack()}>
                   <Image style={{width:40,height:32}} source={require("../../assets/icons/left-arrow.png")}/>
               </TouchableOpacity>
-            <View style={{marginLeft:20,marginRight:5}}>
-              <Image  source={require("../../assets/icons/company.png")} resizeMode='center' style={{width:"100%"}} />
-              <Divider style={{height:2,width:150}}/>
-            </View>
+            <CentreAI style={{marginRight:100}}/>
               <View style={{flexDirection:"row",justifyContent:"flex-end",flex:1}}>
                  {
                    userManager.getUserType() === "Provider"? 

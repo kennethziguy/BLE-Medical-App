@@ -10,7 +10,7 @@ import { setConnectedDevice} from '../redux/actions/DeviceActions/actions';
 import BLESampleRate from '../model/BLEUtils/BLESampleRate';
 import {DataPersister} from '../database/DataPersister'
 import {TempLocalDatabase} from '../database/TempLocalDatabase'
-import { LineChart,XAxis,YAxis } from 'react-native-svg-charts'
+import { LineChart } from 'react-native-svg-charts'
 import { BLELongBackgroundTask } from '../model/BLEUtils/BLELongBackgroundReading';
 
 const grapPlotter = new GraphPlotter();
@@ -20,17 +20,13 @@ const grapPlotter = new GraphPlotter();
 function ECGGraph(props){
    //Screen States
    const [graphData,setGraphData] = useState([]);
-   const [play,setPlay] = useState(true);
    const [connectedDevice,setDevice] = useState(props.connectedDevice);
-   const [dataPersister,setDataPersister] = useState(new DataPersister(props.token))
    const [raw_signal_Listener,setSignalListener] = useState(BLELongBackgroundTask.BLEemitter);
 
 
     //Hooks
       useEffect(() => {
-          //Get ready to save  raw ecg signal both locally and remotely
-        // dataPersister.init_dataPersister_storage_bucket(new TempLocalDatabase())
-        // dataPersister.persist_raw_ecg_signal();
+        
         const raw_signal_callback = (emittedData)=>{
             updateUI(emittedData.raw_signal)
             // console.log("Data", emittedData)
@@ -46,9 +42,7 @@ function ECGGraph(props){
             raw_signal_Listener.removeListener(BLELongBackgroundTask.ECG_MONITORING,raw_signal_callback)
          })
     
-        //  const callback = ()=>{
-        //     startReadingECG(true)
-        //  }
+     
       
     
         return ()=>{
@@ -131,22 +125,23 @@ function ECGGraph(props){
             <View style={{flex:2}}>
                <View style={{flexDirection:"row",flex:1}}>
                 <Text style={[
-                    {color:"white",textAlign:"center",justifyContent:"center"},
-                   
+                    {color:"white",textAlign:"center",justifyContent:"center",height:20,marginTop:"10%"},
+                    {transform: [{ rotate: '-90deg'}]}
                 ]}>mVolts</Text>
                     <LineChart
+
                         style={{ height: "100%", width: '89%',alignSelf:"center", backgroundColor: 'black',borderLeftWidth:2,borderBottomWidth:2,borderColor:"grey"}}
                         data={graphData}
                         svg={{ 
                             stroke: '#8DC9AA' ,
-                            scale:2,
+                            scale:0,
                             
                         }}
                         contentInset={{ top: 20, bottom: 20 }} >
                 
                     </LineChart>
                </View>
-               <Text style={{color:"white",textAlign:"right",marginRight:30,justifyContent:"flex-end"}}>Time(ms)</Text>
+               <Text style={{color:"white",textAlign:"right",marginRight:30,alignSelf:"center"}}>Time(ms)</Text>
             </View>
              
            

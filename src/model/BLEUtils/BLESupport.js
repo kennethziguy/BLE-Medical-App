@@ -4,6 +4,7 @@ import { BleManager,Device } from 'react-native-ble-plx';
 import {addMetronomeDevice} from "../../model/BLEUtils/BLEDeviceFilter";
 import {addDevice} from "../../redux/actions/DeviceActions/actions";
 import {Platform} from "react-native"
+import { BLEDevice } from './BLEDevice';
 
 export class BLESupport {
   constructor() {
@@ -141,4 +142,5 @@ export class BLESupport {
       throw Error(`${device} is not a device`);
     }
   }
+
 }

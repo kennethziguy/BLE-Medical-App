@@ -14,6 +14,7 @@ import ProviderProfileScreen from "../screens/ProfileScreens/ProviderProfileScre
 import {MainUserManagement} from '../model/UserManagement/MainUserManagement'
 import {updateUserSettings} from '../redux/actions/UserDataStorageActions/actions'
 import {setConnectedDevice} from '../redux/actions/DeviceActions/actions';
+import { LockOrientationInPortrait, LockOrientationToPortrait } from '../screens/ScreenOrientations';
 
 const Stack = createStackNavigator();
 
@@ -23,6 +24,9 @@ const Stack = createStackNavigator();
   const [isPatient,setIsPatient] = useState(userManager.getUserType() === "Patient" ? true:false)
 
 
+  useEffect(() => {
+    LockOrientationToPortrait()   
+  }, [props.navigation]);
 
     return (
        <Stack.Navigator headerMode='none' >

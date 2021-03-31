@@ -7,7 +7,13 @@ export const addMetronomeDevice = (metronomeDeviceList,newDevice)=>{
     //Add the newDevice to the list if the device is not in the list
     if(found === undefined){
                 
-        metronomeDeviceList.push(newDevice);
+       
+           
+       
+            metronomeDeviceList.push( newDevice);
+        
+           
+        
         return newDevice;
 
              

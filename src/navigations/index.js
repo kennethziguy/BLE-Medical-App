@@ -7,6 +7,9 @@ import * as authMethods from '../apis//authentication/authentication'
 import AuthScreens from './AuthNavigations'
 import {store_user_information} from '../redux/actions/UserDataStorageActions/actions'
 import {MainUserManagement} from '../model/UserManagement/MainUserManagement'
+import { get_user_notifications } from '../apis/userprofile/Profile';
+import { AppState } from 'react-native';
+import BackgroundTimer from 'react-native-background-timer';
 
     let hasCheckedToken = false
  function Index(props) {
@@ -14,6 +17,7 @@ import {MainUserManagement} from '../model/UserManagement/MainUserManagement'
     
     useEffect(()=>{
 
+        // Check authentication state
         if(hasCheckedToken === false){
             authMethods.check_token_session({session_token: props.session_token})
             hasCheckedToken = true;
@@ -24,7 +28,28 @@ import {MainUserManagement} from '../model/UserManagement/MainUserManagement'
                 authMethods.check_token_session({session_token: props.session_token})
             },900000)
         }
+
+        //Check Notifications
+        setInterval(()=>{
+            get_user_notifications(props.session_token);
+        },600000)
+
+        const handleAppStateChange = (state)=>{
+            console.log("<<<<<<<<<<<<<<<<<<<State>>>>>>>>>>>>",state)
+            if(state === "background"){
+                BackgroundTimer.runBackgroundTimer(() => { 
+                    get_user_notifications(props.session_token)
+ 
+                },60000);
+
+            }else if(state === "active"){
+                BackgroundTimer.stopBackgroundTimer();
+            }
+        }
+        AppState.addEventListener("change", handleAppStateChange);
+       
         
+        return ()=>AppState.removeEventListener("change",handleAppStateChange)
     },[props.navigation])
    
     console.log("Navigation auth state",props.auth_state  )
