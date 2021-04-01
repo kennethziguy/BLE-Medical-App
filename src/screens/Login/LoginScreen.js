@@ -1,6 +1,5 @@
-import React,{useState} from 'react'
+import React,{useState,useEffect} from 'react'
 import { View, Text,TouchableOpacity,Image,ScrollView,KeyboardAvoidingView } from 'react-native'
-import {} from './style';
 import { Input,Divider,Button } from 'react-native-elements';
 import {BoxShadow} from 'react-native-shadow';
 import * as AuthAPI from '../../apis/authentication/authentication'
@@ -8,7 +7,7 @@ import {get_user_profile,get_user_config} from "../../apis/userprofile/Profile"
 import CompanySignatureComponent from '../../components/CompanySignatureComponent'
 import {update_auth_state} from '../../redux/actions/AuthActions/authActions'
 import {updateUserSettings} from "../../redux/actions/UserDataStorageActions/actions"
-
+import CentreAI from '../../components/CentreAI'
 
 
 export default function login({navigation}) {
@@ -55,8 +54,7 @@ export default function login({navigation}) {
             <ScrollView  showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false}>
             <KeyboardAvoidingView style={{flex:1}} behavior="height" enabled={true}>
              <View style={{marginTop:30}}>
-                    <Image  source={require("../../assets/icons/company.png")} resizeMode='center' style={{alignSelf:"center"}}/>
-                    <Divider style={{height:2,marginRight:30,marginLeft:30,textTransform: 'capitalize'}}/>
+                    <CentreAI/>
                     <Image  source={require("../../assets/icons/company2.png")} resizeMode='center' style={{alignSelf:"center",height:110}}/>
                     <View style={{width:"100%",flexDirection:"row",justifyContent:"center"}}>
                         <Text style={{color:"#8DC9AA",alignSelf:"center",fontSize:20}}>C</Text>
@@ -84,10 +82,15 @@ export default function login({navigation}) {
                         onChangeText={(text)=>{
                             setEmail(text)
                         }}
-                        containerStyle={{marginRight:2,marginLeft:2,marginBottom:-10}}
+                        containerStyle={{marginRight:2,marginLeft:2,height:42,marginBottom:20}}
                         inputContainerStyle={{paddingLeft:10,borderWidth:1,borderColor:"#BDBDBD",borderRadius:10,backgroundColor:"white"}}
                         errorMessage={validateEmail(email) === true || email.length === 0?'':"Invalid email address"}
                         errorStyle={{fontSize:16}}
+                        rightIcon={
+                        <TouchableOpacity >
+                            <Text style={{fontSize:16,color:"#5DB075",paddingRight:16}}></Text>
+                        </TouchableOpacity>
+                    }
                         
                         />
                    <Input
@@ -96,7 +99,7 @@ export default function login({navigation}) {
                     onChangeText={(text)=>{
                         setpssword(text)
                     }}
-                    containerStyle={{marginRight:2,marginLeft:2,marginTop:15}}
+                    containerStyle={{marginRight:2,marginLeft:2,marginTop:13}}
                     inputContainerStyle={{paddingLeft:10,borderWidth:1,borderColor:"#BDBDBD",borderRadius:10,backgroundColor:"white"}}
                     rightIcon={
                         <TouchableOpacity onPress={()=>setPsswordSecure(!psswordSecure)}>
@@ -108,18 +111,18 @@ export default function login({navigation}) {
                     secureTextEntry={psswordSecure}
                     />
 
-                    <TouchableOpacity onPress={()=>navigation.navigate("ForgotPasswordScreen")}
-                        style={{alignSelf:"center",marginTop:-5,padding:3}}>
-                        <Text style={{fontSize:12,textDecorationLine:'underline',color:"white"}}>Forgot password?</Text>
-                    </TouchableOpacity>
-
-                    <TouchableOpacity style={{alignSelf:"center",marginTop:-5,padding:10}} onPress={()=>navigation.navigate('RegistrationScreen')}>
-                        <Text style={{fontSize:12,textDecorationLine:'underline',color:"white"}}>Need to Register? Click here</Text>
-                    </TouchableOpacity>
-
-                    <BoxShadow setting={shadowOpt}>
+                   
+                    
+                </View>
+               
+            </View>
+            
+            
+            </KeyboardAvoidingView>
+            <BoxShadow setting={shadowOpt}>
                         <Button 
                         TouchableComponent={TouchableOpacity}
+                        containerStyle={{marginTop:-30}}
                         buttonStyle={{backgroundColor:"#8DC9AA",width:311, height:52,borderRadius:100,elevation:200,alignItems:"center",justifyContent:'center',
                             shadowColor:"#000",shadowOffset:{width:0,height:2},
                                 shadowOpacity:0.1,shadowRadius:2 ,elevation:2}} 
@@ -154,13 +157,17 @@ export default function login({navigation}) {
                                 loading={isLoading}/>
                         
                     </BoxShadow>
-                </View>
+            <TouchableOpacity onPress={()=>navigation.navigate("ForgotPasswordScreen")}
+                        style={{alignSelf:"center",marginTop:-5,padding:3}}>
+                        <Text style={{fontSize:12,textDecorationLine:'underline',color:"white"}}>Forgot password?</Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity style={{alignSelf:"center",marginTop:-5,padding:10}} onPress={()=>navigation.navigate('RegistrationScreen')}>
+                        <Text style={{fontSize:12,textDecorationLine:'underline',color:"white"}}>Need to Register? Click here</Text>
+                    </TouchableOpacity>
                 <CompanySignatureComponent style={{marginTop:30}}/>
-            </View>
-            
-            
-            </KeyboardAvoidingView>
           </ScrollView>
+                    
         </View>
     )
 }

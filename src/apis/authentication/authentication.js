@@ -207,8 +207,8 @@ export const get_invite_token = (invite_token_input={session_token:"",requested_
       console.log("get invite  response",json)
        // response success checking logic could differ
           if(json.invite_status === "ok" || json.invite_status === "passed"){
-            alert("Your new invite token: " + json.invite_token)
-            return true;
+            
+            return json.invite_token;
           }else if(json.invite_status === "failed"){
             alert("No invite token available now. Try again later!.")
             return false;

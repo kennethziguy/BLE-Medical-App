@@ -18,38 +18,38 @@ import BackgroundTimer from 'react-native-background-timer';
     useEffect(()=>{
 
         // Check authentication state
-        if(hasCheckedToken === false){
-            authMethods.check_token_session({session_token: props.session_token})
-            hasCheckedToken = true;
+        // if(hasCheckedToken === false){
+        //     authMethods.check_token_session({session_token: props.session_token})
+        //     hasCheckedToken = true;
 
-        }else{
-            setInterval(()=>{
+        // }else{
+        //     setInterval(()=>{
     
-                authMethods.check_token_session({session_token: props.session_token})
-            },900000)
-        }
+        //         authMethods.check_token_session({session_token: props.session_token})
+        //     },900000)
+        // }
 
-        //Check Notifications
-        setInterval(()=>{
-            get_user_notifications(props.session_token);
-        },600000)
+        // //Check Notifications
+        // setInterval(()=>{
+        //     get_user_notifications(props.session_token);
+        // },600000)
 
-        const handleAppStateChange = (state)=>{
-            console.log("<<<<<<<<<<<<<<<<<<<State>>>>>>>>>>>>",state)
-            if(state === "background"){
-                BackgroundTimer.runBackgroundTimer(() => { 
-                    get_user_notifications(props.session_token)
+        // const handleAppStateChange = (state)=>{
+        //     console.log("<<<<<<<<<<<<<<<<<<<State>>>>>>>>>>>>",state)
+        //     if(state === "background"){
+        //         BackgroundTimer.runBackgroundTimer(() => { 
+        //             get_user_notifications(props.session_token)
  
-                },60000);
+        //         },60000);
 
-            }else if(state === "active"){
-                BackgroundTimer.stopBackgroundTimer();
-            }
-        }
-        AppState.addEventListener("change", handleAppStateChange);
+        //     }else if(state === "active"){
+        //         BackgroundTimer.stopBackgroundTimer();
+        //     }
+        // }
+        // AppState.addEventListener("change", handleAppStateChange);
        
         
-        return ()=>AppState.removeEventListener("change",handleAppStateChange)
+        // return ()=>AppState.removeEventListener("change",handleAppStateChange)
     },[props.navigation])
    
     console.log("Navigation auth state",props.auth_state  )

@@ -9,6 +9,8 @@ import {logout} from '../../apis/authentication/authentication'
 import {get_invite_token} from '../../apis/authentication/authentication'
 import {update_auth_state} from '../../redux/actions/AuthActions/authActions'
 import {get_remote_user_data} from '../../redux/actions/RemoteUserData/actions'
+import CentreAI from '../../components/CentreAI'
+import UsersControlMenu from '../../components/UsersControlMenu'
 // "MlqMpWIOewsE54Dn"
 
 
@@ -26,8 +28,8 @@ function ProviderDashboardScreen(props) {
                 onPress={()=>{
                     console.log("Item",item)
                     props.navigation.navigate("DashboardScreens")
-                    get_invite_token({session_token:props.token,requested_user_type:userManager.getUserType() === "Provider"? "patient":"provider"})
                     get_remote_user_data(item)
+
                 }}> 
                     <Avatar source={item.profile_picture} rounded={true} size='medium' />
                     <ListItem.Content>
@@ -68,72 +70,22 @@ function ProviderDashboardScreen(props) {
       ]
     return (
         <View style={{flex:1,backgroundColor:"#000000"}}> 
-           <Overlay isVisible={visible} onBackdropPress={toggleOverlay}
-                    overlayStyle={{position:"absolute",top:"10%",left:"5%",height:270,width:253,backgroundColor:"#000000"}}>
-                <View style={{flex:1}}>
-               
-                <TouchableOpacity onPress={()=>{
-                    props.navigation.navigate("ProviderProfileScreen");
-                    toggleOverlay()
-                }}>
-                    <Text style={{fontSize:22,padding:8,color:"white"}}>Profile</Text>
-                </TouchableOpacity>
-               
-                <Divider style={{height:2,marginRight:"70%",marginTop:5}}/>
-
-                <TouchableOpacity onPress={()=>{
-                    logout({session_token:props.token}).then((response)=>{
-                        if(response.logout_succeeded === true){
-                            update_auth_state(false,response.previous_token)
-                        }
-                    }).finally(()=>{
-                        toggleOverlay()
-                    })
-                }}>
-                    <Text style={{fontSize:22,padding:8,color:"white"}}>Logoff</Text>
-                </TouchableOpacity>
-                <Divider style={{height:2,marginRight:"70%",marginTop:5}}/>
-
-                <TouchableOpacity>
-                    <Text style={{fontSize:22,padding:8,color:"white"}}>Help</Text>
-                </TouchableOpacity> 
-                <TouchableOpacity onPress={()=>{
-                    BackHandler.exitApp();
-                    toggleOverlay()
-                }}>
-                    <Text style={{fontSize:22,padding:8,color:"white"}}>Quit</Text>
-                </TouchableOpacity>
-
-
-                </View>
-            </Overlay>
-        <View style={{flex:5}}>
-                <Image  source={require("../../assets/icons/company.png")} resizeMode='center' style={{alignSelf:"center"}}/>
-                <Divider style={{height:2,marginRight:30,marginLeft:30}}/>
-                <View >
-                <TouchableOpacity style={{alignSelf:"flex-start",position:"absolute",top:40,marginLeft:20}} onPress={()=>toggleOverlay()}>
-                    <Image style={{width:40,height:32}}
-                        source={require("../../assets/icons/hamburger.png")}/>
-                </TouchableOpacity>
-                  <Avatar
-                      rounded
-                      source={require("../../assets/icons/physician.png")}
-                      containerStyle={{alignSelf:"center",justifyContent:"flex-start",marginTop:20}}
-                      size='large'
-                      />
-                </View>
-                <Text style={{alignSelf:"center",color:"#CCFFE5",fontSize:18,marginTop:10}}>Dr. {userManager.getSignedUser_firstName() + " " + userManager.getSignedUser_last_name()}</Text>
+         <CentreAI />
+                <UsersControlMenu  visible={visible} setVisible={setVisible} navigation={props.navigation} remoteUser={props.remoteUser}/>
+        <View style={{flex:6}}>   
+                <Text style={{alignSelf:"center",color:"#CCFFE5",fontSize:18}}>Dr. {userManager.getSignedUser_firstName() + " " + userManager.getSignedUser_last_name()}</Text>
                <View style={{margin:10,flex:2}}>
                 <FlatList
                         data={list}
                         renderItem={renderElement}
                         showsVerticalScrollIndicator={false}
                         showsHorizontalScrollIndicator={false}
+                        
                     />
                </View>
         </View>
             
-       <View style={{flex:1}}>
+      
             <Button 
                 TouchableComponent={TouchableOpacity}
                 buttonStyle={{backgroundColor:"#8DC9AA",width:311, height:52,borderRadius:100,elevation:200,alignItems:"center",justifyContent:'center',
@@ -146,7 +98,7 @@ function ProviderDashboardScreen(props) {
                 }}/>
                 
                 <CompanySignatureComponent />
-       </View>
+     
     </View>
     )
 }

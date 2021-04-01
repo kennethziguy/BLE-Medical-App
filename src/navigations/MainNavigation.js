@@ -15,6 +15,7 @@ import {MainUserManagement} from '../model/UserManagement/MainUserManagement'
 import {updateUserSettings} from '../redux/actions/UserDataStorageActions/actions'
 import {setConnectedDevice} from '../redux/actions/DeviceActions/actions';
 import { LockOrientationInPortrait, LockOrientationToPortrait } from '../screens/ScreenOrientations';
+import QRCodeGeneratorScreen from '../screens/QRCode/QRCodeGeneratorScreen';
 
 const Stack = createStackNavigator();
 
@@ -38,7 +39,8 @@ const Stack = createStackNavigator();
               <Stack.Screen name="ProviderProfileScreen" component={ProviderProfileScreen} />
               <Stack.Screen name="DashboardScreens" component={DashboardNavigations} />  
               <Stack.Screen name="ForgotPasswordScreen" component={ForgotPasswordScreen} />  
-              <Stack.Screen name="ECGScreen" component={ECGScreen} />            
+              <Stack.Screen name="ECGScreen" component={ECGScreen} />  
+              <Stack.Screen name="QRCodeGeneratorScreen" component={QRCodeGeneratorScreen} />            
              </>
              :isPatient === true?
              <>

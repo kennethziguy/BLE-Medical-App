@@ -1,26 +1,29 @@
 import React,{useState} from 'react'
-import { View, Text,TouchableOpacity,ScrollView } from 'react-native';
-import {Divider,Overlay} from 'react-native-elements'
-import {logout} from '../apis/authentication/authentication'
+import { View, Text,TouchableOpacity,ScrollView,Image } from 'react-native';
+import {Divider,Overlay,Button} from 'react-native-elements'
+import {get_invite_token, logout} from '../apis/authentication/authentication'
 import {connect} from 'react-redux'
 import {store_user_information} from '../redux/actions/UserDataStorageActions/actions'
 import {update_auth_state} from '../redux/actions/AuthActions/authActions'
 import {MainUserManagement} from "../model/UserManagement/MainUserManagement"
 import {setConnectedDevice} from '../redux/actions/DeviceActions/actions';
-import { Platform } from 'react-native';
+
+
 
  function NavigationOverlayMenu(props) {
     const [userManager,setUserManager] = useState(new MainUserManagement(props.userProfile))
     const [navigation,setNavigation] = useState(props.navigation)
-    console.log("NavigationOverlayMenu: props",)
+    const [inviteToken,setInviteToken] = useState('')
     const toggleOverlay = () => {
       props.setVisible(!props.visible);
     };
+
   
     return (
-        <Overlay isVisible={props.visible} onBackdropPress={toggleOverlay}
+        <Overlay isVisible={props.visible} 
     overlayStyle={[{position:"absolute",top:"10%",left:"5%",height:250,width:253,backgroundColor:"#43464B"},props.style]}>
     <ScrollView style={{flex:1}}>
+    
 
     {
         userManager.getUserType() === "Patient"  ? <TouchableOpacity onPress={()=>{
@@ -78,6 +81,24 @@ import { Platform } from 'react-native';
         }}>
             <Text style={{fontSize:22,padding:8,color:"white"}}>Profile</Text>
         </TouchableOpacity>
+    }
+    <Divider style={{height:2,marginRight:"70%",marginTop:5}}/>
+    {
+        userManager.getUserType() === "Provider"?
+        <TouchableOpacity onPress={()=>{
+            const token = get_invite_token({session_token:props.token,requested_user_type:userManager.getUserType() === "Provider"? "patient":"provider"});
+            token.then((token)=>{
+                if(typeof token === "string"){
+                    navigation.navigate("QRCodeGeneratorScreen",{invite_token: token});
+                }else{
+                    //No token generated
+                }
+            })
+            toggleOverlay()
+        }}>
+            <Text style={{fontSize:22,padding:8,color:"white"}}>QR Code </Text>
+        </TouchableOpacity>
+        :<></>
     }
     
     {userManager.getUserType() === "Patient"?

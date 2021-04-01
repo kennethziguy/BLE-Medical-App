@@ -1,13 +1,18 @@
 import React,{useState} from 'react'
-import { View, Text,TouchableOpacity, 
-    ScrollView,KeyboardAvoidingView ,
-    Image
+import { View, Text, 
+    ScrollView,KeyboardAvoidingView,TouchableOpacity
 } from 'react-native'
-import { Input,CheckBox,Divider,Icon,Button } from 'react-native-elements';
+// import { TouchableOpacity } from 'react-native-gesture-handler';
+import { Input,CheckBox,Overlay,Icon,Button } from 'react-native-elements';
 import {BoxShadow} from 'react-native-shadow';
 import * as AuthAPI from '../../apis/authentication/authentication'
 import CompanySignatureComponent from '../../components/CompanySignatureComponent'
 import {USER_IS_PATIENT,USER_IS_PROVIDER} from '../../redux/actions/UserDataStorageActions/type'
+import CentreAI from '../../components/CentreAI';
+import  * as Permissions from 'expo-permissions';
+import QRCodeScanner from 'react-native-qrcode-scanner';
+import { RNCamera } from 'react-native-camera';
+
 
 
 
@@ -23,6 +28,8 @@ export default function RegistrationScreen(props) {
     const [isPatient,setIsPatient] = useState(false)
     const [isProvider,setIsProvider] = useState(false)
     const [isLoading,setIsLoading] = useState(false)
+    const [permission, askForPermission ] = Permissions.usePermissions(Permissions.CAMERA, { ask: true });
+    const [isScanning,setIsScanning] = useState(false);
 
 
     const shadowOpt = {
@@ -48,15 +55,73 @@ export default function RegistrationScreen(props) {
             return USER_IS_PROVIDER;
       }
 
+      
+      function scanQRCode(){
+        askForPermission().then(()=>{
+            setIsScanning(true)
+
+        })
+      }
+
+
+
+      // Components
+      function ScanScreen(props)  {
+          const [data,setData] = useState('')
+          const [visible, setVisible] = useState(isScanning === true?true:false);
+
+       function onSuccess(e){
+            console.log('QR code scanned!', e)
+            console.log('QR code scanned!', e.data)
+            console.log('QR code scanned!', typeof e.data)
+            props.setIsScanning(e.data)
+            
+        };
+      
+        const toggleOverlay = () => {
+            setVisible(!visible);
+          };
+       
+          return (
+            <Overlay isVisible={visible} overlayStyle={{backgroundColor:"black"}} onBackdropPress={toggleOverlay}>
+                <View style={{flex:1}}>
+                <>
+                             <Text style={{textAlign:"center",alignSelf:"center",fontSize:32,color:"#8DC9AA",marginBottom:10}}>
+                                Registration Code  
+                            </Text>
+                            <Text style={{textAlign:"center",alignSelf:"center",fontSize:16,color:"white",marginBottom:10}}>
+                                Scan QR code with your provider for your registration code  
+                            </Text>
+
+                       </>
+                <QRCodeScanner
+                 
+                    onRead={onSuccess}
+                    flashMode={RNCamera.Constants.FlashMode.off}
+                    containerStyle={{backgroundColor:"black"}}
+                    showMarker={true}
+                    cameraStyle={{backgroundColor:"#C4C4C4"}}
+                    fadeIn={true}
+                    reactivate={true}
+                    markerStyle={{borderColor:"white"}}
+                    checkAndroid6Permissions={true}
+                    
+                />
+                </View>
+            </Overlay>
+            
+          );
+     
+      };
     return (
         <View style={{flex:1,backgroundColor:'#000000'}}>
+            {isScanning === true ? <ScanScreen setIsScanning={setIsScanning}/>: <></>}
             <KeyboardAvoidingView style={{flex:1}} behavior="height" enabled={true}>
             <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} >
-              <View>
-                    <Image  source={require("../../assets/icons/company.png")} resizeMode='center' style={{alignSelf:"center"}}/>
-                    <Divider style={{height:2,marginRight:30,marginLeft:30}}/>
-                    <Text style={{color:"white",fontSize:21,textAlign:"center",marginTop:5}}>{"Registration"}</Text>
-              </View>
+
+                   <CentreAI/>
+                    <Text style={{color:"white",fontSize:21,textAlign:"center",marginTop:5}}>Registration</Text>
+          
               <Text style={{fontSize:18,color:"white",padding:10}}>I am a:</Text>
             <View style={{flex:1,flexDirection:'row',justifyContent:"center",width:"100%",padding:5}}>
                 <CheckBox
@@ -157,7 +222,16 @@ export default function RegistrationScreen(props) {
                 containerStyle={{marginRight:2,marginLeft:2,marginBottom:-10}}
                 inputContainerStyle={{paddingLeft:10,borderWidth:1,borderColor:"#BDBDBD",borderRadius:10,backgroundColor:"white"}}
                 onChangeText={(text)=>setRegistrationCode(text)}
-                />
+                value={typeof isScanning === "string"?isScanning:""}
+                rightIcon={
+                    <TouchableOpacity style={{marginRight:20}} onPress={()=>scanQRCode()}>
+                        <Icon
+                        name='qrcode'
+                        type='antdesign'
+                        color='grey'
+                        />
+                    </TouchableOpacity>
+                }/>
                 <BoxShadow setting={shadowOpt}>
                         <TouchableOpacity style={{backgroundColor:"#8DC9AA",width:311, height:52,borderRadius:100,elevation:200,alignItems:"center",justifyContent:'center',
                                     shadowColor:"#000",shadowOffset:{width:0,height:2},

@@ -33,17 +33,17 @@ function UsersControlMenu(props) {
                     <Avatar
                         rounded
                         source={require("../assets/icons/physician.png")}
-                        
                         size={50}
                     />
            
             </View>:
             <Avatar
-            rounded
-            source={remoteUserManager.getRemoteUser_profile_picture()}
-            containerStyle={{alignSelf:"center",marginTop:20}}
-            size='medium'
-        />
+                rounded
+                source={require("../assets/icons/physician.png")}
+                containerStyle={{marginBottom:20,alignSelf:"center",marginRight:35}}
+                size={50}
+                />
+            
             }
            
           

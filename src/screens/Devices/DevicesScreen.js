@@ -90,7 +90,7 @@ import CentreAI from '../../components/CentreAI';
         setDevice: setDevice
       }
     return (
-        <View style={{flex:1,backgroundColor:"#000000"}} 
+        <View style={{flex:1,backgroundColor:"black"}} 
         onStartShouldSetResponderCapture={() =>setScrollViewEnabled(true)}>
            <ScrollView scrollEnabled={scrollViewEnabled}
            showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} contentContainerStyle={{height:height}} nestedScrollEnabled={true}> 
