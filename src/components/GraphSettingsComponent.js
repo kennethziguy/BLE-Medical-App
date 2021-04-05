@@ -57,7 +57,7 @@ export default function GraphSettingsComponent(props) {
                                 FilterECG.SavitzkyGolay_windowSize = value;
                                 setWindowSize(value)
                             }else{
-                                alert("The window size must be greater than the polynomial")
+                                console.log("The window size must be greater than the polynomial")
                             }
                         }}
                         thumbStyle={{ height: 18, width: 18, backgroundColor: '#FBB03B' }}
@@ -104,7 +104,7 @@ export default function GraphSettingsComponent(props) {
                                 FilterECG.SavitzkyGolay_polynomial = value;
                             setPolynomial(value)
                             }else{
-                                alert("The window size must be greater than the polynomial")
+                                console.log("The window size must be greater than the polynomial")
                             }
                             
                         }}

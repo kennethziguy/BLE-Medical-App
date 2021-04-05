@@ -5,6 +5,8 @@ import android.content.Context;
 import android.net.Uri;
 import com.facebook.react.PackageList;
 import com.facebook.react.ReactApplication;
+import com.RNFetchBlob.RNFetchBlobPackage;
+import com.reactnativecommunity.netinfo.NetInfoPackage;
 import com.gevorg.reactlibrary.RNQrGeneratorPackage;
 import com.zoontek.rnpermissions.RNPermissionsPackage;
 import org.reactnative.camera.RNCameraPackage;

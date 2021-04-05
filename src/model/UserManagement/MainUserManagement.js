@@ -6,7 +6,6 @@ export class MainUserManagement{
     #secondaryUserProfile = {} // this stores the profile information
     
     constructor(user_profile = {},secondary_user = {}){
-        console.log('user_profile',user_profile)
         this.#signedInUserProfile= user_profile;
         this.#secondaryUserProfile = secondary_user;
     }

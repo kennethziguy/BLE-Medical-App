@@ -1,4 +1,4 @@
-import React,{useState} from 'react'
+import React,{useState,useEffect} from 'react'
 import { View, Text,ScrollView,Image,TouchableOpacity,FlatList,BackHandler } from 'react-native'
 import {Button,Avatar,ListItem,Overlay,Divider} from 'react-native-elements'
 import {MainUserManagement} from "../../model/UserManagement/MainUserManagement"
@@ -10,18 +10,24 @@ import {get_invite_token} from '../../apis/authentication/authentication'
 import {update_auth_state} from '../../redux/actions/AuthActions/authActions'
 import {get_remote_user_data} from '../../redux/actions/RemoteUserData/actions'
 import CentreAI from '../../components/CentreAI'
-import UsersControlMenu from '../../components/UsersControlMenu'
-// "MlqMpWIOewsE54Dn"
-
+import UsersControlMenu from '../../components/UsersControlMenu';
+import { update_internet_state } from '../../redux/actions/AppState/actions';
+import NoInternetModal from '../../components/NoInternetModal';
+import {get_profile_img} from '../../apis/userprofile/Profile'
 
 function ProviderDashboardScreen(props) {
     
     const [userManager,setUserManager] = useState(new MainUserManagement(props.userProfile))
     const [visible, setVisible] = useState(false);
-
+    const [noInternetConnection,setNoInternetConnection] = useState(!props.hasInternet)
     const toggleOverlay = () => {
       setVisible(!visible);
     };
+    useEffect(()=>{
+      // get_profile_img(props.token)
+      get_profile_img(props.token)
+    },[props.navigation])
+
     function renderElement({item,i}){
        return(
                 <ListItem  key={i} bottomDivider containerStyle={{margin:5,backgroundColor:"#DBE2E9"}}
@@ -98,6 +104,7 @@ function ProviderDashboardScreen(props) {
                 }}/>
                 
                 <CompanySignatureComponent />
+                <NoInternetModal visible={props.hasInternet}/> 
      
     </View>
     )
@@ -105,6 +112,11 @@ function ProviderDashboardScreen(props) {
 
 const mapStateToProps = state=>({
     userProfile:state.userDataStorageObject.userProfile,
-    token: state.authRespObject.token
+    token: state.authRespObject.token,
+    hasInternet: state.appStateObject.hasInternet,
+    profilePicture:state.userDataStorageObject.profilePicture,
 })
-export default  connect(mapStateToProps,{store_user_information,update_auth_state})(ProviderDashboardScreen)
+export default connect(mapStateToProps,{
+  store_user_information,
+  update_internet_state,
+  update_auth_state})(ProviderDashboardScreen)

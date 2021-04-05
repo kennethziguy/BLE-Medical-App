@@ -25,7 +25,7 @@ export class Notifications{
   
       BLELongBackgroundTask.notificationForStoppingECGBackgroundCollection();
      
-      PushNotification.removeDeliveredNotifications([notification.id]);
+      PushNotification.removeAllDeliveredNotifications();
       // (required) Called when a remote is received or opened, or local notification is opened
       notification.finish(PushNotificationIOS.FetchResult.NoData);
     },
@@ -91,8 +91,8 @@ export class Notifications{
             ignoreInForeground: false, // (optional) if true, the notification will not be visible when the app is in the foreground (useful for parity with how iOS notifications appear). should be used in combine with `com.dieam.reactnativepushnotification.notification_foreground` setting
             onlyAlertOnce: true, // (optional) alert will open only once with sound and notify, default: false     
             actions: [], // (Android only) See the doc for notification actions to know more
-            invokeApp: true, // (optional) This enable click on actions to bring back the application to foreground or stay in background, default: true,
-            ongoing: true,
+            invokeApp: false, // (optional) This enable click on actions to bring back the application to foreground or stay in background, default: true,
+            ongoing: false,
             /* iOS and Android properties */
             title: "Cardiology Monitoring", // (optional)
             message: "In progress", // (required)
@@ -102,5 +102,8 @@ export class Notifications{
             playSound: true, // (optional) default: true
             soundName: "default", // (optional) Sound to play when the notification is shown. Value of 'default' plays the default sound. It can be set to a custom sound such as 'android.resource://com.xyz/raw/my_sound'. It will look for the 'my_sound' audio file in 'res/raw' directory and play it. default: 'default' (default sound is played)
           });
+    }
+    static removeECGNotifications(){
+      BLELongBackgroundTask.notificationForStoppingECGBackgroundCollection();
     }
 }

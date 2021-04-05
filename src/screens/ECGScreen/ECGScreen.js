@@ -14,7 +14,7 @@ import { TouchableOpacity } from 'react-native-gesture-handler';
 import ProviderECGGraph from '../../components/ProviderECGGraph'
 import {Divider,Avatar,Overlay} from 'react-native-elements'
 import CompanySignatureComponent from '../../components/CompanySignatureComponent';
-import {store_user_information} from '../../redux/actions/UserDataStorageActions/actions'
+import {store_user_information,store_profile_picture} from '../../redux/actions/UserDataStorageActions/actions'
 import {get_remote_user_data} from '../../redux/actions/RemoteUserData/actions'
 import {update_auth_state} from '../../redux/actions/AuthActions/authActions'
 import {MainUserManagement} from "../../model/UserManagement/MainUserManagement"
@@ -32,6 +32,8 @@ function HorizontalMetrics(props) {
   const [bleSupport,setBleSupport] = useState(new BLESupport())
   const [userManager,setUserManager] = useState(new MainUserManagement(props.userProfile))
   const [remoteUserManager,setRemoteUserManager] = useState(new RemoteUserManagement(props.remoteUser))
+  const [secondaryProfilePicture,setSecondaryProfilePicture] = useState('')
+  const [profilePicture,setProfilePicture] = useState(props.profilePicture)
 
   const toggleOverlay = () => {
     setVisible(!visible);
@@ -65,7 +67,10 @@ function HorizontalMetrics(props) {
               <TouchableOpacity style={{alignSelf:"center",marginLeft:20}} onPress={()=>props.navigation.goBack()}>
                   <Image style={{width:40,height:32}} source={require("../../assets/icons/left-arrow.png")}/>
               </TouchableOpacity>
-            <CentreAI style={{marginRight:100}}/>
+              <View style={[{flex:1,marginBottom:20,marginLeft:-20}]}>
+                <Image  source={require("../../assets/icons/company.png")} resizeMode='contain' style={{alignSelf:"center",height:77,width:224,marginRight:100}}/>
+                <Divider style={{height:2,marginRight:45,marginLeft:45}}/>
+            </View>
               <View style={{flexDirection:"row",justifyContent:"flex-end",flex:1}}>
                  {
                    userManager.getUserType() === "Provider"? 
@@ -79,7 +84,7 @@ function HorizontalMetrics(props) {
                    <>
                      <Avatar
                       rounded
-                      source={require("../../assets/icons/stuart.png")}
+                      source={typeof profilePicture === "string" && profilePicture.length > 0?{uri:"data:image/png;base64," + profilePicture}:require("../../assets/icons/dummy_profile_pic.png")}
                       containerStyle={{marginTop:20}}
                       size='medium'
                           />
@@ -125,8 +130,10 @@ function HorizontalMetrics(props) {
     connectedDevice: state.devicesObject.connectedDevice,
     userProfile:state.userDataStorageObject.userProfile,
     remoteUser: state.remoteUserObject.currentRemoteUser,
-    token: state.authRespObject.token
+    token: state.authRespObject.token,
+    profilePicture: state.userDataStorageObject.profilePicture,
+
   })
   export default connect(mapStateToProps,{
-    setConnectedDevice,store_user_information,get_remote_user_data,update_auth_state}
+    setConnectedDevice,store_user_information,get_remote_user_data,update_auth_state,store_profile_picture}
     )(HorizontalMetrics);

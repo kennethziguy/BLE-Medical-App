@@ -2,12 +2,16 @@ import React,{useState} from 'react'
 import { View, Text,Image,ScrollView,TouchableOpacity } from 'react-native'
 import {Divider,Avatar,Input,Button,ButtonGroup} from 'react-native-elements'
 import CompanySignatureComponent from '../../components/CompanySignatureComponent'
-import {store_user_information} from '../../redux/actions/UserDataStorageActions/actions';
+import {store_user_information,store_profile_picture} from '../../redux/actions/UserDataStorageActions/actions';
 import {update_auth_state} from "../../redux/actions/AuthActions/authActions"
 import {connect} from 'react-redux'
 import {MainUserManagement} from "../../model/UserManagement/MainUserManagement"
-import {update_user_profile} from '../../apis/userprofile/Profile'
+import {update_user_profile, upload_profile_img} from '../../apis/userprofile/Profile'
 import CentreAI from '../../components/CentreAI';
+import * as ImagePicker from 'expo-image-picker';
+import { update_internet_state } from '../../redux/actions/AppState/actions';
+import NoInternetModal from '../../components/NoInternetModal';
+
 
 function ProviderProfileScreen(props) {
     const [userManager,setUserManager] = useState(new MainUserManagement(props.userProfile))
@@ -15,10 +19,47 @@ function ProviderProfileScreen(props) {
     const [lastname,setLastName] = useState(userManager.getSignedUser_last_name());
     const [zipCode,setZipCode] = useState(userManager.getSignedUser_zip_code());
     const [country,setCountry] = useState(userManager.getSignedUser_country());
+    const [profilePicture,setProfilePicture] = useState(props.profilePicture)
+    const [isLoading,setIsLoading] = useState(false)
+    const [navigation,setNavigation] = useState(props.navigation)
+    const [noInternetConnection,setNoInternetConnection] = useState(!props.hasInternet)
+
+    let openImagePickerAsync = async () => {
+        let permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
     
+        if (permissionResult.granted === false) {
+          console.log("Permission to access camera roll is required!");
+          return;
+        }
     
+        let pickerResult = await ImagePicker.launchImageLibraryAsync({base64:true,quality:0.4});
+        if(pickerResult.base64 !== undefined)
+            setProfilePicture(pickerResult.base64)
+      }
     
 
+      if(isLoading === true){
+        const updatedUserProfile = props.userProfile;
+        updatedUserProfile['first_name'] = firstname;
+        updatedUserProfile['last_name'] = lastname;
+        updatedUserProfile['zip_code'] = zipCode;
+        updatedUserProfile['country'] = country;
+      
+    update_user_profile(updatedUserProfile,props.token).then(()=>{
+       return  upload_profile_img(props.token,profilePicture)
+    }).then(()=>{
+        store_user_information(updatedUserProfile)
+        store_profile_picture(profilePicture)
+        
+        return null;
+    }).then(()=>{
+        
+    }).catch(()=>{
+        setIsLoading(false)
+    }).finally(()=>{
+        navigation.navigate("ProviderDashboardScreen")
+    })
+      }
     
     return (
         <View style={{flex:1,backgroundColor:"#000000"}}> 
@@ -26,14 +67,16 @@ function ProviderProfileScreen(props) {
             <View style={{flex:3}}>
             <CentreAI/>
             <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} > 
-                <View style={{backgroundColor:"#000000",height:"100%",margin:20}}>
-                    
-                    <Avatar
-                        rounded
-                        source={require("../../assets/icons/physician.png")}
-                        containerStyle={{alignSelf:"center",marginTop:20}}
-                        size='large'
-                        />
+                <View style={{backgroundColor:"#43464B",height:"100%",margin:20}}>
+                   
+                        <Avatar
+                            rounded
+                            source={profilePicture === undefined || profilePicture.length === 0 ?require("../../assets/icons/dummy_profile_pic.png"):{uri:"data:image/png;base64," + profilePicture}}
+                            containerStyle={{alignSelf:"center",marginTop:20}}
+                            size='large'
+                            onPress={()=>openImagePickerAsync()}
+                            />
+           
                     <Text style={{alignSelf:"center",color:"#CCFFE5",fontSize:18,marginTop:10}}>{`${firstname} ${lastname}`}</Text>
                     <Text style={{alignSelf:"center",color:"#CCFFE5",fontSize:18,marginTop:2}}>{userManager.getUserType()}</Text>
                     <View style={{flex:1}}>
@@ -95,16 +138,10 @@ function ProviderProfileScreen(props) {
                         shadowOpacity:0.1,shadowRadius:2 ,elevation:2,alignSelf:"center"}}
                         title="Save"
                         titleStyle={{color:"black"}}
+                        loading={isLoading}
                         onPress={()=>{
-                            const updatedUserProfile = props.userProfile;
-                                updatedUserProfile['first_name'] = firstname;
-                                updatedUserProfile['last_name'] = lastname;
-                                updatedUserProfile['zip_code'] = zipCode;
-                                updatedUserProfile['country'] = country;
-
-                                update_user_profile(updatedUserProfile,props.token) 
-                            store_user_information(updatedUserProfile)
-                            props.navigation.goBack()
+                            setIsLoading(true)
+                            
                         }}/>
                     <Button 
                         TouchableComponent={TouchableOpacity}
@@ -118,6 +155,7 @@ function ProviderProfileScreen(props) {
                     <CompanySignatureComponent />
            </View>
             </ScrollView>
+            <NoInternetModal visible={props.hasInternet}/> 
         </View>
     )
 }
@@ -125,6 +163,12 @@ function ProviderProfileScreen(props) {
 const mapStateToProps = state=>({
     userProfile:state.userDataStorageObject.userProfile,
     userSettings:state.userDataStorageObject.userSettings,
-    token: state.authRespObject.token
+    token: state.authRespObject.token,
+    profilePicture: state.userDataStorageObject.profilePicture,
+    hasInternet: state.appStateObject.hasInternet
 })
-export default  connect(mapStateToProps,{store_user_information,update_auth_state})(ProviderProfileScreen)
+export default connect(mapStateToProps,{
+    store_user_information,
+    update_auth_state,
+    update_internet_state
+})(ProviderProfileScreen)

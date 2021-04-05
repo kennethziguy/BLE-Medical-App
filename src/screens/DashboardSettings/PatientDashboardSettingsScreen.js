@@ -9,10 +9,13 @@ import {update_auth_state} from "../../redux/actions/AuthActions/authActions"
 import RemoteDatabase from '../../database/RemoteDatabase'
 import {update_user_config} from '../../apis/userprofile/Profile'
 import CentreAI from '../../components/CentreAI';
+import { update_internet_state } from '../../redux/actions/AppState/actions';
+import NoInternetModal from '../../components/NoInternetModal';
+
  function DashboardSettingsScreen(props) {
     const [updatedSettings,setUpdatedSettings] = useState(false)
     const [scrollviewHeight,setScrollViewheight] = useState(Dimensions.get('window').height * 0.6)
-
+    const [noInternetConnection,setNoInternetConnection] = useState(!props.hasInternet)
     let newSettingsList = [...props.userSettings];
     
     
@@ -79,6 +82,7 @@ import CentreAI from '../../components/CentreAI';
 
                     }}/>
                     <CompanySignatureComponent/>
+                    <NoInternetModal visible={props.hasInternet}/> 
             
         </View>
     )
@@ -86,6 +90,11 @@ import CentreAI from '../../components/CentreAI';
 const mapStateToProps = (state)=>({
     userSettings :state.userDataStorageObject.userSettings,
     userProfile:state.userDataStorageObject.userProfile,
-    token: state.authRespObject.token
+    token: state.authRespObject.token,
+    hasInternet: state.appStateObject.hasInternet
 })
-export default connect(mapStateToProps,{updateUserSettings,store_user_information,update_auth_state})(DashboardSettingsScreen)
+export default connect(mapStateToProps,{updateUserSettings,
+    store_user_information,
+    update_auth_state,
+    update_internet_state
+})(DashboardSettingsScreen)

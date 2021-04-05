@@ -1,5 +1,5 @@
 import React,{useState,useEffect} from 'react'
-import { View, Text,Image,ScrollView,Alert } from 'react-native'
+import { View, Text,Image,ScrollView } from 'react-native'
 import {Divider,Avatar} from 'react-native-elements'
 import {connect} from 'react-redux';
 import {store_user_information} from '../../redux/actions/UserDataStorageActions/actions'
@@ -8,21 +8,23 @@ import {get_remote_user_data} from '../../redux/actions/RemoteUserData/actions'
 import {MainUserManagement} from "../../model/UserManagement/MainUserManagement"
 import {RemoteUserManagement} from "../../model/UserManagement/RemoteUserManagement"
 import { setConnectedDevice} from '../../redux/actions/DeviceActions/actions';
-import {DataPersister} from '../../database/DataPersister'
 import { ECGToolBoxCalculator } from '../../model/ECGUtils/ECGToolBoxCalculator';
 import { BLELongBackgroundTask } from '../../model/BLEUtils/BLELongBackgroundReading';
 import {TouchableOpacity} from 'react-native-gesture-handler'
 import UsersControlMenu from '../../components/UsersControlMenu';
 import CentreAI from '../../components/CentreAI';
+import { update_internet_state } from '../../redux/actions/AppState/actions';
+import NoInternetModal from '../../components/NoInternetModal';
+import { get_profile_img } from '../../apis/userprofile/Profile';
 
  function DashboardScreen(props) {
     const [userManager,setUserManager] = useState(new MainUserManagement(props.userProfile))
     const [remoteUserManager,setRemoteUserManager] = useState(new RemoteUserManagement(props.remoteUser))
     const [visible, setVisible] = useState(false);
-    const [dataPersister,setDataPersister] = useState(new DataPersister(props.token));
     const [ECGToolBox,setECGToolBox] = useState(new ECGToolBoxCalculator());
     const [connectedDevice,setConnectedDevice] = useState(props.connectedDevice)
     const [raw_signal_Listener,setSignalListener] = useState(BLELongBackgroundTask.BLEemitter);
+    const [noInternetConnection,setNoInternetConnection] = useState(!props.hasInternet)
 
     const [metrics,setMetrics] = useState({
         heartRate:ECGToolBox.getHeartRate(),
@@ -36,11 +38,13 @@ import CentreAI from '../../components/CentreAI';
     ]);
   
     
-   
+  
+  
     useEffect(() => {
-        //Get ready to save  raw ecg signal both locally and remotely
-      // dataPersister.init_dataPersister_storage_bucket(new TempLocalDatabase())
-      // dataPersister.persist_raw_ecg_signal();
+        if(userManager.getUserType() === "Patient"){
+            get_profile_img(props.token)
+        }
+
       const raw_signal_callback = (emittedData)=>{
           updateUI(emittedData.raw_signal)
           // console.log("Data", emittedData)
@@ -82,9 +86,14 @@ import CentreAI from '../../components/CentreAI';
             <Text style={{color:"#CCFFE5",fontSize:12,flex:1,paddingTop:5,justifyContent:"center",alignSelf:"center"}}>CARDIOLOGY MONITORING </Text>
             <Text style={{color:"#CCFFE5",fontSize:12,flex:1,justifyContent:"center",alignSelf:"center",marginTop:-5}}>IN PROGRESS</Text>
             </>:
-                <Text style={{color:"#CCFFE5",fontSize:12,flex:1,paddingTop:20,justifyContent:"center",alignSelf:"center"}}>{
-                    `${remoteUserManager.getRemoteUser_firstName()} ${remoteUserManager.getRemoteUser_lastName()}\n${remoteUserManager.getRemoteUser_location()}`
+                <>
+                <Text style={{color:"#CCFFE5",fontSize:12,flex:1,marginTop:-20,justifyContent:"center",alignSelf:"center"}}>{
+                    `${remoteUserManager.getRemoteUser_firstName()} ${remoteUserManager.getRemoteUser_lastName()}`
                 }</Text>
+                <Text style={{color:"#CCFFE5",fontSize:12,flex:1,justifyContent:"center",alignSelf:"center"}}>{
+                    `${remoteUserManager.getRemoteUser_location()}`
+                }</Text>
+                </>
            } 
           
             <View style={{flexDirection:"row",justifyContent:'space-between',marginTop:10,width:'100%',flex:1}}>
@@ -160,6 +169,7 @@ import CentreAI from '../../components/CentreAI';
                </View>:<></>
                }
             </ScrollView>
+            <NoInternetModal visible={props.hasInternet}/> 
         </View>
     )
 }
@@ -168,10 +178,12 @@ const mapStateToProps = state=>({
     token: state.authRespObject.token,
     remoteUser: state.remoteUserObject.currentRemoteUser,
     connectedDevice: state.devicesObject.connectedDevice,
+    hasInternet: state.appStateObject.hasInternet
 })
 export default  connect(mapStateToProps,{
     store_user_information,
     update_auth_state,
     get_remote_user_data,
-    setConnectedDevice
+    setConnectedDevice,
+    update_internet_state
 })(DashboardScreen)

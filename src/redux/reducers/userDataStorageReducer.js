@@ -11,7 +11,8 @@ const stateObject = {
     {type:"Pulse Wave Velocity",selected:false,color:"#00A1E0",defaultColor:"#43464B"},
     {type:"Activity",selected:false,color:"#00A1E0",defaultColor:"#43464B"},
     {type:"Oxygen",selected:true,color:"#00A1E0",defaultColor:"#43464B"}
-]
+    ],
+    profilePicture:""
 }
 
 export  const userDataReducer = (state = stateObject,action)=>{
@@ -19,7 +20,8 @@ export  const userDataReducer = (state = stateObject,action)=>{
         case type.USER_INFO_STORAGE:
             const currentState = {
                 userProfile: action.userProfile,
-                userSettings:state.userSettings
+                userSettings:state.userSettings,
+                profilePicture: state.profilePicture
             }
             //Save the session token locally using async storage first
             state = currentState;
@@ -29,21 +31,34 @@ export  const userDataReducer = (state = stateObject,action)=>{
             if(action.newUserSettings.length > 0){
                 newState = {
                     userProfile: state.userProfile,
-                    userSettings:action.newUserSettings
+                    userSettings:action.newUserSettings,
+                    profilePicture: state.profilePicture
                 }
             }else{
                 newState = {
                     userProfile: state.userProfile,
-                    userSettings:state.userSettings
+                    userSettings:state.userSettings,
+                    profilePicture: state.profilePicture
                 }  
             }
             
             //Save the session token locally using async storage first
             state = newState;
             break;
+        case type.PROFILE_PICTURE:
+            const pictureState = {
+                userProfile: state.userProfile,
+                userSettings:state.userSettings,
+                profilePicture:action.picture
+            }
+           
+            //Save the session token locally using async storage first
+            state = pictureState;
+            break;
         default:
             return state;
     }
 
+    
     return state;
 }

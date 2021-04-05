@@ -31,7 +31,6 @@ export const deviceReducer = (state = stateObject,action)=>{
                 const newDevice = new BLEDevice(state.devices[action.index])
                 // Make sure we do not create multiple instance of the same metronome device
                 if(state.connectedDevice === null ||newDevice.getDeviceID() !== state.connectedDevice.getDeviceID()){ 
-                    console.log("=========================Newest device ======================")
                     state.connectedDevice = newDevice;
                     state.selectedIndex = 0;
                     state.devices = swapPositions(state.devices,0,action.index)
@@ -40,6 +39,8 @@ export const deviceReducer = (state = stateObject,action)=>{
             }else{
                 state.connectedDevice = null;
                 state.selectedIndex = -1;
+                // BLELongBackgroundTask.notificationForStoppingECGBackgroundCollection()
+                BLELongBackgroundTask.stopECGBackgroundCollection()
                 
             }
 

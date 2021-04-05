@@ -4,11 +4,11 @@ import { Input,Button } from 'react-native-elements';
 import {BoxShadow} from 'react-native-shadow';
 import CompanySignatureComponent from '../../components/CompanySignatureComponent'
 import * as AuthAPI from '../../apis/authentication/authentication'
+import { update_internet_state } from '../../redux/actions/AppState/actions';
+import NoInternetModal from '../../components/NoInternetModal';
+import {connect} from 'react-redux'
 
-
-
-
-export default function ForgotPasswordScreen() {
+function ForgotPasswordScreen(props) {
     
     const [email,setEmail] = useState('')
     const [currentPassword,setCurrentPssword] = useState('');
@@ -18,7 +18,7 @@ export default function ForgotPasswordScreen() {
     const [repeatNewPassword,setRepeatNewPssword] = useState('');
     const [repeatPasswordSecure,setRepeatPasswordSecure] = useState(true);
     const [isLoading,setIsLoading] = useState(false)
-
+    const [noInternetConnection,setNoInternetConnection] = useState(!props.hasInternet)
 
     const shadowOpt = {
         width:304,
@@ -145,6 +145,13 @@ export default function ForgotPasswordScreen() {
                     <CompanySignatureComponent style={{marginTop:120}}/>
             </ScrollView>
             </KeyboardAvoidingView>
+            <NoInternetModal visible={props.hasInternet}/> 
         </View>
     )
 }
+
+const mapStateToProps  = state =>({
+    hasInternet: state.appStateObject.hasInternet
+
+  })
+export default connect(mapStateToProps,{update_internet_state})(ForgotPasswordScreen);

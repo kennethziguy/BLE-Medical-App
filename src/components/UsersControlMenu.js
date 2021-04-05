@@ -1,17 +1,22 @@
-import React,{useState} from 'react'
+import React,{useState,useEffect} from 'react'
 import { View, Text,Image } from 'react-native'
 import {TouchableOpacity} from 'react-native-gesture-handler'
 import {Divider,Avatar} from 'react-native-elements'
 import NavigationOverlayMenu from '../components/NavigationOverlayMenu'
 import {RemoteUserManagement} from "../model/UserManagement/RemoteUserManagement"
 import {connect} from 'react-redux';
-import {store_user_information} from '../redux/actions/UserDataStorageActions/actions'
+import {store_user_information,store_profile_picture} from '../redux/actions/UserDataStorageActions/actions'
 import {MainUserManagement} from "../model/UserManagement/MainUserManagement"
 
 function UsersControlMenu(props) {
     const [userManager,setUserManager] = useState(new MainUserManagement(props.userProfile))
     const [remoteUserManager,setRemoteUserManager] = useState(new RemoteUserManagement(props.remoteUser))
     const [visible, setVisible] = useState(false);
+    const [profilePicture,setProfilePicture] = useState(props.profilePicture)
+
+    useEffect(()=>{
+        setProfilePicture(props.profilePicture)
+    },[props.profilePicture])
     return (
         <View style={{flexDirection:"row",width:"100%",justifyContent:"space-between",flex:1,marginTop:30}}>
               <NavigationOverlayMenu visible={visible} setVisible={setVisible} navigation={props.navigation}/>  
@@ -26,7 +31,7 @@ function UsersControlMenu(props) {
             <View style={{flexDirection:"row",justifyContent:"center"}} >
                     <Avatar
                         rounded
-                        source={require("../assets/icons/stuart.png")}
+                        source={typeof profilePicture === "string" && profilePicture.length > 0?{uri:"data:image/png;base64," + profilePicture}:require("../assets/icons/dummy_profile_pic.png")}
                         containerStyle={{position:"relative",left:15}}
                         size={50}
                     />
@@ -36,10 +41,16 @@ function UsersControlMenu(props) {
                         size={50}
                     />
            
-            </View>:
+            </View>:remoteUserManager.hasRemoteUser() === true?
             <Avatar
                 rounded
-                source={require("../assets/icons/physician.png")}
+                source={remoteUserManager.getRemoteUser_profile_picture()}
+                containerStyle={{marginBottom:20,alignSelf:"center",marginRight:35}}
+                size={50}
+                />:
+                 <Avatar
+                rounded
+                source={typeof profilePicture === "string" && profilePicture.length > 0?{uri:"data:image/png;base64," + profilePicture}:require("../assets/icons/doctor.png")}
                 containerStyle={{marginBottom:20,alignSelf:"center",marginRight:35}}
                 size={50}
                 />
@@ -65,6 +76,7 @@ function UsersControlMenu(props) {
 
 const mapStateToProps = state=>({
     userProfile:state.userDataStorageObject.userProfile,
+    profilePicture:state.userDataStorageObject.profilePicture
  
 })
-export default  connect(mapStateToProps,{store_user_information})(UsersControlMenu)
+export default  connect(mapStateToProps,{store_user_information,store_profile_picture})(UsersControlMenu)

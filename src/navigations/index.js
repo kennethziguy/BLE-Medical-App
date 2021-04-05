@@ -10,50 +10,52 @@ import {MainUserManagement} from '../model/UserManagement/MainUserManagement'
 import { get_user_notifications } from '../apis/userprofile/Profile';
 import { AppState } from 'react-native';
 import BackgroundTimer from 'react-native-background-timer';
+import NetInfo from "@react-native-community/netinfo";
+import { update_internet_state } from '../redux/actions/AppState/actions';
 
-    let hasCheckedToken = false
  function Index(props) {
     const [userManager,setUserManager] = useState(new MainUserManagement(props.userProfile))
     
     useEffect(()=>{
 
-        // Check authentication state
-        // if(hasCheckedToken === false){
-        //     authMethods.check_token_session({session_token: props.session_token})
-        //     hasCheckedToken = true;
+        console.log("props.session_token",props.session_token)
+        //Check notifications
+        get_user_notifications(props.session_token)
 
-        // }else{
-        //     setInterval(()=>{
-    
-        //         authMethods.check_token_session({session_token: props.session_token})
-        //     },900000)
-        // }
-
-        // //Check Notifications
-        // setInterval(()=>{
-        //     get_user_notifications(props.session_token);
-        // },600000)
-
-        // const handleAppStateChange = (state)=>{
-        //     console.log("<<<<<<<<<<<<<<<<<<<State>>>>>>>>>>>>",state)
-        //     if(state === "background"){
-        //         BackgroundTimer.runBackgroundTimer(() => { 
-        //             get_user_notifications(props.session_token)
+        const handleAppStateChange = (state)=>{
+          
+            if(state === "background"){
+                console.log("<<<<<<<<<<<<<<<<<<<adding background notification check>>>>>>>>>>>>",state)
+                BackgroundTimer.runBackgroundTimer(() => { 
+                    get_user_notifications(props.session_token)
  
-        //         },60000);
+                },60000);
 
-        //     }else if(state === "active"){
-        //         BackgroundTimer.stopBackgroundTimer();
-        //     }
-        // }
-        // AppState.addEventListener("change", handleAppStateChange);
+            }else if(state === "active"){
+                console.log("<<<<<<<<<<<<<<<<<<<stopping background notification check>>>>>>>>>>>>",state)
+                BackgroundTimer.stopBackgroundTimer();
+            }
+        }
+        AppState.addEventListener("change", handleAppStateChange);
        
+        NetInfo.fetch().then(networkState => {
+            console.log("Connection type - ", networkState.type);
+            console.log("Is connected? - ", networkState.isConnected);
+            update_internet_state(networkState.isConnected)
+          });
+        //Check Internet state
+        const unsuscribe =  NetInfo.addEventListener(networkState => {
+            console.log("Connection type - ",networkState.type);
+            console.log("Is connected? - ", networkState.isConnected);
+                update_internet_state(networkState.isConnected)
+            
+           
+            
+          });
         
-        // return ()=>AppState.removeEventListener("change",handleAppStateChange)
+        return ()=>{AppState.removeEventListener("change",handleAppStateChange),unsuscribe()}
     },[props.navigation])
-   
-    console.log("Navigation auth state",props.auth_state  )
-    console.log("Navigation getUserType",userManager.getUserType()  )
+ 
  
     return (
         <NavigationContainer>

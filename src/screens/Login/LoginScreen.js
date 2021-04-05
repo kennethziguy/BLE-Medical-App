@@ -1,5 +1,6 @@
 import React,{useState,useEffect} from 'react'
 import { View, Text,TouchableOpacity,Image,ScrollView,KeyboardAvoidingView } from 'react-native'
+import {connect} from 'react-redux'
 import { Input,Divider,Button } from 'react-native-elements';
 import {BoxShadow} from 'react-native-shadow';
 import * as AuthAPI from '../../apis/authentication/authentication'
@@ -8,17 +9,16 @@ import CompanySignatureComponent from '../../components/CompanySignatureComponen
 import {update_auth_state} from '../../redux/actions/AuthActions/authActions'
 import {updateUserSettings} from "../../redux/actions/UserDataStorageActions/actions"
 import CentreAI from '../../components/CentreAI'
+import NoInternetModal from '../../components/NoInternetModal';
+import { update_internet_state } from '../../redux/actions/AppState/actions';
 
-
-export default function login({navigation}) {
+function Login(props) {
 
     const [email,setEmail] = useState('')
     const [pssword,setpssword] = useState('')
     const [psswordSecure,setPsswordSecure] = useState(true)
-    const [isLoading,setIsLoading] = useState(false)
-
+    const [isLoading,setIsLoading] = useState(false);
     
-
     const shadowOpt = {
         width:304,
         height:47,
@@ -157,17 +157,21 @@ export default function login({navigation}) {
                                 loading={isLoading}/>
                         
                     </BoxShadow>
-            <TouchableOpacity onPress={()=>navigation.navigate("ForgotPasswordScreen")}
+            <TouchableOpacity onPress={()=>props.navigation.navigate("ForgotPasswordScreen")}
                         style={{alignSelf:"center",marginTop:-5,padding:3}}>
                         <Text style={{fontSize:12,textDecorationLine:'underline',color:"white"}}>Forgot password?</Text>
                     </TouchableOpacity>
 
-                    <TouchableOpacity style={{alignSelf:"center",marginTop:-5,padding:10}} onPress={()=>navigation.navigate('RegistrationScreen')}>
+                    <TouchableOpacity style={{alignSelf:"center",marginTop:-5,padding:10}} onPress={()=>props.navigation.navigate('RegistrationScreen')}>
                         <Text style={{fontSize:12,textDecorationLine:'underline',color:"white"}}>Need to Register? Click here</Text>
                     </TouchableOpacity>
                 <CompanySignatureComponent style={{marginTop:30}}/>
           </ScrollView>
-                    
+           <NoInternetModal visible={props.hasInternet}/>         
         </View>
     )
 }
+const mapStateToProps = state =>({
+    hasInternet: state.appStateObject.hasInternet
+  })
+export default connect(mapStateToProps,{update_internet_state})(Login)

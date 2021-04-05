@@ -17,3 +17,13 @@ export const updateUserSettings = (newUserSettings = [])=>{
         newUserSettings:newUserSettings
     })
 }
+
+export const store_profile_picture = (profile_pic = "") => {
+   
+    store.dispatch({
+        type: actions.PROFILE_PICTURE,
+        picture:profile_pic
+    })
+
+
+}

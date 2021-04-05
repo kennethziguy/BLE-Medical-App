@@ -6,7 +6,8 @@ import {MainUserManagement} from "../../model/UserManagement/MainUserManagement"
 import {store_user_information} from '../../redux/actions/UserDataStorageActions/actions'
 import {RemoteUserManagement} from "../../model/UserManagement/RemoteUserManagement"
 import {get_remote_user_data} from '../../redux/actions/RemoteUserData/actions'
-
+import { update_internet_state } from '../../redux/actions/AppState/actions';
+import NoInternetModal from '../../components/NoInternetModal';
 
 
 import {
@@ -26,7 +27,7 @@ function TrendsScreen(props)   {
     const [visible, setVisible] = useState(false);
     const [userManager,setUserManager] = useState(new MainUserManagement(props.userProfile))
     const [remoteUserManager,setRemoteUserManager] = useState(new RemoteUserManagement(props.remoteUser))
-
+    const [noInternetConnection,setNoInternetConnection] = useState(!props.hasInternet)
 
    
   
@@ -46,8 +47,8 @@ function TrendsScreen(props)   {
             <CentreAI/>
             
             <UsersControlMenu visible={visible} setVisible={setVisible} navigation={props.navigation} remoteUser={props.remoteUser}/>
-            <View style={{flex:2.5,height:"10%"}}>
-                <Text style={{color:"#8DC9AA",fontSize:24,justifyContent:"center",textAlign:"center",marginTop:20,marginBottom:20}}>Trends</Text>
+            <View style={{flex:2.5,height:"4%"}}>
+                <Text style={{color:"#8DC9AA",fontSize:24,justifyContent:"center",textAlign:"center",marginTop:-5,marginBottom:20}}>Trends</Text>
                 <Divider style={{height:2,marginLeft:50,marginRight:50}}/>
             <LineChart
             data={{
@@ -135,7 +136,7 @@ function TrendsScreen(props)   {
                                   
                                        <View key={index} style={{
                                         backgroundColor:setting.selected?setting.color:setting.defaultColor,
-                                        padding:10,margin:5,width:"30%",height:65,justifyContent:"center",alignItems:"center",
+                                        padding:5,margin:5,width:"20%",height:65,justifyContent:"center",alignItems:"center",
                                        }}> 
                                             <Text  style={{textAlign:"center",color:"white",
                                           }}>
@@ -149,6 +150,7 @@ function TrendsScreen(props)   {
                     </View>
              
             </ScrollView>
+            <NoInternetModal visible={props.hasInternet}/> 
 
         </View>
     )
@@ -156,6 +158,12 @@ function TrendsScreen(props)   {
 const mapStateToProps = (state)=>({
     userSettings :state.userDataStorageObject.userSettings,
     userProfile:state.userDataStorageObject.userProfile,
-    remoteUser: state.remoteUserObject.currentRemoteUser
+    remoteUser: state.remoteUserObject.currentRemoteUser,
+    hasInternet: state.appStateObject.hasInternet
 })
-export default connect(mapStateToProps,{updateUserSettings,store_user_information,get_remote_user_data})(TrendsScreen)
+export default connect(mapStateToProps,{
+    updateUserSettings,
+    store_user_information,
+    get_remote_user_data,
+    update_internet_state,
+})(TrendsScreen)

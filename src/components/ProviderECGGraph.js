@@ -2,14 +2,13 @@ import React,{useEffect,useState} from 'react';
 import {convertBinaryToInt} from '../model/BLEUtils/BinaryToInt';
 import { Chart, VerticalAxis, HorizontalAxis, Line } from 'react-native-responsive-linechart'
 import {GraphPlotter} from '../model/GraphUtils/GraphPlotter'
-import {Alert,View,Text} from 'react-native';
+import {View,Text} from 'react-native';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import { Avatar,Overlay,Slider,Button } from 'react-native-elements';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import {connect} from 'react-redux';
 import { setConnectedDevice} from '../redux/actions/DeviceActions/actions';
 import BLESampleRate from '../model/BLEUtils/BLESampleRate';
-import {DataPersister} from '../database/DataPersister'
 import {TempLocalDatabase} from '../database/TempLocalDatabase'
 import { LineChart,XAxis,YAxis } from 'react-native-svg-charts'
 
@@ -30,8 +29,7 @@ function ProviderECGGraph(props){
           
             const graphValue = convertBinaryToInt(base64Value);
 
-            //persist the raw ecg data
-            // dataPersister.collect_raw_ecg_signal(graphValue);
+           
             
             //Plot the data 
                 const tempData = [];  
@@ -52,7 +50,8 @@ function ProviderECGGraph(props){
             <View style={{flex:2}}>
                <View style={{flexDirection:"row",flex:1}}>
                 <Text style={[
-                    {color:"white",textAlign:"center",justifyContent:"center"},
+                    {color:"white",textAlign:"center",justifyContent:"center",height:20,marginTop:"10%"},
+                    {transform: [{ rotate: '-90deg'}]}
                    
                 ]}>mVolts</Text>
                     <LineChart
@@ -67,7 +66,7 @@ function ProviderECGGraph(props){
                 
                     </LineChart>
                </View>
-               <Text style={{color:"white",textAlign:"right",marginRight:30,justifyContent:"flex-end"}}>Time(ms)</Text>
+               <Text style={{color:"white",textAlign:"center",marginRight:30,justifyContent:"flex-end"}}>Time(ms)</Text>
             </View>
              
            

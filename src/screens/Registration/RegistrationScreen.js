@@ -12,11 +12,12 @@ import CentreAI from '../../components/CentreAI';
 import  * as Permissions from 'expo-permissions';
 import QRCodeScanner from 'react-native-qrcode-scanner';
 import { RNCamera } from 'react-native-camera';
+import { update_internet_state } from '../../redux/actions/AppState/actions';
+import NoInternetModal from '../../components/NoInternetModal';
+import {connect} from 'react-redux'
 
 
-
-
-export default function RegistrationScreen(props) {
+function RegistrationScreen(props) {
     const [firstname,setFirstName] = useState('');
     const [lastname,setLastName] = useState('');
     const [email,setEmail] = useState('')
@@ -30,7 +31,8 @@ export default function RegistrationScreen(props) {
     const [isLoading,setIsLoading] = useState(false)
     const [permission, askForPermission ] = Permissions.usePermissions(Permissions.CAMERA, { ask: true });
     const [isScanning,setIsScanning] = useState(false);
-
+    const [noInternetConnection,setNoInternetConnection] = useState(!props.hasInternet)
+    const [registrationError,setRegistionError] = useState(false)
 
     const shadowOpt = {
         width:304,
@@ -38,7 +40,7 @@ export default function RegistrationScreen(props) {
         color:"#000",
         border:3,
         radius:15,
-        opacity:0.15,
+        opacity:0.5,
         x:2,
         y:6,
         style:{marginVertical:5,alignSelf:"center",marginTop:15}
@@ -74,7 +76,8 @@ export default function RegistrationScreen(props) {
             console.log('QR code scanned!', e)
             console.log('QR code scanned!', e.data)
             console.log('QR code scanned!', typeof e.data)
-            props.setIsScanning(e.data)
+            setRegistrationCode(e.data)
+            setTimeout(()=>props.setIsScanning(false),300)
             
         };
       
@@ -222,7 +225,7 @@ export default function RegistrationScreen(props) {
                 containerStyle={{marginRight:2,marginLeft:2,marginBottom:-10}}
                 inputContainerStyle={{paddingLeft:10,borderWidth:1,borderColor:"#BDBDBD",borderRadius:10,backgroundColor:"white"}}
                 onChangeText={(text)=>setRegistrationCode(text)}
-                value={typeof isScanning === "string"?isScanning:""}
+                value={typeof registrationCode === "string"?registrationCode:""}
                 rightIcon={
                     <TouchableOpacity style={{marginRight:20}} onPress={()=>scanQRCode()}>
                         <Icon
@@ -232,15 +235,20 @@ export default function RegistrationScreen(props) {
                         />
                     </TouchableOpacity>
                 }/>
-                <BoxShadow setting={shadowOpt}>
-                        <TouchableOpacity style={{backgroundColor:"#8DC9AA",width:311, height:52,borderRadius:100,elevation:200,alignItems:"center",justifyContent:'center',
-                                    shadowColor:"#000",shadowOffset:{width:0,height:2},
-                                        shadowOpacity:0.1,shadowRadius:2 ,elevation:2}} onPress={()=>{
-                                            //implement it with the registration code 
+               
+                    <BoxShadow setting={shadowOpt}>
+                        <Button 
+                        TouchableComponent={TouchableOpacity}
+                       
+                        buttonStyle={{backgroundColor:registrationError === false?"#8DC9AA":"#EA2F11",width:311, height:52,borderRadius:100,elevation:200,alignItems:"center",justifyContent:'center',
+                            shadowColor:"#000",shadowOffset:{width:0,height:2},
+                                shadowOpacity:0.1,shadowRadius:2 ,elevation:2}} 
+                                onPress={()=>{
+                                                //implement it with the registration code 
                                             if(firstname.length > 0 && lastname.length > 0 
                                                 && validateEmail(email) === true && pssword === repeat_password 
                                                 && pssword.length >= 6 && repeat_password.length >= 6
-                                                && registrationCode.length > 0 && typeof getUserType() === "string")
+                                                && registrationCode.length > 0 && typeof getUserType() === "string" && registrationError === false)
                                                 {
                                                     
                                                     console.log("registering")  
@@ -252,18 +260,32 @@ export default function RegistrationScreen(props) {
                                                                          first_name:firstname,
                                                                          last_name:lastname
                                                                       }
-                                                            })                                                    
+                                                            }).then((result)=>{
+                                                                console.log("registration method",result)
+                                                                if(result === true){
+                                                                    props.navigation.goBack();
+                                                                }else{
+                                                                    setTimeout(()=>setRegistionError(false),1000);
+                                                                    setRegistionError(true)
+                                                                }
+                                                            }).finally(()=>setIsLoading(false)) 
+                                                            setIsLoading(true)                                                   
                                                 }
-                                        }}>
-                            <Text style={{fontSize:18,textAlign:"center",
-                                        textAlignVertical:"center"}}>Register</Text>
-                        </TouchableOpacity>
-
+                                                     
+                                            }}
+                                title={registrationError === false?"Register":"Registration Failed"}
+                                titleStyle={{color:registrationError === false?"black":"white"}}
+                                loading={isLoading}/>
                         
                     </BoxShadow>
               <CompanySignatureComponent/>
           </ScrollView> 
             </KeyboardAvoidingView>
+            <NoInternetModal visible={props.hasInternet}/> 
         </View>
     )
 }
+const mapStateToProps = state =>({
+    hasInternet: state.appStateObject.hasInternet
+  })
+export default connect(mapStateToProps,{update_internet_state})(RegistrationScreen)

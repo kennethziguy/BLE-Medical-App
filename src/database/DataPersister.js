@@ -2,6 +2,7 @@ import BackgroundTimer from 'react-native-background-timer';
 import {TempLocalDatabase} from './TempLocalDatabase';
 import RemoteDatabase from './RemoteDatabase';
 import Pako from 'pako'
+import { get_user_notifications } from '../apis/userprofile/Profile';
 
 
 export class DataPersister {
@@ -36,7 +37,7 @@ export class DataPersister {
                 const current_batch_start_time = this.startTime;
                 const current_batch_end_time = Date.now();
 
-                
+                get_user_notifications(this.token)
                  this.localDb.add_raw_ecg_batch(this.token,current_batch_start_time ,current_batch_end_time,data_to_save).then((dataSavedLocally)=>{
                   
 

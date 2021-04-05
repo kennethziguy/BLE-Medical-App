@@ -2,13 +2,12 @@ import React,{useEffect,useState} from 'react';
 import {convertBinaryToInt} from '../model/BLEUtils/BinaryToInt';
 import { Chart, VerticalAxis, HorizontalAxis, Line } from 'react-native-responsive-linechart'
 import {GraphPlotter} from '../model/GraphUtils/GraphPlotter'
-import {Alert,View,Text} from 'react-native';
+import {View,Text} from 'react-native';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import { Avatar,Overlay,Slider,Button } from 'react-native-elements';
 import {connect} from 'react-redux';
 import { setConnectedDevice} from '../redux/actions/DeviceActions/actions';
 import BLESampleRate from '../model/BLEUtils/BLESampleRate';
-import {DataPersister} from '../database/DataPersister'
 import {TempLocalDatabase} from '../database/TempLocalDatabase'
 import { LineChart } from 'react-native-svg-charts'
 import { BLELongBackgroundTask } from '../model/BLEUtils/BLELongBackgroundReading';
@@ -61,12 +60,7 @@ function ECGGraph(props){
       
         function updateUI(raw_signal){
           
-            // const graphValue = convertBinaryToInt(base64Value);
-
-            //persist the raw ecg data
-            // dataPersister.collect_raw_ecg_signal(graphValue);
-            
-            //Plot the data 
+           
                 const tempData = [];  
                  
                 grapPlotter.displayECGData(raw_signal).forEach(ele=>{
@@ -104,13 +98,13 @@ function ECGGraph(props){
                     updateUI(ecgValue);
 
                 }else{ 
-                    Alert.alert(err);
+                    console.log(err);
                 }
             })
 
            }else{ //disconnect from device to stop reading ecg
                connectedDevice.stopReadingECGData().then(()=>{
-                Alert.alert("Disconnection from metronome device was successful")   
+                console.log("Disconnection from metronome device was successful")   
 
                }).catch((err)=>{console.log(err)})
               

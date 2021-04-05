@@ -4,7 +4,7 @@ import DashboardScreen from '../screens/Dashboard/DashboardScreen';
 import CompanySignatureComponent from '../components/CompanySignatureComponent'
 import TrendsScreen from '../screens/Trends/TrendsScreen';
 import ECGScreen from '../screens/ECGScreen/ECGScreen'
-import { View, Text, TouchableOpacity,Image } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 import {connect} from 'react-redux'
 import { setConnectedDevice } from '../redux/actions/DeviceActions/actions'
 import {store_user_information} from '../redux/actions/UserDataStorageActions/actions'
@@ -12,9 +12,10 @@ import {MainUserManagement} from '../model/UserManagement/MainUserManagement'
 import { registerCustomIconType,Divider,Icon } from 'react-native-elements';
 import Heartbottomnavigation from '../assets/icons/HeartbottomnavigationIcon'
 import CompanyIcon from '../assets/icons/CompanyIcon';
+import { BLELongBackgroundTask } from '../model/BLEUtils/BLELongBackgroundReading';
 
 // MaterialCommunityIcons: chart-timeline-variant
-function CustomButtonTab({ state, descriptors, navigation,connectedDevice,isPatient }) {
+function CustomButtonTab({ state, descriptors, navigation,connectedDevice,isPatient,isProvider }) {
     registerCustomIconType
     const focusedOptions = descriptors[state.routes[state.index].key].options;
   
@@ -36,12 +37,12 @@ function CustomButtonTab({ state, descriptors, navigation,connectedDevice,isPati
           const isFocused = state.index === index;
   
           const onPress = () => {
-            console.log("route.key",route.key)
-            if(route.key.includes("ECG") && connectedDevice === null && isPatient === true){
+          if(isPatient === true){
+            if((route.key.includes("ECG") && connectedDevice === null)  || (route.key.includes("ECG") && BLELongBackgroundTask.isReadingECG() === false)){
               console.log("route.key",connectedDevice)
               navigation.navigate("DevicesScreen");
 
-            }else if((route.key.includes("ECG") && connectedDevice !== null  && isPatient === true) ||
+            }else if((route.key.includes("ECG") && connectedDevice !== null)  || (route.key.includes("ECG") && BLELongBackgroundTask.isReadingECG() === true) ||
                       (route.key.includes("ECG")  && isPatient === false)){
               navigation.navigate("ECGScreen");
             }else{
@@ -56,7 +57,17 @@ function CustomButtonTab({ state, descriptors, navigation,connectedDevice,isPati
               }
             }
            
-          };
+          }else if(isProvider === true){
+            if((route.key.includes("ECG"))){
+              navigation.navigate("ECGScreen");
+            }else{
+              navigation.navigate(route.name);
+            }
+           
+          }
+
+          }
+            
   
           const onLongPress = () => {
             navigation.emit({
@@ -120,6 +131,7 @@ function DashboardNavigations(prop) {
     tabBar={props =>{
       props["connectedDevice"] = prop.connectedDevice
       props["isPatient"] = userManager.getUserType() === "Patient" ? true : false;
+      props["isProvider"] = userManager.getUserType() === "Provider" ? true : false;
 
       return <CustomButtonTab {...props}/>}
     }>

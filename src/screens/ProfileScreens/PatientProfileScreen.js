@@ -2,15 +2,16 @@ import React,{useState} from 'react'
 import { View, Text,Image,ScrollView,TouchableOpacity,KeyboardAvoidingView } from 'react-native'
 import {Divider,Avatar,Input,Button,ButtonGroup} from 'react-native-elements'
 import CompanySignatureComponent from '../../components/CompanySignatureComponent'
-import {store_user_information} from '../../redux/actions/UserDataStorageActions/actions'
+import {store_profile_picture, store_user_information} from '../../redux/actions/UserDataStorageActions/actions'
 import {updateUserSettings} from '../../redux/actions/UserDataStorageActions/actions'
 import {update_auth_state} from "../../redux/actions/AuthActions/authActions"
-import RemoteDatabase from '../../database/RemoteDatabase'
 import {connect} from 'react-redux';
 import {MainUserManagement} from "../../model/UserManagement/MainUserManagement"
-import {update_user_profile} from '../../apis/userprofile/Profile'
-import CentreAI from '../../components/CentreAI'
-
+import {update_user_profile, upload_profile_img} from '../../apis/userprofile/Profile'
+import CentreAI from '../../components/CentreAI';
+import { update_internet_state } from '../../redux/actions/AppState/actions';
+import NoInternetModal from '../../components/NoInternetModal';
+import * as ImagePicker from 'expo-image-picker';
 
 function PatientProfileScreen(props) {
     const userManager = new MainUserManagement(props.userProfile);
@@ -23,9 +24,24 @@ function PatientProfileScreen(props) {
     const [lastname,setLastName] = useState(userManager.getSignedUser_last_name());
     const [zipCode,setZipCode] = useState(userManager.getSignedUser_zip_code());
     const [country,setCountry] = useState(userManager.getSignedUser_country())
-
-
+    const [profilePicture,setProfilePicture] = useState(props.profilePicture)
+    const [isLoading,setIsLoading] = useState(false)
     const genderButtons = ['Male', 'Female', 'Other'];
+    
+    const zipcodeRegex = /(?i)^[a-z0-9][a-z0-9\- ]{0,10}[a-z0-9]$/gm;
+    
+    let openImagePickerAsync = async () => {
+        let permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    
+        if (permissionResult.granted === false) {
+          console.log("Permission to access camera roll is required!");
+          return;
+        }
+    
+        let pickerResult = await ImagePicker.launchImageLibraryAsync({base64:true,quality:0.4});
+        if(pickerResult.base64 !== undefined)
+            setProfilePicture(pickerResult.base64)
+      }
     
     return (
         <View style={{flex:1,backgroundColor:"#000000"}}> 
@@ -34,14 +50,15 @@ function PatientProfileScreen(props) {
             
                 <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} > 
                 
-                <View style={{backgroundColor:"#000000",height:"100%",margin:20}}>
+                <View style={{backgroundColor:"#43464B",height:"100%",margin:20}}>
                     <Text style={{fontSize:21,color:"white",textAlign:"center",paddingTop:5}}>Health Profile</Text> 
                     <Avatar
-                        rounded
-                        source={require("../../assets/icons/stuart.png")}
-                        containerStyle={{alignSelf:"center",marginTop:20}}
-                        size='large'
-                        />
+                            rounded
+                            source={profilePicture === undefined || profilePicture.length === 0 ?require("../../assets/icons/dummy_profile_pic.png"):{uri:"data:image/png;base64," + profilePicture}}
+                            containerStyle={{alignSelf:"center",marginTop:20}}
+                            size='large'
+                            onPress={()=>openImagePickerAsync()}
+                            />
                     <Text style={{alignSelf:"center",color:"#CCFFE5",fontSize:18,marginTop:10}}>{firstname + " " + lastname}</Text>
                     <Text style={{alignSelf:"center",color:"#CCFFE5",fontSize:18,marginTop:2}}>{userManager.getUserType()}</Text>
                     <View style={{flex:1}}>
@@ -203,6 +220,7 @@ function PatientProfileScreen(props) {
                         shadowOpacity:0.1,shadowRadius:2 ,elevation:2,alignSelf:"center"}}
                         title="Save"
                         titleStyle={{color:"black"}}
+                        loading={isLoading}
                         onPress={()=>{
                             const updatedUserProfile = props.userProfile;
                                 
@@ -215,9 +233,16 @@ function PatientProfileScreen(props) {
                                     updatedUserProfile['weight'] = weight;
                                     updatedUserProfile['height_in_feet'] = heightinFeet;
                                     updatedUserProfile['height_in_inches'] = heightinInches;
-                            update_user_profile(updatedUserProfile,props.token)
-                            store_user_information(updatedUserProfile)
-                            props.navigation.goBack()
+                            update_user_profile(updatedUserProfile,props.token).then(()=>{
+                                return upload_profile_img(props.token,profilePicture)
+                            }).then(()=>{
+                                store_user_information(updatedUserProfile)
+                            store_profile_picture(profilePicture)
+                            }).finally(()=>{
+                                setIsLoading(false)
+                                props.navigation.goBack()
+                            })
+                            setIsLoading(true)
                         }}/>
                     <Button 
                         TouchableComponent={TouchableOpacity}
@@ -226,11 +251,14 @@ function PatientProfileScreen(props) {
                         shadowOpacity:0.1,shadowRadius:2 ,elevation:2,alignSelf:"center",marginTop:10}}
                         title="Reset Password"
                         titleStyle={{color:"black"}}
-                        onPress={()=>props.navigation.navigate("ForgotPasswordScreen")}/>
+                        onPress={()=>props.navigation.navigate("ForgotPasswordScreen")}
+                        
+                        />
                     
                     <CompanySignatureComponent />
  
            </View>
+           <NoInternetModal visible={props.hasInternet}/> 
         </View>
     )
 }
@@ -238,6 +266,14 @@ function PatientProfileScreen(props) {
 const mapStateToProps = state=>({
     userProfile:state.userDataStorageObject.userProfile,
     userSettings :state.userDataStorageObject.userSettings,
-    token: state.authRespObject.token
+    token: state.authRespObject.token,
+    hasInternet: state.appStateObject.hasInternet,
+    profilePicture:state.userDataStorageObject.profilePicture
 })
-export default  connect(mapStateToProps,{updateUserSettings,store_user_information,update_auth_state})(PatientProfileScreen)
+export default connect(mapStateToProps,{
+    updateUserSettings,
+    store_user_information,
+    update_auth_state,
+    update_internet_state,
+    store_profile_picture
+})(PatientProfileScreen)

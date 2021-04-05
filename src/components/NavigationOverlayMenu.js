@@ -20,8 +20,8 @@ import {setConnectedDevice} from '../redux/actions/DeviceActions/actions';
 
   
     return (
-        <Overlay isVisible={props.visible} 
-    overlayStyle={[{position:"absolute",top:"10%",left:"5%",height:250,width:253,backgroundColor:"#43464B"},props.style]}>
+        <Overlay isVisible={props.visible} onBackdropPress={toggleOverlay}
+    overlayStyle={[{position:"absolute",top:"10%",left:"5%",width:253,backgroundColor:"#43464B"},props.style]}>
     <ScrollView style={{flex:1}}>
     
 
@@ -42,7 +42,7 @@ import {setConnectedDevice} from '../redux/actions/DeviceActions/actions';
     {
         userManager.getUserType() === "Patient"?
         <TouchableOpacity onPress={()=>{
-            navigation.navigate("DashboardScreens")
+            navigation.navigate("Dashboard")
             toggleOverlay()
         }}>
             <Text style={{fontSize:22,padding:8,color:"white"}}>Dashboard</Text>
@@ -82,9 +82,11 @@ import {setConnectedDevice} from '../redux/actions/DeviceActions/actions';
             <Text style={{fontSize:22,padding:8,color:"white"}}>Profile</Text>
         </TouchableOpacity>
     }
-    <Divider style={{height:2,marginRight:"70%",marginTop:5}}/>
+    
     {
         userManager.getUserType() === "Provider"?
+        <>
+        <Divider style={{height:2,marginRight:"70%",marginTop:5}}/>
         <TouchableOpacity onPress={()=>{
             const token = get_invite_token({session_token:props.token,requested_user_type:userManager.getUserType() === "Provider"? "patient":"provider"});
             token.then((token)=>{
@@ -98,6 +100,7 @@ import {setConnectedDevice} from '../redux/actions/DeviceActions/actions';
         }}>
             <Text style={{fontSize:22,padding:8,color:"white"}}>QR Code </Text>
         </TouchableOpacity>
+        </>
         :<></>
     }
     
@@ -114,7 +117,7 @@ import {setConnectedDevice} from '../redux/actions/DeviceActions/actions';
     <TouchableOpacity onPress={()=>{
         logout({session_token:props.token}).then((response)=>{
             if(response.logout_succeeded === true){
-                update_auth_state(false,response.previous_token)
+                update_auth_state(false,"")
             }
         }).finally(()=>{
             toggleOverlay()

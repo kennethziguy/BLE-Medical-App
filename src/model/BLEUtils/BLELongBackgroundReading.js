@@ -7,6 +7,7 @@ import { BLEDevice } from './BLEDevice';
 import {generate_sequence_id} from '../../apis/centrePatient/CentrePatient'
 import { BLESupport } from './BLESupport';
 import { Notifications } from '../Notifications/Notifications';
+import { setConnectedDevice } from '../../redux/actions/DeviceActions/actions';
 
 export class BLELongBackgroundTask {
 
@@ -14,84 +15,84 @@ export class BLELongBackgroundTask {
     static #currentDevice = null;
     static #isReadingECGData = false;
     static #dataPersister = null;
+    static sequence_token = null;
     //Events
     static ECG_MONITORING = "ECG Monitoring";
     
 
    
-
-  static async readECGSignalInBackground(device,token=""){
-      if(this.#currentDevice !== null){
-        this.#currentDevice.stopReadingECGData().then((resolved)=>{
-             return this.#currentDevice.stopDeviceConnection()
-           
-        }).then(()=>{
-            this.#currentDevice = new BLEDevice(device);
-        }).catch();
-      }else{
-        this.#currentDevice = new BLEDevice(device);
+    static async readECGSignalInBackground(device,token=""){
+        if(this.#currentDevice !== null){
+          this.#currentDevice.stopReadingECGData().then((resolved)=>{
+               return this.#currentDevice.stopDeviceConnection()
+             
+          }).then(()=>{
+              this.#currentDevice = new BLEDevice(device);
+          }).catch();
+        }else{
+          this.#currentDevice = new BLEDevice(device);
+        }
+          const veryIntensiveTask = async (param) => {
+              // console.log('BLELONG param object',param)
+              generate_sequence_id(token).then((sequence_id)=>{
+                 if(sequence_id !== null){
+                  const {connectedDevice} = param;
+                  this.#dataPersister = new DataPersister(token)
+                  
+                  this.#dataPersister.init_dataPersister_storage_bucket(new TempLocalDatabase(sequence_id))
+                  this.#dataPersister.persist_raw_ecg_signal();
+                 this.#isReadingECGData = true;
+                 const ecgNotification = new Notifications();
+                 ecgNotification.triggerSignalMonitoringNotification()
+  
+                 connectedDevice.readECGData((err,ecgValue)=>{
+                     
+                     
+                      if(err === null && ecgValue){
+                          const raw_signal =  convertBinaryToInt(ecgValue);
+                          this.#dataPersister.collect_raw_ecg_signal(raw_signal)
+                         console.log("BLELongBackgroundTask",raw_signal)
+                          this.BLEemitter.emit(this.ECG_MONITORING,{raw_signal:raw_signal})
+  
+                      }else{ 
+                          this.stopECGBackgroundCollection()
+                      }
+                  })
+                 }else{
+                  this.stopECGBackgroundCollection()
+                 }
+              }).catch((err)=>{
+                  console.log("BLELongBackgroundTask err:", err)
+                  this.stopECGBackgroundCollection()
+              })
+                  
+              
+             
+          };
+          const options = {
+              taskName: 'ECG Monitoring',
+              taskTitle: 'Electrocardiogram in progress',
+              taskDesc: '',
+              taskIcon: {
+                  name: 'ic_launcher',
+                  type: 'mipmap',
+              },
+              color: '#ff00ff',
+              linkingURI: 'yourSchemeHere://chat/jane', // See Deep Linking for more info
+              parameters: {
+                  connectedDevice: this.#currentDevice,
+              },
+          };
+  
+          await BackgroundService.start(veryIntensiveTask, options);
+          // await BackgroundService.stop();
       }
-        const veryIntensiveTask = async (param) => {
-            // console.log('BLELONG param object',param)
-            generate_sequence_id(token).then((sequence_id)=>{
-               if(sequence_id !== null){
-                const {connectedDevice} = param;
-                this.#dataPersister = new DataPersister(token)
-                
-                this.#dataPersister.init_dataPersister_storage_bucket(new TempLocalDatabase(sequence_id))
-                this.#dataPersister.persist_raw_ecg_signal();
-               this.#isReadingECGData = true;
-               const ecgNotification = new Notifications();
-               ecgNotification.triggerSignalMonitoringNotification()
-
-               connectedDevice.readECGData((err,ecgValue)=>{
-                   
-                   
-                    if(err === null && ecgValue){
-                        const raw_signal =  convertBinaryToInt(ecgValue);
-                        this.#dataPersister.collect_raw_ecg_signal(raw_signal)
-                    //    console.log("BLELongBackgroundTask",raw_signal)
-                        this.BLEemitter.emit(this.ECG_MONITORING,{raw_signal:raw_signal})
-
-                    }else{ 
-                        this.stopECGBackgroundCollection()
-                    }
-                })
-               }else{
-                this.stopECGBackgroundCollection()
-               }
-            }).catch((err)=>{
-                console.log("BLELongBackgroundTask err:", err)
-                this.stopECGBackgroundCollection()
-            })
-                
-            
-           
-        };
-        const options = {
-            taskName: 'ECG Monitoring',
-            taskTitle: 'Electrocardiogram in progress',
-            taskDesc: '',
-            taskIcon: {
-                name: 'ic_launcher',
-                type: 'mipmap',
-            },
-            color: '#ff00ff',
-            linkingURI: 'yourSchemeHere://chat/jane', // See Deep Linking for more info
-            parameters: {
-                connectedDevice: this.#currentDevice,
-            },
-        };
-
-        await BackgroundService.start(veryIntensiveTask, options);
-        // await BackgroundService.stop();
-    }
-
-    static  stopECGBackgroundCollection(){
+      static  stopECGBackgroundCollection(){
         if(this.#isReadingECGData === true){
             this.#currentDevice.disconnectDevice();
             this.#dataPersister.stop_persisting_raw_ecg_signal();
             this.#isReadingECGData = false;
+            setConnectedDevice(-1)
             return  BackgroundService.stop()
         }
             
@@ -100,7 +101,21 @@ export class BLELongBackgroundTask {
         if(this.#isReadingECGData === true){
             this.#currentDevice.disconnectFromDevice(this.#currentDevice);
             this.#dataPersister.stop_persisting_raw_ecg_signal();
-            this.#isReadingECGData = false;
+            this.#isReadingECGData  = false;
+            console.log("this.#currentDevice.isNotifying",this.#currentDevice.isNotifying)
+            this.#currentDevice.disconnectFromDevice(this.#currentDevice);
+            this.#currentDevice.disconnectFromDevice(this.#currentDevice);
+            this.#currentDevice.disconnectFromDevice(this.#currentDevice);
+            this.#currentDevice.disconnectFromDevice(this.#currentDevice);
+            this.#currentDevice.disconnectFromDevice(this.#currentDevice);
+            this.#currentDevice.disconnectFromDevice(this.#currentDevice);
+            this.#currentDevice.disconnectFromDevice(this.#currentDevice);
+            this.#currentDevice.disconnectFromDevice(this.#currentDevice);
+            this.#currentDevice.disconnectFromDevice(this.#currentDevice);
+            this.#currentDevice.disconnectFromDevice(this.#currentDevice);
+            this.#currentDevice = null;
+
+            setConnectedDevice(-1)
             return  BackgroundService.stop()
         }
             

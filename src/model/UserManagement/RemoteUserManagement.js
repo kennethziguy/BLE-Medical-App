@@ -5,8 +5,14 @@ export class RemoteUserManagement{
     #lastname
     #location
     #profile_picture
+    #hasRemoteUser
 
     constructor(remoteUser = {}){
+        if(this.isObjectEmpty(remoteUser) === true ){
+            this.#hasRemoteUser = false;
+        }else{
+            this.#hasRemoteUser = true;
+        }
         this.#firstname = remoteUser.first_name;
         this.#lastname = remoteUser.last_name;
         this.#location = remoteUser.location;
@@ -27,4 +33,16 @@ export class RemoteUserManagement{
     getRemoteUser_profile_picture(){
         return this.#profile_picture;
     }
+     isObjectEmpty(object = {}){
+        for(var key in object) {
+          if (object.hasOwnProperty(key)) {
+              return false;
+          }
+        }
+        return true;
+      }
+
+      hasRemoteUser(){
+          return this.#hasRemoteUser;
+      }
 }

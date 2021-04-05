@@ -50,6 +50,7 @@ export class BLEDevice{
                         return device.characteristicsForService(serviceUUID)
                     }).then((characteristics)=>{
                         this.characteristics = characteristics;
+                        console.log("characteristics",characteristics)
                         const desiredCharacteristics =  characteristics[0];
                         const charactListener = desiredCharacteristics._manager.monitorCharacteristicForDevice(this.device.id,desiredCharacteristics.serviceUUID,desiredCharacteristics.uuid,(err,charac)=>{
                   
@@ -152,10 +153,14 @@ export class BLEDevice{
             // console.log("manager",manager)
 
             manager.cancelTransaction(TransactionId);
-            // manager.destroy(); 
+            // manager.remove(); 
           }
       }
     getDeviceID(){
         return this.DeviceID;
+    }
+
+    getDeviceInstance(){
+        return this.device;
     }
 }

@@ -12,7 +12,10 @@ import BLEDevicesListComponent from '../../components/BLEDevicesList';
 import CompanySignatureComponent from '../../components/CompanySignatureComponent';
 import { BLELongBackgroundTask } from '../../model/BLEUtils/BLELongBackgroundReading';
 import CentreAI from '../../components/CentreAI';
-
+import { update_internet_state } from '../../redux/actions/AppState/actions';
+import NoInternetModal from '../../components/NoInternetModal';
+import { BLEDevice } from '../../model/BLEUtils/BLEDevice';
+import { Notifications } from '../../model/Notifications/Notifications';
 
 
 
@@ -22,16 +25,18 @@ import CentreAI from '../../components/CentreAI';
   
   
     //Hooks
-    const [device,setDevice] = useState(props.connectedDevice);
+    const [device,setDevice] = useState(props.connectedDevice instanceof BLEDevice? props.connectedDevice.getDeviceInstance():null);
     const [pairing,setPairing] = useState(false);
     const [permission, askForPermission ] = Permissions.usePermissions(Permissions.LOCATION, { ask: true });
     const [manager,setManager] = useState(new BLESupport())
     const [height,setHeight] = useState(Dimensions.get("screen").height * 0.9)
     const [scrollViewEnabled,setScrollViewEnabled] = useState(true)
+    const [noInternetConnection,setNoInternetConnection] = useState(!props.hasInternet)
     // const [refer,setRefer] = useRef(null)
       
 
 
+    
     useEffect(() => {
 
        
@@ -50,12 +55,13 @@ import CentreAI from '../../components/CentreAI';
 
     //   // Methods
       function pairDevice(){
-        if(manager.isBLEDevice(device) && props.connectedDevice !== null){
-          
+        console.log("DevicesScreen connectedDevice",device)
+        if(manager.isBLEDevice(device)){
           if(Platform.OS === "ios" && device.isConnectable === false){
             setPairing(false);
             return;
           }
+          
           manager.getDeviceConnection(device).then((isConnected)=>{
             if(isConnected === true){
               
@@ -65,7 +71,7 @@ import CentreAI from '../../components/CentreAI';
               manager.destroyBLE();
               props.navigation.goBack()
             }else{
-              alert("Connecting to metronome device timed out! Is device turned on?")
+              console.log("Connecting to metronome device timed out! Is device turned on?")
               setPairing(false);
             }
               
@@ -81,8 +87,12 @@ import CentreAI from '../../components/CentreAI';
         }
       }
       function disconnectCurrentDevice(){
-        BLELongBackgroundTask.stopECGBackgroundCollection();
-        setConnectedDevice(-1)
+        BLELongBackgroundTask.stopECGBackgroundCollection().then(()=>{
+         return Notifications.removeECGNotifications()
+        }).catch(()=>{
+          setDevice(device)
+        });
+        
       }
       
       //Component values
@@ -138,7 +148,7 @@ import CentreAI from '../../components/CentreAI';
            </View> 
 
             <View style={{flex:1}}>
-              {BLELongBackgroundTask.isReadingECG() === false?
+              {props.connectedDevice === null || BLELongBackgroundTask.isReadingECG() === false?
                 <Button 
                     TouchableComponent={TouchableOpacity}
                     buttonStyle={{backgroundColor:"#8DC9AA",width:311, height:52,borderRadius:100,elevation:200,alignSelf:"center",
@@ -161,8 +171,9 @@ import CentreAI from '../../components/CentreAI';
             </View>
                
            </ScrollView>
-          
            <CompanySignatureComponent/>
+           <NoInternetModal visible={props.hasInternet}/> 
+
         </View>
     )
 }
@@ -171,7 +182,13 @@ const mapStateToProps  = state =>({
     devicesList: state.devicesObject.devices,
     connectedDevice: state.devicesObject.connectedDevice,
     token: state.authRespObject.token,
-    selectedIndex: state.devicesObject.selectedIndex
+    selectedIndex: state.devicesObject.selectedIndex,
+    hasInternet: state.appStateObject.hasInternet
 
   })
-export default connect(mapStateToProps,{addDevice,setConnectedDevice,update_auth_state})(DevicesScreen);
+export default connect(mapStateToProps,{
+  addDevice,
+  setConnectedDevice,
+  update_auth_state,
+  update_internet_state
+})(DevicesScreen);
