@@ -28,7 +28,7 @@ function PatientProfileScreen(props) {
     const [isLoading,setIsLoading] = useState(false)
     const genderButtons = ['Male', 'Female', 'Other'];
     
-    const zipcodeRegex = /(?i)^[a-z0-9][a-z0-9\- ]{0,10}[a-z0-9]$/gm;
+    // const zipcodeRegex = /(?i)^[a-z0-9][a-z0-9\- ]{0,10}[a-z0-9]$/;
     
     let openImagePickerAsync = async () => {
         let permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
