@@ -1,12 +1,11 @@
 import React,{useState} from 'react'
 import { View, Text,Dimensions,ScrollView,TouchableOpacity } from 'react-native'
-import {Divider,Button} from 'react-native-elements'
+import {Button,CheckBox,Icon,Overlay} from 'react-native-elements'
 import CompanySignatureComponent from '../../components/CompanySignatureComponent';
 import {connect} from 'react-redux'
-import {updateUserSettings} from '../../redux/actions/UserDataStorageActions/actions'
+import { updateUserSettings, update_device_information} from '../../redux/actions/UserDataStorageActions/actions'
 import {store_user_information} from '../../redux/actions/UserDataStorageActions/actions';
 import {update_auth_state} from "../../redux/actions/AuthActions/authActions"
-import RemoteDatabase from '../../database/RemoteDatabase'
 import {update_user_config} from '../../apis/userprofile/Profile'
 import CentreAI from '../../components/CentreAI';
 import { update_internet_state } from '../../redux/actions/AppState/actions';
@@ -16,15 +15,17 @@ import NoInternetModal from '../../components/NoInternetModal';
     const [updatedSettings,setUpdatedSettings] = useState(false)
     const [scrollviewHeight,setScrollViewheight] = useState(Dimensions.get('window').height * 0.6)
     const [noInternetConnection,setNoInternetConnection] = useState(!props.hasInternet)
+    const [deviceInformation,setDeviceInformation] = useState(props.deviceInformation)
+    const [visible, setVisible] = useState(false);
+
     let newSettingsList = [...props.userSettings];
     
+
     
-     
     return (
         <View style={{flex:1,backgroundColor:"#000000"}}>
             
                <CentreAI/>
-               
                  <View style={{backgroundColor:"#000000",height:"65%",margin:20}}>
                  <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} > 
                     <Text style={{color:"white",textAlign:"center",marginTop:10,marginBottom:10,fontSize:18}}>Dashboard Settings</Text>
@@ -48,16 +49,21 @@ import NoInternetModal from '../../components/NoInternetModal';
                     <View style={{flex:2,borderWidth:3,borderColor:"white",margin:10}}>
                         <View style={{flexDirection:"row",alignItems:"center",alignContent:"center"}}>
                             <Text style={{color:"#8DC9AA",flex:3,fontSize:18,padding:10,marginLeft:10,textAlign:"left"}}>App version:</Text>
-                            <Text style={{color:"white",flex:3,fontSize:12}}>0.0.1</Text>
+                            <Text style={{color:"white",flex:3,fontSize:12}}>{props.appVersion}</Text>
                         </View>
                         <View style={{flexDirection:"row",alignItems:"center",alignContent:"center"}}>
                             <Text style={{color:"#8DC9AA",flex:3,fontSize:18,padding:10,marginLeft:10,textAlign:"left"}}>Hardware version:</Text>
-                            <Text style={{color:"white",flex:3,fontSize:12}}>0.0.1</Text>
+                            <Text style={{color:"white",flex:3,fontSize:12}}>{deviceInformation.hardware}</Text>
                         </View>
                         <View style={{flexDirection:"row",alignItems:"center",alignContent:"center"}}>
                             <Text style={{color:"#8DC9AA",flex:3,fontSize:18,padding:10,marginLeft:10,textAlign:"left"}}>Firmware version:</Text>
-                            <Text style={{color:"white",flex:3,fontSize:12}}>0.0.1</Text>
+                            <Text style={{color:"white",flex:3,fontSize:12}}>{deviceInformation.firmware}</Text>
                         </View>
+                        <View style={{flexDirection:"row",alignItems:"center",alignContent:"center"}}>
+                            <Text style={{color:"#8DC9AA",flex:3,fontSize:18,padding:10,marginLeft:10,textAlign:"left"}}>Manufacturer:</Text>
+                            <Text style={{color:"white",flex:3,fontSize:12}}>{deviceInformation.manufacturer}</Text>
+                        </View>
+                        
                         
                     </View>
                     
@@ -76,12 +82,10 @@ import NoInternetModal from '../../components/NoInternetModal';
                         update_user_config({
                             user_settings:newSettingsList
                         },props.token)
-                       
                         updateUserSettings(newSettingsList)
                         props.navigation.goBack()
 
                     }}/>
-                    <CompanySignatureComponent/>
                     <NoInternetModal visible={props.hasInternet}/> 
             
         </View>
@@ -91,10 +95,13 @@ const mapStateToProps = (state)=>({
     userSettings :state.userDataStorageObject.userSettings,
     userProfile:state.userDataStorageObject.userProfile,
     token: state.authRespObject.token,
-    hasInternet: state.appStateObject.hasInternet
+    hasInternet: state.appStateObject.hasInternet,
+    deviceInformation:state.userDataStorageObject.deviceInformation,
+    appVersion:state.userDataStorageObject.appVersion,
 })
 export default connect(mapStateToProps,{updateUserSettings,
     store_user_information,
     update_auth_state,
-    update_internet_state
+    update_internet_state,
+    update_device_information,
 })(DashboardSettingsScreen)

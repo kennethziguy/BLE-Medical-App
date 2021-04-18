@@ -8,7 +8,6 @@ import { Avatar,Overlay,Slider,Button } from 'react-native-elements';
 import {connect} from 'react-redux';
 import { setConnectedDevice} from '../redux/actions/DeviceActions/actions';
 import BLESampleRate from '../model/BLEUtils/BLESampleRate';
-import {TempLocalDatabase} from '../database/TempLocalDatabase'
 import { LineChart } from 'react-native-svg-charts'
 import { BLELongBackgroundTask } from '../model/BLEUtils/BLELongBackgroundReading';
 

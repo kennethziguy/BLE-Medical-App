@@ -2,7 +2,7 @@ import React,{useState,useEffect} from 'react'
 import { View, Text,Image,ScrollView } from 'react-native'
 import {Divider,Avatar} from 'react-native-elements'
 import {connect} from 'react-redux';
-import {store_user_information} from '../../redux/actions/UserDataStorageActions/actions'
+import { store_user_information} from '../../redux/actions/UserDataStorageActions/actions'
 import {update_auth_state} from '../../redux/actions/AuthActions/authActions'
 import {get_remote_user_data} from '../../redux/actions/RemoteUserData/actions'
 import {MainUserManagement} from "../../model/UserManagement/MainUserManagement"
@@ -15,7 +15,7 @@ import UsersControlMenu from '../../components/UsersControlMenu';
 import CentreAI from '../../components/CentreAI';
 import { update_internet_state } from '../../redux/actions/AppState/actions';
 import NoInternetModal from '../../components/NoInternetModal';
-import { get_profile_img } from '../../apis/userprofile/Profile';
+import {update_patient_biometric_parts} from '../../redux/actions/BiometricsActions/actions'
 
  function DashboardScreen(props) {
     const [userManager,setUserManager] = useState(new MainUserManagement(props.userProfile))
@@ -39,12 +39,8 @@ import { get_profile_img } from '../../apis/userprofile/Profile';
   
     
   
-  
     useEffect(() => {
-        if(userManager.getUserType() === "Patient"){
-            get_profile_img(props.token)
-        }
-
+        // list_user_biometrics_parts(props.token,remoteUserManager.getAssociationId,remoteUserManager.getAssociationId())
       const raw_signal_callback = (emittedData)=>{
           updateUI(emittedData.raw_signal)
           // console.log("Data", emittedData)
@@ -53,11 +49,10 @@ import { get_profile_img } from '../../apis/userprofile/Profile';
       // Add your events here
           raw_signal_Listener.on(BLELongBackgroundTask.ECG_MONITORING,raw_signal_callback)
 
-      
-        
-  
-  
-    
+
+          //Update provider information
+         
+         
     }, [props.navigation]);
    
     function updateUI(raw_signal){
@@ -146,15 +141,15 @@ import { get_profile_img } from '../../apis/userprofile/Profile';
                 </View> 
                 <View style={{alignSelf:"center",backgroundColor:'#43464B',flexBasis:"49.2%",
                             justifyContent:"center",height:167,width:167,margin:1}}>
-                   <Text style={{fontSize:52,color:"#E3A69F",textAlign:'center'}}>42</Text>
+                   <Text style={{fontSize:52,color:"#E3A69F",textAlign:'center'}}>0</Text>
                    <Text style={{fontSize:14,color:"white",textAlign:'center'}}>Movement</Text>
                 </View> 
                 <View style={{alignSelf:"center",backgroundColor:'#43464B',flexBasis:"49.2%",
                             justifyContent:"center",height:167,width:167,margin:1,}}>
-                   <Text style={{fontSize:52,color:"#D63031",textAlign:'center',position:"relative",right:25,top:20}}>90</Text>
+                   <Text style={{fontSize:52,color:"#D63031",textAlign:'center',position:"relative",right:25,top:20}}>0</Text>
                    <Text style={{fontSize:14,color:"white",position:"absolute",top:70,left:36}}>Systolic</Text>
                    <Text style={{fontSize:25,color:"#D63031",textAlign:'center',fontWeight:"bold"}}>/</Text>
-                   <Text style={{fontSize:52,color:"#D63031",textAlign:'center',position:"relative",left:35,bottom:30}}>50</Text>
+                   <Text style={{fontSize:52,color:"#D63031",textAlign:'center',position:"relative",left:35,bottom:30}}>0</Text>
                    <Text style={{fontSize:14,color:"white",position:"absolute",top:107,left:95}}>Diastolic</Text>
                    <Text style={{fontSize:14,color:"white",textAlign:'center',position:"relative",bottom:15}}>Blood Pressure</Text>
                 </View> 
@@ -178,12 +173,15 @@ const mapStateToProps = state=>({
     token: state.authRespObject.token,
     remoteUser: state.remoteUserObject.currentRemoteUser,
     connectedDevice: state.devicesObject.connectedDevice,
-    hasInternet: state.appStateObject.hasInternet
+    hasInternet: state.appStateObject.hasInternet,
+    biometricParts: state.biometricParts.biometricParts,
 })
 export default  connect(mapStateToProps,{
     store_user_information,
     update_auth_state,
     get_remote_user_data,
     setConnectedDevice,
-    update_internet_state
+    update_internet_state,
+    update_patient_biometric_parts,
+
 })(DashboardScreen)

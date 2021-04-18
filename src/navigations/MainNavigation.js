@@ -16,6 +16,8 @@ import {updateUserSettings} from '../redux/actions/UserDataStorageActions/action
 import {setConnectedDevice} from '../redux/actions/DeviceActions/actions';
 import { LockOrientationInPortrait, LockOrientationToPortrait } from '../screens/ScreenOrientations';
 import QRCodeGeneratorScreen from '../screens/QRCode/QRCodeGeneratorScreen';
+import BiometricsScreen from '../screens/Biometrics/BiometricsScreen';
+import ChooseProviderScreen from '../screens/ChooseProvider/ChooseProviderScreen';
 
 const Stack = createStackNavigator();
 
@@ -29,6 +31,7 @@ const Stack = createStackNavigator();
     LockOrientationToPortrait()   
   }, [props.navigation]);
 
+  
     return (
        <Stack.Navigator headerMode='none' >
          
@@ -38,19 +41,20 @@ const Stack = createStackNavigator();
               <Stack.Screen name="ProviderDashboardScreen"  component={ProviderDashboardScreen} />
               <Stack.Screen name="ProviderProfileScreen" component={ProviderProfileScreen} />
               <Stack.Screen name="DashboardScreens" component={DashboardNavigations} />  
-              <Stack.Screen name="ForgotPasswordScreen" component={ForgotPasswordScreen} />  
+              <Stack.Screen name="ForgotPasswordScreen" component={ForgotPasswordScreen} />
               <Stack.Screen name="ECGScreen" component={ECGScreen} />  
-              <Stack.Screen name="QRCodeGeneratorScreen" component={QRCodeGeneratorScreen} />            
+              <Stack.Screen name="QRCodeGeneratorScreen" component={QRCodeGeneratorScreen} />  
+              <Stack.Screen name="BiometricsScreen" component={BiometricsScreen} />           
              </>
-             :isPatient === true?
-             <>
+             :<>
              <Stack.Screen name="DashboardScreens" component={DashboardNavigations} initialParams={props.connectedDevice}/>
              <Stack.Screen name="DevicesScreen" component={DevicesScreen} />
              <Stack.Screen name="PatientProfileScreen" component={PatientProfileScreen} />                  
              <Stack.Screen name="PatientDashboardSettingsScreen" component={PatientDashboardSettingsScreen} />
              <Stack.Screen name="ForgotPasswordScreen" component={ForgotPasswordScreen} />
              <Stack.Screen name="ECGScreen" component={ECGScreen} /> 
-            </>:<Text style={{flex:1,fontSize:32}}>Nurse</Text>
+             <Stack.Screen name="ChooseProviderScreen" component={ChooseProviderScreen} />
+            </>
            }
       </Stack.Navigator>
     )

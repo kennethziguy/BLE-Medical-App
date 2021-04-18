@@ -17,3 +17,11 @@ export const setConnectedDevice = (index)=>{
     })
 }
 
+export const setCharacteristics = (characteristics = [])=>{
+    store.dispatch({
+        type:actions.GET_DEVICE_CHARACTERISTICS,
+        characteristics:characteristics
+    })
+}
+
+

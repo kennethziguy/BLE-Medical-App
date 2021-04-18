@@ -4,7 +4,7 @@ import * as actions from "./type";
 export const store_user_information = (user_profile = {}) => {
    
         store.dispatch({
-            type: actions.USER_INFO_STORAGE,
+            type: actions.SET_USER_PROFILE,
             userProfile:user_profile
         })
     
@@ -27,3 +27,25 @@ export const store_profile_picture = (profile_pic = "") => {
 
 
 }
+
+export const update_device_information = (info = {})=>{
+    store.dispatch({
+        type:actions.SET_DEVICE_INFORMATION,
+        deviceInformation:info
+    })
+}
+
+export const set_selected_provider = (provider = {})=>{
+    store.dispatch({
+        type:actions.SET_SELECTED_PROVIDER,
+        provider:provider
+    })
+}
+export const set_selected_provider_img = (providerImg = "")=>{
+    store.dispatch({
+        type:actions.SET_SELECTED_PROVIDER_IMG,
+        providerIMG:providerImg
+    })
+}
+
+

@@ -1,19 +1,19 @@
-import React from 'react';
+import React,{useEffect} from 'react';
 import { View } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import AppScreens from './src/navigations';
 import {Provider} from "react-redux";
 import {store,persistor} from "./src/redux/index";
 import { PersistGate } from 'redux-persist/integration/react'
+import SplashScreen from 'react-native-splash-screen'
 
 
 
 
-
-
-export default function App() {
+export default function App(props) {
     
-
+    SplashScreen.hide();
+   
     return (
             <Provider store={store}>
                 <PersistGate loading={null} persistor={persistor}>

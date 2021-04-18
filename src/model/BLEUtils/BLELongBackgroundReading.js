@@ -21,7 +21,8 @@ export class BLELongBackgroundTask {
     
 
    
-    static async readECGSignalInBackground(device,token=""){
+    static async readECGSignalInBackground(device,token="",characteristics,deviceInformation,appVersion){
+        console.log("characteristics",characteristics)
         if(this.#currentDevice !== null){
           this.#currentDevice.stopReadingECGData().then((resolved)=>{
                return this.#currentDevice.stopDeviceConnection()
@@ -33,36 +34,67 @@ export class BLELongBackgroundTask {
           this.#currentDevice = new BLEDevice(device);
         }
           const veryIntensiveTask = async (param) => {
-              // console.log('BLELONG param object',param)
+             
+            const {characteristics} = param;
+
+            //   console.log('BLELONG param characteristic',characteristics)
               generate_sequence_id(token).then((sequence_id)=>{
                  if(sequence_id !== null){
+                     //get parameters for background task
                   const {connectedDevice} = param;
+                  const {deviceInformation} = param;
+                  const {appVersion} = param;
+                  
                   this.#dataPersister = new DataPersister(token)
                   
-                  this.#dataPersister.init_dataPersister_storage_bucket(new TempLocalDatabase(sequence_id))
-                  this.#dataPersister.persist_raw_ecg_signal();
+               
+                    this.#dataPersister.init_dataPersister_storage_bucket(new TempLocalDatabase(sequence_id,deviceInformation,appVersion))
+                    this.#dataPersister.persist_raw_ecg_signal();
+                    const ecgNotification = new Notifications();
+                    ecgNotification.triggerSignalMonitoringNotification()
+                 
+
                  this.#isReadingECGData = true;
-                 const ecgNotification = new Notifications();
-                 ecgNotification.triggerSignalMonitoringNotification()
+
   
-                 connectedDevice.readECGData((err,ecgValue)=>{
+                    //Connect to the device and monitor characteristics
+                   if(characteristics.length === 0){
+                    connectedDevice.readECGData((err,ecgValue)=>{
                      
                      
-                      if(err === null && ecgValue){
-                          const raw_signal =  convertBinaryToInt(ecgValue);
-                          this.#dataPersister.collect_raw_ecg_signal(raw_signal)
-                         console.log("BLELongBackgroundTask",raw_signal)
-                          this.BLEemitter.emit(this.ECG_MONITORING,{raw_signal:raw_signal})
-  
-                      }else{ 
-                          this.stopECGBackgroundCollection()
-                      }
-                  })
+                        if(err === null && ecgValue){
+                            const raw_signal =  convertBinaryToInt(ecgValue);
+                           
+                                this.#dataPersister.collect_raw_ecg_signal(raw_signal)
+                            
+                          //  console.log("BLELongBackgroundTask",raw_signal)
+                            this.BLEemitter.emit(this.ECG_MONITORING,{raw_signal:raw_signal})
+    
+                        }else{ 
+                            this.stopECGBackgroundCollection()
+                        }
+                    })
+                   }else{
+                    connectedDevice.readECGDataFromCharacteristic(characteristics,(err,ecgValue)=>{
+                     
+                     
+                        if(err === null && ecgValue){
+                            const raw_signal =  convertBinaryToInt(ecgValue);
+                            
+                                this.#dataPersister.collect_raw_ecg_signal(raw_signal)
+                            
+                          //  console.log("BLELongBackgroundTask",raw_signal)
+                            this.BLEemitter.emit(this.ECG_MONITORING,{raw_signal:raw_signal})
+    
+                        }else{ 
+                            this.stopECGBackgroundCollection()
+                        }
+                    })
+                   }
                  }else{
                   this.stopECGBackgroundCollection()
                  }
               }).catch((err)=>{
-                  console.log("BLELongBackgroundTask err:", err)
                   this.stopECGBackgroundCollection()
               })
                   
@@ -81,6 +113,10 @@ export class BLELongBackgroundTask {
               linkingURI: 'yourSchemeHere://chat/jane', // See Deep Linking for more info
               parameters: {
                   connectedDevice: this.#currentDevice,
+                  characteristics:characteristics,
+                  deviceInformation:deviceInformation,
+                  appVersion:appVersion,
+                
               },
           };
   
@@ -89,10 +125,11 @@ export class BLELongBackgroundTask {
       }
       static  stopECGBackgroundCollection(){
         if(this.#isReadingECGData === true){
+            console.log("Error from stopECGBackgroundCollection",this.#currentDevice)
+            console.log("this.#currentDevice instanceof BLEDevice",this.#currentDevice instanceof BLEDevice)
             this.#currentDevice.disconnectDevice();
             this.#dataPersister.stop_persisting_raw_ecg_signal();
             this.#isReadingECGData = false;
-            setConnectedDevice(-1)
             return  BackgroundService.stop()
         }
             

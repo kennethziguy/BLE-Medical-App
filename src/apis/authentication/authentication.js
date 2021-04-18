@@ -7,7 +7,7 @@ import {} from '@react-native-community/netinfo'
 
 
 export const login = (loginInput = {username:"",password:""}) => {
-    console.log(loginInput)
+    console.log("Loging method response",loginInput)
    // don't forget to use dispatch here!
       return fetch(BASE_URL + AuthEndpoints.LOGIN_ENDPOINT, {
         method: 'POST',
@@ -16,7 +16,10 @@ export const login = (loginInput = {username:"",password:""}) => {
           // 'Content-Type': 'application/x-www-form-urlencoded',
         },
         body: JSON.stringify(loginInput),
-      }).then((response) => response.json())
+      }).then((response) => {
+        console.log("loging response",response)
+        return response.json()
+      })
         .then((json) => {
           console.log("login response",json)
           if (json.auth_status === 'passed' ||  json.auth_status === 'ok') { // response success checking logic could differ
@@ -42,7 +45,7 @@ export const login = (loginInput = {username:"",password:""}) => {
         })
         .catch((err) => {
           // console.log.console.log('Login Failed', 'Some error occured, please retry');
-          console.log(err);
+          console.log('logging error',err);
 
           return {
             login_succeeded:false,
@@ -113,7 +116,7 @@ export const login = (loginInput = {username:"",password:""}) => {
         })
         .catch((err) => {
           // console.log.console.log('Login Failed', 'Some error occured, please retry');
-          console.log(err);
+          console.log("logoing out failed::::::::::::::::::::::::::::");
           update_auth_state(false,"")
             return {logout_succeeded:false,previous_token:logoutInput.session_token}
         });

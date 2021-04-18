@@ -1,52 +1,165 @@
 import React,{useEffect,useState} from 'react';
-import {convertBinaryToInt} from '../model/BLEUtils/BinaryToInt';
-import { Chart, VerticalAxis, HorizontalAxis, Line } from 'react-native-responsive-linechart'
+// import { Chart, VerticalAxis, HorizontalAxis, Line } from 'react-native-responsive-linechart'
 import {GraphPlotter} from '../model/GraphUtils/GraphPlotter'
-import {View,Text} from 'react-native';
-import { TouchableOpacity } from 'react-native-gesture-handler';
-import { Avatar,Overlay,Slider,Button } from 'react-native-elements';
-import * as ScreenOrientation from 'expo-screen-orientation';
+import {View,Text,FlatList} from 'react-native';
+import { ScrollView, TouchableOpacity } from 'react-native-gesture-handler';
 import {connect} from 'react-redux';
 import { setConnectedDevice} from '../redux/actions/DeviceActions/actions';
-import BLESampleRate from '../model/BLEUtils/BLESampleRate';
-import {TempLocalDatabase} from '../database/TempLocalDatabase'
-import { LineChart,XAxis,YAxis } from 'react-native-svg-charts'
-
-const grapPlotter = new GraphPlotter();
+import { LineChart } from 'react-native-svg-charts'
+import {update_patient_biometric_parts} from '../redux/actions/BiometricsActions/actions'
+import {update_auth_state} from '../redux/actions/AuthActions/authActions'
+import { download_biometrics_part } from '../apis/centreProvider/CentreProvider';
+import { max, min } from 'mathjs';
+import NextPartIcon from './NextPartIcon';
+import PrevPartIcon from './PrevPartIcon'
+import NextSequenceIcon from './NextSequenceIcon'
+import PrevSequenceIcon from './PrevSequenceIcon'
+import moment from 'moment';
 
 
 
 function ProviderECGGraph(props){
+
+    const totalSequenceParts = props.biometricParts.length;
+    
    //Screen States
-   const [graphData,setGraphData] = useState([
-      1673,1653,1653,1670,1684,1696,1697,1691,1709,1697,1683,1706,1687,1695,1712,1687,1726,1717,1702,1725,1735,1750,1731,1691,1730,1735,1735,1757,1747,1759,1776,1753,1744,1703,1706,1712,1702,1706,1719,1737,1747,1740,1727,1749,1737,1750,1776,1763,1750,1730,1744,1799,1774,1742,1750,1762,1795,1778,1774,1799,1786,1791,1791,1790,1831,1831,1882,1881,1867,1863,1872,1873,1862,1843,1830,1840,1814,1824,1827,1807,1826,1817,1792,1806,1788,1797,1809,1795,1790,1771,1818,1950,2102,2203,2256,2149,1871,1717,1672,1741,1721,1732,1753,1762,1755,1751,1766,1789,1766,1775,1807,1806,1834,1836,1825,1820,1811,1839,1855,1839,1867,1871,1879,1906,1897,1929,1936,1904,1925,1914,1917,1936,1910,1904,1885,1858,1851,1861,1873,1875,1867,1886,1895,1879,1903,1908,1904,1904,1888,1899,1911,1899,1919,1907,1899,1925,1909,1921,1926,1916,1935,1926,1930,1937,1929,1915,1911,1919,1936,1950,1953,1954,1941,1949,1968,1967,2000,2010,2026,2070,2009,1981,2013,2020,2035,2032,2032,2068,2068,2068,2075,2071,2116,2119,2078,2092,2064,2064,2087,2076,2094,2098,2105,2115,2134,2160,2179,2160,2176,2203,2217,2231,2203,2207,2213,2211,2199,2166,2155,2193,2169,2145,2150,2155,2187,2177,2156,2191,2146,2130,2207,2481,2347,2194,2087,2022,2011,2023,2020,1999,1990,2026,2075,2134,2161,2129,2124,2105,2121,2109,2081,2113,2117,2098,2112,2096,2113,2047,1984,1985,2001,2014,1995,1988,1968,1936,1918,1913,1904,1895,1885,1886,1892,1869,1856,1884,1843,1817,1798,1776,1817,1830,1824,1846,1831,1821,1808,1787,1783,1776,1798,1819,1779,1783,1794,1793,1826,1783,1776,1775,1771,1776,1785,1803,1813,1796,1776,1783,1792,1819,1815,1817,1823,1798,1776,1771,1781,1810,1791,1808,1859,1844,1851,1845,1792,1840,1882,1841,1868,1834,1811,1793,1771,1776,1790,1803,1806,1795,1795,1807,1805,1823,1811,1840,1901,1825,1829,1954,2128,2247,2268,2155,1893,1739,1712,1716,1738,1781,1801,1830,1834,1780,1781,1702,1710,1774,1827,1839,1808,1772,1750,1745,1729,1731,1706,1718,1712,1665,1643,1655,1631,1631,1620,1562,1575,1589,1570,1554,1558,1584,1573,1550,1571,1561,1584,1627,1627,1634,1636,1648,1667,1684,1680,1655,1616,1648,1707,1663,1682,1719,1711,1685,1691,1730,1745,1740,1779,1776,1757,1717,1719,1758,1790,1791,1840,1841,1849,1868,1826,1833,1824,1824,1840,1855,1862,1849,1834,1856,1872,1849,1825,1792,1792,1826,1809,1840,1840,1839,1850,1839,1855,1948,2087,2217,2250,2151,1889,1765,1754,1764,1775,1840,1920,1907,1904,1902,1904,1914,1913,1906,1899,1905,1933,1929,1945,1948,1954,1973,2010,2031,2055,2015,1989,2002,2023,2064,2058,2035,2041,2015,2000,2011,2016,2010,2003,1937,1947,1942,1941,1947,1961,1966,1955,1936,1929,1953,1970,1935,1901,1911,1926,1913,1939,1942,1916,1905,1930,1955,1939,1929,1950,1946,1943,1947,1901,1923,1983,2003,1920,1916,1925,1934,1927,1915,1904,1903,1918,1917,1888,1872,1884,1898,1874,1861,1871,1840,1840,1872,1886,1972,2113,2197,2223,2071,1809,1722,1725,1766,1792,1847,1869,1862,1872,1876,1872,1870,1872,1884,1889,1878,1899,1909,1919,1942,1926,1909,1935,1923,1952,1967,1968,2007,2033,2029,2019,2006,2027,2029,2010,2039,2026,2001,1991,1967,2010,2006,2018,2032,2026,2019,2010,2002,2009,2027,1999,2011,1997,1970,2017,2032,2017,2021,1994,1995,1991,1977,2006,1994,1978,1967,1959,1974,1974,1937,1938,1933,1949,1843,1842,1857,1854,1835,1809,1803,1815,1841,1808,1811,1825,1808,1835,1810,1809,1872,2012,2148,2183,2149,1951,1792,1737,1701,1649,1729,1778,1777,1819,1837,1855,1853,1904,1920,1917,1910,1905,1910,1908,1907,1901,1921,1930,1945,1973,1958,1936,1941,1946,1978,1986,2000,2006,1987,1991,2003,1988,2000,2003,2005,1987,1958,1955,1970,1968,1947,1947,1945,1943,1940,1936,1925,1931,1940,1936,1936,1958,1942,1959,1968,1955,1968,1973,1959,1975,1983,1997,2000,1957,1959,1982,1975,1949,1897,1879,1903,1903,1909,1928,1955,1968,1942,1900,1869,1861,1894,1968,2115,2256,2258,2170,1942,1761,1755,1758,1763,1824,1830,1857,1889,1866,1894,1904,1887,1904,1895,1913,1932,1904,1919,1907,1977,1968,1948,1953,1971,1986,1993,1991,1993,2021,2003,2014,2001,1982,2002,2000,1991,1997,1969,1971,1980,1968,1988,1975,1951,1982,1957,1951,1969,1968,1968,1959,1947,2012,2015,2022,2019,2014,2014,2022,2031,2038,2023,2013,1988,1973,1983,1998,2003,2032,2005,1980,1982,1991,1984,1962,1971,2003,2002,2000,1990,1957,1997,2078,2187,2315,1859,1874,1875,1865,1854,1854,1871,1883,1899,1921,1955,1961,1969,1957,1951,1959,1942,1947,1978,1971,1970,1968,1978,1985,1974,1981,2017,2005,2007,2006,2002,2013,1990,1942,1919,1905,1907,1925,1938,1936,1919,1920,1915,1885,1901,1894,1873,1881,1863,1864,1872,1875,1874,1849,1845,1872,1856,1887,1923,1906,1924,1921,1933,1941,1910,1936,1927,1936,1940,1931,1918,1914,1917,1926,1936,1919,1930,1921,1922,1936,1937,1937,1935,1895,1929,1996,2107,2252,2295,2243,2067,1855,1815,1805,1795,1840,1877,1911,1943,1947,1953,1941,1930,1929,1936,1941,1939,1941,1968,1973,1957,1966,1968,1977,1994,1998,2032,2032,2006,2016,2000,2009,2005,1991,2007,1984,1963,1971,1925,1927,1949,1924,1908,1904,1906,1904,1887,1872,1859,1862,1887,1889,1872,1883,1858,1869,1897,1903,1903,1884,1892,1942,1936,1902,1867,1847,1888,1894,1877,1857,1813,1811,1838,1826,1813,1803,1806,1809,1811,1807,1804,1803,1806,1824
-   ]);
-  
+   const  [reversedData,setReversedData] =  useState(props.biometricParts);
+   const [graphData,setGraphData] = useState([]);
+   const [graphDataSections,setGraphDataSections] = useState([])
+   const [graphDataSectionN,setGraphDataSectionN] = useState(0)
+   const [biometricNPart,setBiometricNPart] = useState(0)
+   const [sequencePart,setSequencePart] = useState(reversedData[biometricNPart])
+//    console.log(`biometricNPart ${biometricNPart},graphDataSectionN ${graphDataSectionN}`)
+    
+   useEffect(()=>{
+    // console.log("biometricNPart",biometricNPart)
+       download_biometrics_part(props.token,sequencePart.sequence_id,sequencePart.seq_part_id,sequencePart.ass_id).then((result)=>{
+           console.log("ProviderECGGraph:sequence_id ",result.seq_part_id)
+           setSequencePart(result)
+       })
+   },[props.navigation,biometricNPart])
 
+   useEffect(()=>{
+       try{
+        //    list_user_biometrics_parts(props.token,sequencePart.sequence_id,sequencePart.ass_id).then((data)=>{
+        //     console.log("ProviderECGGraph: list_user_biometrics_parts",data)
+        //    }).catch((err)=>{
+        //        console.log("List sequence id failed",err)
+        //    })
+        // console.log("ProviderECGGraph: list_user_biometrics_parts",props.biometricParts)
+
+        let signal = sequencePart.bios.ecg_0.signals.split("|");
+        // console.log("sequencePart",sequencePart)
+        // console.log("individual batches",signal.length)
+
+        const result = [];
+        if(Array.isArray(signal)){
+            signal.forEach((value)=>{
+                const stringData =   value.split(",");
+                stringData.forEach((d)=>{
+                    result.push(parseInt(d))
+                })
+               
+            })
+        }else{
+            signal = sequencePart.bios.ecg_0.signals.split(",");
+            signal.forEach((value)=>{
+                result.push(Number(value))
+            })
+        }
+        const finalData = result.filter(data => !isNaN(data));
+        
+        
+        //  console.log("Final data to update",finalData)
+        setGraphData(finalData)
+    }catch(err){}
    
+   },[sequencePart])
       
-        function updateUI(base64Value){
-          
-            const graphValue = convertBinaryToInt(base64Value);
+   useEffect(()=>{
+       try{
+        splitInto3secondsOfData([...graphData])
+       }catch(err){}
+   },[graphData])
 
-           
-            
-            //Plot the data 
-                const tempData = [];  
-                 
-                grapPlotter.displayECGData(graphValue).forEach(ele=>{
-                   tempData.push(ele);
-                 })
-                setGraphData(tempData);
-            
-                
-           }
+    //    console.log("graphData total number",graphData.length)
+       function splitInto3secondsOfData(wholeSignal = []){
+           const sixSecondsBatches = [];
+           const totalNumberOfValuesIn3Seconds = 990; // With 333HZ sample rate
+          while(wholeSignal.length !== 0){
+              sixSecondsBatches.push(wholeSignal.splice(0,totalNumberOfValuesIn3Seconds))
 
-      
-       
-      
+          } 
+          setGraphDataSections(sixSecondsBatches)
+        //   console.log("3 seconds of data batches",sixSecondsBatches)
+        //   console.log("sixSecondsBatches length",sixSecondsBatches.length)
+       }
+function getMaxX(){
+    const dataX = [];
+    graphData.forEach((value)=>{
+        dataX.push(value.x)
+    })
+    let maxX = max(dataX);
+    let minX = min(dataX);
+    if(minX === maxX){
+        maxX = minX + 1;
+    }
+    console.log("getMaxX: maxX",maxX)
+    console.log("getMaxX: minX",minX)
+    return maxX 
+}
+
+function getMinX(){
+    const dataX = [];
+    graphData.forEach((value)=>{
+        dataX.push(value.x)
+    })
+    const minX = min(dataX);
+    console.log("getMinX: minX",minX)
+
+    return minX
+}
+
+function getMaxY(){
+    const dataY = [];
+    graphData.forEach((value)=>{
+        dataY.push(value.y)
+    })
+    let maxY = max(dataY);
+    let minY = min(dataY);
+    if(maxY === minY){
+        maxY = minY + 1
+    }
+    console.log('getMaxY: maxY',maxY)
+    console.log('getMaxY: minY',minY)
+    return maxY
+}
+function getMinY(){
+    const dataY = [];
+    graphData.forEach((value)=>{
+        dataY.push(value.y)
+    })
+    let minY = min(dataY)
+    console.log('minY',minY)
+
+    return minY
+}
+function getSize(){
+    const size = parseInt(graphData.length/5);
+    // console.log("parseInt((getMaxX() + getMinX())/2)",size)
+    return size;
+}
+const isCloseToBottom = ({layoutMeasurement, contentOffset, contentSize}) => {
+    const paddingToBottom = 20;
+    return layoutMeasurement.height + contentOffset.y >= contentSize.height - paddingToBottom;
+  };
     return(
         <View style={{flex:1}}>
+            <View style={{flexDirection:"row",justifyContent:"center",marginBottom:8}}>
+                <Text style={{color:"white",alignSelf:"center",marginLeft:10,marginRight:10,fontSize:16,fontWeight:"bold",backgroundColor:"#FF9E15",padding:5,borderRadius:10}}>Start Time: {moment(sequencePart.start_time).format("hh:mm:ss")}</Text>
+                <Text style={{color:"white",alignSelf:"center",marginLeft:10,marginRight:10,fontSize:16,fontWeight:"bold",backgroundColor:"#FF9E15",padding:5,borderRadius:10}}>End Time: {moment(sequencePart.end_time).format("hh:mm:ss")}</Text>
+                <Text style={{color:"white",alignSelf:"center",marginLeft:10,marginRight:10,fontSize:16,fontWeight:"bold",backgroundColor:"#404CCC",padding:5,borderRadius:10}}>Part: {graphDataSectionN+ 1}/{graphDataSections.length}</Text>
+            </View>
             <View style={{flex:2}}>
                <View style={{flexDirection:"row",flex:1}}>
                 <Text style={[
@@ -54,19 +167,96 @@ function ProviderECGGraph(props){
                     {transform: [{ rotate: '-90deg'}]}
                    
                 ]}>mVolts</Text>
+            
+                <ScrollView horizontal={true}
+                    showsHorizontalScrollIndicator={false} 
+                    scrollEventThrottle={400}
+                    pinchGestureEnabled={true}
+                    pagingEnabled={true}
+                    persistentScrollbar={true}
+                    showsHorizontalScrollIndicator={true}
+                    indicatorStyle='white'
+                    >
                     <LineChart
-                        style={{ height: "100%", width: '89%',alignSelf:"center", backgroundColor: 'black',borderLeftWidth:2,borderBottomWidth:2,borderColor:"grey"}}
-                        data={graphData}
-                        svg={{ 
-                            stroke: '#8DC9AA' ,
-                            scale:0,
+                            style={{ alignSelf:"center",width:graphDataSections.length > 0 ?graphDataSections[graphDataSectionN].length * 3:200,borderLeftWidth:2,borderBottomWidth:2,borderColor:"white"}}
+                            data={graphDataSections.length > 0 ?graphDataSections[graphDataSectionN]:[]}
+                            svg={{ 
+                                stroke: '#8DC9AA' ,
+                                scale:0,
+                                
+                            }}
+                           
+                                    />
                             
-                        }}
-                        contentInset={{ top: 20, bottom: 20 }} >
-                
-                    </LineChart>
+                </ScrollView>
+                    
                </View>
                <Text style={{color:"white",textAlign:"center",marginRight:30,justifyContent:"flex-end"}}>Time(ms)</Text>
+                <View style={{flexDirection:"row",alignSelf:"center",marginTop:10,marginRight:30}} >
+                
+                <TouchableOpacity onPress={()=>{
+                   const bioPart = biometricNPart - 1;
+                   if(bioPart > -1){
+                    setSequencePart(props.biometricParts[bioPart])
+                    setBiometricNPart(bioPart)
+                    setGraphDataSectionN(0)
+                   }
+                   
+               }} style={{width:30,height:30}}
+               disabled={biometricNPart === 0?true:false}>
+                   <PrevSequenceIcon height={20} style={{alignSelf:"center"}} fill={biometricNPart === 0?"grey":"#8DC9AA"}/>
+                   
+               </TouchableOpacity>
+               <TouchableOpacity onPress={()=>{
+                   const part = graphDataSectionN - 1;
+                //    console.log(" current graphDataSections",part)
+                //    console.log("Total secttions",graphDataSections.length)
+
+                   if(part > -1){
+                    setGraphDataSectionN(part)
+                  
+                   
+                   }
+                   
+               }} style={{width:30,height:30,marginLeft:30}}
+               disabled={graphDataSectionN  === 0?true:false}>
+                   <PrevPartIcon height={20} style={{alignSelf:"center"}} fill={graphDataSectionN  === 0?"grey":"white"}/>
+                   
+               </TouchableOpacity>
+               <TouchableOpacity onPress={()=>{
+                   const part = graphDataSectionN + 1;
+                //    console.log(" current graphDataSections",part)
+                //    console.log("Total secttions",graphDataSections.length)
+
+                   if(part < graphDataSections.length){
+                    setGraphDataSectionN(part)
+                  
+                   
+                   }
+                   
+               }} style={{width:30,height:30,marginLeft:10}}
+                disabled={graphDataSectionN + 1 === graphDataSections.length?true:false}>
+                   <NextPartIcon height={20} style={{alignSelf:"center"}} fill={graphDataSectionN + 1 === graphDataSections.length?"grey":"white"}/>
+                   
+               </TouchableOpacity>
+               <TouchableOpacity onPress={()=>{
+                   const bioPart = biometricNPart + 1;
+                   if(bioPart < totalSequenceParts){
+                    //    console.log("bioPart",bioPart)
+                       setSequencePart(props.biometricParts[bioPart])
+                    setBiometricNPart(bioPart)
+                    
+                    setGraphDataSectionN(0)
+                   }
+                   
+               }}
+               disabled={biometricNPart + 1 === totalSequenceParts?true:false}
+             style={{width:30,height:30,marginLeft:30}}
+               >
+                   <NextSequenceIcon height={20} style={{alignSelf:"center"}} fill={biometricNPart + 1 === totalSequenceParts?"grey":"#8DC9AA"}/>
+                   
+               </TouchableOpacity>
+                </View>
             </View>
              
            
@@ -78,5 +268,8 @@ function ProviderECGGraph(props){
 }
 const mapStateToProps = state =>({
     connectedDevice: state.devicesObject.connectedDevice,
+    biometricParts: state.biometricParts.biometricParts,
+    token:state.authRespObject.token,
+    
   })
-export default connect(mapStateToProps,{setConnectedDevice})(ProviderECGGraph);
+export default connect(mapStateToProps,{setConnectedDevice,update_patient_biometric_parts,update_auth_state})(ProviderECGGraph);

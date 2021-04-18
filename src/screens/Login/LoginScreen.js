@@ -4,7 +4,7 @@ import {connect} from 'react-redux'
 import { Input,Divider,Button } from 'react-native-elements';
 import {BoxShadow} from 'react-native-shadow';
 import * as AuthAPI from '../../apis/authentication/authentication'
-import {get_user_profile,get_user_config} from "../../apis/userprofile/Profile"
+import {get_user_profile,get_user_config, get_profile_img} from "../../apis/userprofile/Profile"
 import CompanySignatureComponent from '../../components/CompanySignatureComponent'
 import {update_auth_state} from '../../redux/actions/AuthActions/authActions'
 import {updateUserSettings} from "../../redux/actions/UserDataStorageActions/actions"
@@ -129,12 +129,15 @@ function Login(props) {
                                 onPress={()=>{
                                                  if(validateEmail(email) === true && pssword.length >= 6){
                                                     AuthAPI.login({username:email,password:pssword}).then((response)=>{
+                                                       
                                                         if(response.login_succeeded === false){
                                                             setIsLoading(false);
                                                         }else if (response.login_succeeded === true){
                                                             setIsLoading(true);
                                                              return get_user_profile(response.session_token).then(()=>{
                                                                 return get_user_config(response.session_token);
+                                                             }).then(()=>{
+                                                                return get_profile_img(response.session_token)
                                                              }).then(()=>{
                                                                 update_auth_state(true,response.session_token);
                                                              }).catch().finally(()=>{
@@ -146,6 +149,7 @@ function Login(props) {
                                                         }
                                                         
                                                     }).catch((err)=>{
+                                                        console.log("sign in err",err)
                                                         setIsLoading(false)
                                                     })
                                                     
@@ -165,7 +169,6 @@ function Login(props) {
                     <TouchableOpacity style={{alignSelf:"center",marginTop:-5,padding:10}} onPress={()=>props.navigation.navigate('RegistrationScreen')}>
                         <Text style={{fontSize:12,textDecorationLine:'underline',color:"white"}}>Need to Register? Click here</Text>
                     </TouchableOpacity>
-                <CompanySignatureComponent style={{marginTop:30}}/>
           </ScrollView>
            <NoInternetModal visible={props.hasInternet}/>         
         </View>

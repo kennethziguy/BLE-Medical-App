@@ -116,9 +116,7 @@ import {setConnectedDevice} from '../redux/actions/DeviceActions/actions';
 
     <TouchableOpacity onPress={()=>{
         logout({session_token:props.token}).then((response)=>{
-            if(response.logout_succeeded === true){
-                update_auth_state(false,"")
-            }
+            
         }).finally(()=>{
             toggleOverlay()
         })

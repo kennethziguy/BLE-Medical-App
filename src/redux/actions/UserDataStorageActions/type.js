@@ -1,7 +1,9 @@
-export const USER_INFO_STORAGE = "store user data locally";
+export const SET_USER_PROFILE = "store user data locally";
 export const UPDATE_USER_SETTINGS = "update settings";
-export const INIT_USER_INFO_STORAGE = "Initialize user storage"
 export const PROFILE_PICTURE = "user profile picture";
+export const SET_DEVICE_INFORMATION = "DEVICE_INFORMATION";
+export const SET_SELECTED_PROVIDER = "SET_SELECTED_PROVIDER";
+export const SET_SELECTED_PROVIDER_IMG = "SET_SELECTED_PROVIDER_IMG";
 //User types
 export const USER_IS_PROVIDER = "provider";
 export const USER_IS_PATIENT = "patient";

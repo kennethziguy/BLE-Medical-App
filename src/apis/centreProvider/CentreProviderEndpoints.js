@@ -1,1 +1,12 @@
-export const GET_PROVIDER_PATIENT = "centre/provider/enum_patients";
+export const GET_PROVIDER_PATIENT = "centre/provider/enum_patients"; 
+export const GET_PROVIDER_PATIENT_ASSOCIATED_IMG = "centre/provider/assoc_img";
+export const LIST_USER_BIOMETRICS = "centre/provider/list_user_bio_seqs"; 
+export const LIST_USER_BIOMETRICS_PARTS = "centre/provider/list_user_bio_seq_parts";
+export const DOWNLOAD_BIOMETRIC_PART = "centre/provider/get_bio_part";
+export const ADD_AREA_OF_SERVICE = "centre/provider/aos/add";
+export const REMOVE_AREA_OF_SERVICE = "centre/provider/aos/remove";
+export const GET_AREA_OF_SERVICE = "centre/provider/aos/get";
+export const LIST_SERVICE_REQUEST = "centre/provider/servreq/list";
+export const DOWNLOAD_PROFILE_IMG_FROM_SERVICE_REQUEST = "centre/provider/servreq/img";
+export const ACCEPT_PATIENT_SERVICE_REQUEST = "centre/provider/servreq/accept";
+export const REJECT_PATIENT_SERVICE_REQUEST = "centre/provider/servreq/reject";

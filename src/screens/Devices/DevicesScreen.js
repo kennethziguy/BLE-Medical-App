@@ -1,10 +1,10 @@
 import React,{useEffect,useState,useRef} from 'react';
-import { View,Image,Platform,ScrollView,Dimensions  } from 'react-native';
-import { Input,Divider,Button } from 'react-native-elements';
+import { View,Image,Platform,ScrollView,Dimensions ,Text,TouchableOpacity } from 'react-native';
+import {Button,Overlay } from 'react-native-elements';
 import {update_auth_state} from "../../redux/actions/AuthActions/authActions"
 import {connect} from 'react-redux';
-import * as ScreenOrientation from 'expo-screen-orientation';
-import { TouchableOpacity } from 'react-native-gesture-handler';
+import {  update_device_information} from '../../redux/actions/UserDataStorageActions/actions'
+// import { TouchableOpacity } from 'react-native-gesture-handler';
 import {addDevice,setConnectedDevice} from '../../redux/actions/DeviceActions/actions';
 import  * as Permissions from 'expo-permissions';
 import {BLESupport} from '../../model/BLEUtils/BLESupport';
@@ -14,8 +14,9 @@ import { BLELongBackgroundTask } from '../../model/BLEUtils/BLELongBackgroundRea
 import CentreAI from '../../components/CentreAI';
 import { update_internet_state } from '../../redux/actions/AppState/actions';
 import NoInternetModal from '../../components/NoInternetModal';
-import { BLEDevice } from '../../model/BLEUtils/BLEDevice';
 import { Notifications } from '../../model/Notifications/Notifications';
+import { Device } from 'react-native-ble-plx';
+import { BLEDevice } from '../../model/BLEUtils/BLEDevice';
 
 
 
@@ -23,16 +24,15 @@ import { Notifications } from '../../model/Notifications/Notifications';
  function DevicesScreen(props) {
   
   
-  
     //Hooks
-    const [device,setDevice] = useState(props.connectedDevice instanceof BLEDevice? props.connectedDevice.getDeviceInstance():null);
+    const [device,setDevice] = useState(props.connectedDevice);
     const [pairing,setPairing] = useState(false);
     const [permission, askForPermission ] = Permissions.usePermissions(Permissions.LOCATION, { ask: true });
     const [manager,setManager] = useState(new BLESupport())
     const [height,setHeight] = useState(Dimensions.get("screen").height * 0.9)
     const [scrollViewEnabled,setScrollViewEnabled] = useState(true)
     const [noInternetConnection,setNoInternetConnection] = useState(!props.hasInternet)
-    // const [refer,setRefer] = useRef(null)
+
       
 
 
@@ -45,33 +45,53 @@ import { Notifications } from '../../model/Notifications/Notifications';
           setPairing(false);
  
         })
+        discoverDevices()
         // Return the function to unsubscribe from the event so it gets removed on unmount
         return ()=>{ unsubscribeBlur};
       }, [props.navigation]);
       
 
-  
+  function discoverDevices(){
+    askForPermission().then(()=>{
+      // manager.findDevices();
+
+      manager.checkBLEStateListener(state=>{
+        console.log("manager status",state)
+
+        if (state === 'PoweredOn') {
+          manager.findDevices();
+
+        }
+      })
+    }).catch((err)=>{
+      console.log("permission err",err);
+
+    });
+  }
       
 
     //   // Methods
       function pairDevice(){
-        console.log("DevicesScreen connectedDevice",device)
-        if(manager.isBLEDevice(device)){
-          if(Platform.OS === "ios" && device.isConnectable === false){
+        console.log("DevicesScreen connectedDevice",props.connectedDevice)
+        const bleplxDevice = props.connectedDevice instanceof Device?props.connectedDevice:props.connectedDevice instanceof BLEDevice?props.connectedDevice.getDeviceInstance():null;
+
+        if(manager.isBLEDevice(bleplxDevice)){
+          if(Platform.OS === "ios" && bleplxDevice.isConnectable === false){
             setPairing(false);
             return;
           }
-          
-          manager.getDeviceConnection(device).then((isConnected)=>{
+          if(bleplxDevice !== null){
+            
+          manager.getDeviceConnection(bleplxDevice).then((isConnected)=>{
             if(isConnected === true){
-              
+              console.log("We are connected")
                 //If the new device is not yet connected to
-                BLELongBackgroundTask.readECGSignalInBackground(device,props.token).then().catch()
+                BLELongBackgroundTask.readECGSignalInBackground(bleplxDevice,props.token,props.characteristics,props.deviceInformation,props.appVersion).then().catch()
               
               manager.destroyBLE();
               props.navigation.goBack()
             }else{
-              console.log("Connecting to metronome device timed out! Is device turned on?")
+              alert("Connecting to metronome device timed out! Is device turned on?")
               setPairing(false);
             }
               
@@ -83,14 +103,19 @@ import { Notifications } from '../../model/Notifications/Notifications';
             return;
           })
           setPairing(true);
+          }else{
+            setPairing(false);
+          }
 
         }
       }
       function disconnectCurrentDevice(){
         BLELongBackgroundTask.stopECGBackgroundCollection().then(()=>{
          return Notifications.removeECGNotifications()
+        }).then(()=>{
+          setConnectedDevice(-1)
         }).catch(()=>{
-          setDevice(device)
+          setConnectedDevice(-1)
         });
         
       }
@@ -99,6 +124,10 @@ import { Notifications } from '../../model/Notifications/Notifications';
       const devicesListValues = {
         setDevice: setDevice
       }
+
+
+      //Components
+      
     return (
         <View style={{flex:1,backgroundColor:"black"}} 
         onStartShouldSetResponderCapture={() =>setScrollViewEnabled(true)}>
@@ -116,21 +145,7 @@ import { Notifications } from '../../model/Notifications/Notifications';
                   title="Discover"
                   titleStyle={{color:"black"}}
                   onPress={()=>{
-                    askForPermission().then(()=>{
-                      // manager.findDevices();
-          
-                      manager.checkBLEStateListener(state=>{
-                        console.log("manager status",state)
-          
-                        if (state === 'PoweredOn') {
-                          manager.findDevices();
-          
-                        }
-                      })
-                    }).catch((err)=>{
-                      console.log("permission err",err);
-          
-                    });
+                   discoverDevices();
                   }}
                   />
               </View>
@@ -156,7 +171,12 @@ import { Notifications } from '../../model/Notifications/Notifications';
                     shadowOpacity:0.1,shadowRadius:2 ,elevation:2,marginTop:20}}
                     title="Pair"
                     titleStyle={{color:"black"}}
-                    onPress={()=>pairDevice()}
+                    onPress={()=>{
+                    if(props.connectedDevice){
+                       pairDevice()
+                     
+                    }
+                    }}
                     loading={pairing?true:false}
                     />:
                      <Button 
@@ -171,7 +191,6 @@ import { Notifications } from '../../model/Notifications/Notifications';
             </View>
                
            </ScrollView>
-           <CompanySignatureComponent/>
            <NoInternetModal visible={props.hasInternet}/> 
 
         </View>
@@ -181,14 +200,17 @@ import { Notifications } from '../../model/Notifications/Notifications';
 const mapStateToProps  = state =>({
     devicesList: state.devicesObject.devices,
     connectedDevice: state.devicesObject.connectedDevice,
+    characteristics: state.devicesObject.characteristics,
     token: state.authRespObject.token,
     selectedIndex: state.devicesObject.selectedIndex,
-    hasInternet: state.appStateObject.hasInternet
-
+    hasInternet: state.appStateObject.hasInternet,
+    deviceInformation:state.userDataStorageObject.deviceInformation,
+    appVersion:state.userDataStorageObject.appVersion,
   })
 export default connect(mapStateToProps,{
   addDevice,
   setConnectedDevice,
   update_auth_state,
-  update_internet_state
+  update_internet_state,
+  update_device_information,
 })(DevicesScreen);

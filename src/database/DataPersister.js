@@ -2,7 +2,6 @@ import BackgroundTimer from 'react-native-background-timer';
 import {TempLocalDatabase} from './TempLocalDatabase';
 import RemoteDatabase from './RemoteDatabase';
 import Pako from 'pako'
-import { get_user_notifications } from '../apis/userprofile/Profile';
 
 
 export class DataPersister {
@@ -26,18 +25,23 @@ export class DataPersister {
         if(this.raw_ecg_list.length === 0)
             this.startTime = Date.now()
 
-        this.raw_ecg_list.push(...rawDataList);    
+        this.raw_ecg_list.push(rawDataList.toString());    
     }
      persist_current_batch(){
         BackgroundTimer.runBackgroundTimer(()=>{
             console.log('persist_current_batch')
             if(this.raw_ecg_list.length > 0 && this.localDb instanceof TempLocalDatabase){
                 console.log("we are saving the data into the database");
-                const data_to_save = this.raw_ecg_list.splice(0,this.raw_ecg_list.length).toString();
+                var data_to_save = "";
+
+                this.raw_ecg_list.forEach((value)=>{
+                    data_to_save += value + "|";
+                })
+                this.raw_ecg_list.length = 0;
+
                 const current_batch_start_time = this.startTime;
                 const current_batch_end_time = Date.now();
 
-                get_user_notifications(this.token)
                  this.localDb.add_raw_ecg_batch(this.token,current_batch_start_time ,current_batch_end_time,data_to_save).then((dataSavedLocally)=>{
                   
 

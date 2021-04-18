@@ -22,6 +22,6 @@ export  const authReducer = (state = stateObject,action)=>{
             return state;
     }
 
-
+    console.log("--------------------------------Auth State Reducer final-------------------------------", state)
     return state;
 }

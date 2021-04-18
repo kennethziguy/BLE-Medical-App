@@ -1,4 +1,4 @@
-import React,{useState} from 'react'
+import React,{useState,useEffect} from 'react'
 import { View, Text, 
     ScrollView,KeyboardAvoidingView,TouchableOpacity
 } from 'react-native'
@@ -29,11 +29,12 @@ function RegistrationScreen(props) {
     const [isPatient,setIsPatient] = useState(false)
     const [isProvider,setIsProvider] = useState(false)
     const [isLoading,setIsLoading] = useState(false)
-    const [permission, askForPermission ] = Permissions.usePermissions(Permissions.CAMERA, { ask: true });
+    const [permission, askForPermission ] = Permissions.usePermissions(Permissions.CAMERA, { ask: false });
     const [isScanning,setIsScanning] = useState(false);
     const [noInternetConnection,setNoInternetConnection] = useState(!props.hasInternet)
     const [registrationError,setRegistionError] = useState(false)
-
+    const [consentScreenVisible, setConsentScreenVisible] = useState(false);
+    const [hasUserConsent,setHasUserConsent] = useState(false)
     const shadowOpt = {
         width:304,
         height:47,
@@ -69,8 +70,9 @@ function RegistrationScreen(props) {
 
       // Components
       function ScanScreen(props)  {
-          const [data,setData] = useState('')
           const [visible, setVisible] = useState(isScanning === true?true:false);
+        //   console.log("props",props)
+         
 
        function onSuccess(e){
             console.log('QR code scanned!', e)
@@ -86,7 +88,7 @@ function RegistrationScreen(props) {
           };
        
           return (
-            <Overlay isVisible={visible} overlayStyle={{backgroundColor:"black"}} onBackdropPress={toggleOverlay}>
+            <Overlay isVisible={visible} overlayStyle={{backgroundColor:"black"}} onBackdropPress={toggleOverlay} onRequestClose={()=>setIsScanning(false)} onDismiss={()=>setIsScanning(false)}>
                 <View style={{flex:1}}>
                 <>
                              <Text style={{textAlign:"center",alignSelf:"center",fontSize:32,color:"#8DC9AA",marginBottom:10}}>
@@ -116,9 +118,41 @@ function RegistrationScreen(props) {
           );
      
       };
+
+      function ConsentComponent(){
+
+        const toggleOverlay = () => {
+          setConsentScreenVisible(false);
+        };
+        return (
+        <Overlay isVisible={(consentScreenVisible === true && hasUserConsent === false) } onBackdropPress={toggleOverlay} overlayStyle={{backgroundColor:"white"}}>
+          <View style={{margin:20,width:"70%",borderRadius:20}}>
+          
+            <Text style={{color:"black",alignContent:"center",alignSelf:"center",fontSize:29,fontWeight:"bold"}}>Data Sharing Consent</Text>
+            <Text style={{color:"black",alignContent:"center",alignSelf:"center",fontSize:22,margin:20}}>
+            NumberOne AI, Inc. needs consent to store your ECG data anonymously. Do you give your consent?
+            </Text>
+
+            <Button 
+                    TouchableComponent={TouchableOpacity}
+                    buttonStyle={{backgroundColor:"#8DC9AA",width:198.65, height:48.39,borderRadius:100,elevation:200,alignSelf:"center",
+                    shadowColor:"#000",shadowOffset:{width:0,height:2},
+                    shadowOpacity:0.1,shadowRadius:2 ,elevation:2,marginTop:10}}
+                    title="Consent"
+                    titleStyle={{color:"black"}}
+                    onPress={()=>{
+                      setHasUserConsent(true)
+                    }}
+                    />
+            
+          </View>
+        </Overlay>
+        )
+      }
     return (
         <View style={{flex:1,backgroundColor:'#000000'}}>
-            {isScanning === true ? <ScanScreen setIsScanning={setIsScanning}/>: <></>}
+            {isScanning === true ? <ScanScreen setIsScanning={setIsScanning} navigation = {props.navigation}/>: <></>}
+                <ConsentComponent/>
             <KeyboardAvoidingView style={{flex:1}} behavior="height" enabled={true}>
             <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} >
 
@@ -236,7 +270,21 @@ function RegistrationScreen(props) {
                     </TouchableOpacity>
                 }/>
                
+                   {consentScreenVisible === false || hasUserConsent === false?
                     <BoxShadow setting={shadowOpt}>
+                        <Button 
+                        TouchableComponent={TouchableOpacity}
+                       
+                        buttonStyle={{backgroundColor:"#E3A69F",width:311, height:52,borderRadius:100,elevation:200,alignItems:"center",justifyContent:'center',
+                            shadowColor:"#000",shadowOffset:{width:0,height:2},
+                                shadowOpacity:0.1,shadowRadius:2 ,elevation:2}} 
+                                onPress={()=>setConsentScreenVisible(!consentScreenVisible)}
+                                title="Data Sharing Consent"
+                                titleStyle={{color:"black"}}
+                                />
+                        
+                    </BoxShadow>
+                   : <BoxShadow setting={shadowOpt}>
                         <Button 
                         TouchableComponent={TouchableOpacity}
                        
@@ -277,8 +325,7 @@ function RegistrationScreen(props) {
                                 titleStyle={{color:registrationError === false?"black":"white"}}
                                 loading={isLoading}/>
                         
-                    </BoxShadow>
-              <CompanySignatureComponent/>
+                    </BoxShadow>}
           </ScrollView> 
             </KeyboardAvoidingView>
             <NoInternetModal visible={props.hasInternet}/> 

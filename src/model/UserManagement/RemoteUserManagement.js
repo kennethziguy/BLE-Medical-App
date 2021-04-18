@@ -1,3 +1,4 @@
+import {AreaOfService} from '../Utils/AreaOfService'
 
 export class RemoteUserManagement{
     
@@ -6,17 +7,25 @@ export class RemoteUserManagement{
     #location
     #profile_picture
     #hasRemoteUser
+    #associationID
 
     constructor(remoteUser = {}){
+       
         if(this.isObjectEmpty(remoteUser) === true ){
             this.#hasRemoteUser = false;
+            this.#firstname = "";
+            this.#lastname = "";
+            this.#location = "";
+            this.#profile_picture = ""
         }else{
             this.#hasRemoteUser = true;
-        }
-        this.#firstname = remoteUser.first_name;
-        this.#lastname = remoteUser.last_name;
-        this.#location = remoteUser.location;
+             this.#associationID = remoteUser.ass_id
+        this.#firstname = remoteUser.profile.first_name;
+        this.#lastname = remoteUser.profile.last_name;
+        this.#location = AreaOfService[remoteUser.profile.country] === undefined ? "":AreaOfService[remoteUser.profile.country];
         this.#profile_picture = remoteUser.profile_picture
+        }
+       
     }
 
     getRemoteUser_firstName(){
@@ -31,7 +40,8 @@ export class RemoteUserManagement{
         return this.#location;
     }
     getRemoteUser_profile_picture(){
-        return this.#profile_picture;
+        return this.#profile_picture === undefined || this.#profile_picture.length === 0 ?require("../../assets/icons/dummy_profile_pic.png"):{uri:"data:image/png;base64," + this.#profile_picture}
+        
     }
      isObjectEmpty(object = {}){
         for(var key in object) {
@@ -44,5 +54,8 @@ export class RemoteUserManagement{
 
       hasRemoteUser(){
           return this.#hasRemoteUser;
+      }
+      getAssociationId(){
+          return this.#associationID;
       }
 }

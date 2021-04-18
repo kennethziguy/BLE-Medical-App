@@ -11,6 +11,11 @@ import CentreAI from '../../components/CentreAI';
 import * as ImagePicker from 'expo-image-picker';
 import { update_internet_state } from '../../redux/actions/AppState/actions';
 import NoInternetModal from '../../components/NoInternetModal';
+import {AreaOfService} from '../../model/Utils/AreaOfService'
+import {
+    Dropdown,
+  } from 'sharingan-rn-modal-dropdown';
+import { add_area_of_service } from '../../apis/centreProvider/CentreProvider';
 
 
 function ProviderProfileScreen(props) {
@@ -23,7 +28,13 @@ function ProviderProfileScreen(props) {
     const [isLoading,setIsLoading] = useState(false)
     const [navigation,setNavigation] = useState(props.navigation)
     const [noInternetConnection,setNoInternetConnection] = useState(!props.hasInternet)
+    const [dropdownData,setDropdownData] = useState(getDropdownData())
 
+    //Variable
+    const zipcodeRegex = /^[a-z0-9][a-z0-9\- ]{0,10}[a-z0-9]$/i;
+    
+
+    //Methods
     let openImagePickerAsync = async () => {
         let permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
     
@@ -38,29 +49,48 @@ function ProviderProfileScreen(props) {
       }
     
 
-      if(isLoading === true){
-        const updatedUserProfile = props.userProfile;
-        updatedUserProfile['first_name'] = firstname;
-        updatedUserProfile['last_name'] = lastname;
-        updatedUserProfile['zip_code'] = zipCode;
-        updatedUserProfile['country'] = country;
-      
-    update_user_profile(updatedUserProfile,props.token).then(()=>{
-       return  upload_profile_img(props.token,profilePicture)
-    }).then(()=>{
-        store_user_information(updatedUserProfile)
-        store_profile_picture(profilePicture)
-        
-        return null;
-    }).then(()=>{
-        
-    }).catch(()=>{
-        setIsLoading(false)
-    }).finally(()=>{
-        navigation.navigate("ProviderDashboardScreen")
-    })
+      if(isLoading === true  ){
+         if(zipcodeRegex.test(zipCode) === false || zipCode.length === 0 || country.length === 0 ){
+            setIsLoading(false)
+            
+        }else{
+            const updatedUserProfile = props.userProfile;
+            updatedUserProfile['first_name'] = firstname;
+            updatedUserProfile['last_name'] = lastname;
+            updatedUserProfile['zip_code'] = zipCode;
+            updatedUserProfile['country'] = country;
+          
+        update_user_profile(updatedUserProfile,props.token).then(()=>{
+           return  upload_profile_img(props.token,profilePicture)
+        }).then(()=>{
+           return  add_area_of_service(props.token,country,zipCode)
+        }).then(()=>{
+            store_user_information(updatedUserProfile)
+            store_profile_picture(profilePicture)
+            
+            return null;
+        }).then(()=>{
+            
+        }).catch(()=>{
+            setIsLoading(false)
+        }).finally(()=>{
+            navigation.navigate("ProviderDashboardScreen")
+        })
+        }
       }
     
+      function getDropdownData(){
+        const countries = Object.values(AreaOfService);
+        const countryCodes = Object.keys(AreaOfService);
+          const result = [];
+        for(let i = 0; i < countries.length; i++){
+          result.push({
+          value:countryCodes[i],
+          label:countries[i]
+          })
+        }
+        return result
+    }
     return (
         <View style={{flex:1,backgroundColor:"#000000"}}> 
             <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} > 
@@ -71,7 +101,7 @@ function ProviderProfileScreen(props) {
                    
                         <Avatar
                             rounded
-                            source={profilePicture === undefined || profilePicture.length === 0 ?require("../../assets/icons/dummy_profile_pic.png"):{uri:"data:image/png;base64," + profilePicture}}
+                            source={profilePicture === undefined || profilePicture.length === 0 ?require("../../assets/icons/doctor.png"):{uri:"data:image/png;base64," + profilePicture}}
                             containerStyle={{alignSelf:"center",marginTop:20}}
                             size='large'
                             onPress={()=>openImagePickerAsync()}
@@ -102,25 +132,34 @@ function ProviderProfileScreen(props) {
                     />
                    <Text style={{fontSize:18,color:"white",padding:10}}>Area of Service</Text>
                    <Input
-                        value={zipCode}
+                        value = {zipCode}
                         placeholder={"Zip Code"} 
                         inputStyle={{color:"black",height:42}}
                         containerStyle={{marginRight:2,marginLeft:2,marginBottom:-10}}
                         inputContainerStyle={{paddingLeft:10,borderWidth:1,borderColor:"#BDBDBD",borderRadius:10,backgroundColor:"white"}}
                         onChangeText={(text)=>{
-                            setZipCode(text)
+                                setZipCode(text)
                         }}
+                        errorMessage={zipcodeRegex.test(zipCode) === true || zipCode.length === 0?'':"Invalid zip code"}
+                        errorStyle={{fontSize:16,marginBottom:20}}
                     />
-                    <Input
+                  <Dropdown
+                    label="Country"
+                    data={dropdownData}
+                    enableSearch
                     value={country}
-                    placeholder={"Country"} 
-                    inputStyle={{color:"black",height:42}}
-                    containerStyle={{marginRight:2,marginLeft:2,marginBottom:-10}}
-                    inputContainerStyle={{paddingLeft:10,borderWidth:1,borderColor:"#BDBDBD",borderRadius:10,backgroundColor:"white"}}
-                    onChangeText={(text)=>{
-                        setCountry(text)
+                    onChange={(e)=>{
+                        console.log("country selected",e)
+                        setCountry(e)
                     }}
-                    />
+                    floating
+                    animationIn='shake'
+                    animationInTiming={1000}
+                    rippleColor="#595959"
+                    elevation={2}
+                    showLoader={false}
+                    textInputStyle={{height:42,paddingTop:1,paddingBottom:1,backgroundColor:"white",marginLeft:10,marginRight:10,borderRadius:7,marginTop:-10}}
+                />
                      
                     
                         
@@ -152,7 +191,6 @@ function ProviderProfileScreen(props) {
                         titleStyle={{color:"black"}}
                         onPress={()=>props.navigation.navigate("ForgotPasswordScreen")}/>
                     
-                    <CompanySignatureComponent />
            </View>
             </ScrollView>
             <NoInternetModal visible={props.hasInternet}/> 

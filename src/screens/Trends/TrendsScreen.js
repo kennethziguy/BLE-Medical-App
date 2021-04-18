@@ -1,7 +1,6 @@
 import React,{useEffect,useState} from 'react';
 import { View, Text, Image,ScrollView,Dimensions } from 'react-native';
-import { Avatar,Divider,Overlay } from 'react-native-elements';
-import { TouchableOpacity } from 'react-native-gesture-handler';
+import { Divider } from 'react-native-elements';
 import {MainUserManagement} from "../../model/UserManagement/MainUserManagement"
 import {store_user_information} from '../../redux/actions/UserDataStorageActions/actions'
 import {RemoteUserManagement} from "../../model/UserManagement/RemoteUserManagement"
@@ -13,8 +12,8 @@ import NoInternetModal from '../../components/NoInternetModal';
 import {
     LineChart
 } from "react-native-chart-kit";
-  import {connect} from 'react-redux'
-  import {updateUserSettings} from '../../redux/actions/UserDataStorageActions/actions'
+import {connect} from 'react-redux'
+import {updateUserSettings} from '../../redux/actions/UserDataStorageActions/actions'
 import NavigationOverlayMenu from '../../components/NavigationOverlayMenu'
 import UsersControlMenu from '../../components/UsersControlMenu';
 import CentreAI from '../../components/CentreAI';

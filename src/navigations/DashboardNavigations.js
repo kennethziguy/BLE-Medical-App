@@ -108,9 +108,7 @@ function CustomButtonTab({ state, descriptors, navigation,connectedDevice,isPati
                   <Text style={{ color: isFocused ? '#8DC9AA' : 'white' ,fontSize:18,textAlign:"center"}}>
                     {label}
                   </Text>
-                  {label === "ECG"?<CompanySignatureComponent style={{
-                    marginTop:10
-                  }}/>:<></>}
+                
               
             </TouchableOpacity>
           );

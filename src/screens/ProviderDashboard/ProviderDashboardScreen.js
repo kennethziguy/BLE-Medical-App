@@ -1,79 +1,195 @@
 import React,{useState,useEffect} from 'react'
-import { View, Text,ScrollView,Image,TouchableOpacity,FlatList,BackHandler } from 'react-native'
-import {Button,Avatar,ListItem,Overlay,Divider} from 'react-native-elements'
+import { View, Text,ScrollView,Image,TouchableOpacity,FlatList,BackHandler,Animated } from 'react-native'
+import {Button,Avatar,ListItem,Icon} from 'react-native-elements'
 import {MainUserManagement} from "../../model/UserManagement/MainUserManagement"
 import CompanySignatureComponent from '../../components/CompanySignatureComponent'
 import {connect} from 'react-redux';
 import {store_user_information} from '../../redux/actions/UserDataStorageActions/actions'
 import {logout} from '../../apis/authentication/authentication'
-import {get_invite_token} from '../../apis/authentication/authentication'
 import {update_auth_state} from '../../redux/actions/AuthActions/authActions'
 import {get_remote_user_data} from '../../redux/actions/RemoteUserData/actions'
 import CentreAI from '../../components/CentreAI'
 import UsersControlMenu from '../../components/UsersControlMenu';
 import { update_internet_state } from '../../redux/actions/AppState/actions';
 import NoInternetModal from '../../components/NoInternetModal';
-import {get_profile_img} from '../../apis/userprofile/Profile'
+import { get_patient_img_from_assId, list_patients_for_provider } from '../../apis/centreProvider/CentreProvider'
+import {AreaOfService} from "../../model/Utils/AreaOfService"
+import LinearGradient from 'react-native-linear-gradient';
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder'
 
+
+const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient)
+const FacebookContent = ({ isReversed, shimmerColors, hasData, hasBorder, randomWidth }) => {
+  // Handle visible
+  const [visible, setVisible] = React.useState(false)
+  const [avatarVisible, setAvatarVisible] = React.useState(false)
+  React.useEffect(() => {
+    setTimeout(() => {
+      hasData && setVisible(true)
+    }, 2000)
+  }, [])
+
+  // Handle animation
+  const avatarRef = React.createRef()
+  const firstLineRef = React.createRef()
+  const secondLineRef = React.createRef()
+  const thirdLineRef = React.createRef()
+
+  React.useEffect(() => {
+    const facebookAnimated = Animated.stagger(400, [avatarRef.current.getAnimated(), Animated.parallel([
+      firstLineRef.current.getAnimated(),
+      secondLineRef.current.getAnimated(),
+      thirdLineRef.current.getAnimated()
+    ])])
+    Animated.loop(facebookAnimated).start();
+  }, [])
+
+  return (
+    <View style={{margin:10}}>
+      <View style={{ flexDirection: "row" }}>
+        <ShimmerPlaceholder
+          width={40} height={40}
+          style={{ marginRight: 5,borderRadius:20 }}
+          ref={avatarRef}
+          isReversed={isReversed}
+          shimmerColors={shimmerColors}
+          shimmerStyle={[hasBorder && { borderRadius: 40 }]}
+          stopAutoRun
+          visible={avatarVisible}
+        />
+         
+        <View style={{ justifyContent: "space-between" }}>
+          <ShimmerPlaceholder
+            width={300}
+            style={{marginBottom:5}}
+            ref={firstLineRef}
+            isReversed={isReversed}
+            shimmerColors={shimmerColors}
+            shimmerStyle={[hasBorder]}
+            stopAutoRun
+            visible={visible}
+          /> 
+          <ShimmerPlaceholder
+            width={300}
+            ref={secondLineRef}
+            isReversed={isReversed}
+            shimmerColors={shimmerColors}
+            shimmerStyle={[hasBorder]}
+            stopAutoRun
+            visible={visible}
+            style={{marginBottom:5}}
+          />
+          <ShimmerPlaceholder
+            width={300}
+            ref={thirdLineRef}
+            isReversed={isReversed}
+            shimmerColors={shimmerColors}
+            shimmerStyle={[hasBorder]}
+            stopAutoRun
+            visible={visible}
+          />
+        </View>
+      </View>
+    </View>
+  )
+}
+
+function ShowShimmers(){
+ const component = [];
+
+ for(let i = 0; i < 10; i++){
+   component.push(i)
+ }
+
+ return(
+   <>
+    {[0,1,2,3,4,5].map((value,index)=>{
+      return(
+        <FacebookContent/>
+      )
+    })}
+   </>
+ )
+}
+function NoAssociatedPatientComponent(){
+  return(
+    <View style={{flex:1,alignItems:"center",justifyContent:"center",alignSelf:"center",marginTop:"30%"}}>
+        <Text style={{color:"grey",fontSize:24,textAlign:"center",alignSelf:"center",marginBottom:10}}>No associated patients</Text>
+        <Text style={{color:"grey",fontSize:14,textAlign:"center",alignSelf:"center",marginBottom:10}}>Check your patients request</Text>
+        <Icon
+        name='person-add-alt-1'
+        type='MaterialIcons'
+        color='#517fa4'
+        size={56}
+      />
+    </View>
+  )
+}
 function ProviderDashboardScreen(props) {
     
     const [userManager,setUserManager] = useState(new MainUserManagement(props.userProfile))
     const [visible, setVisible] = useState(false);
     const [noInternetConnection,setNoInternetConnection] = useState(!props.hasInternet)
+    const [Patients,setPatients] = useState([])
+    const [loadingData,setLoadingData] = useState(true)
     const toggleOverlay = () => {
       setVisible(!visible);
     };
-    useEffect(()=>{
-      // get_profile_img(props.token)
-      get_profile_img(props.token)
-    },[props.navigation])
+   
 
+    useEffect(()=>{
+      list_patients_for_provider(props.token).then((patients)=>{
+        const imgPromises = [];
+
+        for(let i = 0; i < patients.length; i++){
+          imgPromises.push(new Promise((resolve)=>{
+            return get_patient_img_from_assId(props.token,patients[i].ass_id).then((img)=>{
+       
+                resolve(img)
+              
+            })
+          }))
+        }
+      
+       return Promise.all(imgPromises).then((patientsImg)=>{
+
+          for(let i = 0; i < patients.length; i++){
+            patients[i]["profile_picture"] = patientsImg[i];
+          } 
+          setPatients(patients)
+        })
+         
+       
+      }).catch((err)=>{
+        console.log("No patients available")
+      })
+
+      setTimeout(()=>{
+        if(Patients.length === 0){
+          setLoadingData(false)
+        }
+      },60000)
+    },[props.navigation])
     function renderElement({item,i}){
        return(
                 <ListItem  key={i} bottomDivider containerStyle={{margin:5,backgroundColor:"#DBE2E9"}}
                 onPress={()=>{
-                    console.log("Item",item)
-                    props.navigation.navigate("DashboardScreens")
+                  
+                    props.navigation.navigate("BiometricsScreen")
+                    
                     get_remote_user_data(item)
 
                 }}> 
-                    <Avatar source={item.profile_picture} rounded={true} size='medium' />
+                    <Avatar source={item.profile_picture === undefined || item.profile_picture.length === 0 ?require("../../assets/icons/dummy_profile_pic.png"):{uri:"data:image/png;base64," + item.profile_picture}} rounded={true} size='medium' />
                     <ListItem.Content>
-                    <ListItem.Title>{item.first_name + " " + item.last_name}</ListItem.Title>
-                    <ListItem.Subtitle>{item.location}</ListItem.Subtitle>
+                    <ListItem.Title>{item.profile.first_name + " " + item.profile.last_name}</ListItem.Title>
+                    <ListItem.Subtitle>{AreaOfService[item.profile.country]}</ListItem.Subtitle>
                     </ListItem.Content>
                 </ListItem>
        )
     }
 
-    const list = [
-        {
-          first_name: 'Stuart',
-          last_name:'McClure',
-          profile_picture: require("../../assets/icons/stuart.png"),
-          location: 'Newport Beach,CA'
-        },
-        {
-            first_name: 'Jilian',
-            last_name:'Moore',
-            profile_picture: require("../../assets/icons/Ellipse6.png"),
-            location: 'Huntingtone Beach,CA'
-          },
-          {
-            first_name: 'Jim',
-            last_name:'Beam',
-            profile_picture: require("../../assets/icons/Ellipse7.png"),
-            location: 'Los Angeles,CA'
-          },
-          {
-            first_name: 'Jack',
-            last_name:'Daniels',
-            profile_picture: require("../../assets/icons/Ellipse8.png"),
-            location: 'Seal Beach,CA'
-          },
-         
-                 
-      ]
+  
     return (
         <View style={{flex:1,backgroundColor:"#000000"}}> 
          <CentreAI />
@@ -81,11 +197,12 @@ function ProviderDashboardScreen(props) {
         <View style={{flex:6}}>   
                 <Text style={{alignSelf:"center",color:"#CCFFE5",fontSize:18}}>Dr. {userManager.getSignedUser_firstName() + " " + userManager.getSignedUser_last_name()}</Text>
                <View style={{margin:10,flex:2}}>
-                <FlatList
-                        data={list}
+               <FlatList
+                        data={Patients}
                         renderItem={renderElement}
                         showsVerticalScrollIndicator={false}
                         showsHorizontalScrollIndicator={false}
+                        ListEmptyComponent={loadingData === true? <ShowShimmers/>:<NoAssociatedPatientComponent/>}
                         
                     />
                </View>
@@ -103,7 +220,6 @@ function ProviderDashboardScreen(props) {
                         logout({session_token:props.token})
                 }}/>
                 
-                <CompanySignatureComponent />
                 <NoInternetModal visible={props.hasInternet}/> 
      
     </View>

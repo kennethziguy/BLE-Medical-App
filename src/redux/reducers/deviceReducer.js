@@ -8,7 +8,9 @@ import { BLELongBackgroundTask } from "../../model/BLEUtils/BLELongBackgroundRea
 const stateObject = {
     devices:[],
     connectedDevice:null,
-    selectedIndex: -1
+    selectedIndex: -1,
+    characteristics:[],
+   
 }
 
 export const deviceReducer = (state = stateObject,action)=>{
@@ -18,7 +20,9 @@ export const deviceReducer = (state = stateObject,action)=>{
             const currentState = {
                 devices: [],
                 connectedDevice:null,
-                selectedIndex: -1
+                selectedIndex: -1,
+                characteristics:state.characteristics,
+                
             }
             state.devices.forEach((device)=>currentState.devices.push(device));
 
@@ -33,19 +37,35 @@ export const deviceReducer = (state = stateObject,action)=>{
                 if(state.connectedDevice === null ||newDevice.getDeviceID() !== state.connectedDevice.getDeviceID()){ 
                     state.connectedDevice = newDevice;
                     state.selectedIndex = 0;
-                    state.devices = swapPositions(state.devices,0,action.index)
+                    state.devices = swapPositions(state.devices,0,action.index);
+                    state.characteristics = [];
+                    
                 }
                 
             }else{
+                 BLELongBackgroundTask.stopECGBackgroundCollection()
                 state.connectedDevice = null;
                 state.selectedIndex = -1;
-                // BLELongBackgroundTask.notificationForStoppingECGBackgroundCollection()
-                BLELongBackgroundTask.stopECGBackgroundCollection()
+                state.devices = state.devices;
+                state.characteristics = [];
+                      
                 
             }
 
             
             state = Object.assign({},state);
+            break;
+        case deviceActions.GET_DEVICE_CHARACTERISTICS:
+                const characteristicState = {
+                    devices: state.devices,
+                    connectedDevice:state.connectedDevice,
+                    selectedIndex:state.selectedIndex,
+                    characteristics:action.characteristics,
+                    
+                }
+               
+                state = characteristicState;
+                break;
             
         default:
             return state;

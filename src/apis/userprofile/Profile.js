@@ -14,7 +14,8 @@ import RNFetchBlob from 'rn-fetch-blob';
           method: 'GET',
           headers: {
             'Content-Type': 'application/json',
-            'N1-Session-Token': session_token
+            'N1-Session-Token': session_token,
+            'Cache-Control': 'no-cache'
           },
         }).then((response) => {
           
@@ -88,7 +89,8 @@ export function get_user_config(session_token= ""){
           method: 'GET',
           headers: {
             'Content-Type': 'application/json',
-            'N1-Session-Token': session_token
+            'N1-Session-Token': session_token,
+            'Cache-Control': 'no-cache'
           },
         }).then((response) => {
           
@@ -183,15 +185,19 @@ export function get_user_notifications(session_token= ""){
     
       return response.json()
     }).then((json) => {
-         console.log("update_user_profile API response",json)
+         console.log("get_user_notifications response",json)
       if(json.response_status === 'ok' && json.notifications.length > 0 ){
       
           //trigger local notifications
           triggerNotifications(session_token,json.notifications)
+          update_auth_state(true,session_token)
       }else{
-        // console.log("Settings update failed")
+        console.log("get_user_notifications failed ???????????????? auth_state false")
+        // update_auth_state(false,"")
       }
     }).catch((err) => {
+      console.log("get_user_notifications failed ????????????????  auth_state false")
+
       update_auth_state(false,"")
         console.log(err);
       });
@@ -257,7 +263,7 @@ function triggerNotifications(session_token= "",notificationsObjectList = []){
 export function upload_profile_img(session_token= "",base64Image = ""){
  if(base64Image.length > 0 && session_token.length > 0 ){
 
-    return get_user_notifications(session_token).then(()=>{
+     get_user_notifications(session_token).then(()=>{
       const rawBytes = base64js.toByteArray(base64Image);
   
       return fetch(BASE_URL + ProfileAPI.UPLOAD_PROFILE_PICTURE_ENDPOINT, {
@@ -268,7 +274,7 @@ export function upload_profile_img(session_token= "",base64Image = ""){
         },
         body:rawBytes,
       }).then((response) => {
-        console.log('upload response',response)
+        console.log('ééééééééééééééééééééééééupload responseéééééééééééééééééééé',response)
         return response.arrayBuffer()
       })
         .then((json) => {
@@ -290,7 +296,8 @@ export function get_profile_img(session_token= ""){
    
   return get_user_notifications(session_token).then(()=>{
    RNFetchBlob.fetch("GET",BASE_URL + ProfileAPI.DOWNLOAD_PROFILE_PICTURE_ENDPOINT,{
-    'N1-Session-Token': session_token
+    'N1-Session-Token': session_token,
+    'Cache-Control': 'no-cache'
    }).then((res)=>{
     console.log("get_profile_img status ",res.info().status)
     if(res.info().status === 200){

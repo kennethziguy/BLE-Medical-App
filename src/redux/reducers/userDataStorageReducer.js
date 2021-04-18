@@ -12,18 +12,28 @@ const stateObject = {
     {type:"Activity",selected:false,color:"#00A1E0",defaultColor:"#43464B"},
     {type:"Oxygen",selected:true,color:"#00A1E0",defaultColor:"#43464B"}
     ],
-    profilePicture:""
+    profilePicture:"",
+    deviceInformation: {
+        firmware:"unknown",
+        hardware:"unknown",
+        manufacturer:"NUMBERONE AI"
+    },
+    appVersion:"0.0.2d",
+    selectedProvider:{},
 }
 
 export  const userDataReducer = (state = stateObject,action)=>{
+    console.log("userDataReducer: Selected Provider ",state.selectedProvider)
     switch(action.type){
-        case type.USER_INFO_STORAGE:
+        case type.SET_USER_PROFILE:
             const currentState = {
                 userProfile: action.userProfile,
                 userSettings:state.userSettings,
-                profilePicture: state.profilePicture
+                profilePicture: state.profilePicture,
+                deviceInformation:state.deviceInformation,
+                appVersion:state.appVersion,
+                selectedProvider:state.selectedProvider,
             }
-            //Save the session token locally using async storage first
             state = currentState;
             break;
         case type.UPDATE_USER_SETTINGS:
@@ -32,33 +42,86 @@ export  const userDataReducer = (state = stateObject,action)=>{
                 newState = {
                     userProfile: state.userProfile,
                     userSettings:action.newUserSettings,
-                    profilePicture: state.profilePicture
+                    profilePicture: state.profilePicture,
+                    deviceInformation:state.deviceInformation,
+                    appVersion:state.appVersion,
+                    selectedProvider:state.selectedProvider,
                 }
             }else{
                 newState = {
                     userProfile: state.userProfile,
                     userSettings:state.userSettings,
-                    profilePicture: state.profilePicture
+                    profilePicture: state.profilePicture,
+                    deviceInformation:state.deviceInformation,
+                    appVersion:state.appVersion,
+                    selectedProvider:state.selectedProvider,
                 }  
             }
             
-            //Save the session token locally using async storage first
             state = newState;
             break;
         case type.PROFILE_PICTURE:
             const pictureState = {
                 userProfile: state.userProfile,
                 userSettings:state.userSettings,
-                profilePicture:action.picture
+                profilePicture:action.picture,
+                deviceInformation:state.deviceInformation,
+                appVersion:state.appVersion,
+                selectedProvider:state.selectedProvider, 
             }
            
-            //Save the session token locally using async storage first
             state = pictureState;
             break;
+        case type.SET_DEVICE_INFORMATION:
+                const deviceInfoState = {
+                    userProfile: state.userProfile,
+                    userSettings:state.userSettings,
+                    profilePicture:state.profilePicture,
+                    deviceInformation:action.deviceInformation,
+                    appVersion:state.appVersion,
+                    selectedProvider:state.selectedProvider,
+                }
+               
+                state = deviceInfoState;
+                break;
+            case type.SET_SELECTED_PROVIDER:
+                    const providerInfoState = {
+                        userProfile: state.userProfile,
+                        userSettings:state.userSettings,
+                        profilePicture:state.profilePicture,
+                        deviceInformation:state.deviceInformation,
+                        appVersion:state.appVersion,
+                        selectedProvider:action.provider,
+                    }
+                   
+                    state = providerInfoState;
+                    break;
+        
+       
         default:
             return state;
     }
-
     
+    console.log("User Data storage reducer",state.deviceInformation)
+    return state;
+}
+
+const providerObject = {
+    selectedProviderImg:""
+} 
+export const providerReducer = (state = providerObject,action)=>{
+
+    switch(action.type){
+        case type.SET_SELECTED_PROVIDER_IMG:
+                    const selectedProviderState = {
+                        selectedProviderImg:action.providerIMG
+                    }
+                     
+
+                    state = selectedProviderState;
+                    break;
+        default:
+            return state;
+    }
     return state;
 }

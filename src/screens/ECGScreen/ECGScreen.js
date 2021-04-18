@@ -14,12 +14,11 @@ import { TouchableOpacity } from 'react-native-gesture-handler';
 import ProviderECGGraph from '../../components/ProviderECGGraph'
 import {Divider,Avatar,Overlay} from 'react-native-elements'
 import CompanySignatureComponent from '../../components/CompanySignatureComponent';
-import {store_user_information,store_profile_picture} from '../../redux/actions/UserDataStorageActions/actions'
+import {store_user_information,store_profile_picture, set_selected_provider_img} from '../../redux/actions/UserDataStorageActions/actions'
 import {get_remote_user_data} from '../../redux/actions/RemoteUserData/actions'
 import {update_auth_state} from '../../redux/actions/AuthActions/authActions'
 import {MainUserManagement} from "../../model/UserManagement/MainUserManagement"
 import {RemoteUserManagement} from "../../model/UserManagement/RemoteUserManagement"
-import CentreAI from '../../components/CentreAI';
 import { LockOrientationInLandscape, LockOrientationToPortrait } from '../ScreenOrientations';
 
 
@@ -34,7 +33,7 @@ function HorizontalMetrics(props) {
   const [remoteUserManager,setRemoteUserManager] = useState(new RemoteUserManagement(props.remoteUser))
   const [secondaryProfilePicture,setSecondaryProfilePicture] = useState('')
   const [profilePicture,setProfilePicture] = useState(props.profilePicture)
-
+  const [providerImg,setProviderImg] = useState(props.selectedProviderImg)
   const toggleOverlay = () => {
     setVisible(!visible);
   };
@@ -62,6 +61,7 @@ function HorizontalMetrics(props) {
   
     return (
       <View style={styles.container}>
+      
         <ScrollView contentContainerStyle={{height:"100%"}}>
           <View style={{flexDirection:"row",alignItems:"center"}}>
               <TouchableOpacity style={{alignSelf:"center",marginLeft:20}} onPress={()=>props.navigation.goBack()}>
@@ -71,6 +71,7 @@ function HorizontalMetrics(props) {
                 <Image  source={require("../../assets/icons/company.png")} resizeMode='contain' style={{alignSelf:"center",height:77,width:224,marginRight:100}}/>
                 <Divider style={{height:2,marginRight:45,marginLeft:45}}/>
             </View>
+            
               <View style={{flexDirection:"row",justifyContent:"flex-end",flex:1}}>
                  {
                    userManager.getUserType() === "Provider"? 
@@ -88,9 +89,9 @@ function HorizontalMetrics(props) {
                       containerStyle={{marginTop:20}}
                       size='medium'
                           />
-                    <Avatar
+                    <Avatar 
                         rounded
-                        source={require("../../assets/icons/physician.png")}
+                        source={typeof providerImg === "string" && providerImg.length > 0?{uri:"data:image/png;base64," + providerImg}:require("../../assets/icons/doctor.png")}
                         containerStyle={{marginTop:20,marginStart:-20}}
                         size='medium'
                         />
@@ -99,13 +100,12 @@ function HorizontalMetrics(props) {
               </View>
           </View>
           <Text style={{fontSize:26,color:"#8DC9AA",textAlign:"center",justifyContent:"center"}}>ECG</Text>
-          <View style={{flex:10,width:"100%",margin:10}}>
+          <View style={{flex:10,width:"100%",margin:5}}>
             {
               userManager.getUserType() === "Provider" || userManager.getUserType() === "Nurse"?
               <ProviderECGGraph navigation={props.navigation} /> :<ECGChart  navigation={props.navigation} token={props.token}/>
             }
           </View>
-           <CompanySignatureComponent style={{marginTop:5,flex:0}}/>
           </ScrollView>
          
 
@@ -132,8 +132,15 @@ function HorizontalMetrics(props) {
     remoteUser: state.remoteUserObject.currentRemoteUser,
     token: state.authRespObject.token,
     profilePicture: state.userDataStorageObject.profilePicture,
+    selectedProviderImg:state.providerReducer.selectedProviderImg,
 
   })
   export default connect(mapStateToProps,{
-    setConnectedDevice,store_user_information,get_remote_user_data,update_auth_state,store_profile_picture}
+    setConnectedDevice,
+    store_user_information,
+    get_remote_user_data,
+    update_auth_state,
+    store_profile_picture,
+    set_selected_provider_img
+  }
     )(HorizontalMetrics);

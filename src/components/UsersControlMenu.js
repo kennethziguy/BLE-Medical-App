@@ -5,18 +5,29 @@ import {Divider,Avatar} from 'react-native-elements'
 import NavigationOverlayMenu from '../components/NavigationOverlayMenu'
 import {RemoteUserManagement} from "../model/UserManagement/RemoteUserManagement"
 import {connect} from 'react-redux';
-import {store_user_information,store_profile_picture} from '../redux/actions/UserDataStorageActions/actions'
+import {store_user_information,store_profile_picture, set_selected_provider,set_selected_provider_img} from '../redux/actions/UserDataStorageActions/actions'
 import {MainUserManagement} from "../model/UserManagement/MainUserManagement"
+import { update_auth_state } from '../redux/actions/AuthActions/authActions'
+import { update_selected_provider } from '../apis/centrePatient/CentrePatient'
 
 function UsersControlMenu(props) {
     const [userManager,setUserManager] = useState(new MainUserManagement(props.userProfile))
     const [remoteUserManager,setRemoteUserManager] = useState(new RemoteUserManagement(props.remoteUser))
     const [visible, setVisible] = useState(false);
-    const [profilePicture,setProfilePicture] = useState(props.profilePicture)
+    const profilePicture = props.profilePicture;
+    const selectedProvider = props.selectedProvider;
+    const selectedProviderImg = props.selectedProviderImg;
+    
+    // console.log("selectedProvider",selectedProvider)
+    // useEffect(()=>{
+    //     if(Object.keys(selectedProvider).length > 0 ){
+    //         update_selected_provider(props.token,selectedProvider.profile.country,selectedProvider.profile.zip_code,selectedProvider.aos_id)
 
-    useEffect(()=>{
-        setProfilePicture(props.profilePicture)
-    },[props.profilePicture])
+    //     }
+          
+    // },[props.navigation])
+    
+    
     return (
         <View style={{flexDirection:"row",width:"100%",justifyContent:"space-between",flex:1,marginTop:30}}>
               <NavigationOverlayMenu visible={visible} setVisible={setVisible} navigation={props.navigation}/>  
@@ -37,7 +48,7 @@ function UsersControlMenu(props) {
                     />
                     <Avatar
                         rounded
-                        source={require("../assets/icons/physician.png")}
+                        source={ selectedProviderImg === undefined || selectedProviderImg === null || selectedProviderImg === "" || selectedProviderImg.length === 0? require("../assets/icons/doctor.png"):{uri:"data:image/png;base64," + selectedProviderImg}}
                         size={50}
                     />
            
@@ -76,7 +87,9 @@ function UsersControlMenu(props) {
 
 const mapStateToProps = state=>({
     userProfile:state.userDataStorageObject.userProfile,
-    profilePicture:state.userDataStorageObject.profilePicture
- 
+    profilePicture:state.userDataStorageObject.profilePicture,
+    selectedProvider:state.userDataStorageObject.selectedProvider,
+    selectedProviderImg:state.providerReducer.selectedProviderImg,
+    token: state.authRespObject.token,
 })
-export default  connect(mapStateToProps,{store_user_information,store_profile_picture})(UsersControlMenu)
+export default  connect(mapStateToProps,{store_user_information,store_profile_picture,set_selected_provider,update_auth_state,set_selected_provider_img})(UsersControlMenu)
