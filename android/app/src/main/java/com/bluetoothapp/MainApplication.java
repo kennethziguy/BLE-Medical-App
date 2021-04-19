@@ -8,6 +8,7 @@ import com.facebook.react.ReactApplication;
 import com.BV.LinearGradient.LinearGradientPackage;
 import org.devio.rn.splashscreen.SplashScreenReactPackage;
 import com.RNFetchBlob.RNFetchBlobPackage;
+import com.facebook.react.bridge.ReadableNativeMap;
 import com.reactnativecommunity.netinfo.NetInfoPackage;
 import com.gevorg.reactlibrary.RNQrGeneratorPackage;
 import com.zoontek.rnpermissions.RNPermissionsPackage;
@@ -107,7 +108,6 @@ public class MainApplication extends Application implements ReactApplication {
     if (!BuildConfig.DEBUG) {
       UpdatesController.initialize(this);
     }
-
     initializeFlipper(this, getReactNativeHost().getReactInstanceManager());
     long size = 50L * 1024L * 1024L; // 50 MB
     com.facebook.react.modules.storage.ReactDatabaseSupplier.getInstance(getApplicationContext()).setMaximumSize(size);

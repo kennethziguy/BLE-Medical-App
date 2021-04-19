@@ -10,7 +10,9 @@ export const addMetronomeDevice = (metronomeDeviceList,newDevice)=>{
        
            
        
-            metronomeDeviceList.push( newDevice);
+        
+                metronomeDeviceList.push( newDevice);
+            
         
            
         

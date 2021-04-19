@@ -11,7 +11,7 @@
 //http://www.scielo.org.co/scielo.php?script=sci_arttext&pid=S1909-36672014000200002
 //https://journals.sagepub.com/doi/pdf/10.1177/1687814016653689
 
-import { mean} from 'mathjs';
+import { mean, std} from 'mathjs';
 import { Slayer } from 'slayer';
 const slayer = require("slayer")
 
@@ -107,21 +107,16 @@ export class ECGToolBoxCalculator{
         return {"peaks" : peaks, "valleys" : valleys};
     }
 
-    get_R_peaks(threeSecond_raw_signal = [],sixSecond_raw_signal = []){     
-        return slayer().fromArray(threeSecond_raw_signal).then(spikes => {
+    get_R_peaks(threeSecond_raw_signal = [],sixSecond_raw_signal = []){
+             
+        return slayer({minPeakHeight:std(sixSecond_raw_signal),minPeakDistance :20}).fromArray(sixSecond_raw_signal).then(spikes => {
             const R_peaks = [];
             spikes.forEach((value)=>{
                 R_peaks.push(value.y)
             })
             const middle = mean(R_peaks);
-            console.log("first spikes",spikes)
-            console.log("middle",middle)
-            return slayer({minPeakHeight:middle}).fromArray(sixSecond_raw_signal) 
-        }).then((spikes)=>{
-            const R_peaks = [];
-            spikes.forEach((value)=>{
-                R_peaks.push(value.y)
-            })
+            console.log("sixSecond_raw_signal",sixSecond_raw_signal)
+            console.log("R_peaks",R_peaks)
             this.updateHR(R_peaks)
             this.updateHRV(R_peaks)
         })

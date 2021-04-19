@@ -13,7 +13,6 @@ import ECGChart from '../../components/ECGGraph';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import ProviderECGGraph from '../../components/ProviderECGGraph'
 import {Divider,Avatar,Overlay} from 'react-native-elements'
-import CompanySignatureComponent from '../../components/CompanySignatureComponent';
 import {store_user_information,store_profile_picture, set_selected_provider_img} from '../../redux/actions/UserDataStorageActions/actions'
 import {get_remote_user_data} from '../../redux/actions/RemoteUserData/actions'
 import {update_auth_state} from '../../redux/actions/AuthActions/authActions'

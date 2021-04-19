@@ -22,7 +22,7 @@ export class BLELongBackgroundTask {
 
    
     static async readECGSignalInBackground(device,token="",characteristics,deviceInformation,appVersion){
-        console.log("characteristics",characteristics)
+        console.log("BLELongBackgroundTask: deviceInformation",deviceInformation)
         if(this.#currentDevice !== null){
           this.#currentDevice.stopReadingECGData().then((resolved)=>{
                return this.#currentDevice.stopDeviceConnection()

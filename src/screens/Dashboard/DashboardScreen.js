@@ -1,4 +1,4 @@
-import React,{useState,useEffect} from 'react'
+import React,{useState,useEffect,useRef,useLayoutEffect} from 'react'
 import { View, Text,Image,ScrollView } from 'react-native'
 import {Divider,Avatar} from 'react-native-elements'
 import {connect} from 'react-redux';
@@ -25,6 +25,11 @@ import {update_patient_biometric_parts} from '../../redux/actions/BiometricsActi
     const [connectedDevice,setConnectedDevice] = useState(props.connectedDevice)
     const [raw_signal_Listener,setSignalListener] = useState(BLELongBackgroundTask.BLEemitter);
     const [noInternetConnection,setNoInternetConnection] = useState(!props.hasInternet)
+    const tilesMenuRef = useRef(null);
+    
+
+   
+    
 
     const [metrics,setMetrics] = useState({
         heartRate:ECGToolBox.getHeartRate(),
@@ -123,16 +128,19 @@ import {update_patient_biometric_parts} from '../../redux/actions/BiometricsActi
                 <Text style={{color:"white",textAlign:"center",flex:1,fontSize:14}}>Vital Statistics</Text>
                 <Divider style={{height:2,flex:1,alignSelf:"center"}}/>
            </View>
-            <View style={{borderColor:"#E5E1E6",borderWidth:2,margin:5,marginLeft:25,marginRight:25,marginTop:5,flexWrap:"wrap",flexDirection:"row",justifyContent:"space-between",padding:5}}>
+            <View style={{borderColor:"#E5E1E6",borderWidth:2,margin:5,marginLeft:25,marginRight:25,marginTop:5,flexWrap:"wrap",flexDirection:"row",justifyContent:"space-between",padding:5}}
+                ref={tilesMenuRef} onLayout={({nativeEvent})=>{
+                    console.log("ssssssssssssssssssssss layoutEvent",nativeEvent)
+                }}>
                <View style={{alignSelf:"center",backgroundColor:'#43464B',
-                        justifyContent:"center",flexBasis:"49.2%",height:167,margin:1}}>
+                        justifyContent:"center",flexBasis:"49.2%",height:140,margin:1}}>
                    <Text style={{fontSize:52,color:"#8DC9AA",textAlign:'center'}}>{
                        metrics.heartRate
                     }</Text>
                    <Text style={{fontSize:13,color:"white",textAlign:"center"}}>Heart Rate</Text>
                 </View> 
                 <View style={{alignSelf:"center",backgroundColor:'#43464B',flexBasis:"49.2%",
-                            justifyContent:"center",height:167,width:167,margin:1}}>
+                            justifyContent:"center",height:140,width:167,margin:1}}>
                    <Text style={{fontSize:52,color:"#E3A69F",textAlign:"center"}}>{
                        metrics.heartRateVariability
                        }</Text>
@@ -140,12 +148,12 @@ import {update_patient_biometric_parts} from '../../redux/actions/BiometricsActi
                    <Text style={{fontSize:13,color:"white",alignSelf:'center',position:"absolute",top:120}}>(HRV)</Text>
                 </View> 
                 <View style={{alignSelf:"center",backgroundColor:'#43464B',flexBasis:"49.2%",
-                            justifyContent:"center",height:167,width:167,margin:1}}>
+                            justifyContent:"center",height:140,width:167,margin:1}}>
                    <Text style={{fontSize:52,color:"#E3A69F",textAlign:'center'}}>0</Text>
                    <Text style={{fontSize:14,color:"white",textAlign:'center'}}>Movement</Text>
                 </View> 
                 <View style={{alignSelf:"center",backgroundColor:'#43464B',flexBasis:"49.2%",
-                            justifyContent:"center",height:167,width:167,margin:1,}}>
+                            justifyContent:"center",height:140,width:167,margin:1,}}>
                    <Text style={{fontSize:52,color:"#D63031",textAlign:'center',position:"relative",right:25,top:20}}>0</Text>
                    <Text style={{fontSize:14,color:"white",position:"absolute",top:70,left:36}}>Systolic</Text>
                    <Text style={{fontSize:25,color:"#D63031",textAlign:'center',fontWeight:"bold"}}>/</Text>

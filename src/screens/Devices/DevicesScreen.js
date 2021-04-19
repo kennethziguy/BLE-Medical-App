@@ -32,7 +32,7 @@ import { BLEDevice } from '../../model/BLEUtils/BLEDevice';
     const [height,setHeight] = useState(Dimensions.get("screen").height * 0.9)
     const [scrollViewEnabled,setScrollViewEnabled] = useState(true)
     const [noInternetConnection,setNoInternetConnection] = useState(!props.hasInternet)
-
+    const [reloadMainComponent,setReloadMainComponent] = useState(false)
       
 
 
@@ -86,7 +86,9 @@ import { BLEDevice } from '../../model/BLEUtils/BLEDevice';
             if(isConnected === true){
               console.log("We are connected")
                 //If the new device is not yet connected to
-                BLELongBackgroundTask.readECGSignalInBackground(bleplxDevice,props.token,props.characteristics,props.deviceInformation,props.appVersion).then().catch()
+                setTimeout(()=>{
+                  BLELongBackgroundTask.readECGSignalInBackground(bleplxDevice,props.token,props.characteristics,props.deviceInformation,props.appVersion).then().catch()
+                },1000)
               
               manager.destroyBLE();
               props.navigation.goBack()
@@ -158,7 +160,7 @@ import { BLEDevice } from '../../model/BLEUtils/BLEDevice';
             >
               
            
-                <BLEDevicesListComponent parentProps={devicesListValues}/>
+                <BLEDevicesListComponent parentProps={devicesListValues} />
               
            </View> 
 

@@ -126,5 +126,41 @@ export function search_for_providers_aos(session_token= "",country_id = "",zip_c
 }
  
  
+export function request_provider_service(session_token= "",country_id = "",aos_id = ""){
+  
+  if(session_token.length ){
+ 
+    return  get_user_notifications(session_token).then(()=>{
+      return fetch(BASE_URL + CentreEndpoints.REQUEST_SERVICE_FROM_PROVIDER, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'N1-Session-Token': session_token
+        },
+        body: JSON.stringify({
+          session_token:session_token,
+          country_id:country_id,
+          aos_id:aos_id
+        })   
+      }).then((response) => {
+      
+        return response.json()
+      }).then((json) => {
+           console.log("request_provider_service API response",json)
+        if(json.response_status === 'ok'){
+          return true;
+        }else{
+         
+          return false;
+        }
+      }).catch((err) => {
+          // console.log.console.log('Login Failed', 'Some error occured, please retry');
+          console.log(err);
+          return false;
+        });
+       
+    })
+  }
+}
  
  

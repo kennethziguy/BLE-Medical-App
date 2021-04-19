@@ -104,7 +104,6 @@ export class BLEDevice{
      }
 
      getDeviceInformation(){
-            console.log("Get Device info called")
          if(this.characteristicsInfo.length > 0){
              
             const promises = []
@@ -119,7 +118,6 @@ export class BLEDevice{
                     const keyPair = data.split(":");
                     deviceInfo[keyPair[0]] = keyPair[1]
                    }
-                   console.log("&&&&&&&&&&&&device information resul&&&&&&&&&&&&t",deviceInfo)
 
                    //Update the device information
                    update_device_information(deviceInfo)

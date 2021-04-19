@@ -1,15 +1,126 @@
 import React,{useEffect,useState} from 'react'
-import { View, FlatList,Text,TouchableOpacity } from 'react-native'
-import { download_profile_img_from_aos, search_for_providers_aos } from '../../apis/centrePatient/CentrePatient'
+import { View, FlatList,Text,TouchableOpacity,Animated } from 'react-native'
+import { download_profile_img_from_aos, request_provider_service, search_for_providers_aos } from '../../apis/centrePatient/CentrePatient'
 import CentreAI from '../../components/CentreAI'
 import {connect} from 'react-redux'
 import { update_auth_state } from '../../redux/actions/AuthActions/authActions'
 import { ListItem, Avatar, colors } from 'react-native-elements'
 import { AreaOfService } from '../../model/Utils/AreaOfService'
+import LinearGradient from 'react-native-linear-gradient';
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder'
+const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient)
+const FacebookContent = ({ isReversed, shimmerColors, hasData, hasBorder, randomWidth }) => {
+  // Handle visible
+  const [visible, setVisible] = React.useState(false)
+  const [avatarVisible, setAvatarVisible] = React.useState(false)
+  React.useEffect(() => {
+    setTimeout(() => {
+      hasData && setVisible(true)
+    }, 2000)
+  }, [])
 
+  // Handle animation
+  const avatarRef = React.createRef()
+  const firstLineRef = React.createRef()
+  const secondLineRef = React.createRef()
+  const thirdLineRef = React.createRef()
+
+  React.useEffect(() => {
+    const facebookAnimated = Animated.stagger(400, [avatarRef.current.getAnimated(), Animated.parallel([
+      firstLineRef.current.getAnimated(),
+      secondLineRef.current.getAnimated(),
+      thirdLineRef.current.getAnimated()
+    ])])
+    Animated.loop(facebookAnimated).start();
+  }, [])
+
+  return (
+    <View style={{margin:10}}>
+      <View style={{ flexDirection: "row" }}>
+        <ShimmerPlaceholder
+          width={40} height={40}
+          style={{ marginRight: 5,borderRadius:20 }}
+          ref={avatarRef}
+          isReversed={isReversed}
+          shimmerColors={shimmerColors}
+          shimmerStyle={[hasBorder && { borderRadius: 40 }]}
+          stopAutoRun
+          visible={avatarVisible}
+        />
+         
+        <View style={{ justifyContent: "space-between" }}>
+          <ShimmerPlaceholder
+            width={300}
+            style={{marginBottom:5}}
+            ref={firstLineRef}
+            isReversed={isReversed}
+            shimmerColors={shimmerColors}
+            shimmerStyle={[hasBorder]}
+            stopAutoRun
+            visible={visible}
+          /> 
+          <ShimmerPlaceholder
+            width={300}
+            ref={secondLineRef}
+            isReversed={isReversed}
+            shimmerColors={shimmerColors}
+            shimmerStyle={[hasBorder]}
+            stopAutoRun
+            visible={visible}
+            style={{marginBottom:5}}
+          />
+          <ShimmerPlaceholder
+            width={300}
+            ref={thirdLineRef}
+            isReversed={isReversed}
+            shimmerColors={shimmerColors}
+            shimmerStyle={[hasBorder]}
+            stopAutoRun
+            visible={visible}
+          />
+        </View>
+      </View>
+    </View>
+  )
+}
+
+function ShowShimmers(){
+ const component = [];
+
+ for(let i = 0; i < 10; i++){
+    component.push(i)
+  }
+ return(
+   <>
+    {component.map((value,index)=>{
+      return(
+        <FacebookContent/>
+      )
+    })}
+   </>
+ )
+}
+function NoAssociatedPatientComponent(){
+  return(
+    <View style={{flex:1,alignItems:"center",justifyContent:"center",alignSelf:"center",marginTop:"30%"}}>
+        <Text style={{color:"grey",fontSize:24,textAlign:"center",alignSelf:"center",marginBottom:10}}>No associated patients</Text>
+        <Text style={{color:"grey",fontSize:14,textAlign:"center",alignSelf:"center",marginBottom:10}}>Check your patients request</Text>
+        <Icon
+        name='person-add-alt-1'
+        type='MaterialIcons'
+        color='#517fa4'
+        size={56}
+      />
+    </View>
+  )
+}
 function ChooseProviderScreen(props) {
     const [providerList,setProviderList] = useState([])
+    const [loadingData,setLoadingData] = useState(true)
+    const [reloadData,setReloadData] = useState(false)
     const {countryId,zipCode} = props.route.params;
+
+
     
     
     
@@ -33,10 +144,17 @@ function ChooseProviderScreen(props) {
         }).catch((err)=>{
             console.log("No providers available",err)
         })
-    },[props.navigation])
+
+        setTimeout(()=>{
+            if(providerList.length === 0){
+              setLoadingData(false)
+            }
+          },60000)
+    },[props.navigation,reloadData])
 
 
        function renderItem(dataItem) {
+            
         return(
             <ListItem bottomDivider>
             <Avatar 
@@ -46,21 +164,27 @@ function ChooseProviderScreen(props) {
             <ListItem.Content>
             <ListItem.Title>{dataItem.item.profile.first_name} {dataItem.item.profile.last_name}</ListItem.Title>
             <ListItem.Subtitle>{dataItem.item.profile.zip_code},{AreaOfService[dataItem.item.profile.country]}</ListItem.Subtitle>
-            {dataItem.item.associated === true?
-            <TouchableOpacity style={{padding:15,borderRadius:10,backgroundColor:"#8DC9AA",position:"absolute",left:"75%"}}
+            {(dataItem.item.associated === true && dataItem.item.request_pending === false) || (dataItem.item.associated === true && dataItem.item.request_pending === true)?
+                <TouchableOpacity style={{padding:15,borderRadius:10,backgroundColor:"#BB2020",position:"absolute",left:"75%"}}
                 onPress={()=>{
-                    const object = Object.assign({}, dataItem.item); 
-                    const pic = object.profile_image;
-                    delete object["profile_image"]
-                    props.navigation.navigate("PatientProfileScreen",{selectedProvider:object,selectedProviderImg: pic})
-                    }}>
-            <Text style={{color:"white"}}>Choose</Text>
+                    request_provider_service(props.token,countryId,dataItem.item.aos_id).then((requestResponse)=>{
+                        setProviderList([])
+                        setReloadData(!reloadData)
+                    }).catch((err)=>{})
+                }}>
+                <Text style={{color:"white"}}>Request</Text>
             </TouchableOpacity>:
-            dataItem.item.request_pending === true?
+            dataItem.item.request_pending === true && dataItem.item.associated === false?
             <TouchableOpacity style={{padding:15,borderRadius:10,backgroundColor:"grey",position:"absolute",left:"75%"}}>
                 <Text style={{color:"white"}}>Pending</Text>
             </TouchableOpacity>
-            :<TouchableOpacity style={{padding:15,borderRadius:10,backgroundColor:"#BB2020",position:"absolute",left:"75%"}}>
+            :<TouchableOpacity style={{padding:15,borderRadius:10,backgroundColor:"#BB2020",position:"absolute",left:"75%"}}
+                onPress={()=>{
+                    request_provider_service(props.token,countryId,dataItem.item.aos_id).then((requestResponse)=>{
+                        setProviderList([])
+                        setReloadData(!reloadData)
+                    }).catch((err)=>{})
+                }}>
                 <Text style={{color:"white"}}>Request</Text>
             </TouchableOpacity>
             }
@@ -81,6 +205,7 @@ function ChooseProviderScreen(props) {
                 data={providerList}
                 renderItem={(item)=>renderItem(item)}
                 style={{flex:1,margin:10}}
+                ListEmptyComponent={loadingData === true? <ShowShimmers/>:<NoAssociatedPatientComponent/>}
                 />
         </View>
     )

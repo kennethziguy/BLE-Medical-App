@@ -102,7 +102,6 @@ export  const userDataReducer = (state = stateObject,action)=>{
             return state;
     }
     
-    console.log("User Data storage reducer",state.deviceInformation)
     return state;
 }
 

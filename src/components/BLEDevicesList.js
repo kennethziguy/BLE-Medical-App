@@ -1,4 +1,4 @@
-import React,{useState} from 'react';
+import React,{useRef} from 'react';
 import {connect} from 'react-redux';
 import { Text, FlatList } from 'react-native';
 import { TouchableOpacity } from 'react-native-gesture-handler';
@@ -6,24 +6,30 @@ import {setConnectedDevice,addDevice} from '../redux/actions/DeviceActions/actio
 import { View } from 'react-native';
 
 function BLEDevicesList(props){
+  const ListRef = useRef(null);
+
+  // const 
   const {
     setDevice,
   } = props.parentProps;
 
-  const {
-    devicesList,
-  } = props;
+ 
 
     const renderItem = ({ item, index }) => (
       <TouchableOpacity style={{flex:1,borderBottomColor:"black",
           padding:10,margin:10,backgroundColor:index === props.selectedIndex?"#8DC9AA":"#FFFFFF",borderRadius:10}}
       onPress={()=>{
         setDevice(props.devicesList[index]);
+        
         if(props.selectedIndex === index ){
+          ListRef.current.scrollToOffset({'offset':0})
           setConnectedDevice(-1);
         }else{
+          ListRef.current.scrollToOffset({'offset':index})
           setConnectedDevice(index);
+          
         }
+        
       
         }} >
         <Text style={{flex:1,fontSize:18,color:"black"}} numberOfLines={1}
@@ -39,6 +45,7 @@ function BLEDevicesList(props){
               renderItem={renderItem}
               keyExtractor={item => item.id}
               style={{flex:1}}
+              ref={ListRef}
             />
         )
     }
