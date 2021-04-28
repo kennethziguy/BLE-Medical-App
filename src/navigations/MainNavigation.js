@@ -17,8 +17,10 @@ import {setConnectedDevice} from '../redux/actions/DeviceActions/actions';
 import { LockOrientationInPortrait, LockOrientationToPortrait } from '../screens/ScreenOrientations';
 import QRCodeGeneratorScreen from '../screens/QRCode/QRCodeGeneratorScreen';
 import BiometricsScreen from '../screens/Biometrics/BiometricsScreen';
+import PatientBiometricsScreen from '../screens/Biometrics/PatientBiometricsScreen';
 import ChooseProviderScreen from '../screens/ChooseProvider/ChooseProviderScreen';
-
+import ProviderServiceRequestScreen from '../screens/RequestScreens/ProviderServiceRequestScreen';
+import PatientHistoryScreen from '../screens/PatientECGHistory/PatientECGHistory'
 const Stack = createStackNavigator();
 
  function MainNavigation(props) {
@@ -44,7 +46,8 @@ const Stack = createStackNavigator();
               <Stack.Screen name="ForgotPasswordScreen" component={ForgotPasswordScreen} />
               <Stack.Screen name="ECGScreen" component={ECGScreen} />  
               <Stack.Screen name="QRCodeGeneratorScreen" component={QRCodeGeneratorScreen} />  
-              <Stack.Screen name="BiometricsScreen" component={BiometricsScreen} />           
+              <Stack.Screen name="BiometricsScreen" component={BiometricsScreen} />   
+              <Stack.Screen name="ProviderServiceRequestScreen" component={ProviderServiceRequestScreen} />   
              </>
              :<>
              <Stack.Screen name="DashboardScreens" component={DashboardNavigations} initialParams={props.connectedDevice}/>
@@ -54,6 +57,8 @@ const Stack = createStackNavigator();
              <Stack.Screen name="ForgotPasswordScreen" component={ForgotPasswordScreen} />
              <Stack.Screen name="ECGScreen" component={ECGScreen} /> 
              <Stack.Screen name="ChooseProviderScreen" component={ChooseProviderScreen} />
+             <Stack.Screen name="PatientBiometricsScreen" component={PatientBiometricsScreen} /> 
+             <Stack.Screen name="PatientHistoryScreen" component={PatientHistoryScreen} /> 
             </>
            }
       </Stack.Navigator>

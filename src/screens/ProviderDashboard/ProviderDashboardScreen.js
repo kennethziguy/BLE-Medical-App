@@ -168,7 +168,7 @@ function ProviderDashboardScreen(props) {
         if(Patients.length === 0){
           setLoadingData(false)
         }
-      },60000)
+      },3000)
     },[props.navigation])
     function renderElement({item,i}){
        return(

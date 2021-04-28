@@ -149,7 +149,7 @@ function ChooseProviderScreen(props) {
             if(providerList.length === 0){
               setLoadingData(false)
             }
-          },60000)
+          },3000)
     },[props.navigation,reloadData])
 
 

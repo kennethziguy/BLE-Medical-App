@@ -129,7 +129,42 @@ export function get_patient_biometrics(session_token = "",association_id= ""){
    }).then((json) => {
         console.log("Centre Provider API:add_area_of_service response",json)
      if(json.response_status === 'ok'){
-         return json.bios;
+         return true;
+     }else{
+       return false;
+     }
+   }).catch((err) => {
+       // console.log.console.log('Login Failed', 'Some error occured, please retry');
+       console.log(err);
+       return false;
+     });
+   })
+  }
+ }
+
+ export function list_area_of_service(session_token = "",countrId = ""){
+
+  if(countrId.length > 0 && session_token.length > 0){
+   return get_user_notifications(session_token).then(()=>{
+     const resultEndpoint = {
+      country_id: countrId,
+      session_token:session_token
+   }
+   
+   return fetch(BASE_URL + CentreEndpoints.GET_AREA_OF_SERVICE, {
+     method: 'POST',
+     headers: {
+       'Content-Type': 'application/json',
+       'N1-Session-Token': session_token
+     },
+     body: JSON.stringify(resultEndpoint)   
+   }).then((response) => {
+    
+     return response.json()
+   }).then((json) => {
+        console.log("Centre Provider API:list_area_of_service response",json)
+     if(json.response_status === 'ok'){
+         return  Object.values(json.provider_aos);;
      }else{
        return [];
      }
@@ -137,6 +172,42 @@ export function get_patient_biometrics(session_token = "",association_id= ""){
        // console.log.console.log('Login Failed', 'Some error occured, please retry');
        console.log(err);
        return [];
+     });
+   })
+  }
+ }
+
+ export function remove_area_of_service(session_token = "",countrId = "",zip_code = ""){
+
+  if(countrId.length > 0  && session_token.length > 0){
+   return get_user_notifications(session_token).then(()=>{
+     const resultEndpoint = {
+      country_id: countrId,
+      zip_code:zip_code
+   }
+  //  console.log("resultEndpoint",resultEndpoint)
+   
+   return fetch(BASE_URL + CentreEndpoints.REMOVE_AREA_OF_SERVICE, {
+     method: 'POST',
+     headers: {
+       'Content-Type': 'application/json',
+       'N1-Session-Token': session_token
+     },
+     body: JSON.stringify(resultEndpoint)   
+   }).then((response) => {
+    
+     return response.json()
+   }).then((json) => {
+        console.log("Centre Provider API:remove_area_of_service response",json)
+     if(json.response_status === 'ok'){
+         return true;
+     }else{
+       return false;
+     }
+   }).catch((err) => {
+       // console.log.console.log('Login Failed', 'Some error occured, please retry');
+       console.log(err);
+       return false;
      });
    })
   }
@@ -218,4 +289,138 @@ export function get_patient_biometrics(session_token = "",association_id= ""){
   }
  }
 
+ export function list_service_request(session_token = ""){
+
+  if(session_token.length > 0 ){
+   return get_user_notifications(session_token).then(()=>{
+     const resultEndpoint = {
+      session_token: session_token,
+    
+   }
+   
+   return fetch(BASE_URL + CentreEndpoints.LIST_SERVICE_REQUEST, {
+     method: 'POST',
+     headers: {
+       'Content-Type': 'application/json',
+       'N1-Session-Token': session_token
+     },
+     body: JSON.stringify(resultEndpoint)   
+   }).then((response) => {
+    
+     return response.json()
+   }).then((json) => {
+        console.log("Centre Provider API:list_service_request response",json)
+     if(json.response_status === 'ok'){
+         return json.service_requests;
+     }else{
+       return [];
+     }
+   }).catch((err) => {
+       // console.log.console.log('Login Failed', 'Some error occured, please retry');
+       console.log(err);
+       return [];
+     });
+   })
+  }
+ }
+
+ export function download_patient_img_from_request(servreq_id= "",token = ""){
+
+  if(servreq_id.length > 0  ){
+    
+  
+    const resultEndpoint = {
+      servreq_id: servreq_id,
+      session_token:token
+   }
+    return RNFetchBlob.fetch("POST",BASE_URL +  CentreEndpoints.DOWNLOAD_PROFILE_IMG_FROM_SERVICE_REQUEST,{
+      'Content-Type': 'application/json',
+     'Cache-Control': 'no-cache',
+     'N1-Session-Token': token
+    },JSON.stringify(resultEndpoint)).then((res)=>{
+     console.log("get_profile_img status ",res.info().status)
+     if(res.info().status === 200){
+       const result = res.base64();
+        // console.log("Image result",result)
+       return result;
+     }else{
+       console.log("get_profile_img result ",res)
+       return "";
+     }
+     
+    })
  
+ 
+   
+  }
+ }
+
+ export function accept_patient_service_request(session_token = "",servreq_id = ""){
+
+  if(session_token.length > 0 && servreq_id.length > 0 ){
+   return get_user_notifications(session_token).then(()=>{
+     const resultEndpoint = {
+      session_token: session_token,
+      servreq_id:servreq_id
+   }
+   
+   return fetch(BASE_URL + CentreEndpoints.ACCEPT_PATIENT_SERVICE_REQUEST, {
+     method: 'POST',
+     headers: {
+       'Content-Type': 'application/json',
+       'N1-Session-Token': session_token
+     },
+     body: JSON.stringify(resultEndpoint)   
+   }).then((response) => {
+    
+     return response.json()
+   }).then((json) => {
+        console.log("Centre Provider API:accept_patient_service_request response",json)
+     if(json.response_status === 'ok'){
+         return true;
+     }else{
+       return false;
+     }
+   }).catch((err) => {
+       // console.log.console.log('Login Failed', 'Some error occured, please retry');
+       console.log(err);
+       return false;
+     });
+   })
+  }
+ }
+
+ export function reject_patient_service_request(session_token = "",servreq_id = ""){
+
+  if(session_token.length > 0 && servreq_id.length > 0 ){
+   return get_user_notifications(session_token).then(()=>{
+     const resultEndpoint = {
+      session_token: session_token,
+      servreq_id:servreq_id
+   }
+   
+   return fetch(BASE_URL + CentreEndpoints.REJECT_PATIENT_SERVICE_REQUEST, {
+     method: 'POST',
+     headers: {
+       'Content-Type': 'application/json',
+       'N1-Session-Token': session_token
+     },
+     body: JSON.stringify(resultEndpoint)   
+   }).then((response) => {
+    
+     return response.json()
+   }).then((json) => {
+        console.log("Centre Provider API:reject_patient_service_request response",json)
+     if(json.response_status === 'ok'){
+         return true;
+     }else{
+       return false;
+     }
+   }).catch((err) => {
+       // console.log.console.log('Login Failed', 'Some error occured, please retry');
+       console.log(err);
+       return false;
+     });
+   })
+  }
+ }

@@ -17,6 +17,7 @@ import {updateUserSettings} from '../../redux/actions/UserDataStorageActions/act
 import NavigationOverlayMenu from '../../components/NavigationOverlayMenu'
 import UsersControlMenu from '../../components/UsersControlMenu';
 import CentreAI from '../../components/CentreAI';
+import { scale } from 'react-native-size-matters';
 
 
 function TrendsScreen(props)   {
@@ -106,8 +107,8 @@ function TrendsScreen(props)   {
             withInnerLines={false}
             withHorizontalLabels={false}
             
-            width={Dimensions.get("window").width } // from react-native
-            height={Dimensions.get("window").height * 0.5}
+            width={scale(Dimensions.get("window").width * 0.8)  } // from react-native
+            height={scale(Dimensions.get("window").height * 0.28)}
             chartConfig={{
             backgroundColor:"#000000",
             backgroundGradientFrom: "#000000",
@@ -122,7 +123,8 @@ function TrendsScreen(props)   {
             }}
             style={{
             borderRadius: 16,
-            width:"100%"
+            width:"90%",
+            marginBottom:10
             
             }}
             />
@@ -135,10 +137,9 @@ function TrendsScreen(props)   {
                                   
                                        <View key={index} style={{
                                         backgroundColor:setting.selected?setting.color:setting.defaultColor,
-                                        padding:5,margin:5,width:"20%",height:65,justifyContent:"center",alignItems:"center",
+                                        padding:scale(3),margin:scale(3),width:"20%",height:scale(45),justifyContent:"center",alignItems:"center",
                                        }}> 
-                                            <Text  style={{textAlign:"center",color:"white",
-                                          }}>
+                                            <Text  style={{textAlign:"center",color:"white"}}>
                                         {setting.type}
                                         </Text>
                                        </View>

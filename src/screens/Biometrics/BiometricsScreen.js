@@ -42,17 +42,6 @@ const FacebookContent = ({ isReversed, shimmerColors, hasData, hasBorder, random
   return (
     <View style={{margin:10}}>
       <View style={{ flexDirection: "row" }}>
-        {/* <ShimmerPlaceholder
-          width={40} height={40}
-          style={{ marginRight: 5,borderRadius:20 }}
-          ref={avatarRef}
-          isReversed={isReversed}
-          shimmerColors={shimmerColors}
-          shimmerStyle={[hasBorder && { borderRadius: 40 }]}
-          stopAutoRun
-          visible={avatarVisible}
-        />
-          */}
         <View style={{ justifyContent: "space-between" }}>
           <ShimmerPlaceholder
             width={500}
@@ -124,7 +113,7 @@ function ShowShimmers(){
             if(biometrics.length === 0){
               setLoadingData(false)
             }
-          },60000)
+          },3000)
     },[props.navigation])
     function renderElement({item,i}){
         return(

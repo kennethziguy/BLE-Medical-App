@@ -33,12 +33,14 @@ export class DataPersister {
             if(this.raw_ecg_list.length > 0 && this.localDb instanceof TempLocalDatabase){
                 console.log("we are saving the data into the database");
                 var data_to_save = "";
-
+                
                 this.raw_ecg_list.forEach((value)=>{
                     data_to_save += value + "|";
                 })
-                this.raw_ecg_list.length = 0;
-
+                this.raw_ecg_list.splice(0,data_to_save.split("|").length);
+                console.log("Data upload")
+                console.log("this.raw_ecg_list data left",this.raw_ecg_list)
+                console.log("this.raw_ecg_list data left",this.raw_ecg_list.length)
                 const current_batch_start_time = this.startTime;
                 const current_batch_end_time = Date.now();
 

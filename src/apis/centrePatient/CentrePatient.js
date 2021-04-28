@@ -164,3 +164,106 @@ export function request_provider_service(session_token= "",country_id = "",aos_i
 }
  
  
+//Biometrics
+export function get_user_biometrics(session_token = ""){
+
+  
+  if(session_token.length > 0 ){
+   return get_user_notifications(session_token).then(()=>{
+     const resultEndpoint = {
+      session_token:session_token
+   }
+   console.log("resultEndpoint",resultEndpoint)
+   return fetch(BASE_URL + CentreEndpoints.LIST_USER_BIOMETRIC_SEQ, {
+     method: 'POST',
+     headers: {
+       'Content-Type': 'application/json',
+       'N1-Session-Token': session_token
+     },
+     body: JSON.stringify(resultEndpoint)   
+   }).then((response) => {
+    
+     return response.json()
+   }).then((json) => {
+        console.log("Centre Provider API:get_user_biometrics response",json)
+     if(json.response_status === 'ok'){
+         return Object.values(json.bios);
+     }else{
+       return [];
+     }
+   }).catch((err) => {
+       // console.log.console.log('Login Failed', 'Some error occured, please retry');
+       console.log(err);
+       return [];
+     });
+   })
+  }
+ }
+export function list_user_biometrics_parts(session_token = "",sequenceId = ""){
+
+  if(session_token.length > 0 && sequenceId.length > 0){
+   return get_user_notifications(session_token).then(()=>{
+     const resultEndpoint = {
+      session_token: session_token,
+      seq_id:sequenceId,
+   }
+   
+   return fetch(BASE_URL + CentreEndpoints.LIST_USER_BIOMETRIC_PARTS, {
+     method: 'POST',
+     headers: {
+       'Content-Type': 'application/json',
+       'N1-Session-Token': session_token
+     },
+     body: JSON.stringify(resultEndpoint)   
+   }).then((response) => {
+    
+     return response.json()
+   }).then((json) => {
+        console.log("Centre Provider API:list_user_biometrics_parts response",json)
+     if(json.response_status === 'ok'){
+         return Object.values(json.bio_parts);
+     }else{
+       return [];
+     }
+   }).catch((err) => {
+       // console.log.console.log('Login Failed', 'Some error occured, please retry');
+       console.log(err);
+       return [];
+     });
+   })
+  }
+ }
+
+ export function download_biometrics_part(session_token = "",sequence_Id = "",sequence_part_id = ""){
+  console.log("download_biometrics_part, sequence_part_id",sequence_part_id)
+  if(session_token.length > 0 && sequence_Id.length > 0 && sequence_part_id.length > 0){
+   return get_user_notifications(session_token).then(()=>{
+     const resultEndpoint = {
+      session_token: session_token,
+      seq_id:sequence_Id,
+      seq_part_id:sequence_part_id,
+   }
+ 
+   
+   return fetch(BASE_URL + CentreEndpoints.DOWNLOAD_PATIENT_BIOMETRIC_PART, {
+     method: 'POST',
+     headers: {
+       'Content-Type': 'application/json',
+       'N1-Session-Token': session_token
+     },
+     body: JSON.stringify(resultEndpoint)   
+   }).then((response) => {
+    
+     return response.json()
+   }).then((json) => {
+        console.log("Centre Provider API:download_biometrics_part response",json)
+  
+    return json.raw_bio_part;
+   }).catch((err) => {
+       // console.log.console.log('Login Failed', 'Some error occured, please retry');
+       console.log(err);
+       return [];
+     });
+   })
+  }
+ }

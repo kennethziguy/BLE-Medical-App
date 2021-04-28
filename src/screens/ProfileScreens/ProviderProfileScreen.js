@@ -1,6 +1,6 @@
-import React,{useState} from 'react'
-import { View, Text,Image,ScrollView,TouchableOpacity } from 'react-native'
-import {Divider,Avatar,Input,Button,ButtonGroup} from 'react-native-elements'
+import React,{useState,useEffect} from 'react'
+import { View, Text,ListItem,ScrollView,TouchableOpacity,FlatList } from 'react-native'
+import {Divider,Avatar,Input,Button,ButtonGroup,Icon} from 'react-native-elements'
 import CompanySignatureComponent from '../../components/CompanySignatureComponent'
 import {store_user_information,store_profile_picture} from '../../redux/actions/UserDataStorageActions/actions';
 import {update_auth_state} from "../../redux/actions/AuthActions/authActions"
@@ -15,7 +15,8 @@ import {AreaOfService} from '../../model/Utils/AreaOfService'
 import {
     Dropdown,
   } from 'sharingan-rn-modal-dropdown';
-import { add_area_of_service } from '../../apis/centreProvider/CentreProvider';
+import { add_area_of_service,list_area_of_service, remove_area_of_service } from '../../apis/centreProvider/CentreProvider';
+import { Chip } from 'react-native-paper';
 
 
 function ProviderProfileScreen(props) {
@@ -29,7 +30,17 @@ function ProviderProfileScreen(props) {
     const [navigation,setNavigation] = useState(props.navigation)
     const [noInternetConnection,setNoInternetConnection] = useState(!props.hasInternet)
     const [dropdownData,setDropdownData] = useState(getDropdownData())
+    const [servicesList,setServicesList] = useState([])
+    useEffect(()=>{
+        if(country !== null && country !== undefined && country.length > 0 ){
 
+       list_area_of_service(props.token,country).then((result)=>{
+           setServicesList(result)
+       })
+        }
+     },[props.navigation,country])
+
+    
     //Variable
     const zipcodeRegex = /^[a-z0-9][a-z0-9\- ]{0,10}[a-z0-9]$/i;
     
@@ -49,35 +60,7 @@ function ProviderProfileScreen(props) {
       }
     
 
-      if(isLoading === true  ){
-         if(zipcodeRegex.test(zipCode) === false || zipCode.length === 0 || country.length === 0 ){
-            setIsLoading(false)
-            
-        }else{
-            const updatedUserProfile = props.userProfile;
-            updatedUserProfile['first_name'] = firstname;
-            updatedUserProfile['last_name'] = lastname;
-            updatedUserProfile['zip_code'] = zipCode;
-            updatedUserProfile['country'] = country;
-          
-        update_user_profile(updatedUserProfile,props.token).then(()=>{
-           return  upload_profile_img(props.token,profilePicture)
-        }).then(()=>{
-           return  add_area_of_service(props.token,country,zipCode)
-        }).then(()=>{
-            store_user_information(updatedUserProfile)
-            store_profile_picture(profilePicture)
-            
-            return null;
-        }).then(()=>{
-            
-        }).catch(()=>{
-            setIsLoading(false)
-        }).finally(()=>{
-            navigation.navigate("ProviderDashboardScreen")
-        })
-        }
-      }
+      
     
       function getDropdownData(){
         const countries = Object.values(AreaOfService);
@@ -91,13 +74,58 @@ function ProviderProfileScreen(props) {
         }
         return result
     }
+
+    function removeService(index,aos){
+        console.log('aos',aos)
+        console.log("aos.country_id",aos.country_id)
+        console.log('aos.zipCode',aos.zipCode)
+        remove_area_of_service(props.token,aos.country_id,aos.zip_code).then((response)=>{
+            if(response === true){
+                const newList = [...servicesList];
+                newList.splice(index,1);
+                setServicesList(newList)
+            }
+        })
+    }
+
+    //Component
+    function AreaOfServicesComponent(props){
+     
+
+       function keyExtractor (item, index){
+           return index.toString()
+       }
+
+function renderItem(dataItem,index ){
+   return(
+    <View style={{}}>
+        <Chip mode="outlined" 
+        onClose={()=>{
+           removeService(dataItem.index,dataItem.item)
+        }}
+        textStyle={{color:"white"}}
+        style={{height:36,marginTop:8,backgroundColor:"#506AD4"}} onPress={() => console.log('Pressed')}>{dataItem.item.country_name},{dataItem.item.zip_code}</Chip>
+    </View>
+   )
+} 
+        return(
+            (
+                <FlatList
+                  keyExtractor={keyExtractor}
+                  data={servicesList}
+                  horizontal={true}
+                  renderItem={(item,index)=>renderItem(item,index)}
+                  style={{margin:5}}
+                />
+              )
+        )
+    }
     return (
         <View style={{flex:1,backgroundColor:"#000000"}}> 
-            <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} > 
             <View style={{flex:3}}>
             <CentreAI/>
             <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} > 
-                <View style={{backgroundColor:"#43464B",height:"100%",margin:20}}>
+                <View style={{backgroundColor:"#43464B",margin:20}}>
                    
                         <Avatar
                             rounded
@@ -130,7 +158,31 @@ function ProviderProfileScreen(props) {
                         setLastName(text)
                     }}
                     />
-                   <Text style={{fontSize:18,color:"white",padding:10}}>Area of Service</Text>
+                  <View style={{flexDirection:"row",justifyContent:"flex-start"}}>
+                     <Text style={{fontSize:18,color:"white",padding:10,paddingRight:2}}>Area of Service</Text>
+                     
+                        <Icon
+                        solid
+                        name='add'
+                        type='Ionicons'
+                        size={20}
+                        color='#8DC9AA'
+                        onPress={() => {
+                            if(zipcodeRegex.test(zipCode) === true && zipCode.length > 0 && country.length >  0 ){
+                                console.log("adding area of services ")
+                                add_area_of_service(props.token,country,zipCode).then((result)=>{
+                                    if(result === true){
+                                        const newAOS = [...servicesList];
+                                        newAOS.unshift({country_id:country,country_name:AreaOfService[country],zip_code:zipCode})
+                                        console.log("newAOS",newAOS)
+                                        setServicesList(newAOS)
+                                    }
+                                })
+                            }
+                           
+                        }} />
+                  </View>
+                   
                    <Input
                         value = {zipCode}
                         placeholder={"Zip Code"} 
@@ -153,19 +205,16 @@ function ProviderProfileScreen(props) {
                         setCountry(e)
                     }}
                     floating
-                    animationIn='shake'
-                    animationInTiming={1000}
                     rippleColor="#595959"
                     elevation={2}
                     showLoader={false}
-                    textInputStyle={{height:42,paddingTop:1,paddingBottom:1,backgroundColor:"white",marginLeft:10,marginRight:10,borderRadius:7,marginTop:-10}}
+                    textInputStyle={{height:42,paddingTop:1,paddingBottom:1,backgroundColor:"white",marginLeft:10,marginRight:10,borderRadius:7,marginTop:-20}}
                 />
                      
-                    
-                        
                     </View>
+                    <AreaOfServicesComponent/> 
                 </View>
-               
+
 
             </ScrollView>
             </View>
@@ -179,7 +228,31 @@ function ProviderProfileScreen(props) {
                         titleStyle={{color:"black"}}
                         loading={isLoading}
                         onPress={()=>{
-                            setIsLoading(true)
+                                if(zipCode !== undefined && zipCode !== null &&
+                                    country !== undefined && country !== null &&
+                                    firstname !== null && firstname !== undefined &&
+                                    lastname !== null && lastname !== undefined
+                                && firstname.length > 0 && lastname.length > 0 &&
+                                 zipCode.length > 0 && country.length > 0)
+                                 {
+                                    const updatedUserProfile = props.userProfile;
+                        updatedUserProfile['first_name'] = firstname;
+                        updatedUserProfile['last_name'] = lastname;
+                        updatedUserProfile['zip_code'] = zipCode;
+                        updatedUserProfile['country'] = country;
+                    
+                            update_user_profile(updatedUserProfile,props.token).then(()=>{
+                            return  upload_profile_img(props.token,profilePicture)
+                            }).then(()=>{
+                                store_user_information(updatedUserProfile)
+                                store_profile_picture(profilePicture)
+                            }).catch(()=>{
+                                setIsLoading(false)
+                            }).finally(()=>{
+                                navigation.navigate("ProviderDashboardScreen")
+                            })
+                                                setIsLoading(true)
+                        }
                             
                         }}/>
                     <Button 
@@ -190,9 +263,10 @@ function ProviderProfileScreen(props) {
                         title="Reset Password"
                         titleStyle={{color:"black"}}
                         onPress={()=>props.navigation.navigate("ForgotPasswordScreen")}/>
+                  
                     
            </View>
-            </ScrollView>
+         
             <NoInternetModal visible={props.hasInternet}/> 
         </View>
     )

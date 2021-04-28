@@ -100,6 +100,13 @@ import {setConnectedDevice} from '../redux/actions/DeviceActions/actions';
         }}>
             <Text style={{fontSize:22,padding:8,color:"white"}}>QR Code </Text>
         </TouchableOpacity>
+        <TouchableOpacity onPress={()=>{
+            
+            navigation.navigate("ProviderServiceRequestScreen");   
+            toggleOverlay()
+        }}>
+            <Text style={{fontSize:22,padding:8,color:"white"}}>Service Request</Text>
+        </TouchableOpacity>
         </>
         :<></>
     }
@@ -111,6 +118,14 @@ import {setConnectedDevice} from '../redux/actions/DeviceActions/actions';
         }}>
             <Text style={{fontSize:22,padding:8,color:"white"}}>Settings</Text>
         </TouchableOpacity>: <></>}
+
+    {userManager.getUserType() === "Patient"?
+        <TouchableOpacity onPress={()=>{
+            navigation.navigate("PatientBiometricsScreen");
+            toggleOverlay()
+        }}>
+            <Text style={{fontSize:22,padding:8,color:"white"}}>Recorded Data</Text>
+    </TouchableOpacity>: <></>}
 
     <Divider style={{height:2,marginRight:"70%",marginTop:5}}/>
 

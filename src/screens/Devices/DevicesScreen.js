@@ -1,4 +1,4 @@
-import React,{useEffect,useState,useRef} from 'react';
+import React,{useEffect,useState} from 'react';
 import { View,Image,Platform,ScrollView,Dimensions ,Text,TouchableOpacity } from 'react-native';
 import {Button,Overlay } from 'react-native-elements';
 import {update_auth_state} from "../../redux/actions/AuthActions/authActions"
@@ -9,7 +9,6 @@ import {addDevice,setConnectedDevice} from '../../redux/actions/DeviceActions/ac
 import  * as Permissions from 'expo-permissions';
 import {BLESupport} from '../../model/BLEUtils/BLESupport';
 import BLEDevicesListComponent from '../../components/BLEDevicesList';
-import CompanySignatureComponent from '../../components/CompanySignatureComponent';
 import { BLELongBackgroundTask } from '../../model/BLEUtils/BLELongBackgroundReading';
 import CentreAI from '../../components/CentreAI';
 import { update_internet_state } from '../../redux/actions/AppState/actions';
@@ -86,9 +85,9 @@ import { BLEDevice } from '../../model/BLEUtils/BLEDevice';
             if(isConnected === true){
               console.log("We are connected")
                 //If the new device is not yet connected to
-                setTimeout(()=>{
+               
                   BLELongBackgroundTask.readECGSignalInBackground(bleplxDevice,props.token,props.characteristics,props.deviceInformation,props.appVersion).then().catch()
-                },1000)
+               
               
               manager.destroyBLE();
               props.navigation.goBack()

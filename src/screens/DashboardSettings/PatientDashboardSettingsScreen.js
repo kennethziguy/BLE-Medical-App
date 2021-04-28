@@ -10,6 +10,7 @@ import {update_user_config} from '../../apis/userprofile/Profile'
 import CentreAI from '../../components/CentreAI';
 import { update_internet_state } from '../../redux/actions/AppState/actions';
 import NoInternetModal from '../../components/NoInternetModal';
+import { scale } from 'react-native-size-matters';
 
  function DashboardSettingsScreen(props) {
     const [updatedSettings,setUpdatedSettings] = useState(false)
@@ -26,10 +27,10 @@ import NoInternetModal from '../../components/NoInternetModal';
         <View style={{flex:1,backgroundColor:"#000000"}}>
             
                <CentreAI/>
-                 <View style={{backgroundColor:"#000000",height:"65%",margin:20}}>
+                 <View style={{backgroundColor:"#000000",height:"65%",margin:scale(10)}}>
                  <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} > 
-                    <Text style={{color:"white",textAlign:"center",marginTop:10,marginBottom:10,fontSize:18}}>Dashboard Settings</Text>
-                    <View style={{height:200,flexWrap:"wrap",flexDirection:"row",justifyContent:"center",borderWidth:3,paddingTop:3,borderColor:"white",margin:7,padding:2}}>
+                    <Text style={{color:"white",textAlign:"center",marginTop:scale(5),marginBottom:scale(10),fontSize:scale(18)}}>Dashboard Settings</Text>
+                    <View style={{height:"30%",flexWrap:"wrap",flexDirection:"row",justifyContent:"center",borderWidth:scale(3),paddingTop:scale(3),borderColor:"white",margin:scale(7),padding:scale(2),paddingBottom:0,marginBottom:-5}}>
                         {
                             newSettingsList.map((setting,index)=>{
                                 return(
@@ -38,30 +39,30 @@ import NoInternetModal from '../../components/NoInternetModal';
                                     //    updateUserSettings(userSettingsList)
                                        setUpdatedSettings(!updatedSettings)
                                    }} style={{backgroundColor:setting.selected?setting.color:setting.defaultColor,padding:5,
-                                   borderRadius:2,borderWidth:3,borderColor:"white",margin:2,width:"23.5%",height:"30%",justifyContent:"center"}}>
+                                   borderRadius:2,borderWidth:scale(3),borderColor:"white",margin:scale(2),width:"23.5%",height:"43%",justifyContent:"center"}}>
                                         <Text style={{textAlign:"center",color:"white"}}>{setting.type}</Text>
                                    </TouchableOpacity>
                                 )
                             })
                         }
                     </View>
-                    <Text style={{color:"white",textAlign:"center",marginTop:10,marginBottom:10,fontSize:18}}>Centre AI</Text>
-                    <View style={{flex:2,borderWidth:3,borderColor:"white",margin:10}}>
+                    <Text style={{color:"white",textAlign:"center",marginTop:scale(12),marginBottom:scale(2),fontSize:scale(18)}}>Centre AI</Text>
+                    <View style={{height:"44%",borderWidth:scale(3),borderColor:"white",margin:scale(10)}}>
                         <View style={{flexDirection:"row",alignItems:"center",alignContent:"center"}}>
-                            <Text style={{color:"#8DC9AA",flex:3,fontSize:18,padding:10,marginLeft:10,textAlign:"left"}}>App version:</Text>
-                            <Text style={{color:"white",flex:3,fontSize:12}}>{props.appVersion}</Text>
+                            <Text style={{color:"#8DC9AA",flex:3,fontSize:scale(18),padding:scale(10),marginLeft:scale(10),textAlign:"left"}}>App version:</Text>
+                            <Text style={{color:"white",flex:3,fontSize:scale(12)}}>{props.appVersion}</Text>
                         </View>
                         <View style={{flexDirection:"row",alignItems:"center",alignContent:"center"}}>
-                            <Text style={{color:"#8DC9AA",flex:3,fontSize:18,padding:10,marginLeft:10,textAlign:"left"}}>Hardware version:</Text>
-                            <Text style={{color:"white",flex:3,fontSize:12}}>{deviceInformation.hardware}</Text>
+                            <Text style={{color:"#8DC9AA",flex:3,fontSize:scale(18),padding:scale(10),marginLeft:scale(10),textAlign:"left"}}>Hardware version:</Text>
+                            <Text style={{color:"white",flex:3,fontSize:scale(12)}}>{deviceInformation.hardware}</Text>
                         </View>
                         <View style={{flexDirection:"row",alignItems:"center",alignContent:"center"}}>
-                            <Text style={{color:"#8DC9AA",flex:3,fontSize:18,padding:10,marginLeft:10,textAlign:"left"}}>Firmware version:</Text>
-                            <Text style={{color:"white",flex:3,fontSize:12}}>{deviceInformation.firmware}</Text>
+                            <Text style={{color:"#8DC9AA",flex:3,fontSize:scale(18),padding:scale(10),marginLeft:scale(10),textAlign:"left"}}>Firmware version:</Text>
+                            <Text style={{color:"white",flex:3,fontSize:scale(12)}}>{deviceInformation.firmware}</Text>
                         </View>
                         <View style={{flexDirection:"row",alignItems:"center",alignContent:"center"}}>
-                            <Text style={{color:"#8DC9AA",flex:3,fontSize:18,padding:10,marginLeft:10,textAlign:"left"}}>Manufacturer:</Text>
-                            <Text style={{color:"white",flex:3,fontSize:12}}>{deviceInformation.manufacturer}</Text>
+                            <Text style={{color:"#8DC9AA",flex:3,fontSize:scale(18),padding:scale(10),marginLeft:scale(10),textAlign:"left"}}>Manufacturer:</Text>
+                            <Text style={{color:"white",flex:3,fontSize:scale(12)}}>{deviceInformation.manufacturer}</Text>
                         </View>
                         
                         

@@ -4,7 +4,7 @@ import React, {
   } from 'react';
   import {
     StyleSheet, Text, View,Image,
-    ScrollView
+    ScrollView,FlatList
   } from 'react-native';
 import { BLESupport } from '../../model/BLEUtils/BLESupport';
 import {connect} from 'react-redux';
@@ -12,19 +12,25 @@ import { setConnectedDevice } from '../../redux/actions/DeviceActions/actions'
 import ECGChart from '../../components/ECGGraph';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import ProviderECGGraph from '../../components/ProviderECGGraph'
-import {Divider,Avatar,Overlay} from 'react-native-elements'
+import {Divider,Avatar,ListItem} from 'react-native-elements'
 import {store_user_information,store_profile_picture, set_selected_provider_img} from '../../redux/actions/UserDataStorageActions/actions'
 import {get_remote_user_data} from '../../redux/actions/RemoteUserData/actions'
 import {update_auth_state} from '../../redux/actions/AuthActions/authActions'
 import {MainUserManagement} from "../../model/UserManagement/MainUserManagement"
 import {RemoteUserManagement} from "../../model/UserManagement/RemoteUserManagement"
 import { LockOrientationInLandscape, LockOrientationToPortrait } from '../ScreenOrientations';
+import {scale} from 'react-native-size-matters'
 
 
 
 
 
 function HorizontalMetrics(props) {
+  const DEFAULT = "Raw Signal";
+  const HIGHPASS = "Baseline";
+  const SMOOTHING = "Smooth Filter";
+  const BASELINE_SMOOTHING = "Baseline & Smoothing"
+
   const [runningState,setRunningState] = useState(false);
   const [visible, setVisible] = useState(false);
   const [bleSupport,setBleSupport] = useState(new BLESupport())
@@ -33,6 +39,10 @@ function HorizontalMetrics(props) {
   const [secondaryProfilePicture,setSecondaryProfilePicture] = useState('')
   const [profilePicture,setProfilePicture] = useState(props.profilePicture)
   const [providerImg,setProviderImg] = useState(props.selectedProviderImg)
+  const [selectedFilter,setSelectedFilter] = useState(0)
+  
+  
+
   const toggleOverlay = () => {
     setVisible(!visible);
   };
@@ -55,9 +65,22 @@ function HorizontalMetrics(props) {
     return ()=>{subscribe,unsubscribe};
   }, [props.navigation]);
 
-    
+  const keyExtractor = (item, index) => index.toString()
+
+  const renderItem = ({ item,index }) => (
    
-  
+     <ListItem bottomDivider containerStyle={{backgroundColor:index === selectedFilter?"#8DC9AA":"white",borderRadius:10,margin:1}} onPress={()=>{
+       console.log("renderItem selected",index)
+      //  filterPos = index;
+       setSelectedFilter(index)
+     }}>
+       <ListItem.Content>
+         <ListItem.Title style={{fontSize:scale(10),textAlign:"center",alignSelf:"center"}}>{item}</ListItem.Title>
+       </ListItem.Content>
+     </ListItem>
+   )
+   
+ 
     return (
       <View style={styles.container}>
       
@@ -67,10 +90,21 @@ function HorizontalMetrics(props) {
                   <Image style={{width:40,height:32}} source={require("../../assets/icons/left-arrow.png")}/>
               </TouchableOpacity>
               <View style={[{flex:1,marginBottom:20,marginLeft:-20}]}>
-                <Image  source={require("../../assets/icons/company.png")} resizeMode='contain' style={{alignSelf:"center",height:77,width:224,marginRight:100}}/>
-                <Divider style={{height:2,marginRight:45,marginLeft:45}}/>
+                <Image  source={require("../../assets/icons/company.png")} resizeMode='contain' style={{alignSelf:"center",height:77,width:224,marginLeft:2}}/>
+                <Divider style={{height:2,marginRight:30,marginLeft:30}}/>
             </View>
-            
+            <FlatList
+            keyExtractor={keyExtractor}
+            data={[
+                DEFAULT,
+                HIGHPASS,
+                SMOOTHING
+                
+              ]}
+            horizontal= {true}
+            renderItem={renderItem}
+          style={{flex:1,marginTop:20,padding:10}}
+          />
               <View style={{flexDirection:"row",justifyContent:"flex-end",flex:1}}>
                  {
                    userManager.getUserType() === "Provider"? 
@@ -102,7 +136,7 @@ function HorizontalMetrics(props) {
           <View style={{flex:10,width:"100%",margin:5}}>
             {
               userManager.getUserType() === "Provider" || userManager.getUserType() === "Nurse"?
-              <ProviderECGGraph navigation={props.navigation} /> :<ECGChart  navigation={props.navigation} token={props.token}/>
+              <ProviderECGGraph navigation={props.navigation} selectedFilter={selectedFilter}/> :<ECGChart  navigation={props.navigation} token={props.token} selectedFilter={selectedFilter} />
             }
           </View>
           </ScrollView>

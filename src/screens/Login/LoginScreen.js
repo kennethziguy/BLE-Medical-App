@@ -11,6 +11,7 @@ import {updateUserSettings} from "../../redux/actions/UserDataStorageActions/act
 import CentreAI from '../../components/CentreAI'
 import NoInternetModal from '../../components/NoInternetModal';
 import { update_internet_state } from '../../redux/actions/AppState/actions';
+import { scale } from 'react-native-size-matters';
 
 function Login(props) {
 
@@ -53,61 +54,61 @@ function Login(props) {
             
             <ScrollView  showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false}>
             <KeyboardAvoidingView style={{flex:1}} behavior="height" enabled={true}>
-             <View style={{marginTop:30}}>
-                    <CentreAI/>
-                    <Image  source={require("../../assets/icons/company2.png")} resizeMode='center' style={{alignSelf:"center",height:110}}/>
+             <View style={{marginTop:scale(10)}}>
+                    <CentreAI style={{height:scale(63)}}/>
+                    <Image  source={require("../../assets/icons/company2.png")} resizeMode='center' style={{alignSelf:"center",height:scale(90)}}/>
                     <View style={{width:"100%",flexDirection:"row",justifyContent:"center"}}>
-                        <Text style={{color:"#8DC9AA",alignSelf:"center",fontSize:20}}>C</Text>
-                        <Text style={{color:"white",fontSize:17,margin:1,alignSelf:"center"}}>ontinous</Text>
+                        <Text style={{color:"#8DC9AA",alignSelf:"center",fontSize:scale(20)}}>C</Text>
+                        <Text style={{color:"white",fontSize:scale(17),margin:1,alignSelf:"center"}}>ontinous</Text>
                     </View>
                     <View style={{width:"100%",flexDirection:"row",justifyContent:"center"}}>
-                        <Text style={{color:"#8DC9AA",alignSelf:"center",fontSize:20}}>E</Text>
-                        <Text style={{color:"white",fontSize:17,margin:1,alignSelf:"center"}}>nrichment</Text>
+                        <Text style={{color:"#8DC9AA",alignSelf:"center",fontSize:scale(20)}}>E</Text>
+                        <Text style={{color:"white",fontSize:scale(17),margin:1,alignSelf:"center"}}>nrichment</Text>
                     </View>
                     <View style={{width:"100%",flexDirection:"row",justifyContent:"center"}}>
-                        <Text style={{color:"#8DC9AA",alignSelf:"center",fontSize:20}}>E</Text>
-                        <Text style={{color:"white",fontSize:17,margin:1,alignSelf:"center"}}>nhancement</Text>
+                        <Text style={{color:"#8DC9AA",alignSelf:"center",fontSize:scale(20)}}>E</Text>
+                        <Text style={{color:"white",fontSize:scale(17),margin:1,alignSelf:"center"}}>nhancement</Text>
                     </View>
                     <View style={{width:"100%",flexDirection:"row",justifyContent:"center"}}>
-                        <Text style={{color:"#8DC9AA",alignSelf:"center",fontSize:20}}>E</Text>
-                        <Text style={{color:"white",fontSize:17,margin:1,alignSelf:"center"}}>mpowerment</Text>
+                        <Text style={{color:"#8DC9AA",alignSelf:"center",fontSize:scale(20)}}>E</Text>
+                        <Text style={{color:"white",fontSize:scale(17),margin:1,alignSelf:"center"}}>mpowerment</Text>
                     </View>
-                    <Divider style={{height:2,marginRight:100,marginLeft:100,marginTop:12}}/>
+                    <Divider style={{height:scale(2),marginRight:scale(100),marginLeft:scale(100),marginTop:scale(12)}}/>
               </View>
             <View style={{flex:4}}>
-                <View style={{flex:1,margin:20,alignContent:"center"}}>
+                <View style={{flex:1,margin:scale(20),alignContent:"center"}}>
                     <Input
                         placeholder="Email" 
-                        inputStyle={{color:"black",height:42}}
+                        inputStyle={{color:"black",height:scale(22)}}
                         onChangeText={(text)=>{
                             setEmail(text)
                         }}
-                        containerStyle={{marginRight:2,marginLeft:2,height:42,marginBottom:20}}
-                        inputContainerStyle={{paddingLeft:10,borderWidth:1,borderColor:"#BDBDBD",borderRadius:10,backgroundColor:"white"}}
+                        containerStyle={{marginRight:scale(2),marginLeft:scale(2),height:scale(32),marginBottom:scale(20)}}
+                        inputContainerStyle={{paddingLeft:scale(10),borderWidth:1,borderColor:"#BDBDBD",borderRadius:scale(10),backgroundColor:"white"}}
                         errorMessage={validateEmail(email) === true || email.length === 0?'':"Invalid email address"}
-                        errorStyle={{fontSize:16}}
+                        errorStyle={{fontSize:scale(16)}}
                         rightIcon={
                         <TouchableOpacity >
-                            <Text style={{fontSize:16,color:"#5DB075",paddingRight:16}}></Text>
+                            <Text style={{fontSize:16,color:"#5DB075",paddingRight:scale(16)}}></Text>
                         </TouchableOpacity>
                     }
                         
                         />
                    <Input
                     placeholder="Password" 
-                    inputStyle={{color:"black",height:42}}
+                    inputStyle={{color:"black",height:scale(22)}}
                     onChangeText={(text)=>{
                         setpssword(text)
                     }}
-                    containerStyle={{marginRight:2,marginLeft:2,marginTop:13}}
-                    inputContainerStyle={{paddingLeft:10,borderWidth:1,borderColor:"#BDBDBD",borderRadius:10,backgroundColor:"white"}}
+                    containerStyle={{marginRight:scale(2),marginLeft:scale(2),marginTop:scale(13)}}
+                    inputContainerStyle={{paddingLeft:scale(10),borderWidth:1,borderColor:"#BDBDBD",borderRadius:scale(10),backgroundColor:"white"}}
                     rightIcon={
                         <TouchableOpacity onPress={()=>setPsswordSecure(!psswordSecure)}>
-                            <Text style={{fontSize:16,color:"#5DB075",paddingRight:16,}}>Show</Text>
+                            <Text style={{fontSize:scale(16),color:"#5DB075",paddingRight:scale(16),}}>Show</Text>
                         </TouchableOpacity>
                     }
                     errorMessage={pssword.length === 0? "":pssword.length < 6 ?"password must be at least 6 characters":""}
-                    errorStyle={{fontSize:16}}
+                    errorStyle={{fontSize:scale(16)}}
                     secureTextEntry={psswordSecure}
                     />
 
@@ -122,13 +123,13 @@ function Login(props) {
             <BoxShadow setting={shadowOpt}>
                         <Button 
                         TouchableComponent={TouchableOpacity}
-                        containerStyle={{marginTop:-30}}
-                        buttonStyle={{backgroundColor:"#8DC9AA",width:311, height:52,borderRadius:100,elevation:200,alignItems:"center",justifyContent:'center',
+                        containerStyle={{marginTop:scale(-30)}}
+                        buttonStyle={{backgroundColor:"#8DC9AA",width:scale(255), height:scale(52),borderRadius:100,elevation:200,alignItems:"center",justifyContent:'center',
                             shadowColor:"#000",shadowOffset:{width:0,height:2},
                                 shadowOpacity:0.1,shadowRadius:2 ,elevation:2}} 
                                 onPress={()=>{
                                                  if(validateEmail(email) === true && pssword.length >= 6){
-                                                    AuthAPI.login({username:email,password:pssword}).then((response)=>{
+                                                    AuthAPI.login({username:email.toLocaleLowerCase(),password:pssword}).then((response)=>{
                                                        
                                                         if(response.login_succeeded === false){
                                                             setIsLoading(false);
@@ -157,13 +158,13 @@ function Login(props) {
                                                      
                                             }}
                                 title="Sign In"
-                                titleStyle={{color:"black"}}
+                                titleStyle={{color:"black",textAlign:"center"}}
                                 loading={isLoading}/>
                         
                     </BoxShadow>
             <TouchableOpacity onPress={()=>props.navigation.navigate("ForgotPasswordScreen")}
                         style={{alignSelf:"center",marginTop:-5,padding:3}}>
-                        <Text style={{fontSize:12,textDecorationLine:'underline',color:"white"}}>Forgot password?</Text>
+                        <Text style={{fontSize:scale(12),textDecorationLine:'underline',color:"white"}}>Forgot password?</Text>
                     </TouchableOpacity>
 
                     <TouchableOpacity style={{alignSelf:"center",marginTop:-5,padding:10}} onPress={()=>props.navigation.navigate('RegistrationScreen')}>

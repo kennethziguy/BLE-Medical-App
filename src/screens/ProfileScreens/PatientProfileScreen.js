@@ -16,6 +16,7 @@ import {AreaOfService} from '../../model/Utils/AreaOfService'
 import {
     Dropdown,
   } from 'sharingan-rn-modal-dropdown';
+import { scale } from 'react-native-size-matters'
 
 function PatientProfileScreen(props) {
     const userManager = new MainUserManagement(props.userProfile);
@@ -74,23 +75,23 @@ function PatientProfileScreen(props) {
                 <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} > 
                 
                 <View style={{backgroundColor:"#43464B",paddingBottom:20,margin:20}}>
-                    <Text style={{fontSize:21,color:"white",textAlign:"center",paddingTop:5}}>Health Profile</Text> 
+                    <Text style={{fontSize:scale(21),color:"white",textAlign:"center",paddingTop:scale(5)}}>Health Profile</Text> 
                     <Avatar
                             rounded
                             source={profilePicture === undefined || profilePicture.length === 0 ?require("../../assets/icons/dummy_profile_pic.png"):{uri:"data:image/png;base64," + profilePicture}}
-                            containerStyle={{alignSelf:"center",marginTop:20}}
+                            containerStyle={{alignSelf:"center",marginTop:scale(20)}}
                             size='large'
                             onPress={()=>openImagePickerAsync()}
                             />
-                    <Text style={{alignSelf:"center",color:"#CCFFE5",fontSize:18,marginTop:10}}>{firstname + " " + lastname}</Text>
-                    <Text style={{alignSelf:"center",color:"#CCFFE5",fontSize:18,marginTop:2}}>{userManager.getUserType()}</Text>
+                    <Text style={{alignSelf:"center",color:"#CCFFE5",fontSize:scale(18),marginTop:scale(10)}}>{firstname + " " + lastname}</Text>
+                    <Text style={{alignSelf:"center",color:"#CCFFE5",fontSize:scale(18),marginTop:scale(2)}}>{userManager.getUserType()}</Text>
                     <View style={{flex:1}}>
                     <Input
                         value={firstname}
                         placeholder={"First Name"} 
-                        inputStyle={{color:"black",height:42}}
-                        containerStyle={{marginRight:2,marginLeft:2,marginBottom:-10,marginTop:10}}
-                        inputContainerStyle={{paddingLeft:10,borderWidth:1,borderColor:"#BDBDBD",borderRadius:10,backgroundColor:"white"}}
+                        inputStyle={{color:"black",height:scale(42)}}
+                        containerStyle={{marginRight:scale(2),marginLeft:scale(2),marginBottom:scale(-10),marginTop:scale(10)}}
+                        inputContainerStyle={{paddingLeft:scale(10),borderWidth:scale(1),borderColor:"#BDBDBD",borderRadius:scale(10),backgroundColor:"white"}}
                         onChangeText={(text)=>{
                             setFirstName(text)
                         }}
@@ -98,9 +99,9 @@ function PatientProfileScreen(props) {
                     <Input
                     value={lastname}
                     placeholder={"Last Name"} 
-                    inputStyle={{color:"black",height:42}}
-                    containerStyle={{marginRight:2,marginLeft:2,marginBottom:-10}}
-                    inputContainerStyle={{paddingLeft:10,borderWidth:1,borderColor:"#BDBDBD",borderRadius:10,backgroundColor:"white"}}
+                    inputStyle={{color:"black",height:scale(42)}}
+                    containerStyle={{marginRight:scale(2),marginLeft:scale(2),marginBottom:scale(-10)}}
+                    inputContainerStyle={{paddingLeft:scale(10),borderWidth:scale(1),borderColor:"#BDBDBD",borderRadius:scale(10),backgroundColor:"white"}}
                     onChangeText={(text)=>{
                         setLastName(text)
                     }}
@@ -108,14 +109,14 @@ function PatientProfileScreen(props) {
                     <Input
                         value = {zipCode}
                         placeholder={"Zip Code"} 
-                        inputStyle={{color:"black",height:42}}
-                        containerStyle={{marginRight:2,marginLeft:2,marginBottom:-10}}
-                        inputContainerStyle={{paddingLeft:10,borderWidth:1,borderColor:"#BDBDBD",borderRadius:10,backgroundColor:"white"}}
+                        inputStyle={{color:"black",height:scale(42)}}
+                        containerStyle={{marginRight:scale(2),marginLeft:scale(2),marginBottom:scale(-10)}}
+                        inputContainerStyle={{paddingLeft:scale(10),borderWidth:scale(1),borderColor:"#BDBDBD",borderRadius:scale(10),backgroundColor:"white"}}
                         onChangeText={(text)=>{
                                 setZipCode(text)
                         }}
                         errorMessage={zipcodeRegex.test(zipCode) === true || zipCode.length === 0?'':"Invalid zip code"}
-                        errorStyle={{fontSize:16,marginBottom:20}}
+                        errorStyle={{fontSize:scale(16),marginBottom:scale(20)}}
                     />
                   <Dropdown
                     label="Country"
@@ -130,30 +131,30 @@ function PatientProfileScreen(props) {
                     animationIn='shake'
                     animationInTiming={1000}
                     rippleColor="#595959"
-                    elevation={2}
+                    elevation={scale(2)}
                     showLoader={false}
-                    textInputStyle={{height:42,paddingTop:1,paddingBottom:1,backgroundColor:"white",marginLeft:10,marginRight:10,borderRadius:7,marginTop:-10}}
+                    textInputStyle={{height:scale(42),paddingTop:scale(1),paddingBottom:scale(1),backgroundColor:"white",marginLeft:scale(10),marginRight:scale(10),borderRadius:scale(7),marginTop:scale(-10)}}
                 />
                    
-                     <Divider style={{height:2,marginRight:30,marginLeft:30,marginTop:10}}/>
+                     <Divider style={{height:scale(2),marginRight:scale(30),marginLeft:scale(30),marginTop:scale(10)}}/>
                         <View style={{flexDirection:"row",alignContent:"center",justifyContent:"center"}}>
-                            <Text style={{color:"#8DC9AA",textAlignVertical:"center",marginTop:5,marginRight:10,marginLeft:10}}>Doctor</Text>
+                            <Text style={{color:"#8DC9AA",textAlignVertical:"center",marginTop:scale(5),marginRight:scale(10),marginLeft:scale(10)}}>Doctor</Text>
                             {Object.keys(selectedProvider).length > 0 && selectedProvider !== undefined?
                                <>
                                <Avatar
                                 rounded
                                 source={selectedProviderImg === undefined || selectedProviderImg === null ||selectedProviderImg === "" ?require("../../assets/icons/doctor.png"):{uri: `data:image/png;base64,${selectedProviderImg}`}}
-                                containerStyle={{alignSelf:"center",marginTop:5,marginRight:10,marginLeft:10}}
+                                containerStyle={{alignSelf:"center",marginTop:scale(5),marginRight:scale(10),marginLeft:scale(10)}}
                                 size='small'
                             />
-                            <Text style={{color:"white",textAlign:"center",marginTop:5,marginRight:10,marginLeft:10}}>{`Dr. ${selectedProvider.profile.first_name} ${selectedProvider.profile.last_name}\nCardiologist`}</Text>
+                            <Text style={{color:"white",textAlign:"center",marginTop:scale(5),marginRight:scale(10),marginLeft:scale(10)}}>{`Dr. ${selectedProvider.profile.first_name} ${selectedProvider.profile.last_name}\nCardiologist`}</Text>
 
                                </>:<></>}
                             <Button 
                             TouchableComponent={TouchableOpacity}
-                            buttonStyle={{backgroundColor:"#E5E1E6",width:94, height:32,borderRadius:100,elevation:200,alignItems:"center",justifyContent:'center',
-                            shadowColor:"#000",shadowOffset:{width:0,height:2},
-                            shadowOpacity:0.1,shadowRadius:2 ,elevation:2,alignSelf:"center",marginTop:10,marginRight:10,marginLeft:10}}
+                            buttonStyle={{backgroundColor:"#E5E1E6",width:scale(94), height:scale(32),borderRadius:scale(100),elevation:scale(200),alignItems:"center",justifyContent:'center',
+                            shadowColor:"#000",shadowOffset:{width:0,height:scale(2)},
+                            shadowOpacity:0.1,shadowRadius:scale(2) ,elevation:scale(2),alignSelf:"center",marginTop:scale(10),marginRight:scale(10),marginLeft:scale(10)}}
                             title="Choose"
                             titleStyle={{color:"black"}}
                             onPress={()=>{
@@ -170,24 +171,24 @@ function PatientProfileScreen(props) {
                             />
                             
                         </View>
-                     <Divider style={{height:2,marginRight:30,marginLeft:30,marginTop:10}}/>
+                     <Divider style={{height:scale(2),marginRight:scale(30),marginLeft:scale(30),marginTop:scale(10)}}/>
                      <Button 
                             TouchableComponent={TouchableOpacity}
-                            buttonStyle={{backgroundColor:"#E5E1E6",width:240, height:44,borderRadius:100,elevation:200,alignItems:"center",justifyContent:'center',
+                            buttonStyle={{backgroundColor:"#E5E1E6",width:scale(150), height:scale(40),borderRadius:scale(100),elevation:scale(200),alignItems:"center",justifyContent:'center',
                             shadowColor:"#000",shadowOffset:{width:0,height:2},
-                            shadowOpacity:0.1,shadowRadius:2 ,elevation:2,alignSelf:"center",marginTop:10,marginRight:10,marginLeft:10}}
+                            shadowOpacity:0.1,shadowRadius:scale(2) ,elevation:scale(2),alignSelf:"center",marginTop:scale(10),marginRight:scale(10),marginLeft:scale(10)}}
                             title="Emergency Information"
                             titleStyle={{color:"black"}}
                             />
-                        <View style={{flexDirection:"row",marginTop:5}}>
-                            <Text style={{flex:1,color:"#8DC9AA",margin:5,marginTop:12,justifyContent:"center",textAlign:"center"}}>Gender</Text>
+                        <View style={{flexDirection:"row",marginTop:scale(5)}}>
+                            <Text style={{flex:1,color:"#8DC9AA",margin:scale(5),marginTop:scale(12),justifyContent:"center",textAlign:"center"}}>Gender</Text>
                             <ButtonGroup
                                 onPress={index=>{
                                     setGenderSelectedIndex(index)
                                 }}
                                 selectedIndex={genderSelectedIndex}
                                 buttons={genderButtons}
-                                containerStyle={{height: 30,flex:5}}
+                                containerStyle={{height:scale(30),flex:5}}
                                 selectedButtonStyle={{backgroundColor:"#8DC9AA"}}
                                 selectedTextStyle={{color:"black"}}
                                 />

@@ -1,27 +1,38 @@
 import React,{useEffect,useState} from 'react';
 import {convertBinaryToInt} from '../model/BLEUtils/BinaryToInt';
 import { Chart, VerticalAxis, HorizontalAxis, Line } from 'react-native-responsive-linechart'
-import {GraphPlotter} from '../model/GraphUtils/GraphPlotter'
-import {View,Text} from 'react-native';
+import {BLESignalProcessingBridge} from '../model/SignalComputation/BLESignalProcessingBridge'
+import {View,Text,FlatList} from 'react-native';
 import { TouchableOpacity } from 'react-native-gesture-handler';
-import { Avatar,Overlay,Slider,Button } from 'react-native-elements';
 import {connect} from 'react-redux';
 import { setConnectedDevice} from '../redux/actions/DeviceActions/actions';
-import BLESampleRate from '../model/BLEUtils/BLESampleRate';
 import { LineChart } from 'react-native-svg-charts'
 import { BLELongBackgroundTask } from '../model/BLEUtils/BLELongBackgroundReading';
+const bleSignalBridge = new BLESignalProcessingBridge();
 
-const grapPlotter = new GraphPlotter();
 
-
+var filterPos = 0; 
 
 function ECGGraph(props){
-   //Screen States
+  //Signal constants and variables
+  const DEFAULT = "Raw Signal";
+  const HIGHPASS = "Baseline";
+  const SMOOTHING = "Smooth Filter";
+  const BASELINE_SMOOTHING = "Baseline & Smoothing"
+   // States
    const [graphData,setGraphData] = useState([]);
    const [connectedDevice,setDevice] = useState(props.connectedDevice);
    const [raw_signal_Listener,setSignalListener] = useState(BLELongBackgroundTask.BLEemitter);
+   const [filters,setFilters] = useState([
+    DEFAULT,
+    HIGHPASS,
+    SMOOTHING,
+    BASELINE_SMOOTHING
+   ])
 
 
+   
+ 
     //Hooks
       useEffect(() => {
         
@@ -54,64 +65,39 @@ function ECGGraph(props){
 
      
       
-   
-
-      
+      filterPos = props.selectedFilter;
+     
         function updateUI(raw_signal){
           
-           
+         
                 const tempData = [];  
                  
-                grapPlotter.displayECGData(raw_signal).forEach(ele=>{
-                   tempData.push(ele);
-                 })
+                bleSignalBridge.streamThreeSecondsOfECGSignal(raw_signal);
+          // console.log("filters[selectedFilter].name",filters[selectedFilter].name)
+                if(filters[filterPos] === DEFAULT){
+                  // console.log("raw",selectedFilter)
+                  bleSignalBridge.getStreamedECGSignal().forEach(ele=>{
+                    tempData.push(ele);
+                  })
+                }else if (filters[filterPos] === HIGHPASS){
+                  // console.log("highpass")
+                  bleSignalBridge.get_streamed_butterworth_highpass_filtered_ecg_signal().forEach(ele=>{
+                    tempData.push(ele);
+                  })
+                }else if(filters[filterPos] === SMOOTHING){
+                  bleSignalBridge.get_streamed_SG_smoothed_ecg_signal().forEach(ele=>{
+                    tempData.push(ele);
+                  })
+                }
+               
                 setGraphData(tempData);
             
                 
            }
 
-        function getXOrigin(){
-            if(graphData.length > 0){
-                return graphData[0].x;
-            }else{
-                return 0;
-            }
-        }
+      
 
-        function getYOrigin(){
-            if(graphData.length > 0){
-                return graphData[0].y;
-            }else{
-                return 0;
-            }
-        }
-
-     
-        function startReadingECG(isReadingECG){
-
-           if(isReadingECG === true){ // Start reading ecg
-            connectedDevice.readECGData((err,ecgValue)=>{
-                
-                
-                if(err === null && ecgValue){
-                    updateUI(ecgValue);
-
-                }else{ 
-                    console.log(err);
-                }
-            })
-
-           }else{ //disconnect from device to stop reading ecg
-               connectedDevice.stopReadingECGData().then(()=>{
-                console.log("Disconnection from metronome device was successful")   
-
-               }).catch((err)=>{console.log(err)})
-              
-           }
-           
-        }
-
-       
+          
       
     return(
         <View style={{flex:1}}>
@@ -123,16 +109,17 @@ function ECGGraph(props){
                 ]}>mVolts</Text>
                     <LineChart
 
-                        style={{ height: "100%", width: '89%',alignSelf:"center", backgroundColor: 'black',borderLeftWidth:2,borderBottomWidth:2,borderColor:"grey"}}
+                        style={{ flex:5,height: "100%",alignSelf:"center", backgroundColor: 'black',borderLeftWidth:2,borderBottomWidth:2,borderColor:"grey"}}
                         data={graphData}
                         svg={{ 
                             stroke: '#8DC9AA' ,
                             scale:0,
                             
                         }}
-                        contentInset={{ top: 20, bottom: 20 }} >
+                        
+                        contentInset={{ top: 20, bottom: 20 }} />
                 
-                    </LineChart>
+                   
                </View>
                <Text style={{color:"white",textAlign:"right",marginRight:30,alignSelf:"center"}}>Time(ms)</Text>
             </View>

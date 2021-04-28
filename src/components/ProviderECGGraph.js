@@ -1,6 +1,6 @@
 import React,{useEffect,useState} from 'react';
 // import { Chart, VerticalAxis, HorizontalAxis, Line } from 'react-native-responsive-linechart'
-import {GraphPlotter} from '../model/GraphUtils/GraphPlotter'
+import {BLESignalProcessingBridge} from '../model/SignalComputation/BLESignalProcessingBridge'
 import {View,Text,FlatList} from 'react-native';
 import { ScrollView, TouchableOpacity } from 'react-native-gesture-handler';
 import {connect} from 'react-redux';
@@ -21,7 +21,10 @@ import moment from 'moment';
 function ProviderECGGraph(props){
 
     const totalSequenceParts = props.biometricParts.length;
-    
+    const DEFAULT = "Raw Signal";
+    const HIGHPASS = "Baseline";
+    const SMOOTHING = "Smooth Filter";
+    const BASELINE_SMOOTHING = "Baseline & Smoothing"
    //Screen States
    const  [reversedData,setReversedData] =  useState(props.biometricParts);
    const [graphData,setGraphData] = useState([]);
@@ -29,7 +32,13 @@ function ProviderECGGraph(props){
    const [graphDataSectionN,setGraphDataSectionN] = useState(0)
    const [biometricNPart,setBiometricNPart] = useState(0)
    const [sequencePart,setSequencePart] = useState(reversedData[biometricNPart])
-//    console.log(`biometricNPart ${biometricNPart},graphDataSectionN ${graphDataSectionN}`)
+   const [selectedFilter,setSelectedFilter] = useState(props.selectedFilter)
+   const [filters,setFilters] = useState([
+    DEFAULT,
+    HIGHPASS,
+    SMOOTHING,
+    BASELINE_SMOOTHING
+   ])
     
    useEffect(()=>{
     // console.log("biometricNPart",biometricNPart)
@@ -94,65 +103,23 @@ function ProviderECGGraph(props){
         //   console.log("3 seconds of data batches",sixSecondsBatches)
         //   console.log("sixSecondsBatches length",sixSecondsBatches.length)
        }
-function getMaxX(){
-    const dataX = [];
-    graphData.forEach((value)=>{
-        dataX.push(value.x)
-    })
-    let maxX = max(dataX);
-    let minX = min(dataX);
-    if(minX === maxX){
-        maxX = minX + 1;
-    }
-    console.log("getMaxX: maxX",maxX)
-    console.log("getMaxX: minX",minX)
-    return maxX 
-}
 
-function getMinX(){
-    const dataX = [];
-    graphData.forEach((value)=>{
-        dataX.push(value.x)
-    })
-    const minX = min(dataX);
-    console.log("getMinX: minX",minX)
 
-    return minX
-}
 
-function getMaxY(){
-    const dataY = [];
-    graphData.forEach((value)=>{
-        dataY.push(value.y)
-    })
-    let maxY = max(dataY);
-    let minY = min(dataY);
-    if(maxY === minY){
-        maxY = minY + 1
-    }
-    console.log('getMaxY: maxY',maxY)
-    console.log('getMaxY: minY',minY)
-    return maxY
-}
-function getMinY(){
-    const dataY = [];
-    graphData.forEach((value)=>{
-        dataY.push(value.y)
-    })
-    let minY = min(dataY)
-    console.log('minY',minY)
+       function processSignal(signal = []){
+           console.log("props.selectedFilter",props.selectedFilter)
+        const bleSignalBridge =  new BLESignalProcessingBridge()
+        if(filters[props.selectedFilter] === DEFAULT){
+          // console.log("raw",selectedFilter)
+          return signal
+        }else if (filters[props.selectedFilter] === HIGHPASS){
+          // console.log("highpass")
+          return bleSignalBridge.get_butterworth_highpass_filtered_ecg_signal(signal);
+        }else if(filters[props.selectedFilter] === SMOOTHING){
+         return bleSignalBridge.get_SG_smoothed_ecg_signal(signal)
+        }
+     }
 
-    return minY
-}
-function getSize(){
-    const size = parseInt(graphData.length/5);
-    // console.log("parseInt((getMaxX() + getMinX())/2)",size)
-    return size;
-}
-const isCloseToBottom = ({layoutMeasurement, contentOffset, contentSize}) => {
-    const paddingToBottom = 20;
-    return layoutMeasurement.height + contentOffset.y >= contentSize.height - paddingToBottom;
-  };
     return(
         <View style={{flex:1}}>
             <View style={{flexDirection:"row",justifyContent:"center",marginBottom:8}}>
@@ -179,7 +146,7 @@ const isCloseToBottom = ({layoutMeasurement, contentOffset, contentSize}) => {
                     >
                     <LineChart
                             style={{ alignSelf:"center",width:graphDataSections.length > 0 ?graphDataSections[graphDataSectionN].length * 3:200,borderLeftWidth:2,borderBottomWidth:2,borderColor:"white"}}
-                            data={graphDataSections.length > 0 ?graphDataSections[graphDataSectionN]:[]}
+                            data={graphDataSections.length > 0 ?processSignal(graphDataSections[graphDataSectionN]):[]}
                             svg={{ 
                                 stroke: '#8DC9AA' ,
                                 scale:0,
