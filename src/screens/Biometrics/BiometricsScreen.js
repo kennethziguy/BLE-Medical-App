@@ -11,6 +11,7 @@ import moment from 'moment'
 import { update_patient_biometric_parts } from '../../redux/actions/BiometricsActions/actions'
 import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder'
+import { scale } from 'react-native-size-matters'
 
 
 const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient)
@@ -154,7 +155,7 @@ function ShowShimmers(){
                         renderItem={renderElement}
                         showsVerticalScrollIndicator={false}
                         showsHorizontalScrollIndicator={false}
-                        style={{margin:10,height:"80%"}}
+                        style={{margin:scale(10),height:"80%"}}
                         ListEmptyComponent={loadingData === true?<ShowShimmers/>:<NoBiometricsComponent/>}
                     />
         </View>

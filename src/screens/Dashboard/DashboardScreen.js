@@ -17,6 +17,7 @@ import { update_internet_state } from '../../redux/actions/AppState/actions';
 import NoInternetModal from '../../components/NoInternetModal';
 import {update_patient_biometric_parts} from '../../redux/actions/BiometricsActions/actions'
 import { scale, verticalScale, moderateScale } from 'react-native-size-matters';
+import moment from 'moment';
 
  function DashboardScreen(props) {
     const [userManager,setUserManager] = useState(new MainUserManagement(props.userProfile))
@@ -36,11 +37,13 @@ import { scale, verticalScale, moderateScale } from 'react-native-size-matters';
         heartRate:ECGToolBox.getHeartRate(),
         heartRateVariability: ECGToolBox.getHeartRateVariability()
     })
+    const currentDay = new Date();
+
     const [dates,setDates] = useState([
-        {key:"TZY",date:"March 2,2021",day:"Sun",selected:false},
-        {key:"AEI",date:"March 2,2021",day:"Mon",selected:false},
-        {key:"gnA",date:"March 2,2021",day:"Tue",selected:false},
-        {key:"PDG",date:"March 3,2021",day:"Today",selected:true}
+        {key:"TZY",date:moment(currentDay).subtract(3,"days").format("MMMM DD,YYYY"),day:moment(currentDay).subtract(3,"days").format("ddd"),selected:false},
+        {key:"AEI",date:moment(currentDay).subtract(2,"days").format("MMMM DD,YYYY"),day:moment(currentDay).subtract(2,"days").format("ddd"),selected:false},
+        {key:"gnA",date:moment(currentDay).subtract(1,"days").format("MMMM DD,YYYY"),day:moment(currentDay).subtract(1,"days").format("ddd"),selected:false},
+        {key:"PDG",date:moment(currentDay).format("MMMM DD,YYYY"),day:"Today",selected:true}
     ]);
   
     
@@ -135,14 +138,14 @@ import { scale, verticalScale, moderateScale } from 'react-native-size-matters';
                 }}>
                <View style={{alignSelf:"center",backgroundColor:'#43464B',
                         justifyContent:"center",flexBasis:"49.2%",height:scale(115),margin:scale(1)}}>
-                   <Text style={{fontSize:scale(52),color:"#8DC9AA",textAlign:'center'}}>{
+                   <Text adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#8DC9AA",textAlign:'center'}}>{
                        metrics.heartRate
                     }</Text>
                    <Text style={{fontSize:scale(13),color:"white",textAlign:"center"}}>Heart Rate</Text>
                 </View> 
                 <View style={{alignSelf:"center",backgroundColor:'#43464B',flexBasis:"49.2%",
                             justifyContent:"center",height:scale(115),width:scale(167),margin:scale(1)}}>
-                   <Text style={{fontSize:scale(52),color:"#E3A69F",textAlign:"center"}}>{
+                   <Text adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#E3A69F",textAlign:"center"}}>{
                        metrics.heartRateVariability
                        }</Text>
                    <Text style={{fontSize:scale(13),color:"white",textAlign:'center'}}>Heart Rate Variability</Text>
@@ -150,18 +153,18 @@ import { scale, verticalScale, moderateScale } from 'react-native-size-matters';
                 </View> 
                 <View style={{alignSelf:"center",backgroundColor:'#43464B',flexBasis:"49.2%",
                             justifyContent:"center",height:scale(115),width:scale(167),margin:scale(1)}}>
-                   <Text style={{fontSize:scale(52),color:"#E3A69F",textAlign:'center'}}>0</Text>
+                   <Text adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#E3A69F",textAlign:'center'}}>0</Text>
                    <Text style={{fontSize:scale(14),color:"white",textAlign:'center'}}>Movement</Text>
                 </View> 
                 <View style={{alignSelf:"center",backgroundColor:'#43464B',flexBasis:"49.2%",
                             justifyContent:"center",height:scale(115),margin:scale(1),}}>
                     <View style={{flexDirection:"row",justifyContent:"space-around"}}>
-                        <Text style={{fontSize:scale(14),color:"white"}}>Systolic</Text>
-                        <Text style={{fontSize:scale(14),color:"white"}}>Diastolic</Text>
+                        <Text adjustsFontSizeToFit={true} style={{fontSize:scale(14),color:"white"}}>Systolic</Text>
+                        <Text adjustsFontSizeToFit={true} style={{fontSize:scale(14),color:"white"}}>Diastolic</Text>
                     </View>
                     <View style={{flexDirection:"row",justifyContent:"space-around"}}>
-                        <Text style={{fontSize:scale(52),color:"#D63031",textAlign:'center'}}>0</Text>
-                        <Text style={{fontSize:scale(52),color:"#D63031",textAlign:'center'}}>0</Text>
+                        <Text adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#D63031",textAlign:'center'}}>0</Text>
+                        <Text adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#D63031",textAlign:'center'}}>0</Text>
                     </View>
                   
                    <Text style={{fontSize:scale(14),color:"white",textAlign:'center'}}>Blood Pressure</Text>

@@ -1,9 +1,10 @@
 import React,{useState,useEffect} from 'react'
-import { View, Text, 
+import { View, 
     ScrollView,KeyboardAvoidingView,TouchableOpacity
 } from 'react-native'
+
 // import { TouchableOpacity } from 'react-native-gesture-handler';
-import { Input,CheckBox,Overlay,Icon,Button } from 'react-native-elements';
+import { Input,CheckBox,Overlay,Icon,Button,Text } from 'react-native-elements';
 import {BoxShadow} from 'react-native-shadow';
 import * as AuthAPI from '../../apis/authentication/authentication'
 import CompanySignatureComponent from '../../components/CompanySignatureComponent'
@@ -15,6 +16,7 @@ import { RNCamera } from 'react-native-camera';
 import { update_internet_state } from '../../redux/actions/AppState/actions';
 import NoInternetModal from '../../components/NoInternetModal';
 import {connect} from 'react-redux'
+import { scale } from 'react-native-size-matters';
 
 
 function RegistrationScreen(props) {
@@ -125,25 +127,173 @@ function RegistrationScreen(props) {
           setConsentScreenVisible(false);
         };
         return (
-        <Overlay isVisible={(consentScreenVisible === true && hasUserConsent === false) } onBackdropPress={toggleOverlay} overlayStyle={{backgroundColor:"white"}}>
-          <View style={{margin:20,width:"70%",borderRadius:20}}>
+        <Overlay fullScreen={true} isVisible={consentScreenVisible} onBackdropPress={toggleOverlay} overlayStyle={{backgroundColor:"white"}}>
+          <View style={{width:"100%",borderRadius:20}}>
           
-            <Text style={{color:"black",alignContent:"center",alignSelf:"center",fontSize:29,fontWeight:"bold"}}>Data Sharing Consent</Text>
-            <Text style={{color:"black",alignContent:"center",alignSelf:"center",fontSize:22,margin:20}}>
-            NumberOne AI, Inc. needs consent to store your ECG data anonymously. Do you give your consent?
-            </Text>
+            <ScrollView >
+                <Text h3  style={{color:"#8DC9AA",textAlign:"center",marginBottom:scale(10),textDecorationLine:"underline"}}>TERMS OF SERVICE</Text>
+                <Text style={{color:"black",fontSize:scale(12),lineHeight:scale(20),margin:scale(2)}}>This Notice and Consent describes how medical information about you may be used and Disclosed by NumberOne AI, Inc., and how you can get access to this information. Please review this document carefully before consenting.</Text>
 
-            <Button 
+                <Text h4 style={{color:"#8DC9AA",fontSize:16,marginTop:scale(30)}}>Patient Health Information (PHI)</Text>
+                <Text style={{color:"black",fontSize:scale(12),lineHeight:scale(20),margin:scale(2),marginTop:scale(10)}}>
+                Under federal law, your patient health information (PHI) is protected and confidential. 
+                Patient health information (PHI) includes information about your symptoms, test results, diagnosis, treatment, biometrics such as heart 
+                rate and heart rate variability, along with other related medical information. Your patient health information (PHI) also includes payment, 
+                mailing address, billing and insurance information. We are committed to protect the privacy of your PHI.
+                </Text>
+
+                <Text h4 style={{color:"#8DC9AA",fontSize:16,marginTop:scale(30)}}>How we use your patient health information (PHI)</Text>
+                <Text style={{color:"black",fontSize:scale(12),lineHeight:scale(20),margin:scale(2),marginTop:scale(10)}}>
+                This Notice and Consent of Privacy Practices (Notice) describes how we may use your PHI
+                 within our practice or network and disclose (share outside of our practice or network) your PHI to 
+                 carry out treatment, payment or health care operations, for administrative purposes, 
+                 for evaluation of the quality of care, and so forth. We may also share your PHI for other 
+                 purposes that are permitted or required by law. This Notice also describes your rights to access and 
+                 control your PHI. Under some circumstances we may be required to use or disclose your PHI without your consent.
+                </Text>
+
+                <Text h5 style={{color:"#8DC9AA",fontSize:16,fontWeight:"bold",marginTop:scale(10)}}>Treatment: </Text>
+                <Text style={{color:"black",fontSize:scale(12),lineHeight:scale(20),margin:scale(2),marginTop:scale(5)}}>
+                We will use and disclose your PHI to provide you with medical treatment or services.
+                 We may also disclose your PHI to other health care providers who are participating in your treatment, 
+                 to pharmacists who are filling your prescriptions, to laboratories performing tests, and to family 
+                 members who are helping with your care, and so forth. 
+                </Text>
+
+                <Text h5 style={{color:"#8DC9AA",fontSize:16,fontWeight:"bold",marginTop:scale(10)}}>Payment: </Text>
+                <Text style={{color:"black",fontSize:scale(12),lineHeight:scale(20),margin:scale(2),marginTop:scale(5)}}>
+                    We may use and disclose your PHI for payment purposes. For example, we may need to obtain authorization
+                    from your insurance company before providing certain types of treatment. We may submit bills and maintainù
+                    records of payments from your health plan. PHI may be shared with the following: billing companies, insurance companies (health plans),
+                    government agencies in order to assist with qualifications of benefits, or collection agencies.
+                </Text>
+                <Text style={{color:"black",fontSize:scale(12),lineHeight:scale(20),margin:scale(2),marginTop:5}}>
+                We may use and disclose your PHI to perform various routine functions 
+                (e.g. quality evaluations or records analysis, training students, 
+                other health care providers or ancillary staff such as billing personnel, 
+                to assist in resolving problems or complaints within the practice). 
+                We may use your PHI to contact you to provide information about referrals, 
+                for follow-up with lab results, to
+                inquire about your health or for other reasons. We may share your PHI with Business Associates who assist us in performing routine operational functions, but we will always obtain assurances from them to protect your PHI the same as we do.
+                </Text>
+                <Text h5 style={{color:"#8DC9AA",fontSize:16,fontWeight:"bold",marginTop:scale(10)}}>Special Situations that DO NOT require your permission: </Text>
+                <Text style={{color:"black",fontSize:scale(12),lineHeight:scale(20),margin:scale(2),marginTop:scale(5)}}>
+                We may be required by law to report gunshot wounds, 
+                suspected abuse or neglect, and so on; we may be required to disclose vital statistics, 
+                diseases, and similar information to public health authorities; 
+                we may be required to disclose information for audits and similar activities, 
+                in response to a subpoena or court order, or as required by law enforcement officials. 
+                We may release information about you for worker’s compensation or similar programs to protect 
+                your health or the health of others or for legitimate government needs, for approved medical research, 
+                or to certain entities in the case of death. Your PHI may also be shared if you are an inmate or under 
+                custody of the law which is necessary for your health or the health and safety of other individuals.
+                </Text>
+
+                <Text h5 style={{color:"#8DC9AA",fontSize:16,fontWeight:"bold",marginTop:scale(10)}}>Military Activity and National Security:  </Text>
+                <Text style={{color:"black",fontSize:scale(12),lineHeight:scale(20),margin:scale(2),marginTop:scale(5)}}>
+                When the appropriate conditions apply, we may use or disclose PHI of individuals who are Armed Forces personnel for activities 
+                deemed necessary by appropriate military command authorities, for the purpose of a determination by the Department of Veterans
+                Affairs of your eligibility for benefits, or to foreign military authority if you are a member of that foreign military services. 
+                In some situations, we may ask for your written authorization before using or disclosing any identifiable health information about you. 
+                If you sign an authorization, you can later revoke the authorization.
+
+                </Text>
+
+                <Text h4 style={{color:"#8DC9AA",fontSize:16,marginTop:scale(30)}}>Individual Rights</Text>
+                <Text style={{color:"black",fontSize:scale(12),lineHeight:scale(20),margin:scale(2),marginTop:scale(5)}}>
+                You have certain rights with regard to your PHI, for example: Unless you object, we may share your PHI with friends or family members, 
+                or other persons directly identified by you at the level they are involved in your care or payment of services. 
+                If you are not present or able to agree/object, the healthcare provider using professional judgment will determine if it is in your
+                best interest to share the information. We may use or disclose PHI to notify or assist in notifying a family member, 
+                personal representative or any other person that is responsible for your care of your location, general condition or death. 
+                We may use or disclose your PHI to an authorized public or private entity to assist in disaster relief efforts.
+                </Text>
+                <Text style={{color:"black",fontSize:scale(12),lineHeight:scale(20),margin:scale(2),marginTop:scale(5)}}>
+                You may request restrictions on certain uses and disclosures of your PHI. We are not required to accept all restrictions. 
+                If you pay in full for a treatment or service immediately, you can request that we not share this information with your medical 
+                insurance provider or our Business Associates. 
+                We will make every attempt to accommodate this request and, 
+                if we cannot, we will tell you prior to the treatment. 
+                You may ask us to communicate with you confidentially by, for example, 
+                sending notices to a special address. In most cases, you have the right
+                 to get a copy of your PHI. There will be a charge for the copies.
+                </Text>
+                <Text style={{color:"black",fontSize:scale(12),lineHeight:scale(20),margin:scale(2),marginTop:scale(5)}}>
+                If you believe information in your record is incorrect, or if important information is missing,
+                 you have the right to request that we amend the existing information by submitting a written request.
+                  You may request a list of instances where we have disclosed PHI about you for reasons other than treatment, 
+                  payment, or operations. The first request in a 12 month period is free.
+                   There will be charges for additional reports. 
+                   You have the right to obtain a paper copy of this Notice from us, upon request. 
+                   We will provide you a copy of this Notice on the first day we treat you at our facility. 
+                   In an emergency situation we will give you this Notice as soon as possible. 
+                   You have the right to receive notification of any breach of your protected health information.
+                </Text>
+                
+                <Text h4 style={{color:"#8DC9AA",fontSize:16,marginTop:scale(30)}}>Our Legal Duty</Text>
+                <Text style={{color:"black",fontSize:scale(12),lineHeight:scale(20),margin:scale(2),marginTop:scale(5)}} dataDetectorType="link">
+                We are required by law to protect and maintain the privacy of your PHI, 
+                to provide this Notice about our legal duties and privacy practices regarding PHI, 
+                and to abide by the terms of the Notice currently in effect. We may update or change our privacy practices and policies at any time. 
+                Before we make a significant change in our policies, we will change our Notice and post the new Notice in the admissions area and on our website at www.numberone.ai.
+                You can also request a copy of our Notice at any time. If you are concerned about your privacy rights, 
+                or if you disagree with a decision we made about your records, you may contact the Privacy Office listed below. 
+
+                </Text>
+
+                <Text h4 style={{color:"#8DC9AA",fontSize:16,marginTop:scale(30)}}>Contact</Text>
+                <Text style={{color:"black",fontSize:scale(12),lineHeight:scale(20),margin:scale(2),marginTop:scale(5)}}>
+                If you have any questions, requests, or complaints, please contact:
+                </Text>
+                <Text style={{color:"black",fontSize:scale(12),lineHeight:scale(20),marginTop:scale(10),margin:scale(2),fontStyle:"italic"}}>
+                NumberOne AI, Inc.
+                </Text>
+                <Text style={{color:"black",fontSize:scale(12),lineHeight:scale(20),margin:scale(2),marginTop:scale(1)}}>
+                Attn: Privacy Office
+                </Text>
+                <Text style={{color:"black",fontSize:scale(12),lineHeight:scale(20),margin:scale(2),marginTop:scale(1)}}>
+                2618 San Miguel Drive
+                </Text>
+                <Text style={{color:"black",fontSize:scale(12),lineHeight:scale(20),margin:scale(2),marginTop:scale(1)}}>
+                #335
+                </Text>
+                <Text style={{color:"black",fontSize:14,margin:scale(2),marginTop:scale(1)}}>
+                Newport Beach, CA 92660
+                </Text>
+                <Text style={{color:"black",fontSize:scale(12),lineHeight:scale(20),margin:scale(2),marginTop:scale(1)}}>
+                (949) 329-8045
+                </Text>
+                
+
+               <View style={{flexDirection:"row",alignContent:"center",alignSelf:"center"}}>
+               <Button 
                     TouchableComponent={TouchableOpacity}
-                    buttonStyle={{backgroundColor:"#8DC9AA",width:198.65, height:48.39,borderRadius:100,elevation:200,alignSelf:"center",
-                    shadowColor:"#000",shadowOffset:{width:0,height:2},
+                    buttonStyle={{backgroundColor:"#E5E1E6",width:scale(150), height:48.39,borderRadius:100,elevation:200,alignSelf:"center",
+                    shadowColor:"#000",margin:5,shadowOffset:{width:0,height:2},
                     shadowOpacity:0.1,shadowRadius:2 ,elevation:2,marginTop:10}}
+                    title="Decline"
+                    titleStyle={{color:"black"}}
+                    onPress={()=>{
+                        setHasUserConsent(false)
+                        setConsentScreenVisible(false)
+                    }}
+                    />
+                     <Button 
+                    TouchableComponent={TouchableOpacity}
+                    buttonStyle={{backgroundColor:"#8DC9AA",width:scale(150), height:48.39,borderRadius:100,elevation:200,alignSelf:"center",
+                    shadowColor:"#000",shadowOffset:{width:0,height:2},
+                    shadowOpacity:0.1,margin:5,shadowRadius:2 ,elevation:2,marginTop:10}}
                     title="Consent"
                     titleStyle={{color:"black"}}
                     onPress={()=>{
                       setHasUserConsent(true)
+                      setConsentScreenVisible(false)
                     }}
                     />
+               </View>
+            </ScrollView>
+
+            
             
           </View>
         </Overlay>
@@ -167,8 +317,14 @@ function RegistrationScreen(props) {
                 containerStyle={{width:120,backgroundColor:"#000000",borderColor:'#000000'}}
                 textStyle={{fontSize:18,color:isPatient===true?"#8DC9AA":"white"}}
                 onPress={()=>{
-                    if(isProvider === false)
-                        setIsPatient(!isPatient)
+                    if(isPatient === true){
+                        setIsPatient(false)
+                        setIsProvider(false)
+                    }else{
+                        setIsPatient(true)
+                    setIsProvider(false)
+                    }
+                    
                 }}
                 uncheckedIcon={<Icon type='MaterialIcons' name='radio-button-unchecked' color="#C4C4C4"/>}
                 checkedIcon={<Icon type='MaterialIcons' name='check-circle-outline' color="#8DC9AA"/>}
@@ -179,8 +335,13 @@ function RegistrationScreen(props) {
                 containerStyle={{width:120,backgroundColor:"#000000",borderColor:'#000000'}}
                 textStyle={{fontSize:18,color:"white"}}
                 onPress={()=>{
-                    if(isPatient === false)
-                        setIsProvider(!isProvider)
+                   if(isProvider === true){
+                    setIsPatient(false)
+                    setIsProvider(false)
+                   }else{
+                    setIsPatient(false)
+                    setIsProvider(true)
+                   }
                 }}
                 checkedColor="#8DC9AA"
                 textStyle={{fontSize:18,color:isProvider===true?"#8DC9AA":"white"}}
@@ -270,7 +431,7 @@ function RegistrationScreen(props) {
                     </TouchableOpacity>
                 }/>
                
-                   {consentScreenVisible === false || hasUserConsent === false?
+                   {hasUserConsent === false?
                     <BoxShadow setting={shadowOpt}>
                         <Button 
                         TouchableComponent={TouchableOpacity}

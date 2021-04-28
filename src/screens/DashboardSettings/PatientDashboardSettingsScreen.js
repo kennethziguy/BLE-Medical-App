@@ -26,10 +26,10 @@ import { scale } from 'react-native-size-matters';
     return (
         <View style={{flex:1,backgroundColor:"#000000"}}>
             
-               <CentreAI/>
+               <CentreAI style={{marginTop:scale(-10)}}/>
                  <View style={{backgroundColor:"#000000",height:"65%",margin:scale(10)}}>
                  <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} > 
-                    <Text style={{color:"white",textAlign:"center",marginTop:scale(5),marginBottom:scale(10),fontSize:scale(18)}}>Dashboard Settings</Text>
+                    <Text style={{color:"white",textAlign:"center",marginTop:scale(-5),marginBottom:scale(4),fontSize:scale(18),}}>Dashboard Settings</Text>
                     <View style={{height:"30%",flexWrap:"wrap",flexDirection:"row",justifyContent:"center",borderWidth:scale(3),paddingTop:scale(3),borderColor:"white",margin:scale(7),padding:scale(2),paddingBottom:0,marginBottom:-5}}>
                         {
                             newSettingsList.map((setting,index)=>{
@@ -47,7 +47,7 @@ import { scale } from 'react-native-size-matters';
                         }
                     </View>
                     <Text style={{color:"white",textAlign:"center",marginTop:scale(12),marginBottom:scale(2),fontSize:scale(18)}}>Centre AI</Text>
-                    <View style={{height:"44%",borderWidth:scale(3),borderColor:"white",margin:scale(10)}}>
+                    <View style={{height:"50%",borderWidth:scale(3),borderColor:"white",margin:scale(10)}}>
                         <View style={{flexDirection:"row",alignItems:"center",alignContent:"center"}}>
                             <Text style={{color:"#8DC9AA",flex:3,fontSize:scale(18),padding:scale(10),marginLeft:scale(10),textAlign:"left"}}>App version:</Text>
                             <Text style={{color:"white",flex:3,fontSize:scale(12)}}>{props.appVersion}</Text>
