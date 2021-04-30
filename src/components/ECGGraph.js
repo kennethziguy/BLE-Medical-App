@@ -3,11 +3,12 @@ import {convertBinaryToInt} from '../model/BLEUtils/BinaryToInt';
 import { Chart, VerticalAxis, HorizontalAxis, Line } from 'react-native-responsive-linechart'
 import {BLESignalProcessingBridge} from '../model/SignalComputation/BLESignalProcessingBridge'
 import {View,Text,FlatList} from 'react-native';
-import { TouchableOpacity } from 'react-native-gesture-handler';
+import { PinchGestureHandler, TouchableOpacity,State } from 'react-native-gesture-handler';
 import {connect} from 'react-redux';
 import { setConnectedDevice} from '../redux/actions/DeviceActions/actions';
 import { LineChart } from 'react-native-svg-charts'
 import { BLELongBackgroundTask } from '../model/BLEUtils/BLELongBackgroundReading';
+import Animated from 'react-native-reanimated';
 const bleSignalBridge = new BLESignalProcessingBridge();
 
 
@@ -29,8 +30,7 @@ function ECGGraph(props){
     SMOOTHING,
     BASELINE_SMOOTHING
    ])
-
-
+   const [scaleGraph,setScaleGraph] = useState(new Animated.Value(1))
    
  
     //Hooks
@@ -102,7 +102,30 @@ function ECGGraph(props){
     return(
         <View style={{flex:1}}>
             <View style={{flex:2}}>
-               <View style={{flexDirection:"row",flex:1}}>
+            <PinchGestureHandler>
+               <Animated.View style={{
+                 flexDirection:"row",
+                 flex:1,
+                 transform:[{scale:scaleGraph}]}}
+                 onGestureEvent={Animated.event(
+                      [
+                        {
+                          nativeEvent: { scale: scaleGraph }
+                        }
+                      ],
+                      {
+                        useNativeDriver: true
+                      }
+                    )}
+                onHandlerStateChange={(event)=>{
+                  if (event.nativeEvent.oldState === State.ACTIVE) {
+                      Animated.spring(scaleGraph, {
+                        toValue: 1,
+                        useNativeDriver: true
+                      }).start()
+                    }
+                }}
+                >
                 <Text style={[
                     {color:"white",textAlign:"center",justifyContent:"center",height:20,marginTop:"10%"},
                     {transform: [{ rotate: '-90deg'}]}
@@ -120,7 +143,8 @@ function ECGGraph(props){
                         contentInset={{ top: 20, bottom: 20 }} />
                 
                    
-               </View>
+                </Animated.View>
+               </PinchGestureHandler>
                <Text style={{color:"white",textAlign:"right",marginRight:30,alignSelf:"center"}}>Time(ms)</Text>
             </View>
              

@@ -1,7 +1,7 @@
 import React,{useEffect,useState} from 'react'
-import { View, Text,Image,FlatList } from 'react-native'
+import { View, Text,Image,FlatList,Animated } from 'react-native'
 import { download_biometrics_part } from '../../apis/centrePatient/CentrePatient'
-import { ScrollView, TouchableOpacity } from 'react-native-gesture-handler';
+import {  TouchableOpacity } from 'react-native-gesture-handler';
 import { LockOrientationInLandscape,LockOrientationToPortrait } from '../ScreenOrientations'
 import NextPartIcon from '../../components/NextPartIcon';
 import PrevPartIcon from '../../components/PrevPartIcon'
@@ -13,7 +13,12 @@ import {Divider,Avatar,ListItem} from 'react-native-elements'
 import {MainUserManagement} from "../../model/UserManagement/MainUserManagement"
 import {scale} from 'react-native-size-matters'
 import { BLESignalProcessingBridge } from '../../model/SignalComputation/BLESignalProcessingBridge';
-export default function PatientECGHistory(props) {
+import { PinchGestureHandler, State } from 'react-native-gesture-handler'
+import {connect} from 'react-redux'
+import { get_profile_img } from '../../apis/userprofile/Profile';
+import { set_selected_provider_img } from '../../redux/actions/UserDataStorageActions/actions';
+
+ function PatientECGHistory(props) {
     const DEFAULT = "Raw Signal";
     const HIGHPASS = "Baseline";
     const SMOOTHING = "Smooth Filter";
@@ -29,13 +34,16 @@ export default function PatientECGHistory(props) {
     const [sequencePart,setSequencePart] = useState(biometricParts[biometricNPart])
     const [userManager,setUserManager] = useState(new MainUserManagement(props.userProfile))
     const [selectedFilter,setSelectedFilter] = useState(0)
+    const [profilePicture,setProfilePicture] = useState(props.profilePicture)
+    const [providerImg,setProviderImg] = useState(props.providerImg)
     const [filters,setFilters] = useState([
         DEFAULT,
         HIGHPASS,
         SMOOTHING,
         BASELINE_SMOOTHING
        ])
-    
+    const [scaleGraph,setScaleGraph] = useState(new Animated.Value(1))
+
     useEffect(() => {
 
         // console.log("biometricParts",biometricParts)
@@ -119,7 +127,6 @@ export default function PatientECGHistory(props) {
        </ListItem.Content>
      </ListItem>
    )
-
    function processSignal(signal = []){
       const bleSignalBridge =  new BLESignalProcessingBridge()
       if(filters[selectedFilter] === DEFAULT){
@@ -132,6 +139,9 @@ export default function PatientECGHistory(props) {
        return bleSignalBridge.get_SG_smoothed_ecg_signal(signal)
       }
    }
+
+
+
     return (
          <View style={{flex:1,backgroundColor:"black"}}>
              <View style={{flexDirection:"row",alignItems:"center"}}>
@@ -196,29 +206,49 @@ export default function PatientECGHistory(props) {
                     {transform: [{ rotate: '-90deg'}]}
                    
                 ]}>mVolts</Text>
-            
-                <ScrollView horizontal={true}
+                <PinchGestureHandler
+                onGestureEvent={Animated.event(
+                      [
+                        {
+                          nativeEvent: { scale: scaleGraph }
+                        }
+                      ],
+                      {
+                        useNativeDriver: true
+                      }
+                    )}
+                onHandlerStateChange={(event)=>{
+                  if (event.nativeEvent.oldState === State.ACTIVE) {
+                      Animated.spring(scaleGraph, {
+                        toValue: 1,
+                        useNativeDriver: true
+                      }).start()
+                    }
+                }}
+                >
+                   <Animated.ScrollView 
+                   horizontal={true}
                     showsHorizontalScrollIndicator={false} 
-                    scrollEventThrottle={400}
-                    pinchGestureEnabled={true}
-                    pagingEnabled={true}
-                    persistentScrollbar={true}
+                   
                     showsHorizontalScrollIndicator={true}
                     indicatorStyle='white'
-                    >
-                    <LineChart
-                            style={{ alignSelf:"center",width:graphDataSections.length > 0 ?graphDataSections[graphDataSectionN].length * 3:200,borderLeftWidth:2,borderBottomWidth:2,borderColor:"white"}}
-                            data={graphDataSections.length > 0 ?processSignal(graphDataSections[graphDataSectionN]):[]}
-                            svg={{ 
-                                stroke: '#8DC9AA' ,
-                                scale:0,
-                                
-                            }}
-                           
-                                    />
+                    style={{
+                      transform:[{scale:scaleGraph}]
+                    }}
+                   >
+                   <LineChart
+                              style={{ alignSelf:"center",width:graphDataSections.length > 0 ?graphDataSections[graphDataSectionN].length * 3:200,borderLeftWidth:2,borderBottomWidth:2,borderColor:"white"}}
+                              data={graphDataSections.length > 0 ?processSignal(graphDataSections[graphDataSectionN]):[]}
+                              svg={{ 
+                                  stroke: '#8DC9AA' ,
+                                  scale:0,
+                                  
+                              }}
                             
-                </ScrollView>
-                    
+                                      />
+                               
+                   </Animated.ScrollView>
+                   </PinchGestureHandler>
                </View>
                <Text style={{color:"white",textAlign:"center",marginRight:30,justifyContent:"flex-end"}}>Time(ms)</Text>
                 <View style={{flexDirection:"row",alignSelf:"center",marginTop:10,marginRight:30}} >
@@ -292,3 +322,8 @@ export default function PatientECGHistory(props) {
         </View>
     )
 }
+const mapStateToProps = state=>({
+profilePicture:state.userDataStorageObject.profilePicture,
+providerImg:state.providerReducer.selectedProviderImg
+})
+export default connect(mapStateToProps,{get_profile_img,set_selected_provider_img})(PatientECGHistory)

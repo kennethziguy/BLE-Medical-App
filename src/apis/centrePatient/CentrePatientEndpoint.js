@@ -6,3 +6,5 @@ export const REQUEST_SERVICE_FROM_PROVIDER = "centre/patient/aos/servreq";
 export const LIST_USER_BIOMETRIC_SEQ = "centre/patient/list_user_bio_seqs";
 export const LIST_USER_BIOMETRIC_PARTS = "centre/patient/list_user_bio_seq_parts";
 export const DOWNLOAD_PATIENT_BIOMETRIC_PART = "centre/patient/get_bio_part"
+export const GET_PATIENT_PROVIDER_INFORMATION = "centre/user/profile/provider/metadata";
+export const GET_PATIENT_PROVIDER_PROVIDER_IMG = "centre/user/profile/provider/img";

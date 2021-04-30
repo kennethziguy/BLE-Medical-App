@@ -1,7 +1,7 @@
 import React,{useEffect,useState} from 'react';
 // import { Chart, VerticalAxis, HorizontalAxis, Line } from 'react-native-responsive-linechart'
 import {BLESignalProcessingBridge} from '../model/SignalComputation/BLESignalProcessingBridge'
-import {View,Text,FlatList} from 'react-native';
+import {View,Text,FlatList,Animated} from 'react-native';
 import { ScrollView, TouchableOpacity } from 'react-native-gesture-handler';
 import {connect} from 'react-redux';
 import { setConnectedDevice} from '../redux/actions/DeviceActions/actions';
@@ -15,6 +15,7 @@ import PrevPartIcon from './PrevPartIcon'
 import NextSequenceIcon from './NextSequenceIcon'
 import PrevSequenceIcon from './PrevSequenceIcon'
 import moment from 'moment';
+import { PinchGestureHandler, State } from 'react-native-gesture-handler'
 
 
 
@@ -39,6 +40,7 @@ function ProviderECGGraph(props){
     SMOOTHING,
     BASELINE_SMOOTHING
    ])
+   const [scaleGraph,setScaleGraph] = useState(new Animated.Value(1))
     
    useEffect(()=>{
     // console.log("biometricNPart",biometricNPart)
@@ -134,15 +136,34 @@ function ProviderECGGraph(props){
                     {transform: [{ rotate: '-90deg'}]}
                    
                 ]}>mVolts</Text>
-            
-                <ScrollView horizontal={true}
+             <PinchGestureHandler
+                onGestureEvent={Animated.event(
+                      [
+                        {
+                          nativeEvent: { scale: scaleGraph }
+                        }
+                      ],
+                      {
+                        useNativeDriver: true
+                      }
+                    )}
+                onHandlerStateChange={(event)=>{
+                  if (event.nativeEvent.oldState === State.ACTIVE) {
+                      Animated.spring(scaleGraph, {
+                        toValue: 1,
+                        useNativeDriver: true
+                      }).start()
+                    }
+                }}
+                >
+                <Animated.ScrollView  
+                   horizontal={true}
                     showsHorizontalScrollIndicator={false} 
-                    scrollEventThrottle={400}
-                    pinchGestureEnabled={true}
-                    pagingEnabled={true}
-                    persistentScrollbar={true}
                     showsHorizontalScrollIndicator={true}
                     indicatorStyle='white'
+                    style={{
+                      transform:[{scale:scaleGraph}]
+                    }}
                     >
                     <LineChart
                             style={{ alignSelf:"center",width:graphDataSections.length > 0 ?graphDataSections[graphDataSectionN].length * 3:200,borderLeftWidth:2,borderBottomWidth:2,borderColor:"white"}}
@@ -152,11 +173,10 @@ function ProviderECGGraph(props){
                                 scale:0,
                                 
                             }}
-                           
-                                    />
+                           />
                             
-                </ScrollView>
-                    
+                </Animated.ScrollView>
+                </PinchGestureHandler>  
                </View>
                <Text style={{color:"white",textAlign:"center",marginRight:30,justifyContent:"flex-end"}}>Time(ms)</Text>
                 <View style={{flexDirection:"row",alignSelf:"center",marginTop:10,marginRight:30}} >

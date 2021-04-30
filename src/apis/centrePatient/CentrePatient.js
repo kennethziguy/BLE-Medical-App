@@ -162,7 +162,64 @@ export function request_provider_service(session_token= "",country_id = "",aos_i
     })
   }
 }
+
+export function get_patient_provider_profile(session_token= ""){
+  
+  if(session_token.length ){
  
+    return  get_user_notifications(session_token).then(()=>{
+      return fetch(BASE_URL + CentreEndpoints.GET_PATIENT_PROVIDER_INFORMATION, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+          'N1-Session-Token': session_token,
+          'Cache-Control': 'no-cache'
+        }
+      }).then((response) => {
+      
+        return response.json()
+      }).then((json) => {
+           console.log("get_patient_provider_profile API response",json)
+        if(json.response_status === 'ok'){
+          return json.provider_profile;
+        }else{
+         
+          return {};
+        }
+      }).catch((err) => {
+          // console.log.console.log('Login Failed', 'Some error occured, please retry');
+          console.log(err);
+          return {};
+        });
+       
+    })
+  }
+}
+ 
+export function download_patient_provider_profile_img(session_token= ""){
+ 
+  if(session_token.length > 0){
+    const requestBody = {
+      session_token :session_token 
+    }
+   return RNFetchBlob.fetch("GET",BASE_URL + CentreEndpoints.GET_PATIENT_PROVIDER_PROVIDER_IMG,{
+      'N1-Session-Token': session_token,
+      'Cache-Control': 'no-cache',
+      'Content-Type': 'application/json',
+     },JSON.stringify(requestBody)).then((res)=>{
+      if(res.info().status === 200){
+        const result = res.base64();
+        return result;
+      }else{
+        return "";
+      }
+      
+     })
+
+  }
+  
+ }
+
  
 //Biometrics
 export function get_user_biometrics(session_token = ""){

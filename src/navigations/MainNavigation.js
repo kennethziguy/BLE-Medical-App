@@ -7,7 +7,7 @@ import PatientDashboardSettingsScreen from '../screens/DashboardSettings/Patient
 import PatientProfileScreen from "../screens/ProfileScreens/PatientProfileScreen"
 import ForgotPasswordScreen from '../screens/ForgotPassword/ForgotPasswordScreen'
 import ECGScreen from "../screens/ECGScreen/ECGScreen"
-import {store_user_information} from '../redux/actions/UserDataStorageActions/actions'
+import {set_selected_provider, set_selected_provider_img, store_user_information} from '../redux/actions/UserDataStorageActions/actions'
 import {connect} from 'react-redux'
 import ProviderDashboardScreen from "../screens/ProviderDashboard/ProviderDashboardScreen"
 import ProviderProfileScreen from "../screens/ProfileScreens/ProviderProfileScreen"
@@ -24,6 +24,7 @@ import PatientHistoryScreen from '../screens/PatientECGHistory/PatientECGHistory
 import { has_updated_profile_a_registration, update_auth_state } from '../redux/actions/AuthActions/authActions';
 import {  upload_profile_img } from '../apis/userprofile/Profile';
 import { add_area_of_service } from '../apis/centreProvider/CentreProvider';
+import { download_patient_provider_profile_img, get_patient_provider_profile } from '../apis/centrePatient/CentrePatient';
 const Stack = createStackNavigator();
 
  function MainNavigation(props) {
@@ -35,7 +36,16 @@ const Stack = createStackNavigator();
   useEffect(() => {
     LockOrientationToPortrait();
     
-    
+    if(userManager.getUserType() === "Patient"){
+     get_patient_provider_profile(props.token).then((provider)=>{
+      console.log("provider",provider)
+      set_selected_provider(provider)
+      return download_patient_provider_profile_img(props.token).then((providerImg)=>{
+        console.log("providerImg",providerImg)
+        set_selected_provider_img(providerImg)
+      })
+     })
+    }
     
 
     if(props.hasUpdatedUserCloudProfile === false && isPatient === true){
