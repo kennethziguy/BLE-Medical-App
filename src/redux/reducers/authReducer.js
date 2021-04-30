@@ -3,7 +3,8 @@ import * as authActionTypes from "../actions/AuthActions/type";
 
 const stateObject = {
     auth_state:false,
-    token:""
+    token:"",
+    hasUpdatedUserCloudProfile:null
 }
 
 export  const authReducer = (state = stateObject,action)=>{
@@ -18,10 +19,19 @@ export  const authReducer = (state = stateObject,action)=>{
             //Save the session token locally using async storage first
             state = currentState;
             break;
+        case authActionTypes.UPDATE_PROFILE_AFTER_REGISTRATION:
+                            const updateProfileAfterRegistration = {
+                                auth_state:state.auth_state,
+                                token:state.token,
+                                hasUpdatedUserCloudProfile:action.updatedProfileAfterRegistration
+                            }
+                            
+                            //Save the session token locally using async storage first
+                            state = updateProfileAfterRegistration;
+                            break;
         default:
             return state;
     }
 
-    console.log("--------------------------------Auth State Reducer final-------------------------------", state)
     return state;
 }

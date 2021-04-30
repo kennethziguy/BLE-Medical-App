@@ -128,8 +128,6 @@ function PatientProfileScreen(props) {
                         setCountry(e)
                     }}
                     floating
-                    animationIn='shake'
-                    animationInTiming={1000}
                     rippleColor="#595959"
                     elevation={scale(2)}
                     showLoader={false}

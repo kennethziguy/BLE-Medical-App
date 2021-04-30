@@ -1,0 +1,206 @@
+import React,{useState} from 'react'
+import { View,Dimensions,KeyboardAvoidingView } from 'react-native'
+import {  Text, Input,Button,Avatar,ButtonGroup } from 'react-native-elements'
+import { ScrollView,TouchableOpacity } from 'react-native-gesture-handler'
+import { scale } from 'react-native-size-matters'
+import { TextInput } from 'react-native-paper';
+import {AreaOfService} from '../../model/Utils/AreaOfService'
+import {
+    Dropdown,
+  } from 'sharingan-rn-modal-dropdown';
+  import * as ImagePicker from 'expo-image-picker';
+  import Toast from 'react-native-toast-message';
+import { has_updated_profile_a_registration } from '../../redux/actions/AuthActions/authActions'
+import {USER_IS_PATIENT,USER_IS_PROVIDER} from '../../redux/actions/UserDataStorageActions/type'
+import { store_profile_picture, store_user_information } from '../../redux/actions/UserDataStorageActions/actions'
+import * as AuthAPI from '../../apis/authentication/authentication'
+
+export default function RegisterPatientProfile(props) {
+
+    const [country,setCountry] = useState("US");
+    const [dropdownData,setDropdownData] = useState(getDropdownData())
+    const [zipCode,setZipCode] = useState('');
+    const [profilePicture,setProfilePicture] = useState('');
+    const [registrationError,setRegistionError] = useState(false)
+    const [isLoading,setIsLoading] = useState(false)
+
+
+    //Variables
+    const {width,height} = Dimensions.get("window");
+    const zipcodeRegex = /^[a-z0-9][a-z0-9\- ]{0,10}[a-z0-9]$/i;
+    const genderButtons = ['Male', 'Female', 'Other'];
+    const initUserProfile = {};
+
+    function getDropdownData(){
+        const countries = Object.values(AreaOfService);
+        const countryCodes = Object.keys(AreaOfService);
+          const result = [];
+        for(let i = 0; i < countries.length; i++){
+          result.push({
+          value:countryCodes[i],
+          label:countries[i]
+          })
+        }
+        // console.log("getDropdownData",result)
+        return result
+    }
+    let openImagePickerAsync = async () => {
+        
+        let permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    
+        if (permissionResult.granted === false) {
+          console.log("Permission to access camera roll is required!");
+          return;
+        }
+    
+        let pickerResult = await ImagePicker.launchImageLibraryAsync({base64:true,quality:0.4});
+        if(pickerResult.base64 !== undefined)
+            setProfilePicture(pickerResult.base64)
+      }
+    
+
+      const toastConfig = {
+        /* 
+          overwrite 'success' type, 
+          modifying the existing `BaseToast` component
+        */
+        
+        onerror:({ text1, props, ...rest }) => (
+            <BaseToast
+              {...rest}
+              style={{ backgroundColor: 'red' }}
+              contentContainerStyle={{ paddingHorizontal: 15,backgroundColor:"blue" }}
+              text1Style={{
+                fontSize: 15,
+                fontWeight: '400'
+              }}
+            //   text1={text1}
+            //   text2={props.uuid}
+            />
+          ),
+        
+        /* 
+          or create a completely new type - `my_custom_type`,
+          building the layout from scratch
+        */
+
+      };
+    return (
+        <View style={{flex:1,backgroundColor:"black"}}>
+            
+         <KeyboardAvoidingView style={{flex:1}} behavior="height" enabled={true}>
+           <ScrollView >
+                <Text h3 style={{color:"white",marginBottom:scale(20),marginTop:scale(20),alignSelf:"center"}}>Complete your profile information </Text>
+            <Text style={{color:"white",fontSize:scale(12),alignSelf:"center"}}>Add an area of service for patients to find you</Text>
+            <Toast ref={(ref) => Toast.setRef(ref)} style={{backgroundColor:"black"}} config={toastConfig}/>
+            <Avatar
+                            rounded
+                            source={profilePicture === undefined || profilePicture.length === 0 ?require("../../assets/icons/doctor.png"):{uri:"data:image/png;base64," + profilePicture}}
+                            containerStyle={{alignSelf:"center",marginTop:scale(40)}}
+                            size='large'
+                            onPress={()=>openImagePickerAsync()}
+                            />
+          
+                <Input
+                        value = {zipCode}
+                        placeholder="Zip Code" 
+                        inputStyle={{color:"black",height:scale(42)}}
+                        containerStyle={{marginRight:scale(2),marginLeft:scale(2),marginTop:scale(5)}}
+                        inputContainerStyle={{paddingLeft:scale(10),borderWidth:scale(1),borderColor:"#BDBDBD",borderRadius:scale(10),backgroundColor:"white"}}
+                        onChangeText={(text)=>{
+                                setZipCode(text)
+                        }}
+                        errorMessage={zipcodeRegex.test(zipCode) === true || zipCode.length === 0?'':"Invalid zip code"}
+                        errorStyle={{fontSize:scale(16),marginBottom:scale(0)}}
+                    />    
+                    <Dropdown
+                        label="Country"
+                        data={dropdownData}
+                        enableSearch
+                        value={country}
+                        onChange={(e)=>{
+                            console.log("country selected",e)
+                            setCountry(e)
+                        }}
+                        floating
+                        rippleColor="#595959"
+                        elevation={scale(2)}
+                        showLoader={false}
+                        mainContainerStyle={{marginBottom:scale(15)}}
+                        textInputStyle={{height:scale(42),paddingTop:scale(1),paddingBottom:scale(1),backgroundColor:"white",marginLeft:scale(10),marginRight:scale(10),borderRadius:scale(7)}}
+                    />
+                
+                  <Button 
+                        TouchableComponent={TouchableOpacity}
+                        buttonStyle={{backgroundColor:registrationError === false?"#8DC9AA":"#EA2F11",width:scale(300), height:scale(52),borderRadius:scale(100),elevation:scale(200),alignItems:"center",justifyContent:'center',
+                            shadowColor:"#000",shadowOffset:{width:0,height:2},
+                                shadowOpacity:0.1,shadowRadius:2 ,elevation:2,alignSelf:"center"}}
+                        title="Register"
+                        titleStyle={{color:"black"}}
+                        titleStyle={{color:registrationError === false?"black":"white"}}
+                        loading={isLoading}
+                        onPress={()=>{
+                            if(zipcodeRegex.test(zipCode) === true && zipCode.length > 0
+                                && country.length > 0 )
+                                {
+                                  
+                                
+                                   
+                                    const userProfile = {
+                                                            first_name:props.route.params.firstname,
+                                                            last_name:props.route.params.lastname,
+                                                            country:country,
+                                                            zip_code:zipCode.replace(/\s+/g, ''),
+                                                            user_type:USER_IS_PROVIDER
+                                                        }
+                                                        console.log("userProfile",userProfile)
+
+                                    AuthAPI.register({username:props.route.params.email.toLowerCase(),
+                                                                      password:props.route.params.pssword,
+                                                                      invite_token:props.route.params.registrationCode,
+                                                                      user_type:USER_IS_PROVIDER,
+                                                                      user_profile:userProfile
+                                                            }).then((result)=>{
+                                                                console.log("registration method",result)
+                                                                if(result === true){
+                                                                    store_user_information(userProfile);
+                                                                    store_profile_picture(profilePicture)
+                                                                    has_updated_profile_a_registration(false)
+                                                                    props.navigation.navigate("LoginScreen")
+                                                                }else{
+                                                                    setTimeout(()=>{
+                                                                        setRegistionError(false);  
+                                                                    },1000)
+                                                                    Toast.show({
+                                                                    text1: 'Registration failed',
+                                                                    position:"top",
+                                                                    visibilityTime: 4000,
+                                                                    type:"error",
+                                                                
+                                                                    });
+                                                                    setRegistionError(true);
+                                                                    setIsLoading(false)
+                                                                }
+                                                            }).finally(()=>setIsLoading(false)) 
+                                                            setIsLoading(true)
+
+                                }else{
+                                    Toast.show({
+                                    text1: 'Required step',
+                                    text2: 'You must add an area of service',
+                                    position:"top",
+                                    visibilityTime: 4000,
+                                    type:"error",
+                                   
+                                    });
+
+                                    
+                                }
+                        }}
+                        
+                        />
+                </ScrollView>
+                </KeyboardAvoidingView> 
+        </View>
+    )
+}

@@ -142,7 +142,6 @@ function ForgotPasswordScreen(props) {
                                 loading={isLoading}/>
                         
                     </BoxShadow>
-                    <CompanySignatureComponent style={{marginTop:120}}/>
             </ScrollView>
             </KeyboardAvoidingView>
             <NoInternetModal visible={props.hasInternet}/> 

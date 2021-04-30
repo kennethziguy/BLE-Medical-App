@@ -6,7 +6,6 @@ import { View,
 // import { TouchableOpacity } from 'react-native-gesture-handler';
 import { Input,CheckBox,Overlay,Icon,Button,Text } from 'react-native-elements';
 import {BoxShadow} from 'react-native-shadow';
-import * as AuthAPI from '../../apis/authentication/authentication'
 import CompanySignatureComponent from '../../components/CompanySignatureComponent'
 import {USER_IS_PATIENT,USER_IS_PROVIDER} from '../../redux/actions/UserDataStorageActions/type'
 import CentreAI from '../../components/CentreAI';
@@ -17,7 +16,9 @@ import { update_internet_state } from '../../redux/actions/AppState/actions';
 import NoInternetModal from '../../components/NoInternetModal';
 import {connect} from 'react-redux'
 import { scale } from 'react-native-size-matters';
-
+import Hyperlink from 'react-native-hyperlink'
+import { Linking } from 'react-native';
+import Toast from 'react-native-toast-message';
 
 function RegistrationScreen(props) {
     const [firstname,setFirstName] = useState('');
@@ -231,15 +232,23 @@ function RegistrationScreen(props) {
                 </Text>
                 
                 <Text h4 style={{color:"#8DC9AA",fontSize:16,marginTop:scale(30)}}>Our Legal Duty</Text>
-                <Text style={{color:"black",fontSize:scale(12),lineHeight:scale(20),margin:scale(2),marginTop:scale(5)}} dataDetectorType="link">
-                We are required by law to protect and maintain the privacy of your PHI, 
-                to provide this Notice about our legal duties and privacy practices regarding PHI, 
-                and to abide by the terms of the Notice currently in effect. We may update or change our privacy practices and policies at any time. 
-                Before we make a significant change in our policies, we will change our Notice and post the new Notice in the admissions area and on our website at www.numberone.ai.
-                You can also request a copy of our Notice at any time. If you are concerned about your privacy rights, 
-                or if you disagree with a decision we made about your records, you may contact the Privacy Office listed below. 
+               <Hyperlink linkStyle={ { color: '#2980b9',textDecorationLine:"underline"} } 
+               onPress={(url)=>{
+                   Linking.openURL(url)
+                   .catch((err)=>{
+                       console.log("Linking err",err)
+                   })
+               }}>
+                <Text style={{color:"black",fontSize:scale(12),lineHeight:scale(20),margin:scale(2),marginTop:scale(5)}} >
+                    We are required by law to protect and maintain the privacy of your PHI, 
+                    to provide this Notice about our legal duties and privacy practices regarding PHI, 
+                    and to abide by the terms of the Notice currently in effect. We may update or change our privacy practices and policies at any time. 
+                    Before we make a significant change in our policies, we will change our Notice and post the new Notice in the admissions area and on our website at www.numberone.ai.
+                    You can also request a copy of our Notice at any time. If you are concerned about your privacy rights, 
+                    or if you disagree with a decision we made about your records, you may contact the Privacy Office listed below. 
 
-                </Text>
+                    </Text>
+               </Hyperlink>
 
                 <Text h4 style={{color:"#8DC9AA",fontSize:16,marginTop:scale(30)}}>Contact</Text>
                 <Text style={{color:"black",fontSize:scale(12),lineHeight:scale(20),margin:scale(2),marginTop:scale(5)}}>
@@ -307,6 +316,8 @@ function RegistrationScreen(props) {
             <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} >
 
                    <CentreAI/>
+                   <Toast ref={(ref) => Toast.setRef(ref)} style={{backgroundColor:"black"}} />
+
                     <Text style={{color:"white",fontSize:21,textAlign:"center",marginTop:5}}>Registration</Text>
           
               <Text style={{fontSize:18,color:"white",padding:10}}>I am a:</Text>
@@ -422,7 +433,7 @@ function RegistrationScreen(props) {
                 onChangeText={(text)=>setRegistrationCode(text)}
                 value={typeof registrationCode === "string"?registrationCode:""}
                 rightIcon={
-                    <TouchableOpacity style={{marginRight:20}} onPress={()=>scanQRCode()}>
+                    <TouchableOpacity style={{marginRight:20,padding:5}} onPress={()=>scanQRCode()}>
                         <Icon
                         name='qrcode'
                         type='antdesign'
@@ -460,31 +471,45 @@ function RegistrationScreen(props) {
                                                 && registrationCode.length > 0 && typeof getUserType() === "string" && registrationError === false)
                                                 {
                                                     
-                                                    console.log("registering")  
-                                                    AuthAPI.register({username:email,
-                                                                      password:pssword,
-                                                                      invite_token:registrationCode,
-                                                                       user_type:getUserType(),
-                                                                       user_profile:{
-                                                                         first_name:firstname,
-                                                                         last_name:lastname
-                                                                      }
-                                                            }).then((result)=>{
-                                                                console.log("registration method",result)
-                                                                if(result === true){
-                                                                    props.navigation.goBack();
-                                                                }else{
-                                                                    setTimeout(()=>setRegistionError(false),1000);
-                                                                    setRegistionError(true)
-                                                                }
-                                                            }).finally(()=>setIsLoading(false)) 
-                                                            setIsLoading(true)                                                   
+                                                    if(isPatient){
+                                                          
+                                                                        props.navigation.navigate("RegisterationPatientProfileScreen",
+                                                                        {
+                                                                        firstname:firstname,
+                                                                        lastname:lastname,
+                                                                        email:email,
+                                                                        pssword:pssword,
+                                                                        registrationCode:registrationCode
+                                                                        }
+                                                                        );
+                                                                    }else if(isProvider){
+                                                                     
+                                                                        props.navigation.navigate("RegisterationProviderProfileScreen",{
+                                                                        firstname:firstname,
+                                                                        lastname:lastname,
+                                                                        email:email,
+                                                                        pssword:pssword,
+                                                                        registrationCode:registrationCode
+                                                                        });
+                                                                    }
+                                                                                        
+                                                }else{
+                                                    Toast.show({
+                                                                    text1: 'Complete all fields',
+                                                                    text2:"All fields must be completed to continue",
+                                                                    position:"top",
+                                                                    visibilityTime: 4000,
+                                                                    type:"error",
+                                                                
+                                                                    });
                                                 }
                                                      
                                             }}
-                                title={registrationError === false?"Register":"Registration Failed"}
+                                title={registrationError === false?"Next":"Registration Failed"}
                                 titleStyle={{color:registrationError === false?"black":"white"}}
-                                loading={isLoading}/>
+                                loading={isLoading}
+
+                                />
                         
                     </BoxShadow>}
           </ScrollView> 

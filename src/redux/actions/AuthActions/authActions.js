@@ -16,3 +16,18 @@ export const update_auth_state = (auth_state,session_token = "")=>{
 }
 
 
+
+
+
+export const has_updated_profile_a_registration = (hasUpdated )=>{
+
+ 
+    store.dispatch({
+        type: actions.UPDATE_PROFILE_AFTER_REGISTRATION,
+        updatedProfileAfterRegistration:hasUpdated
+    })
+
+
+}
+
+

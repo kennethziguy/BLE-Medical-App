@@ -7,7 +7,8 @@ import { update_auth_state } from '../../redux/actions/AuthActions/authActions'
 import { ListItem, Avatar, colors } from 'react-native-elements'
 import { AreaOfService } from '../../model/Utils/AreaOfService'
 import LinearGradient from 'react-native-linear-gradient';
-import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder'
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import {Icon} from "react-native-elements"
 const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient)
 const FacebookContent = ({ isReversed, shimmerColors, hasData, hasBorder, randomWidth }) => {
   // Handle visible
@@ -102,15 +103,9 @@ function ShowShimmers(){
 }
 function NoAssociatedPatientComponent(){
   return(
-    <View style={{flex:1,alignItems:"center",justifyContent:"center",alignSelf:"center",marginTop:"30%"}}>
-        <Text style={{color:"grey",fontSize:24,textAlign:"center",alignSelf:"center",marginBottom:10}}>No associated patients</Text>
-        <Text style={{color:"grey",fontSize:14,textAlign:"center",alignSelf:"center",marginBottom:10}}>Check your patients request</Text>
-        <Icon
-        name='person-add-alt-1'
-        type='MaterialIcons'
-        color='#517fa4'
-        size={56}
-      />
+    <View style={{flex:1,alignItems:"center",justifyContent:"center",alignSelf:"center",marginTop:"40%"}}>
+        <Text style={{color:"grey",fontSize:24,textAlign:"center",alignSelf:"center",marginBottom:10}}>No doctor at that location</Text>
+       
     </View>
   )
 }

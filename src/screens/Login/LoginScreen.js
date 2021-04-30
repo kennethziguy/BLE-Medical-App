@@ -19,7 +19,8 @@ function Login(props) {
     const [pssword,setpssword] = useState('')
     const [psswordSecure,setPsswordSecure] = useState(true)
     const [isLoading,setIsLoading] = useState(false);
-    
+    const [registrationError,setRegistionError] = useState(false)
+
     const shadowOpt = {
         width:304,
         height:47,
@@ -54,8 +55,9 @@ function Login(props) {
             
             <ScrollView  showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false}>
             <KeyboardAvoidingView style={{flex:1}} behavior="height" enabled={true}>
+            <CentreAI style={{height:scale(63)}}/>
              <View style={{marginTop:scale(10)}}>
-                    <CentreAI style={{height:scale(63)}}/>
+                    
                     <Image  source={require("../../assets/icons/company2.png")} resizeMode='center' style={{alignSelf:"center",height:scale(90)}}/>
                     <View style={{width:"100%",flexDirection:"row",justifyContent:"center"}}>
                         <Text style={{color:"#8DC9AA",alignSelf:"center",fontSize:scale(20)}}>C</Text>
@@ -124,15 +126,25 @@ function Login(props) {
                         <Button 
                         TouchableComponent={TouchableOpacity}
                         containerStyle={{marginTop:scale(-30)}}
-                        buttonStyle={{backgroundColor:"#8DC9AA",width:scale(255), height:scale(52),borderRadius:100,elevation:200,alignItems:"center",justifyContent:'center',
+                        buttonStyle={{backgroundColor:registrationError === false?"#8DC9AA":"#EA2F11",width:scale(255), height:scale(52),borderRadius:100,elevation:200,alignItems:"center",justifyContent:'center',
                             shadowColor:"#000",shadowOffset:{width:0,height:2},
                                 shadowOpacity:0.1,shadowRadius:2 ,elevation:2}} 
+                                
+                                titleStyle={{color:registrationError === false?"black":"white"}}
+                        loading={isLoading}
                                 onPress={()=>{
                                                  if(validateEmail(email) === true && pssword.length >= 6){
-                                                    AuthAPI.login({username:email.toLocaleLowerCase(),password:pssword}).then((response)=>{
+                                                    AuthAPI.login({username:email.toLowerCase(),password:pssword}).then((response)=>{
                                                        
                                                         if(response.login_succeeded === false){
-                                                            setIsLoading(false);
+                                                            
+                                                           
+                                                                setTimeout(()=>{
+                                                                        setRegistionError(false); 
+                                                                        setIsLoading(false); 
+                                                                    },1000)
+                                                            setIsLoading(true);
+                                                            setRegistionError(true)
                                                         }else if (response.login_succeeded === true){
                                                             setIsLoading(true);
                                                              return get_user_profile(response.session_token).then(()=>{

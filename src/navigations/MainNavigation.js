@@ -21,6 +21,9 @@ import PatientBiometricsScreen from '../screens/Biometrics/PatientBiometricsScre
 import ChooseProviderScreen from '../screens/ChooseProvider/ChooseProviderScreen';
 import ProviderServiceRequestScreen from '../screens/RequestScreens/ProviderServiceRequestScreen';
 import PatientHistoryScreen from '../screens/PatientECGHistory/PatientECGHistory'
+import { has_updated_profile_a_registration, update_auth_state } from '../redux/actions/AuthActions/authActions';
+import {  upload_profile_img } from '../apis/userprofile/Profile';
+import { add_area_of_service } from '../apis/centreProvider/CentreProvider';
 const Stack = createStackNavigator();
 
  function MainNavigation(props) {
@@ -30,7 +33,22 @@ const Stack = createStackNavigator();
 
 
   useEffect(() => {
-    LockOrientationToPortrait()   
+    LockOrientationToPortrait();
+    
+    
+    
+
+    if(props.hasUpdatedUserCloudProfile === false && isPatient === true){
+      upload_profile_img(props.token,props.profilePicture).then().catch()
+      has_updated_profile_a_registration(true)
+    
+    }else if(props.hasUpdatedUserCloudProfile === false && isProvider === true){
+      add_area_of_service(props.token,userManager.getSignedUser_country(),userManager.getSignedUser_zip_code()).then(()=>{
+       return upload_profile_img(props.token,props.profilePicture)
+      }).then(()=>{
+        has_updated_profile_a_registration(true)
+      })
+    }
   }, [props.navigation]);
 
   
@@ -69,10 +87,14 @@ const mapStateToProps  = state =>({
   userProfile:state.userDataStorageObject.userProfile,
   userSettings :state.userDataStorageObject.userSettings,
   connectedDevice: state.devicesObject.connectedDevice,
+  hasUpdatedUserCloudProfile:state.authRespObject.hasUpdatedUserCloudProfile,
+  token: state.authRespObject.token,
 
 })
 export default connect(mapStateToProps,{
   store_user_information,
   updateUserSettings,
-  setConnectedDevice
+  setConnectedDevice,
+  has_updated_profile_a_registration,
+  update_auth_state
 })(MainNavigation)

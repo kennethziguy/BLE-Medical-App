@@ -153,6 +153,7 @@ function PatientBiometricsScreen(props) {
     return (
         <View style={{flex:1,backgroundColor:"black"}}>
             <CentreAI/>
+            <Text style={{fontSize:24,color:"white",alignSelf:"center"}}>Recorded data</Text>
             <FlatList
                         data={data}
                         renderItem={renderElement}
