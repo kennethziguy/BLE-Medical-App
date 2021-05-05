@@ -155,7 +155,7 @@ function ChooseProviderScreen(props) {
             <Avatar 
             rounded
             size="medium"
-            source={{uri: dataItem.item.profile_image.length === 0? require("../../assets/icons/doctor.png"):`data:image/png;base64,${dataItem.item.profile_image}`}} />
+            source={dataItem.item.profile_image.length === 0? require("../../assets/icons/doctor.png"):{uri:`data:image/png;base64,${dataItem.item.profile_image}`}} />
             <ListItem.Content>
             <ListItem.Title>{dataItem.item.profile.first_name} {dataItem.item.profile.last_name}</ListItem.Title>
             <ListItem.Subtitle>{dataItem.item.profile.zip_code},{AreaOfService[dataItem.item.profile.country]}</ListItem.Subtitle>

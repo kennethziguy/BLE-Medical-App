@@ -2,18 +2,18 @@ import React,{useState,useEffect,useRef,useLayoutEffect} from 'react'
 import { View, Text,Image,ScrollView } from 'react-native'
 import {Divider,Avatar} from 'react-native-elements'
 import {connect} from 'react-redux';
-import { store_user_information} from '../../redux/actions/UserDataStorageActions/actions'
+import { store_user_information, update_device_information} from '../../redux/actions/UserDataStorageActions/actions'
 import {update_auth_state} from '../../redux/actions/AuthActions/authActions'
 import {get_remote_user_data} from '../../redux/actions/RemoteUserData/actions'
 import {MainUserManagement} from "../../model/UserManagement/MainUserManagement"
 import {RemoteUserManagement} from "../../model/UserManagement/RemoteUserManagement"
-import { setConnectedDevice} from '../../redux/actions/DeviceActions/actions';
+import { setConnectedDevice, setDeviceServices} from '../../redux/actions/DeviceActions/actions';
 import { ECGToolBoxCalculator } from '../../model/ECGUtils/ECGToolBoxCalculator';
 import { BLELongBackgroundTask } from '../../model/BLEUtils/BLELongBackgroundReading';
 import {TouchableOpacity} from 'react-native-gesture-handler'
 import UsersControlMenu from '../../components/UsersControlMenu';
 import CentreAI from '../../components/CentreAI';
-import { update_internet_state } from '../../redux/actions/AppState/actions';
+import { init_ble_stack, update_internet_state } from '../../redux/actions/AppState/actions';
 import NoInternetModal from '../../components/NoInternetModal';
 import {update_patient_biometric_parts} from '../../redux/actions/BiometricsActions/actions'
 import { scale, verticalScale, moderateScale } from 'react-native-size-matters';
@@ -28,6 +28,8 @@ import moment from 'moment';
     const [raw_signal_Listener,setSignalListener] = useState(BLELongBackgroundTask.BLEemitter);
     const [noInternetConnection,setNoInternetConnection] = useState(!props.hasInternet)
     const tilesMenuRef = useRef(null);
+    
+
     
 
    
@@ -46,7 +48,69 @@ import moment from 'moment';
         {key:"PDG",date:moment(currentDay).format("MMMM DD,YYYY"),day:"Today",selected:true}
     ]);
   
-    
+    useEffect(()=>{
+        
+       if(userManager.getUserType() === "Patient" && props.connectedToDevice === true){
+        BLELongBackgroundTask.deviceIsConnected = true;
+
+        props.BLEManager.connectToDevice(props.connectedDevice.id,{refreshGatt:"OnConnected"}).then((device)=>{
+            // console.log("Discoveringggg all device characteristics",device)
+           
+            return device.discoverAllServicesAndCharacteristics("DEVICE_CONNECTION");
+        }).then((device)=>{
+          return device.characteristicsForService("3f12245a-791c-40f5-afdd-77379846069f")
+        }).then((characteristics)=>{
+            const promises = [];
+            characteristics.forEach((charac)=>{
+                promises.push(charac.read())
+            })
+            Promise.all(promises).then((result)=>{
+                const deviceInfo = {};
+                for(let i = 0; i < result.length; i++){
+                 const data  = Buffer.from(result[i].value,"base64").toLocaleString();
+                 const keyPair = data.split(":");
+                 deviceInfo[keyPair[0]] = keyPair[1]
+                }
+                console.log("deviceInfo",deviceInfo)
+                update_device_information(deviceInfo)
+                
+                //Update the device information
+                // update_device_information(deviceInfo)
+                
+            }).catch((err)=>{
+                console.log("Device information error",JSON.stringify(err))
+            })  
+        })
+      
+
+        // const subscription =  services[2].monitorCharacteristic("2c40e8d3-c84f-4528-9261-81a40fdcc8b7",(err,charac)=>{
+        //          if(connectingDeviceWithApp === false){
+        //              subscription.remove()
+        //              const subs = charac._manager._activeSubscriptions;
+        //              for(const listener in charac._manager._activeSubscriptions){
+        //                  subs[listener].remove();
+        //              }
+                     
+        //              // charac._manager.destroy()
+                    
+        //          }  
+        //      if(err){
+                 
+        //          console.log("desiredCharacteristics listener",JSON.stringify(err));
+     
+        //      } 
+             
+        //         console.log("charac",charac.value)                
+        //  },"ECG_Monitoring");
+       }
+    },[props.connectedToDevice])
+
+    useEffect(()=>{
+        if(userManager.getUserType() === "Patient" && props.connectedToDevice === true){
+              BLELongBackgroundTask.readECGSignalInBackground(props.BLEManager,props.token,props.deviceInformation,props.appVersion,props.connectedDevice.id).then().catch()
+            // console.log("props.appVersion",props.appVersion)
+        }
+    },[props.deviceInformation])
   
     useEffect(() => {
         // list_user_biometrics_parts(props.token,remoteUserManager.getAssociationId,remoteUserManager.getAssociationId())
@@ -184,6 +248,7 @@ import moment from 'moment';
         </View>
     )
 }
+
 const mapStateToProps = state=>({
     userProfile:state.userDataStorageObject.userProfile,
     token: state.authRespObject.token,
@@ -191,6 +256,11 @@ const mapStateToProps = state=>({
     connectedDevice: state.devicesObject.connectedDevice,
     hasInternet: state.appStateObject.hasInternet,
     biometricParts: state.biometricParts.biometricParts,
+    servicesList:state.devicesObject.servicesList,
+    connectedToDevice:state.devicesObject.isDeviceConnected,
+    BLEManager:state.appStateObject.BLEManager,
+    deviceInformation:state.userDataStorageObject.deviceInformation,
+    appVersion:state.userDataStorageObject.appVersion,
 })
 export default  connect(mapStateToProps,{
     store_user_information,
@@ -199,5 +269,7 @@ export default  connect(mapStateToProps,{
     setConnectedDevice,
     update_internet_state,
     update_patient_biometric_parts,
-
+    setDeviceServices,
+    init_ble_stack,
+    update_device_information
 })(DashboardScreen)

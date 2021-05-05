@@ -57,12 +57,14 @@ export class DataPersister {
              
 
             }
-
+            // 60000
         },60000)
     }
    
-    stop_persisting_raw_ecg_signal(){
-        BackgroundTimer.stopBackgroundTimer();
+     static stop_persisting_raw_ecg_signal(){
+        console.log("Stopping background task one")
+        
+        return BackgroundTimer.stopBackgroundTimer()
     }
 
 }

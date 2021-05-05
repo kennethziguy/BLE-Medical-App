@@ -5,6 +5,7 @@ import android.content.Context;
 import android.net.Uri;
 import com.facebook.react.PackageList;
 import com.facebook.react.ReactApplication;
+import it.innove.BleManagerPackage;
 import com.BV.LinearGradient.LinearGradientPackage;
 import org.devio.rn.splashscreen.SplashScreenReactPackage;
 import com.RNFetchBlob.RNFetchBlobPackage;

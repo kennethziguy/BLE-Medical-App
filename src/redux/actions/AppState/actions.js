@@ -10,3 +10,10 @@ export const update_internet_state = (isConnected) => {
     
 
 }
+
+export const init_ble_stack = () => {
+  
+    store.dispatch({
+        type: actions.SET_BLE_STACK
+    })
+}

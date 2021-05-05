@@ -56,4 +56,6 @@ target 'ECGPatient' do
 
   pod 'BVLinearGradient', :path => '../node_modules/react-native-linear-gradient'
 
+  pod 'react-native-ble-manager', :path => '../node_modules/react-native-ble-manager'
+
 end

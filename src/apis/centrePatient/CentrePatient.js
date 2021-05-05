@@ -6,7 +6,7 @@ import { get_user_notifications } from '../userprofile/Profile';
 
 export function generate_sequence_id(session_token= ""){
  
- if(session_token.length > 0){
+
   const resultEndpoint = {
     session_token: session_token
 }
@@ -33,7 +33,7 @@ return fetch(BASE_URL + CentreEndpoints.GENERATE_SEQUENCE_ID_ENDPOINT, {
     console.log(err);
     return null;
   });
- }
+ 
  
 }
 

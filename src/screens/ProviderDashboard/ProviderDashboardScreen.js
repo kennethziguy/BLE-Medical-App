@@ -16,6 +16,7 @@ import { get_patient_img_from_assId, list_patients_for_provider } from '../../ap
 import {AreaOfService} from "../../model/Utils/AreaOfService"
 import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder'
+import { scale } from 'react-native-size-matters'
 
 
 const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient)
@@ -211,7 +212,7 @@ function ProviderDashboardScreen(props) {
       
             <Button 
                 TouchableComponent={TouchableOpacity}
-                buttonStyle={{backgroundColor:"#8DC9AA",width:311, height:52,borderRadius:100,elevation:200,alignItems:"center",justifyContent:'center',
+                buttonStyle={{backgroundColor:"#8DC9AA",width:311,marginBottom:scale(20), height:52,borderRadius:100,elevation:200,alignItems:"center",justifyContent:'center',
                 shadowColor:"#000",shadowOffset:{width:0,height:2},
                 shadowOpacity:0.1,shadowRadius:2 ,elevation:2,alignSelf:"center"}}
                 title="Logout"

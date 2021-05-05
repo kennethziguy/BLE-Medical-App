@@ -6,7 +6,7 @@ import TrendsScreen from '../screens/Trends/TrendsScreen';
 import ECGScreen from '../screens/ECGScreen/ECGScreen'
 import { View, Text, TouchableOpacity } from 'react-native';
 import {connect} from 'react-redux'
-import { setConnectedDevice } from '../redux/actions/DeviceActions/actions'
+import {  setConnectedDevice } from '../redux/actions/DeviceActions/actions'
 import {store_user_information} from '../redux/actions/UserDataStorageActions/actions'
 import {MainUserManagement} from '../model/UserManagement/MainUserManagement'
 import { registerCustomIconType,Divider,Icon } from 'react-native-elements';
@@ -15,7 +15,7 @@ import CompanyIcon from '../assets/icons/CompanyIcon';
 import { BLELongBackgroundTask } from '../model/BLEUtils/BLELongBackgroundReading';
 
 // MaterialCommunityIcons: chart-timeline-variant
-function CustomButtonTab({ state, descriptors, navigation,connectedDevice,isPatient,isProvider }) {
+function CustomButtonTab({ state, descriptors, navigation,connectedDevice,isPatient,isProvider,isDeviceConnected }) {
     registerCustomIconType
     const focusedOptions = descriptors[state.routes[state.index].key].options;
   
@@ -38,12 +38,11 @@ function CustomButtonTab({ state, descriptors, navigation,connectedDevice,isPati
   
           const onPress = () => {
           if(isPatient === true){
-            if((route.key.includes("ECG") && connectedDevice === null)  || (route.key.includes("ECG") && BLELongBackgroundTask.isReadingECG() === false)){
+            if((route.key.includes("ECG") && connectedDevice === null)  || (route.key.includes("ECG") && isDeviceConnected === false)){
               console.log("route.key",connectedDevice)
               navigation.navigate("DevicesScreen");
 
-            }else if((route.key.includes("ECG") && connectedDevice !== null)  || (route.key.includes("ECG") && BLELongBackgroundTask.isReadingECG() === true) ||
-                      (route.key.includes("ECG")  && isPatient === false)){
+            }else if((route.key.includes("ECG") && isDeviceConnected === true)  || (route.key.includes("ECG") && connectedDevice !== null)){
               navigation.navigate("ECGScreen");
             }else{
               const event = navigation.emit({
@@ -124,12 +123,14 @@ const Tab = createBottomTabNavigator();
 function DashboardNavigations(prop) {
   const [userManager,setUserManager] = useState(new MainUserManagement(prop.userProfile))
 
+  console.log("DashboardNavigations: prop.deviceIsConnected",prop.isDeviceConnected)
     return (
     <Tab.Navigator  initialRouteName="Dashboard"
     tabBar={props =>{
       props["connectedDevice"] = prop.connectedDevice
       props["isPatient"] = userManager.getUserType() === "Patient" ? true : false;
       props["isProvider"] = userManager.getUserType() === "Provider" ? true : false;
+      props["isDeviceConnected"] = prop.isDeviceConnected
 
       return <CustomButtonTab {...props}/>}
     }>
@@ -142,6 +143,7 @@ function DashboardNavigations(prop) {
 
 const mapStateToProps  = state =>({
   connectedDevice: state.devicesObject.connectedDevice,
-  userProfile:state.userDataStorageObject.userProfile
+  userProfile:state.userDataStorageObject.userProfile,
+  isDeviceConnected:state.devicesObject.isDeviceConnected,
 })
-export default connect(mapStateToProps,{setConnectedDevice,store_user_information})(DashboardNavigations)
+export default connect(mapStateToProps,{setConnectedDevice,store_user_information,})(DashboardNavigations)

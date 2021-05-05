@@ -18,12 +18,12 @@ const stateObject = {
         hardware:"unknown",
         manufacturer:"NUMBERONE AI"
     },
-    appVersion:"0.0.2d",
+    appVersion:"0.0.2e",
     selectedProvider:{},
 }
 
 export  const userDataReducer = (state = stateObject,action)=>{
-    console.log("userDataReducer: Selected Provider ",state.selectedProvider)
+    // console.log("userDataReducer: Selected Provider ",state.selectedProvider)
     switch(action.type){
         case type.SET_USER_PROFILE:
             const currentState = {

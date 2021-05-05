@@ -25,3 +25,35 @@ export const setCharacteristics = (characteristics = [])=>{
 }
 
 
+export const deviceIsConnected = (isDeviceConnected)=>{
+
+    console.log("deviceIsConnected reducer method",isDeviceConnected)
+    store.dispatch({
+        type:actions.SET_IS_DEVICE_CONNECTED,
+        deviceConnected:isDeviceConnected
+    })
+}
+
+export const setECGCharacteristics = (charac )=>{
+    store.dispatch({
+        type:actions.GET_DEVICE_ECG_CHARACTERISTICS,
+        ecgCharacteristics:charac
+    })
+}
+
+export const setDeviceServices = (services = [])=>{
+    store.dispatch({
+        type:actions.GET_DEVICE_SERVICES,
+        servicesList:services
+    })
+}
+
+export const setDeviceInfoCharacteristics = (characs = [])=>{
+    store.dispatch({
+        type:actions.GET_DEVICE_INFO_CHARACTERISTICS,
+        deviceInfoCharacteristics:characs
+    })
+}
+
+
+

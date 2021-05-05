@@ -16,6 +16,7 @@ function BLEDevicesList(props){
  
 
     const renderItem = ({ item, index }) => (
+      // {console.log('item',item)}
       <TouchableOpacity style={{flex:1,borderBottomColor:"black",
           padding:10,margin:10,backgroundColor:index === props.selectedIndex?"#8DC9AA":"#FFFFFF",borderRadius:10}}
       onPress={()=>{
@@ -33,8 +34,8 @@ function BLEDevicesList(props){
       
         }} >
         <Text style={{flex:1,fontSize:18,color:"black"}} numberOfLines={1}
-        ellipsizeMode="tail">Device Id: {item.id}</Text>
-        <Text style={{flex:1,fontSize:12}}>name: {item.name==null?"Unknown":item.name}</Text>
+        ellipsizeMode="tail">Device Id: {item === null || item === undefined?"N/A": item.id}</Text>
+        <Text style={{flex:1,fontSize:12}}>name: {item === null || item === undefined?"Unknown":item.name}</Text>
       </TouchableOpacity> 
     );
      
@@ -43,7 +44,7 @@ function BLEDevicesList(props){
             <FlatList
               data={props.devicesList}
               renderItem={renderItem}
-              keyExtractor={item => item.id}
+              keyExtractor={item => item === null || item === undefined?null:item.id}
               style={{flex:1}}
               ref={ListRef}
             />

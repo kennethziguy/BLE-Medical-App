@@ -49,6 +49,7 @@ const Stack = createStackNavigator();
     
 
     if(props.hasUpdatedUserCloudProfile === false && isPatient === true){
+      console.log("has_updated_profile_a_registration")
       upload_profile_img(props.token,props.profilePicture).then().catch()
       has_updated_profile_a_registration(true)
     
@@ -58,6 +59,7 @@ const Stack = createStackNavigator();
       }).then(()=>{
         has_updated_profile_a_registration(true)
       })
+      console.log("has_updated_profile_a_registration")
     }
   }, [props.navigation]);
 
