@@ -6,10 +6,8 @@ import { string } from 'mathjs';
 
 export const convertBinaryToInt = (base64)=>{
 
-//  const bytes = base64.toByteArray(Base64);
-//  const view = new DataView(bytes.buffer);
-//  const value = view.getFloat32();
- if(typeof base64 === "string"){
+  // console.log("convertBinaryToInt",new Buffer.from(base64).toString());
+ if(typeof base64 === "string" || typeof base64 === 'object'){
   const binaryBuf = Buffer.from(base64,'base64');
 
   const ecgArrayValues = binaryBuf.toString("utf8").split(",");

@@ -1,11 +1,9 @@
 import * as deviceActions from "../actions/DeviceActions/types";
 import {addMetronomeDevice} from "../../model/BLEUtils/BLEDeviceFilter";
 import {BLEDevice} from '../../model/BLEUtils/BLEDevice';
-import { BLESupport } from "../../model/BLEUtils/BLESupport";
 import { BLELongBackgroundTask } from "../../model/BLEUtils/BLELongBackgroundReading";
 import { setDeviceInfoCharacteristics, setECGCharacteristics } from "../actions/DeviceActions/actions";
 
-var connectingDeviceWithApp = false;
 
 const stateObject = {
     devices:[],
@@ -35,10 +33,10 @@ export const deviceReducer = (state = stateObject,action)=>{
                 deviceInfoCharacteristics:state.deviceInfoCharacteristics,
                 
             }
-            console.log("currentState",currentState)
+            // console.log("currentState",currentState)
             state.devices.forEach((device)=>currentState.devices.push(device));
            const uniqueDevice =  addMetronomeDevice(currentState.devices,action.newDevice)
-            if(uniqueDevice instanceof BLEDevice){
+            if(uniqueDevice !== null && uniqueDevice !== undefined){
                 currentState.devices.push(action.newDevice);
             }
            
@@ -67,6 +65,7 @@ export const deviceReducer = (state = stateObject,action)=>{
                 state.ecgCharacteristics= [];
                 state.servicesList = [];
                 state.deviceInfoCharacteristics = [];
+                
                       
                 
             }
@@ -172,39 +171,4 @@ function swapPositions(array, a ,b){
     return array
   }
   
-  function updateCharacteristics(services = []){
-   
-
-    // services[2].characteristics().then((ecgCharacs)=>{
-    //     return services[3].characteristics().then((deviceInfoCharacs)=>{
-    //         console.log("ecgCharacs",ecgCharacs)
-    //         console.log("deviceInfoCharacs",deviceInfoCharacs)
-    //         setECGCharacteristics(ecgCharacs)
-    //         setDeviceInfoCharacteristics(deviceInfoCharacs)
-    //     })
-    // })
-    BLELongBackgroundTask.readECGSignalInBackground(bleplxDevice,props.token,props.characteristics,props.deviceInformation,props.appVersion).then().catch()
-
-   const subscription =  services[2].monitorCharacteristic("2c40e8d3-c84f-4528-9261-81a40fdcc8b7",(err,charac)=>{
-            if(connectingDeviceWithApp === false){
-                subscription.remove()
-                const subs = charac._manager._activeSubscriptions;
-                for(const listener in charac._manager._activeSubscriptions){
-                    subs[listener].remove();
-                }
-                
-                // charac._manager.destroy()
-               
-            }  
-        if(err){
-            
-            console.log("desiredCharacteristics listener",JSON.stringify(err));
-
-        } 
-        
-           console.log("charac",charac.value)                
-    },"ECG_Monitoring");
-
-
-    
-  }
+  

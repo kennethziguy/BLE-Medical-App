@@ -9,9 +9,7 @@ import { update_internet_state } from '../../redux/actions/AppState/actions';
 import NoInternetModal from '../../components/NoInternetModal';
 
 
-import {
-    LineChart
-} from "react-native-chart-kit";
+import { Grid, LineChart, XAxis, YAxis } from 'react-native-svg-charts'
 import {connect} from 'react-redux'
 import {updateUserSettings} from '../../redux/actions/UserDataStorageActions/actions'
 import NavigationOverlayMenu from '../../components/NavigationOverlayMenu'
@@ -22,22 +20,65 @@ import { scale } from 'react-native-size-matters';
 
 function TrendsScreen(props)   {
     
-    const [orientationChange,setOrientationChange] = useState(false);
     const [dashboardSettingsList,setDashboardSettings] = useState(props.userSettings)
     const [visible, setVisible] = useState(false);
     const [userManager,setUserManager] = useState(new MainUserManagement(props.userProfile))
     const [remoteUserManager,setRemoteUserManager] = useState(new RemoteUserManagement(props.remoteUser))
     const [noInternetConnection,setNoInternetConnection] = useState(!props.hasInternet)
 
+    const Months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun","Jul"]
    
-  
-    useEffect(()=>{
-        Dimensions.addEventListener("change",(window,screen)=>{
-            console.log("window",window)
-           setOrientationChange(!orientationChange)
+    const data = [
+        {
+            data: [
+                Math.random() * 100,
+                Math.random() * 100,
+                Math.random() * 100,
+                Math.random() * 100,
+                Math.random() * 100,
+                Math.random() * 100,
 
-        })
-    },[])
+            ],
+            svg: { stroke: `#00A1E0`, strokeWidth: 2, },
+        },
+        {
+            data: [
+                Math.random() * 100,
+                Math.random() * 100,
+                Math.random() * 100,
+                Math.random() * 100,
+                Math.random() * 100,
+                Math.random() * 100
+                ],
+            svg: { stroke: `#9C92B0`, strokeWidth: 2, },
+        },
+        {
+            data: [
+                Math.random() * 100,
+                Math.random() * 100,
+                Math.random() * 100,
+                Math.random() * 100,
+                Math.random() * 100,
+                Math.random() * 100
+                ],
+            svg: { stroke: `#E3A69F`, strokeWidth: 2, },
+        },
+        {
+            data: [
+                Math.random() * 100,
+                Math.random() * 100,
+                Math.random() * 100,
+                Math.random() * 100,
+                Math.random() * 100,
+                Math.random() * 100
+                ],
+            svg: { stroke: `#8DC9AA`, strokeWidth: 2, },
+        },
+    ]
+
+
+  
+ 
     return (
         <View style={{flex:1,backgroundColor:"#000000"}}>
 
@@ -47,87 +88,25 @@ function TrendsScreen(props)   {
             <CentreAI/>
             
             <UsersControlMenu visible={visible} setVisible={setVisible} navigation={props.navigation} remoteUser={props.remoteUser}/>
-            <View style={{flex:2.5,height:"4%"}}>
+            <View style={{flex:2.5,height:"4%",margin:20}}>
                 <Text style={{color:"#8DC9AA",fontSize:24,justifyContent:"center",textAlign:"center",marginTop:-5,marginBottom:20}}>Trends</Text>
                 <Divider style={{height:2,marginLeft:50,marginRight:50}}/>
-            <LineChart
-            data={{
-            labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun","Jul"],
-            datasets: [
-                {
-                data: [
-                    Math.random() * 100,
-                    Math.random() * 100,
-                    Math.random() * 100,
-                    Math.random() * 100,
-                    Math.random() * 100,
-                    Math.random() * 100,
-
-                ],
-                color: (opacity = 1) => `#00A1E0`,
-                strokeWidth: 2,
-                },
-                {
-                    data: [
-                    Math.random() * 100,
-                    Math.random() * 100,
-                    Math.random() * 100,
-                    Math.random() * 100,
-                    Math.random() * 100,
-                    Math.random() * 100
-                    ],
-                    color: (opacity = 1) => `#9C92B0`
-                },
-                {
-                    data: [
-                    Math.random() * 100,
-                    Math.random() * 100,
-                    Math.random() * 100,
-                    Math.random() * 100,
-                    Math.random() * 100,
-                    Math.random() * 100
-                    ],
-                    color: (opacity = 1) => `#E3A69F`
-                },
-                {
-                    data: [
-                    Math.random() * 100,
-                    Math.random() * 100,
-                    Math.random() * 100,
-                    Math.random() * 100,
-                    Math.random() * 100,
-                    Math.random() * 100
-                    ],
-                    color: (opacity = 1) => `#8DC9AA`
-                },
-                
-            ],
-            
-            }}
-            withInnerLines={false}
-            withHorizontalLabels={false}
-            
-            width={scale(Dimensions.get("window").width * 0.8)  } // from react-native
-            height={scale(Dimensions.get("window").height * 0.28)}
-            chartConfig={{
-            backgroundColor:"#000000",
-            backgroundGradientFrom: "#000000",
-            backgroundGradientTo: "#000000",
-            decimalPlaces: 0, // optional, defaults to 2dp
-            color: (opacity = 1) => `#43464B`,
-            labelColor: (opacity = 1) => `white`,
-            style: {
-                borderRadius: 0,
-            },
-            
-            }}
-            style={{
-            borderRadius: 16,
-            width:"90%",
-            marginBottom:10
-            
-            }}
-            />
+                <LineChart
+                        style={{ flex: 1,height:scale(180) }}
+                        data={data}
+                        
+                        contentInset={{ top: 10, bottom: 10 }}
+                        
+                    />
+                    <XAxis
+                        style={{ height: 5 }}
+                        data={data}
+                        formatLabel={(value, index) => {
+                            return Months[index]
+                        }}
+                        contentInset={{ left: 10, right: 10,height:30 }}
+                        svg={{ fontSize: 10,fill:"none",scale:"0.9",letterSpacing:5,fontVariant:"small-caps",lengthAdjust:'spacing'}}
+                    />
                </View>
                <View style={{flexWrap:"wrap",flexDirection:"row",justifyContent:"center"}}>
                         {

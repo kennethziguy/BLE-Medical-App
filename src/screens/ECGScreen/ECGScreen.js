@@ -6,7 +6,6 @@ import React, {
     StyleSheet, Text, View,Image,
     ScrollView,FlatList
   } from 'react-native';
-import { BLESupport } from '../../model/BLEUtils/BLESupport';
 import {connect} from 'react-redux';
 import { setConnectedDevice } from '../../redux/actions/DeviceActions/actions'
 import ECGChart from '../../components/ECGGraph';
@@ -33,7 +32,6 @@ function HorizontalMetrics(props) {
 
   const [runningState,setRunningState] = useState(false);
   const [visible, setVisible] = useState(false);
-  const [bleSupport,setBleSupport] = useState(new BLESupport())
   const [userManager,setUserManager] = useState(new MainUserManagement(props.userProfile))
   const [remoteUserManager,setRemoteUserManager] = useState(new RemoteUserManagement(props.remoteUser))
   const [secondaryProfilePicture,setSecondaryProfilePicture] = useState('')
@@ -56,7 +54,6 @@ function HorizontalMetrics(props) {
     });
     
     const unsubscribe = props.navigation.addListener('blur', () => {
-      bleSupport.destroyBLE();
       LockOrientationToPortrait()
       
     });

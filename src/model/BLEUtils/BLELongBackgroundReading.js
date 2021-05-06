@@ -3,12 +3,13 @@ import BackgroundService from 'react-native-background-actions';
 import { DataPersister } from '../../database/DataPersister';
 import { TempLocalDatabase } from '../../database/TempLocalDatabase';
 import {convertBinaryToInt} from './BinaryToInt';
-import { BLEDevice } from './BLEDevice';
 import {generate_sequence_id} from '../../apis/centrePatient/CentrePatient'
-import { BLESupport } from './BLESupport';
 import { Notifications } from '../Notifications/Notifications';
 import { setConnectedDevice } from '../../redux/actions/DeviceActions/actions';
+import { NativeModules, NativeEventEmitter } from "react-native";
+import BleManager from 'react-native-ble-manager'
 
+const BleManagerModule = NativeModules.BleManager;
 
 export class BLELongBackgroundTask {
 
@@ -20,20 +21,19 @@ export class BLELongBackgroundTask {
     //Events
     static ECG_MONITORING = "ECG Monitoring";
     static deviceIsConnected = false;
-    static manager = null
+    static manager = null;
    
-    static async readECGSignalInBackground(BLEManager,token="",deviceInformation,appVersion,deviceID){
+    static #bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
+   
+    static async readECGSignalInBackground(token="",deviceInformation,appVersion,deviceID){
         console.log("BLELongBackgroundTask: deviceInformation",deviceInformation)
-        this.manager = BLEManager;
           const veryIntensiveTask = async (param) => {
              
            
-            const {BLEManager} = param;
             const {deviceInformation} = param;
             const {appVersion} = param;
             const {token} = param;
             const {deviceID} = param;
-
             
               generate_sequence_id(token).then((sequence_id)=>{
 
@@ -45,91 +45,26 @@ export class BLELongBackgroundTask {
                     const ecgNotification = new Notifications();
                     ecgNotification.triggerSignalMonitoringNotification()
                      this.#isReadingECGData = true;
-                     const initialSubs = BLEManager._activeSubscriptions;
-                     for(const listener in BLEManager._activeSubscriptions){
-                        // console.log("BLEManager._activeSubscriptions[listener]",BLEManager._activeSubscriptions[listener])
-
-                        delete BLEManager._activeSubscriptions[listener];
-                     }
-
-                     BLEManager.isDeviceConnected(deviceID).then((isConnected)=>{
-                        console.log("éééééééééééééééééé Device is connected éééééééééééé",false)
-                        if(isConnected === true){
-                            BLEManager.discoverAllServicesAndCharacteristicsForDevice(deviceID,"ECG_Monitoring").then((device)=>{
-                                const subscription =  BLEManager.monitorCharacteristicForDevice(device.id,"3368ffa9-77bf-46b2-a148-1cbeb8ca490c","2c40e8d3-c84f-4528-9261-81a40fdcc8b7",(err,charac)=>{
-                                 // console.log("charac",charac.value)                
-                                 // console.log("readECGSignalInBackground BLEManager two",BLEManager)
-         
-                                     if(this.deviceIsConnected === false){
-                                 subscription.remove()
-                                 const subs = charac._manager._activeSubscriptions;
-                                 for(const listener in charac._manager._activeSubscriptions){
-                                     subs[listener].remove();
-                                 }
-                                 
-                                 // charac._manager.destroy()
-                                 }
-                             if(err){
-                                 
-                                 console.log("desiredCharacteristics listener",JSON.stringify(err));
-                                 return;
-                     
-                             } 
-                             const raw_signal =  convertBinaryToInt(charac.value);
-                             
-                             this.#dataPersister.collect_raw_ecg_signal(raw_signal)
-                             this.BLEemitter.emit(this.ECG_MONITORING,{raw_signal:raw_signal})
-         
-                         
-                                 },"ECG_Monitoring")
-                             })
-
-                        }else if(isConnected === false){
-                            BLEManager.connectToDevice(deviceID,{refreshGatt:"OnConnected"}).then((device)=>{
-                                // console.log("Discoveringggg all device characteristics",device)
+                     this.deviceIsConnected = true;
+                      
+                    BleManager.startNotification(deviceID,"3368ffa9-77bf-46b2-a148-1cbeb8ca490c","2c40e8d3-c84f-4528-9261-81a40fdcc8b7")
+                      .then(()=>{
+                        this.#bleManagerEmitter.addListener(
+                            "BleManagerDidUpdateValueForCharacteristic",
+                            ({ value, peripheral, characteristic, service }) => {
                                
-                                return device.discoverAllServicesAndCharacteristics("ECG_Monitoring");
-                            }).then((device)=>{
-                               const subscription =  BLEManager.monitorCharacteristicForDevice(device.id,"3368ffa9-77bf-46b2-a148-1cbeb8ca490c","2c40e8d3-c84f-4528-9261-81a40fdcc8b7",(err,charac)=>{
-                                // console.log("charac",charac.value)                
-                                // console.log("readECGSignalInBackground BLEManager two",BLEManager)
-        
-                                    if(this.deviceIsConnected === false){
-                                subscription.remove()
-                                const subs = charac._manager._activeSubscriptions;
-                                for(const listener in charac._manager._activeSubscriptions){
-                                    subs[listener].remove();
-                                }
+                               
                                 
-                                // charac._manager.destroy()
-                                }
-                            if(err){
-                                
-                                console.log("desiredCharacteristics listener",JSON.stringify(err));
-                                return;
-                    
-                            } 
-                            const raw_signal =  convertBinaryToInt(charac.value);
-                            
-                            this.#dataPersister.collect_raw_ecg_signal(raw_signal)
-                            this.BLEemitter.emit(this.ECG_MONITORING,{raw_signal:raw_signal})
-        
-                        
-                                },"ECG_Monitoring")
-                            })
+                                const raw_signal =  convertBinaryToInt(value);
+                                // console.log("signals",raw_signal)
+                                this.#dataPersister.collect_raw_ecg_signal(raw_signal)
+                                this.BLEemitter.emit(this.ECG_MONITORING,{raw_signal:raw_signal})  
+                            }
+                          );
+                      })
 
-                           
-                        }
-                        BLEManager.onDeviceDisconnected(deviceID,(err,device)=>{
-                            console.log("disconnection err message",JSON.stringify(err))
-                            console.log("The device we just disconnected",device)
-                        })
-                     })
                     
-                 }
-  
-                   
-                
+                 }              
               })
                   
               
@@ -146,7 +81,6 @@ export class BLELongBackgroundTask {
               color: '#ff00ff',
               linkingURI: 'yourSchemeHere://chat/jane', // See Deep Linking for more info
               parameters: {
-                  BLEManager: BLEManager,
                   deviceInformation:deviceInformation,
                   appVersion:appVersion,
                   token:token,

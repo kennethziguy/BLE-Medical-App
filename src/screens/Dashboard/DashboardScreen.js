@@ -1,5 +1,5 @@
 import React,{useState,useEffect,useRef,useLayoutEffect} from 'react'
-import { View, Text,Image,ScrollView } from 'react-native'
+import { View, Text,Image,ScrollView,NativeModules, NativeEventEmitter } from 'react-native'
 import {Divider,Avatar} from 'react-native-elements'
 import {connect} from 'react-redux';
 import { store_user_information, update_device_information} from '../../redux/actions/UserDataStorageActions/actions'
@@ -7,7 +7,7 @@ import {update_auth_state} from '../../redux/actions/AuthActions/authActions'
 import {get_remote_user_data} from '../../redux/actions/RemoteUserData/actions'
 import {MainUserManagement} from "../../model/UserManagement/MainUserManagement"
 import {RemoteUserManagement} from "../../model/UserManagement/RemoteUserManagement"
-import { setConnectedDevice, setDeviceServices} from '../../redux/actions/DeviceActions/actions';
+import { deviceIsConnected, setConnectedDevice, setDeviceServices} from '../../redux/actions/DeviceActions/actions';
 import { ECGToolBoxCalculator } from '../../model/ECGUtils/ECGToolBoxCalculator';
 import { BLELongBackgroundTask } from '../../model/BLEUtils/BLELongBackgroundReading';
 import {TouchableOpacity} from 'react-native-gesture-handler'
@@ -18,6 +18,13 @@ import NoInternetModal from '../../components/NoInternetModal';
 import {update_patient_biometric_parts} from '../../redux/actions/BiometricsActions/actions'
 import { scale, verticalScale, moderateScale } from 'react-native-size-matters';
 import moment from 'moment';
+import BleManager from 'react-native-ble-manager';
+import { convertBinaryToInt } from '../../model/BLEUtils/BinaryToInt';
+
+
+const BleManagerModule = NativeModules.BleManager;
+
+const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
 
  function DashboardScreen(props) {
     const [userManager,setUserManager] = useState(new MainUserManagement(props.userProfile))
@@ -48,67 +55,39 @@ import moment from 'moment';
         {key:"PDG",date:moment(currentDay).format("MMMM DD,YYYY"),day:"Today",selected:true}
     ]);
   
-    useEffect(()=>{
-        
-       if(userManager.getUserType() === "Patient" && props.connectedToDevice === true){
-        BLELongBackgroundTask.deviceIsConnected = true;
+    useEffect(()=> {
+       ( async ()=>{
+        if(userManager.getUserType() === "Patient" && props.connectedToDevice === true){
+            const deviceInfo = {}
+            await BleManager.retrieveServices(props.connectedDevice.id);
+            const ManuFacturer =  await BleManager.read(props.connectedDevice.id,"3f12245a-791c-40f5-afdd-77379846069f","a879794f-9bca-4890-aadf-cfd168adf9ff");
+            const Hware =  await BleManager.read(props.connectedDevice.id,"3f12245a-791c-40f5-afdd-77379846069f","bb6ccf6f-975d-431a-89f8-612157d52696");
+            const Fmware =  await BleManager.read(props.connectedDevice.id,"3f12245a-791c-40f5-afdd-77379846069f","b1866b48-c5c9-4373-8948-8e35969ecebf");
+            const Sample_Rate =  await BleManager.read(props.connectedDevice.id,"3f12245a-791c-40f5-afdd-77379846069f","46b6a811-af1a-4a2e-8251-d9bfcc04a092");
 
-        props.BLEManager.connectToDevice(props.connectedDevice.id,{refreshGatt:"OnConnected"}).then((device)=>{
-            // console.log("Discoveringggg all device characteristics",device)
            
-            return device.discoverAllServicesAndCharacteristics("DEVICE_CONNECTION");
-        }).then((device)=>{
-          return device.characteristicsForService("3f12245a-791c-40f5-afdd-77379846069f")
-        }).then((characteristics)=>{
-            const promises = [];
-            characteristics.forEach((charac)=>{
-                promises.push(charac.read())
-            })
-            Promise.all(promises).then((result)=>{
-                const deviceInfo = {};
-                for(let i = 0; i < result.length; i++){
-                 const data  = Buffer.from(result[i].value,"base64").toLocaleString();
-                 const keyPair = data.split(":");
-                 deviceInfo[keyPair[0]] = keyPair[1]
-                }
-                console.log("deviceInfo",deviceInfo)
-                update_device_information(deviceInfo)
-                
-                //Update the device information
-                // update_device_information(deviceInfo)
-                
-            }).catch((err)=>{
-                console.log("Device information error",JSON.stringify(err))
-            })  
-        })
-      
-
-        // const subscription =  services[2].monitorCharacteristic("2c40e8d3-c84f-4528-9261-81a40fdcc8b7",(err,charac)=>{
-        //          if(connectingDeviceWithApp === false){
-        //              subscription.remove()
-        //              const subs = charac._manager._activeSubscriptions;
-        //              for(const listener in charac._manager._activeSubscriptions){
-        //                  subs[listener].remove();
-        //              }
-                     
-        //              // charac._manager.destroy()
-                    
-        //          }  
-        //      if(err){
-                 
-        //          console.log("desiredCharacteristics listener",JSON.stringify(err));
-     
-        //      } 
-             
-        //         console.log("charac",charac.value)                
-        //  },"ECG_Monitoring");
+           deviceInfo[Buffer.from(ManuFacturer,'base64').toString().split(":")[0]] =  Buffer.from(ManuFacturer,'base64').toString().split(":")[1]
+           deviceInfo[Buffer.from(Hware,'base64').toString().split(":")[0]] =  Buffer.from(Hware,'base64').toString().split(":")[1]
+           deviceInfo[Buffer.from(Fmware,'base64').toString().split(":")[0]] =  Buffer.from(Fmware,'base64').toString().split(":")[1]
+           deviceInfo[Buffer.from(Sample_Rate,'base64').toString().split(":")[0]] =  Buffer.from(Sample_Rate,'base64').toString().split(":")[1]
+    
+            console.log("deviceInfo",deviceInfo)
+            update_device_information(deviceInfo)
+            }else if(userManager.getUserType() === "Patient" && props.connectedToDevice === false){
+                console.log("Dashboard: bleManagerEmitter before",bleManagerEmitter)
+                bleManagerEmitter.removeAllListeners("BleManagerDidUpdateValueForCharacteristic");
+                bleManagerEmitter.removeAllListeners("BleManagerDisconnectPeripheral");
+                bleManagerEmitter.removeAllListeners("BleManagerDiscoverPeripheral"); 
+                console.log("Dashboard: bleManagerEmitter after",bleManagerEmitter)           
+            }
        }
+       )()
+       
     },[props.connectedToDevice])
 
     useEffect(()=>{
         if(userManager.getUserType() === "Patient" && props.connectedToDevice === true){
-              BLELongBackgroundTask.readECGSignalInBackground(props.BLEManager,props.token,props.deviceInformation,props.appVersion,props.connectedDevice.id).then().catch()
-            // console.log("props.appVersion",props.appVersion)
+              BLELongBackgroundTask.readECGSignalInBackground(props.token,props.deviceInformation,props.appVersion,props.connectedDevice.id).then().catch()
         }
     },[props.deviceInformation])
   
@@ -213,7 +192,7 @@ import moment from 'moment';
                        metrics.heartRateVariability
                        }</Text>
                    <Text style={{fontSize:scale(13),color:"white",textAlign:'center'}}>Heart Rate Variability</Text>
-                   <Text style={{fontSize:scale(13),color:"white",alignSelf:'center',position:"absolute",top:scale(93)}}>(HRV)</Text>
+                   <Text style={{fontSize:scale(13),color:"white",alignSelf:'center',position:"absolute",top:scale(97)}}>(HRV)</Text>
                 </View> 
                 <View style={{alignSelf:"center",backgroundColor:'#43464B',flexBasis:"49.2%",
                             justifyContent:"center",height:scale(115),width:scale(167),margin:scale(1)}}>

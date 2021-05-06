@@ -2,8 +2,8 @@ import React,{useRef} from 'react';
 import {connect} from 'react-redux';
 import { Text, FlatList } from 'react-native';
 import { TouchableOpacity } from 'react-native-gesture-handler';
-import {setConnectedDevice,addDevice} from '../redux/actions/DeviceActions/actions';
-import { View } from 'react-native';
+import {setConnectedDevice,addDevice, deviceIsConnected} from '../redux/actions/DeviceActions/actions';
+import BleManager from 'react-native-ble-manager';
 
 function BLEDevicesList(props){
   const ListRef = useRef(null);
@@ -20,17 +20,29 @@ function BLEDevicesList(props){
       <TouchableOpacity style={{flex:1,borderBottomColor:"black",
           padding:10,margin:10,backgroundColor:index === props.selectedIndex?"#8DC9AA":"#FFFFFF",borderRadius:10}}
       onPress={()=>{
-        setDevice(props.devicesList[index]);
         
         if(props.selectedIndex === index ){
           ListRef.current.scrollToOffset({'offset':0})
-          setConnectedDevice(-1);
+          if(props.deviceIsConnected === true){
+            BleManager.refreshCache(item.id).then((peripheralInfo)=>{
+                    console.log("refreshCache Peripheral info:", peripheralInfo);
+                   return BleManager.disconnect(item.id).then(()=>{
+                  deviceIsConnected(false)
+                  setConnectedDevice(-1)
+                  
+                })
+            })
+          }else{
+            deviceIsConnected(false)
+                  setConnectedDevice(-1)
+          }
         }else{
           ListRef.current.scrollToOffset({'offset':index})
           setConnectedDevice(index);
           
         }
-        
+        setDevice(props.devicesList[index]);
+
       
         }} >
         <Text style={{flex:1,fontSize:18,color:"black"}} numberOfLines={1}
@@ -52,7 +64,8 @@ function BLEDevicesList(props){
     }
    const mapStateToProps = state =>({
     devicesList: state.devicesObject.devices,
-    selectedIndex: state.devicesObject.selectedIndex
+    selectedIndex: state.devicesObject.selectedIndex,
+    deviceIsConnected:state.devicesObject.isDeviceConnected,
 
    }) 
-export default connect(mapStateToProps,{addDevice})(BLEDevicesList);
+export default connect(mapStateToProps,{addDevice,deviceIsConnected})(BLEDevicesList);

@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from 'react';
-import { View,Image,Platform,ScrollView,Dimensions ,Text,TouchableOpacity } from 'react-native';
+import { View,Image,Platform,ScrollView,Dimensions ,Text,TouchableOpacity,NativeEventEmitter,NativeModules } from 'react-native';
 import {Button,Overlay } from 'react-native-elements';
 import {update_auth_state} from "../../redux/actions/AuthActions/authActions"
 import {connect} from 'react-redux';
@@ -7,7 +7,6 @@ import {  update_device_information} from '../../redux/actions/UserDataStorageAc
 // import { TouchableOpacity } from 'react-native-gesture-handler';
 import {addDevice,deviceIsConnected,setCharacteristics,setConnectedDevice, setDeviceServices, setECGCharacteristics} from '../../redux/actions/DeviceActions/actions';
 import  * as Permissions from 'expo-permissions';
-import {BLESupport} from '../../model/BLEUtils/BLESupport';
 import BLEDevicesListComponent from '../../components/BLEDevicesList';
 import { BLELongBackgroundTask } from '../../model/BLEUtils/BLELongBackgroundReading';
 import CentreAI from '../../components/CentreAI';
@@ -17,6 +16,10 @@ import { Notifications } from '../../model/Notifications/Notifications';
 import { BLEDevice } from '../../model/BLEUtils/BLEDevice';
 import { addMetronomeDevice } from '../../model/BLEUtils/BLEDeviceFilter';
 import Toast from 'react-native-toast-message';
+import BleManager2 from 'react-native-ble-manager'
+
+const BleManagerModule = NativeModules.BleManager;
+const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
 
 
 
@@ -27,46 +30,86 @@ import Toast from 'react-native-toast-message';
     const [device,setDevice] = useState(props.connectedDevice);
     const [pairing,setPairing] = useState(false);
     const [permission, askForPermission ] = Permissions.usePermissions(Permissions.LOCATION, { ask: true });
-    const [manager,setManager] = useState(new BLESupport())
     const [height,setHeight] = useState(Dimensions.get("screen").height * 0.9)
     const [scrollViewEnabled,setScrollViewEnabled] = useState(true)
     const [noInternetConnection,setNoInternetConnection] = useState(!props.hasInternet)
     const [reloadMainComponent,setReloadMainComponent] = useState(false)
-    
+    const [newDevice,setNewDevice] = useState(props.connectedDevice)
 
 
     
+const handleDisconnectedPeripheral = (data) => {
+  if (data.peripheral ) {
+    setConnectedDevice(-1)
+    deviceIsConnected(false)
+    
+  }else{
+    deviceIsConnected(true)
+  }
+  console.log('Disconnected from ' + data.peripheral);
+}
+
+
+
+
+
+const retrieveConnected = () => {
+  BleManager2.getConnectedPeripherals([]).then((results) => {
+    if (results.length == 0) {
+      console.log('No connected peripherals')
+    }
+    console.log(results);
+    for (var i = 0; i < results.length; i++) {
+      var peripheral = results[i];
+      peripheral.connected = true;
+      peripherals.set(peripheral.id, peripheral);
+      setList(Array.from(peripherals.values()));
+    }
+  });
+}
+
+const handleDiscoverPeripheral = (peripheral) => {
+  // console.log('Got ble peripheral', peripheral);
+  if (peripheral.name === "Centre") {
+    addDevice(peripheral)
+  }
+ 
+} 
     useEffect(() => {
 
-      init_ble_stack()
+      // init_ble_stack()
        
         const unsubscribeBlur =  props.navigation.addListener('blur',()=>{
-          if(props.BLEManager !== null){
-            props.BLEManager.stopDeviceScan()
-          }
+         
+            // bleManagerEmitter.removeListener('BleManagerDisconnectPeripheral', handleDisconnectedPeripheral );
+            bleManagerEmitter.removeListener('BleManagerDiscoverPeripheral', handleDiscoverPeripheral);
+          
          
         })
+        // Success code
+        bleManagerEmitter.addListener('BleManagerDisconnectPeripheral',handleDisconnectedPeripheral);
+        bleManagerEmitter.addListener('BleManagerDiscoverPeripheral', handleDiscoverPeripheral);
         discoverDevices()
         // Return the function to unsubscribe from the event so it gets removed on unmount
         return ()=>{ unsubscribeBlur};
       }, [props.navigation]);
       
-      useEffect(()=>{
-        if(props.BLEManager !== null){
-          props.BLEManager.startDeviceScan(["3368ffa9-77bf-46b2-a148-1cbeb8ca490c"], null, (error, device) => {  
-          
-                addDevice(device);
-    
-              
-    
-          })
-        }
-      },[props.BLEManager,props.navigation])
+      
+ 
 
   function discoverDevices(){
     askForPermission().then(()=>{
       // manager.findDevices();
-      init_ble_stack()
+      // init_ble_stack()
+      BleManager2.start().then(()=>{
+        BleManager2.scan(["3368ffa9-77bf-46b2-a148-1cbeb8ca490c"], 5, false).then().catch((err)=>{
+          console.log("Peripherals ", err)
+          Toast.show({
+            text1: 'Scanning devices failed',
+            type:"error"
+          });
+        })
+      })
     });
   }
       
@@ -77,73 +120,7 @@ import Toast from 'react-native-toast-message';
           text1: 'Pairing device',
           type:"info"
         });
-        props.connectedDevice.isConnected().then((isConnected)=>{
-
-          if(isConnected === true){
-            props.connectedDevice.discoverAllServicesAndCharacteristics("DEVICE_CONNECTION").then((device)=>{
-              return device.isConnected().then((isConnected)=>{
-                console.log(",,,,,,,,,,,,, isConnected ,,,,,,,",isConnected)
-                if(isConnected === true){
-                  return device.services().then((servicesList)=>{
-                    setDeviceServices(servicesList)
-                    deviceIsConnected(true)
-                    props.navigation.navigate("DashboardScreens")
-                    // const services = servicesList;
-                    // setTimeout(()=>setDeviceServices(servicesList),1000)
-                   
-                      // setPairing(true)
-                  })
-                }else if(isConnected === false){
-                  setDeviceServices([])
-                    deviceIsConnected(false)
-                }
-              })
-             
-            }).catch((err)=>{
-                console.log("Pairing failed",JSON.stringify(err))
-                deviceIsConnected(false)
-                Toast.show({
-                  text1: 'Connection to device failed',
-                  type:"error"
-                });
-      
-              })
-          }else{
-            props.BLEManager.connectToDevice(props.connectedDevice.id,{timeout:10000,refreshGatt:"OnConnected",requestMTU:287,autoConnect:true}).then((device)=>{
-              // console.log("Discoveringggg all device characteristics",device)
-             
-              return device.discoverAllServicesAndCharacteristics("DEVICE_CONNECTION");
-          }).then((device)=>{
-            return device.isConnected().then((isConnected)=>{
-              console.log(",,,,,,,,,,,,, isConnected ,,,,,,,",isConnected)
-              if(isConnected === true){
-                return device.services().then((servicesList)=>{
-                  setDeviceServices(servicesList)
-                  deviceIsConnected(true)
-                  props.navigation.navigate("DashboardScreens")
-                  // const services = servicesList;
-                  // setTimeout(()=>setDeviceServices(servicesList),1000)
-                 
-                    // setPairing(true)
-                })
-              }else if(isConnected === false){
-                setDeviceServices([])
-                  deviceIsConnected(false)
-              }
-            })
-           
-          }).catch((err)=>{
-              console.log("Pairing failed",JSON.stringify(err))
-              deviceIsConnected(false)
-              Toast.show({
-                text1: 'Connection to device failed',
-                type:"error"
-              });
-    
-            })
-          }
-        })
-       
+        
         
        
       }
@@ -178,13 +155,7 @@ import Toast from 'react-native-toast-message';
         text1: 'Successful disconnection',
         type:"success"
       });
-        // BLELongBackgroundTask.stopECGBackgroundCollection().then(()=>{
-        //  return Notifications.removeECGNotifications()
-        // }).then(()=>{
-        //   setConnectedDevice(-1)
-        // }).catch(()=>{
-        //   setConnectedDevice(-1)
-        // });
+       
         
       }
       
@@ -193,7 +164,7 @@ import Toast from 'react-native-toast-message';
         setDevice: setDevice
       }
 
-      console.log("props.deviceIsConnected",props.deviceIsConnected)
+      // console.log("props.deviceIsConnected",props.deviceIsConnected)
 
 
       //Components
@@ -243,10 +214,45 @@ import Toast from 'react-native-toast-message';
                     title="Pair"
                     titleStyle={{color:"black"}}
                     onPress={()=>{
-                    if(props.connectedDevice){
-                       pairDevice()
-                     
-                    }
+                        if(props.connectedDevice !== null){
+                          Toast.show({
+                            text1: 'Connecting to device ' + props.connectedDevice.id,
+                            type:"info"
+                          });
+                         const connectionTimeout = setTimeout(()=>{
+                            Toast.show({
+                            text1: `Device ${props.connectedDevice.id} connection failed`,
+                            type:"error"
+                          });
+                            deviceIsConnected(false)
+                            setConnectedDevice(-1)
+
+                          },4000)
+                            return BleManager2.connect(props.connectedDevice.id).then(()=>{
+                              return BleManager2.requestMTU(props.connectedDevice.id,287)
+                            
+                          }).then(()=>{
+                            props.connectedDevice.connected = true;
+                            console.log("connected to ",props.connectedDevice)
+                            Toast.show({
+                            text1: `Device ${props.connectedDevice.id} connection succeeded`,
+                            type:"success"
+                          });
+                          clearTimeout(connectionTimeout)
+                            deviceIsConnected(true)
+                            props.navigation.navigate("DashboardScreens")
+                          }).catch((err)=>{
+                            console.log("device connection err",err)
+                            Toast.show({
+                            text1: 'Device connection failed',
+                            type:"error"
+                          });
+                            deviceIsConnected(false)
+                            
+                          })
+                      
+                         
+                        }
                     }}
                     loading={pairing?true:false}
                     />:
@@ -257,7 +263,26 @@ import Toast from 'react-native-toast-message';
                     shadowOpacity:0.1,shadowRadius:2 ,elevation:2,marginTop:20}}
                     title="Disconnect"
                     titleStyle={{color:"black"}}
-                    onPress={()=>disconnectCurrentDevice()}
+                    onPress={()=>{
+                      if(props.connectedDevice !== null){
+                        BleManager2.refreshCache(props.connectedDevice.id).then((peripheralInfo)=>{
+                          console.log("refreshCache Peripheral info:", peripheralInfo);
+                         return BleManager2.disconnect(props.connectedDevice.id).then(()=>{
+                        props.connectedDevice.connected = false;
+                        bleManagerEmitter.removeAllListeners("BleManagerDidUpdateValueForCharacteristic");
+                        bleManagerEmitter.removeAllListeners("BleManagerDisconnectPeripheral");
+                        bleManagerEmitter.removeAllListeners("BleManagerDiscoverPeripheral");
+                       
+                      }).catch((err)=>{
+                        console.log("Disconnecting the device error",err)
+                        deviceIsConnected(true)
+                      })
+                        }).catch((err)=>{
+                          console.log("refresh cache errr",err)
+                          deviceIsConnected(true)
+                        })
+                      }
+                    }}
                     />}
             </View>
                
