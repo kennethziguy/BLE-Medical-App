@@ -7,13 +7,13 @@ import {update_auth_state} from '../../redux/actions/AuthActions/authActions'
 import {get_remote_user_data} from '../../redux/actions/RemoteUserData/actions'
 import {MainUserManagement} from "../../model/UserManagement/MainUserManagement"
 import {RemoteUserManagement} from "../../model/UserManagement/RemoteUserManagement"
-import { deviceIsConnected, setConnectedDevice, setDeviceServices} from '../../redux/actions/DeviceActions/actions';
+import { deviceIsConnected, setConnectedDevice} from '../../redux/actions/DeviceActions/actions';
 import { ECGToolBoxCalculator } from '../../model/ECGUtils/ECGToolBoxCalculator';
 import { BLELongBackgroundTask } from '../../model/BLEUtils/BLELongBackgroundReading';
 import {TouchableOpacity} from 'react-native-gesture-handler'
 import UsersControlMenu from '../../components/UsersControlMenu';
 import CentreAI from '../../components/CentreAI';
-import { init_ble_stack, update_internet_state } from '../../redux/actions/AppState/actions';
+import {  update_internet_state } from '../../redux/actions/AppState/actions';
 import NoInternetModal from '../../components/NoInternetModal';
 import {update_patient_biometric_parts} from '../../redux/actions/BiometricsActions/actions'
 import { scale, verticalScale, moderateScale } from 'react-native-size-matters';
@@ -33,6 +33,9 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
     const [ECGToolBox,setECGToolBox] = useState(new ECGToolBoxCalculator());
     const [connectedDevice,setConnectedDevice] = useState(props.connectedDevice)
     const [raw_signal_Listener,setSignalListener] = useState(BLELongBackgroundTask.BLEemitter);
+    const [movement,setMovement] = useState(null)
+    const [HR,setHR] = useState(null)
+    const [OX,setOX] = useState(null)
     const [noInternetConnection,setNoInternetConnection] = useState(!props.hasInternet)
     const tilesMenuRef = useRef(null);
     
@@ -95,14 +98,25 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
         // list_user_biometrics_parts(props.token,remoteUserManager.getAssociationId,remoteUserManager.getAssociationId())
       const raw_signal_callback = (emittedData)=>{
           updateUI(emittedData.raw_signal)
-          // console.log("Data", emittedData)
+      }
+
+      const raw_imu = (emittedData)=>{
+        //   console.log("emitted imu",emittedData)
+        setMovement(emittedData.motion_vectors.ax)
+      }
+
+      const raw_sop = (emittedData)=>{
+          console.log("emitted sop",emittedData)
+        setHR(emittedData.sop_vectors.HR)
+        setOX(emittedData.sop_vectors.OX)
       }
       
       // Add your events here
           raw_signal_Listener.on(BLELongBackgroundTask.ECG_MONITORING,raw_signal_callback)
+          raw_signal_Listener.on(BLELongBackgroundTask.MOVEMENT_MONITORING,raw_imu)
+          raw_signal_Listener.on(BLELongBackgroundTask.SOP_MONITORING,raw_sop)
 
 
-          //Update provider information
          
          
     }, [props.navigation]);
@@ -182,7 +196,7 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
                <View style={{alignSelf:"center",backgroundColor:'#43464B',
                         justifyContent:"center",flexBasis:"49.2%",height:scale(115),margin:scale(1)}}>
                    <Text adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#8DC9AA",textAlign:'center'}}>{
-                       metrics.heartRate
+                      HR === null ? 0:HR
                     }</Text>
                    <Text style={{fontSize:scale(13),color:"white",textAlign:"center"}}>Heart Rate</Text>
                 </View> 
@@ -196,7 +210,7 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
                 </View> 
                 <View style={{alignSelf:"center",backgroundColor:'#43464B',flexBasis:"49.2%",
                             justifyContent:"center",height:scale(115),width:scale(167),margin:scale(1)}}>
-                   <Text adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#E3A69F",textAlign:'center'}}>0</Text>
+                   <Text adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#E3A69F",textAlign:'center'}}>{movement === null? 0:movement}</Text>
                    <Text style={{fontSize:scale(14),color:"white",textAlign:'center'}}>Movement</Text>
                 </View> 
                 <View style={{alignSelf:"center",backgroundColor:'#43464B',flexBasis:"49.2%",
@@ -206,7 +220,7 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
                         <Text adjustsFontSizeToFit={true} style={{fontSize:scale(14),color:"white"}}>Diastolic</Text>
                     </View>
                     <View style={{flexDirection:"row",justifyContent:"space-around"}}>
-                        <Text adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#D63031",textAlign:'center'}}>0</Text>
+                        <Text adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#D63031",textAlign:'center'}}>{OX === null ? 0 : OX}</Text>
                         <Text adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#D63031",textAlign:'center'}}>0</Text>
                     </View>
                   
@@ -248,7 +262,5 @@ export default  connect(mapStateToProps,{
     setConnectedDevice,
     update_internet_state,
     update_patient_biometric_parts,
-    setDeviceServices,
-    init_ble_stack,
     update_device_information
 })(DashboardScreen)

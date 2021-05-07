@@ -20,6 +20,10 @@ function Login(props) {
     const [psswordSecure,setPsswordSecure] = useState(true)
     const [isLoading,setIsLoading] = useState(false);
     const [registrationError,setRegistionError] = useState(false)
+    const [emailFocus,setEmailFocus] = useState(true);
+    const [passwordFocus,setPasswordFocus] = useState(false)
+
+    let secondInputRef = null;
 
     const shadowOpt = {
         width:304,
@@ -41,20 +45,49 @@ function Login(props) {
         return re.test(email);
       }
 
-      function isObjectEmpty(object = {}){
-        for(var key in object) {
-          if (object.hasOwnProperty(key)) {
-              return false;
-          }
-        }
-        return true;
-      }
       
+
+      function loginUser(){
+        if(validateEmail(email) === true && pssword.length >= 6){
+            AuthAPI.login({username:email.toLowerCase().trim(),password:pssword.trim()}).then((response)=>{
+               
+                if(response.login_succeeded === false){
+                    
+                   
+                        setTimeout(()=>{
+                                setRegistionError(false); 
+                                setIsLoading(false); 
+                            },1000)
+                    setIsLoading(true);
+                    setRegistionError(true)
+                }else if (response.login_succeeded === true){
+                    setIsLoading(true);
+                     return get_user_profile(response.session_token).then(()=>{
+                        return get_user_config(response.session_token);
+                     }).then(()=>{
+                        return get_profile_img(response.session_token)
+                     }).then(()=>{
+                        update_auth_state(true,response.session_token);
+                     }).catch().finally(()=>{
+                        setIsLoading(false);
+                     })
+                     
+                    
+                      
+                }
+                
+            }).catch((err)=>{
+                console.log("sign in err",err)
+                setIsLoading(false)
+            })
+            
+         }
+      }
     return (
         <View style={{flex:1,backgroundColor:'#000000'}}>
             
             <ScrollView  showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false}>
-            <KeyboardAvoidingView style={{flex:1}} behavior="height" enabled={true}>
+            <KeyboardAvoidingView style={{flex:1}} behavior="position" enabled={true} contentContainerStyle={{marginBottom:scale(10)}}>
             <CentreAI style={{height:scale(63)}}/>
              <View style={{marginTop:scale(10)}}>
                     
@@ -94,7 +127,16 @@ function Login(props) {
                             <Text style={{fontSize:16,color:"#5DB075",paddingRight:scale(16)}}></Text>
                         </TouchableOpacity>
                     }
-                        
+                    autoFocus={emailFocus}
+                    autoCapitalize="words"
+                    autoCorrect={false}
+                    keyboardType="email-address"
+                    returnKeyType="next" 
+                    blurOnSubmit={false}
+                    onSubmitEditing={()=>{
+                        secondInputRef.focus()
+                        setEmailFocus(false)
+                    }}
                         />
                    <Input
                     placeholder="Password" 
@@ -112,6 +154,15 @@ function Login(props) {
                     errorMessage={pssword.length === 0? "":pssword.length < 6 ?"password must be at least 6 characters":""}
                     errorStyle={{fontSize:scale(16)}}
                     secureTextEntry={psswordSecure}
+                    blurOnSubmit={true}
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    autoFocus={passwordFocus}
+                    returnKeyType="done" 
+                    ref={(input)=>secondInputRef = input}
+                    onSubmitEditing={()=>{
+                        loginUser()
+                    }}
                     />
 
                    
@@ -133,41 +184,7 @@ function Login(props) {
                                 titleStyle={{color:registrationError === false?"black":"white"}}
                         loading={isLoading}
                                 onPress={()=>{
-                                                 if(validateEmail(email) === true && pssword.length >= 6){
-                                                    AuthAPI.login({username:email.toLowerCase(),password:pssword}).then((response)=>{
-                                                       
-                                                        if(response.login_succeeded === false){
-                                                            
-                                                           
-                                                                setTimeout(()=>{
-                                                                        setRegistionError(false); 
-                                                                        setIsLoading(false); 
-                                                                    },1000)
-                                                            setIsLoading(true);
-                                                            setRegistionError(true)
-                                                        }else if (response.login_succeeded === true){
-                                                            setIsLoading(true);
-                                                             return get_user_profile(response.session_token).then(()=>{
-                                                                return get_user_config(response.session_token);
-                                                             }).then(()=>{
-                                                                return get_profile_img(response.session_token)
-                                                             }).then(()=>{
-                                                                update_auth_state(true,response.session_token);
-                                                             }).catch().finally(()=>{
-                                                                setIsLoading(false);
-                                                             })
-                                                             
-                                                            
-                                                              
-                                                        }
-                                                        
-                                                    }).catch((err)=>{
-                                                        console.log("sign in err",err)
-                                                        setIsLoading(false)
-                                                    })
-                                                    
-                                                 }
-                                                     
+                                                 loginUser()        
                                             }}
                                 title="Sign In"
                                 titleStyle={{color:"black",textAlign:"center"}}

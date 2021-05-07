@@ -1,22 +1,21 @@
 import React,{useEffect,useState} from 'react';
 import { View,Image,Platform,ScrollView,Dimensions ,Text,TouchableOpacity,NativeEventEmitter,NativeModules } from 'react-native';
-import {Button,Overlay } from 'react-native-elements';
+import {Button } from 'react-native-elements';
 import {update_auth_state} from "../../redux/actions/AuthActions/authActions"
 import {connect} from 'react-redux';
 import {  update_device_information} from '../../redux/actions/UserDataStorageActions/actions'
 // import { TouchableOpacity } from 'react-native-gesture-handler';
-import {addDevice,deviceIsConnected,setCharacteristics,setConnectedDevice, setDeviceServices, setECGCharacteristics} from '../../redux/actions/DeviceActions/actions';
+import {addDevice,deviceIsConnected,setConnectedDevice} from '../../redux/actions/DeviceActions/actions';
 import  * as Permissions from 'expo-permissions';
 import BLEDevicesListComponent from '../../components/BLEDevicesList';
 import { BLELongBackgroundTask } from '../../model/BLEUtils/BLELongBackgroundReading';
 import CentreAI from '../../components/CentreAI';
-import { init_ble_stack, update_internet_state } from '../../redux/actions/AppState/actions';
+import {  update_internet_state } from '../../redux/actions/AppState/actions';
 import NoInternetModal from '../../components/NoInternetModal';
-import { Notifications } from '../../model/Notifications/Notifications';
-import { BLEDevice } from '../../model/BLEUtils/BLEDevice';
-import { addMetronomeDevice } from '../../model/BLEUtils/BLEDeviceFilter';
 import Toast from 'react-native-toast-message';
-import BleManager2 from 'react-native-ble-manager'
+import BleManager2 from 'react-native-ble-manager';
+import BackgroundService from 'react-native-background-actions';
+import BackgroundTimer from "react-native-background-timer"
 
 const BleManagerModule = NativeModules.BleManager;
 const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
@@ -77,7 +76,6 @@ const handleDiscoverPeripheral = (peripheral) => {
 } 
     useEffect(() => {
 
-      // init_ble_stack()
        
         const unsubscribeBlur =  props.navigation.addListener('blur',()=>{
          
@@ -100,7 +98,6 @@ const handleDiscoverPeripheral = (peripheral) => {
   function discoverDevices(){
     askForPermission().then(()=>{
       // manager.findDevices();
-      // init_ble_stack()
       BleManager2.start().then(()=>{
         BleManager2.scan(["3368ffa9-77bf-46b2-a148-1cbeb8ca490c"], 5, false).then().catch((err)=>{
           console.log("Peripherals ", err)
@@ -272,7 +269,8 @@ const handleDiscoverPeripheral = (peripheral) => {
                         bleManagerEmitter.removeAllListeners("BleManagerDidUpdateValueForCharacteristic");
                         bleManagerEmitter.removeAllListeners("BleManagerDisconnectPeripheral");
                         bleManagerEmitter.removeAllListeners("BleManagerDiscoverPeripheral");
-                       
+                        BackgroundTimer.stopBackgroundTimer()
+                       return BackgroundService.stop()
                       }).catch((err)=>{
                         console.log("Disconnecting the device error",err)
                         deviceIsConnected(true)
@@ -312,6 +310,4 @@ export default connect(mapStateToProps,{
   update_auth_state,
   update_internet_state,
   update_device_information,
-  init_ble_stack,
-  setECGCharacteristics
 })(DevicesScreen);

@@ -1,14 +1,19 @@
 import React,{useState} from 'react'
-import { View, Text,TouchableOpacity,ScrollView,Image } from 'react-native';
+import { View, Text,TouchableOpacity,ScrollView,Image,NativeModules,NativeEventEmitter } from 'react-native';
 import {Divider,Overlay,Button} from 'react-native-elements'
 import {get_invite_token, logout} from '../apis/authentication/authentication'
 import {connect} from 'react-redux'
 import {store_user_information} from '../redux/actions/UserDataStorageActions/actions'
 import {update_auth_state} from '../redux/actions/AuthActions/authActions'
 import {MainUserManagement} from "../model/UserManagement/MainUserManagement"
-import {setConnectedDevice} from '../redux/actions/DeviceActions/actions';
+import {deviceIsConnected, setConnectedDevice} from '../redux/actions/DeviceActions/actions';
+import BleManager from 'react-native-ble-manager';
+import BackgroundService from 'react-native-background-actions';
+import BackgroundTimer from "react-native-background-timer"
 
 
+const BleManagerModule = NativeModules.BleManager;
+const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
 
  function NavigationOverlayMenu(props) {
     const [userManager,setUserManager] = useState(new MainUserManagement(props.userProfile))
@@ -131,7 +136,24 @@ import {setConnectedDevice} from '../redux/actions/DeviceActions/actions';
 
     <TouchableOpacity onPress={()=>{
         logout({session_token:props.token}).then((response)=>{
-            
+            if(userManager.getUserType() === "Patient"){
+               return  BleManager.refreshCache(props.connectedDevice.id).then((peripheralInfo)=>{
+                         return BleManager.disconnect(props.connectedDevice.id).then(()=>{
+                        bleManagerEmitter.removeAllListeners("BleManagerDidUpdateValueForCharacteristic");
+                        bleManagerEmitter.removeAllListeners("BleManagerDisconnectPeripheral");
+                        bleManagerEmitter.removeAllListeners("BleManagerDiscoverPeripheral");
+                        BackgroundTimer.stopBackgroundTimer()
+                       return BackgroundService.stop()
+                      }).catch((err)=>{
+                        console.log("Disconnecting the device error",err)
+                        deviceIsConnected(true)
+                      })
+                        }).catch((err)=>{
+                          console.log("refresh cache errr",err)
+                          deviceIsConnected(true)
+                        })
+                      
+            }
         }).finally(()=>{
             toggleOverlay()
         })

@@ -1,6 +1,4 @@
 import Realm from 'realm';
-import generateUniqueId  from 'generate-unique-id';
-import moment from 'moment';
 
 const SIGNALS_IDENTIFIER = 'Raw_ECG_Signal';
 const RAW_SIGNAL_SCHEMA = {

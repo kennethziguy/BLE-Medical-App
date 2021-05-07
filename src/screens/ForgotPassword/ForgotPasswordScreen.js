@@ -7,6 +7,7 @@ import * as AuthAPI from '../../apis/authentication/authentication'
 import { update_internet_state } from '../../redux/actions/AppState/actions';
 import NoInternetModal from '../../components/NoInternetModal';
 import {connect} from 'react-redux'
+import Toast from 'react-native-toast-message';
 
 function ForgotPasswordScreen(props) {
     
@@ -19,6 +20,13 @@ function ForgotPasswordScreen(props) {
     const [repeatPasswordSecure,setRepeatPasswordSecure] = useState(true);
     const [isLoading,setIsLoading] = useState(false)
     const [noInternetConnection,setNoInternetConnection] = useState(!props.hasInternet)
+    const [emailFocus,setEmailFocus] = useState(true);
+
+
+
+    let currentPassInputRef = null;
+    let newPassInputRef = null;
+    let repeatNewPassInputRef = null;
 
     const shadowOpt = {
         width:304,
@@ -38,12 +46,46 @@ function ForgotPasswordScreen(props) {
         const re = /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/;
         return re.test(email);
       }
+      function setUserPassword(){
+        if(validateEmail(email) === true && currentPassword.length >= 6 
+        && newPassword === repeatNewPassword 
+        && newPassword.length >= 6 && repeatNewPassword.length >= 6){
+            
+        AuthAPI.changePassword({username:email,password:currentPassword,new_password:newPassword}).then((response)=>{
+            
+            if(response === true){
+                Toast.show({
+                    type:"success",
+                    text1:"Password reset was successful"
+                })
+            }else{
+                Toast.show({
+                    type:"error",
+                    text1:"Password reset failed"
+                })
+            }
+            setIsLoading(false);
+            
+        }).catch((err)=>{
+            Toast.show({
+                type:"error",
+                text1:"Password reset failed"
+            })
+            setIsLoading(false)
+        })
+        setIsLoading(true);
+      }
+      }
 
     return (
         <View style={{flex:1,backgroundColor:'#000000'}}>
+        
             <KeyboardAvoidingView behavior="height" enabled={true}>
+            
             <ScrollView style={{marginTop:50,padding:5}}>
+            
                 <Text style={{color:"#8DC9AA",alignSelf:"center",fontSize:32}}>PASSWORD RESET</Text>
+                
             <Input
                     placeholder="Email" 
                     label="Current credential"
@@ -56,6 +98,16 @@ function ForgotPasswordScreen(props) {
                     inputContainerStyle={{paddingLeft:10,borderWidth:1,borderColor:"#BDBDBD",borderRadius:10,backgroundColor:"white"}}
                     errorMessage={email.length === 0? "":validateEmail(email) === true ?"":"Invalid email address"}
                     errorStyle={{fontSize:16}}
+                    autoFocus={emailFocus}
+                    autoCapitalize="words"
+                    autoCorrect={false}
+                    keyboardType="email-address"
+                    returnKeyType="next" 
+                    blurOnSubmit={false}
+                    onSubmitEditing={()=>{
+                        currentPassInputRef.focus()
+                        setEmailFocus(false)
+                    }}
                     />
             <Input
                     placeholder="Current Password" 
@@ -73,6 +125,12 @@ function ForgotPasswordScreen(props) {
                         </TouchableOpacity>
                     }
                     secureTextEntry={currentPasswordSecure}
+                    ref={(input)=>currentPassInputRef = input}
+                    returnKeyType="next" 
+                    blurOnSubmit={false}
+                    onSubmitEditing={()=>{
+                        newPassInputRef.focus()
+                    }}
                     />
                  <Input
                     placeholder="New Password" 
@@ -92,6 +150,12 @@ function ForgotPasswordScreen(props) {
                         </TouchableOpacity>
                     }
                     secureTextEntry={newPasswordSecure}
+                    ref={(input)=>newPassInputRef = input}
+                    returnKeyType="next" 
+                    blurOnSubmit={false}
+                    onSubmitEditing={()=>{
+                        repeatNewPassInputRef.focus()
+                    }}
                     />
                      <Input
                         placeholder="Repeat New Password" 
@@ -110,6 +174,12 @@ function ForgotPasswordScreen(props) {
                         </TouchableOpacity>
                     }
                     secureTextEntry={repeatPasswordSecure}
+                    ref={(input)=>repeatNewPassInputRef = input}
+                    returnKeyType="done" 
+                    blurOnSubmit={true}
+                    onSubmitEditing={()=>{
+                        setUserPassword()
+                    }}
                     />
 
                     <BoxShadow setting={shadowOpt}>
@@ -118,25 +188,7 @@ function ForgotPasswordScreen(props) {
                         buttonStyle={{backgroundColor:"#8DC9AA",width:311, height:52,borderRadius:100,elevation:200,alignItems:"center",justifyContent:'center',
                         shadowColor:"#000",shadowOffset:{width:0,height:2},
                             shadowOpacity:0.1,shadowRadius:2 ,elevation:2}}
-                                onPress={()=>{
-                                                 
-                                                    if(validateEmail(email) === true && currentPassword.length >= 6 
-                                                    && newPassword === repeatNewPassword 
-                                                    && newPassword.length >= 6 && repeatNewPassword.length >= 6){
-                                                        
-                                                    AuthAPI.changePassword({username:email,password:currentPassword,new_password:newPassword}).then((response)=>{
-                                                        setIsLoading(response.login_succeeded);
-                                                        
-                                                    }).catch((err)=>{
-                                                        setIsLoading(false)
-                                                    })
-                                                    setIsLoading(true);
-                                                  }
-                                                    
-                                                    
-                                                 
-                                                     
-                                            }}
+                                onPress={()=>{ setUserPassword()}}
                                 title="Save"
                                 titleStyle={{color:"black"}}
                                 loading={isLoading}/>
@@ -145,6 +197,7 @@ function ForgotPasswordScreen(props) {
             </ScrollView>
             </KeyboardAvoidingView>
             <NoInternetModal visible={props.hasInternet}/> 
+            <Toast ref={(ref) => Toast.setRef(ref)} />
         </View>
     )
 }

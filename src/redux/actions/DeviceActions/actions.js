@@ -17,12 +17,7 @@ export const setConnectedDevice = (index)=>{
     })
 }
 
-export const setCharacteristics = (characteristics = [])=>{
-    store.dispatch({
-        type:actions.GET_DEVICE_CHARACTERISTICS,
-        characteristics:characteristics
-    })
-}
+
 
 
 export const deviceIsConnected = (isDeviceConnected)=>{
@@ -34,26 +29,8 @@ export const deviceIsConnected = (isDeviceConnected)=>{
     })
 }
 
-export const setECGCharacteristics = (charac )=>{
-    store.dispatch({
-        type:actions.GET_DEVICE_ECG_CHARACTERISTICS,
-        ecgCharacteristics:charac
-    })
-}
 
-export const setDeviceServices = (services = [])=>{
-    store.dispatch({
-        type:actions.GET_DEVICE_SERVICES,
-        servicesList:services
-    })
-}
 
-export const setDeviceInfoCharacteristics = (characs = [])=>{
-    store.dispatch({
-        type:actions.GET_DEVICE_INFO_CHARACTERISTICS,
-        deviceInfoCharacteristics:characs
-    })
-}
 
 
 

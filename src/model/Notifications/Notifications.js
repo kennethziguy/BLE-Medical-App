@@ -1,7 +1,5 @@
 import PushNotificationIOS from "@react-native-community/push-notification-ios";
-import { BleManager } from "react-native-ble-plx";
 import PushNotification from "react-native-push-notification";
-import { TransactionId } from "../BLEUtils/BLEDevice";
 import { BLELongBackgroundTask } from "../BLEUtils/BLELongBackgroundReading";
 
 export class Notifications{
