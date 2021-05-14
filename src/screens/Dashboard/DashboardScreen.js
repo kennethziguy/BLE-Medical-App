@@ -1,6 +1,6 @@
 import React,{useState,useEffect,useRef,useLayoutEffect} from 'react'
 import { View, Text,Image,ScrollView,NativeModules, NativeEventEmitter } from 'react-native'
-import {Divider,Avatar} from 'react-native-elements'
+import {Divider,Avatar,Overlay,Button} from 'react-native-elements'
 import {connect} from 'react-redux';
 import { store_user_information, update_device_information} from '../../redux/actions/UserDataStorageActions/actions'
 import {update_auth_state} from '../../redux/actions/AuthActions/authActions'
@@ -40,30 +40,36 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
     const [HR,setHR] = useState(null)
     const [OX,setOX] = useState(null)
     const [noInternetConnection,setNoInternetConnection] = useState(!props.hasInternet)
+    const [helpMessageVisible,setHelpMessageVisible] = useState(false)
     const tilesMenuRef = useRef(null);
     
 
-    // BackgroundFetch.getStatusAsync().then((status)=>{
-    //     switch(status) {
-    //         case BackgroundFetch.Status.Restricted:
-    //           console.log("BackgroundFetch restricted");
-    //           alert("BackgroundFetch restricted")
-    //           break;
-    //         case BackgroundFetch.Status.Denied:
-    //           console.log("BackgroundFetch denied");
-    //           alert("BackgroundFetch denied")
-    //           break;
-    //         case BackgroundFetch.Status.Available:
-    //           console.log("BackgroundFetch is enabled");
-    //           alert("BackgroundFetch is enabled")
-    //           break;
-    //       }
-    // }).catch((err)=>{
-    //     console.log("BackgroundFetch status err",err)
-    // })
-
-
    
+
+    function HelpMessage(){
+        return (
+            <Overlay isVisible={helpMessageVisible} onBackdropPress={toggleOverlayHelpMessage} overlayStyle={{backgroundColor:"#D9D9D9"}}>
+                <View style={{margin:scale(10)}}> 
+                    <Text style={{alignSelf:"center",fontSize:26,marginBottom:scale(20)}}>Help</Text>
+                    <Text style={{alignSelf:"center",fontSize:18,marginBottom:scale(20)}}>NumberOne AI, Inc. takes customer support very seriously. If you have a question, please email us at shared@numberone.ai.</Text>
+                    <Button 
+                        TouchableComponent={TouchableOpacity}
+                        buttonStyle={{backgroundColor:"grey",width:scale(120), height:52,borderRadius:100,elevation:200,alignItems:"center",justifyContent:'center',
+                        shadowColor:"#000",shadowOffset:{width:0,height:2},
+                            shadowOpacity:0.1,shadowRadius:2 ,elevation:2,alignSelf:"center"}}
+                            onPress={()=>{setHelpMessageVisible(false)}}
+                                title="OK"
+                                titleStyle={{color:"black"}}
+                                />
+                </View>
+            </Overlay>
+        )
+    }
+
+    const toggleOverlayHelpMessage = () => {
+        setHelpMessageVisible(false);
+      };
+    
     
 
     const [metrics,setMetrics] = useState({
@@ -169,7 +175,8 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
             <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:30}}>
 
             <CentreAI/>
-            <UsersControlMenu  visible={visible} setVisible={setVisible} navigation={props.navigation} remoteUser={props.remoteUser}/>
+            <UsersControlMenu  visible={visible} setVisible={setVisible} navigation={props.navigation} remoteUser={props.remoteUser} setHelpMessageVisible={setHelpMessageVisible}/>
+            <HelpMessage />
             {
             userManager.getUserType() === "Patient"?< >
             <Text style={{color:"#CCFFE5",fontSize:scale(12),flex:1,paddingTop:scale(5),justifyContent:"center",alignSelf:"center"}}>CARDIOLOGY MONITORING </Text>

@@ -21,9 +21,14 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
     const [userManager,setUserManager] = useState(new MainUserManagement(props.userProfile))
     const [navigation,setNavigation] = useState(props.navigation)
     const [inviteToken,setInviteToken] = useState('')
+    
     const toggleOverlay = () => {
       props.setVisible(!props.visible);
     };
+
+
+    
+   
 
   
     return (
@@ -168,10 +173,13 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
     </TouchableOpacity>
     <Divider style={{height:2,marginRight:"70%",marginTop:5}}/>
 
-    <TouchableOpacity>
+    <TouchableOpacity onPress={()=>{
+        console.log("NavigationOverlayMenu",props)
+        props.setHelpMessageVisible(true)
+        props.setVisible(false);
+    }}>
         <Text style={{fontSize:22,padding:8,color:"white"}}>Help</Text>
     </TouchableOpacity> 
-    
     </ScrollView>
 </Overlay>
     )

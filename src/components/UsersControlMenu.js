@@ -30,7 +30,7 @@ function UsersControlMenu(props) {
     
     return (
         <View style={{flexDirection:"row",width:"100%",justifyContent:"space-between",flex:1,marginTop:30}}>
-              <NavigationOverlayMenu visible={visible} setVisible={setVisible} navigation={props.navigation}/>  
+              <NavigationOverlayMenu visible={visible} setVisible={setVisible} navigation={props.navigation} setHelpMessageVisible={props.setHelpMessageVisible}/>  
         <TouchableOpacity style={{alignSelf:"center",marginLeft:20}} onPress={()=>setVisible(!visible)}>
             <Image style={{width:31,height:21}} resizeMode="contain"
                 source={require("../assets/icons/hamburger.png")}/>
