@@ -10,7 +10,9 @@ import {deviceIsConnected, setConnectedDevice} from '../redux/actions/DeviceActi
 import BleManager from 'react-native-ble-manager';
 import BackgroundService from 'react-native-background-actions';
 import BackgroundTimer from "react-native-background-timer"
-
+import * as BackgroundFetch from 'expo-background-fetch';
+import * as TaskManager from 'expo-task-manager';
+import RNBackgroundFetch from "react-native-background-fetch";
 
 const BleManagerModule = NativeModules.BleManager;
 const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
@@ -135,6 +137,7 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
     <Divider style={{height:2,marginRight:"70%",marginTop:5}}/>
 
     <TouchableOpacity onPress={()=>{
+        
         logout({session_token:props.token}).then((response)=>{
             if(userManager.getUserType() === "Patient"){
                return  BleManager.refreshCache(props.connectedDevice.id).then((peripheralInfo)=>{
@@ -144,6 +147,8 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
                         bleManagerEmitter.removeAllListeners("BleManagerDiscoverPeripheral");
                         BackgroundTimer.stopBackgroundTimer()
                        return BackgroundService.stop()
+                      }).then(()=>{
+                          return RNBackgroundFetch.stop("com.transistorsoft.notificationfetch")
                       }).catch((err)=>{
                         console.log("Disconnecting the device error",err)
                         deviceIsConnected(true)

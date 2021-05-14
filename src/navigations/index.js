@@ -13,11 +13,12 @@ import BackgroundTimer from 'react-native-background-timer';
 import NetInfo from "@react-native-community/netinfo";
 import { update_internet_state } from '../redux/actions/AppState/actions';
 import { update_selected_provider } from '../apis/centrePatient/CentrePatient';
+import RNBackgroundFetch from "react-native-background-fetch";
 
  function Index(props) {
     const [userManager,setUserManager] = useState(new MainUserManagement(props.userProfile))
     
-    
+     
     useEffect(()=>{
 
         // console.log("props.session_token",props.session_token)
@@ -27,22 +28,11 @@ import { update_selected_provider } from '../apis/centrePatient/CentrePatient';
             console.log("Navigation token:::::::::::::::::::::::::::::",props.selectedProvider.profile)
             update_selected_provider(props.session_token,props.selectedProvider.profile.country,props.selectedProvider.profile.zip_code,props.selectedProvider.aos_id)
         }
-        const handleAppStateChange = (state)=>{
-          
-            if(state === "background"){
-                console.log("<<<<<<<<<<<<<<<<<<<adding background notification check>>>>>>>>>>>>",state)
-                BackgroundTimer.runBackgroundTimer(() => { 
-                    get_user_notifications(props.session_token)
- 
-                },60000);
+        if(props.auth_state === false){
+            RNBackgroundFetch.stop("com.transistorsoft.notificationfetch")
 
-            }else if(state === "active"){
-                console.log("<<<<<<<<<<<<<<<<<<<stopping background notification check>>>>>>>>>>>>",state)
-                BackgroundTimer.stopBackgroundTimer();
-            }
         }
-        AppState.addEventListener("change", handleAppStateChange);
-       
+        
         NetInfo.fetch().then(networkState => {
             console.log("Connection type - ", networkState.type);
             console.log("Is connected? - ", networkState.isConnected);
@@ -58,7 +48,8 @@ import { update_selected_provider } from '../apis/centrePatient/CentrePatient';
             
           });
         
-        return ()=>{AppState.removeEventListener("change",handleAppStateChange),unsuscribe()}
+        return ()=>{
+            unsuscribe()}
     },[props.navigation])
  
  

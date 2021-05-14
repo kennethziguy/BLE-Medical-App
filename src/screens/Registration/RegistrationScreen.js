@@ -312,13 +312,13 @@ function RegistrationScreen(props) {
         <View style={{flex:1,backgroundColor:'#000000'}}>
             {isScanning === true ? <ScanScreen setIsScanning={setIsScanning} navigation = {props.navigation}/>: <></>}
                 <ConsentComponent/>
-            <KeyboardAvoidingView style={{flex:1}} behavior="height" enabled={true}>
+            <KeyboardAvoidingView style={{flex:1}} behavior="padding" enabled={true} >
             <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} >
 
                    <CentreAI/>
                    <Toast ref={(ref) => Toast.setRef(ref)} style={{backgroundColor:"black"}} />
 
-                    <Text style={{color:"white",fontSize:21,textAlign:"center",marginTop:5}}>Registration</Text>
+                    <Text style={{color:"white",fontSize:21,textAlign:"center",marginTop:scale(-10)}}>Registration</Text>
           
               <Text style={{fontSize:18,color:"white",padding:10}}>I am a:</Text>
             <View style={{flex:1,flexDirection:'row',justifyContent:"center",width:"100%",padding:5}}>

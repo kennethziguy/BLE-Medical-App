@@ -4,7 +4,6 @@ import {Button } from 'react-native-elements';
 import {update_auth_state} from "../../redux/actions/AuthActions/authActions"
 import {connect} from 'react-redux';
 import {  update_device_information} from '../../redux/actions/UserDataStorageActions/actions'
-// import { TouchableOpacity } from 'react-native-gesture-handler';
 import {addDevice,deviceIsConnected,setConnectedDevice} from '../../redux/actions/DeviceActions/actions';
 import  * as Permissions from 'expo-permissions';
 import BLEDevicesListComponent from '../../components/BLEDevicesList';
@@ -16,10 +15,9 @@ import Toast from 'react-native-toast-message';
 import BleManager2 from 'react-native-ble-manager';
 import BackgroundService from 'react-native-background-actions';
 import BackgroundTimer from "react-native-background-timer"
-
+import {scale} from 'react-native-size-matters'
 const BleManagerModule = NativeModules.BleManager;
 const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
-
 
 
  function DevicesScreen(props) {
@@ -34,6 +32,8 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
     const [noInternetConnection,setNoInternetConnection] = useState(!props.hasInternet)
     const [reloadMainComponent,setReloadMainComponent] = useState(false)
     const [newDevice,setNewDevice] = useState(props.connectedDevice)
+  
+
 
 
     
@@ -68,8 +68,9 @@ const retrieveConnected = () => {
 }
 
 const handleDiscoverPeripheral = (peripheral) => {
-  // console.log('Got ble peripheral', peripheral);
-  if (peripheral.name === "Centre") {
+  // alert('handleDiscoverPeripheral')
+  console.log('Got ble peripheral', peripheral);
+  if (peripheral.name === "Centre" || peripheral.name === "Metronome") {
     addDevice(peripheral)
   }
  
@@ -87,6 +88,7 @@ const handleDiscoverPeripheral = (peripheral) => {
         // Success code
         bleManagerEmitter.addListener('BleManagerDisconnectPeripheral',handleDisconnectedPeripheral);
         bleManagerEmitter.addListener('BleManagerDiscoverPeripheral', handleDiscoverPeripheral);
+      
         discoverDevices()
         // Return the function to unsubscribe from the event so it gets removed on unmount
         return ()=>{ unsubscribeBlur};
@@ -97,9 +99,11 @@ const handleDiscoverPeripheral = (peripheral) => {
 
   function discoverDevices(){
     askForPermission().then(()=>{
-      // manager.findDevices();
-      BleManager2.start().then(()=>{
-        BleManager2.scan(["3368ffa9-77bf-46b2-a148-1cbeb8ca490c"], 5, false).then().catch((err)=>{
+      BleManager2.start({ showAlert:true,restoreIdentifierKey:'metronome'}).then(()=>{
+
+        BleManager2.scan(["3368ffa9-77bf-46b2-a148-1cbeb8ca490c"],5, true).then(()=>{
+        }).catch((err)=>{
+          alert('we are discovering')
           console.log("Peripherals ", err)
           Toast.show({
             text1: 'Scanning devices failed',
@@ -180,7 +184,7 @@ const handleDiscoverPeripheral = (peripheral) => {
                   TouchableComponent={TouchableOpacity}
                   buttonStyle={{backgroundColor:"#8DC9AA",width:311, height:52,borderRadius:100,elevation:200,alignSelf:"center",
                   shadowColor:"#000",shadowOffset:{width:0,height:2},
-                  shadowOpacity:0.1,shadowRadius:2 ,elevation:2,marginTop:20}}
+                  shadowOpacity:0.1,shadowRadius:2 ,elevation:2,marginTop:scale(20)}}
                   title="Discover"
                   titleStyle={{color:"black"}}
                   onPress={()=>{
@@ -188,7 +192,7 @@ const handleDiscoverPeripheral = (peripheral) => {
                   }}
                   />
               </View>
-           <View style={{flex:2,backgroundColor:"#C4C4C4",margin:20}}
+           <View style={{flex:3,backgroundColor:"#C4C4C4",margin:scale(20),marginTop:scale(110)}}
            
            onStartShouldSetResponderCapture={(e) => {
                   setScrollViewEnabled(false)
@@ -226,7 +230,12 @@ const handleDiscoverPeripheral = (peripheral) => {
 
                           },4000)
                             return BleManager2.connect(props.connectedDevice.id).then(()=>{
-                              return BleManager2.requestMTU(props.connectedDevice.id,287)
+                             
+                              if(Platform.OS === "android"){
+                                return BleManager2.requestMTU(props.connectedDevice.id,287)
+                              }else{
+                                return;
+                              }
                             
                           }).then(()=>{
                             props.connectedDevice.connected = true;
@@ -262,23 +271,41 @@ const handleDiscoverPeripheral = (peripheral) => {
                     titleStyle={{color:"black"}}
                     onPress={()=>{
                       if(props.connectedDevice !== null){
-                        BleManager2.refreshCache(props.connectedDevice.id).then((peripheralInfo)=>{
-                          console.log("refreshCache Peripheral info:", peripheralInfo);
-                         return BleManager2.disconnect(props.connectedDevice.id).then(()=>{
-                        props.connectedDevice.connected = false;
-                        bleManagerEmitter.removeAllListeners("BleManagerDidUpdateValueForCharacteristic");
-                        bleManagerEmitter.removeAllListeners("BleManagerDisconnectPeripheral");
-                        bleManagerEmitter.removeAllListeners("BleManagerDiscoverPeripheral");
-                        BackgroundTimer.stopBackgroundTimer()
-                       return BackgroundService.stop()
-                      }).catch((err)=>{
-                        console.log("Disconnecting the device error",err)
-                        deviceIsConnected(true)
-                      })
+                        if(Platform.OS === 'android'){
+                          BleManager2.refreshCache(props.connectedDevice.id).then((peripheralInfo)=>{
+                            console.log("refreshCache Peripheral info:", peripheralInfo);
+                           return BleManager2.disconnect(props.connectedDevice.id).then(()=>{
+                          props.connectedDevice.connected = false;
+                          bleManagerEmitter.removeAllListeners("BleManagerDidUpdateValueForCharacteristic");
+                          bleManagerEmitter.removeAllListeners("BleManagerDisconnectPeripheral");
+                          bleManagerEmitter.removeAllListeners("BleManagerDiscoverPeripheral");
+                          BackgroundTimer.stopBackgroundTimer()
+                         return BackgroundService.stop()
                         }).catch((err)=>{
-                          console.log("refresh cache errr",err)
+                          console.log("Disconnecting the device error",err)
                           deviceIsConnected(true)
                         })
+                          }).catch((err)=>{
+                            console.log("refresh cache errr",err)
+                            deviceIsConnected(true)
+                          })
+                        }else if(Platform.OS === "ios"){
+                          BleManager2.disconnect(props.connectedDevice.id).then(()=>{
+                            props.connectedDevice.connected = false;
+                            bleManagerEmitter.removeAllListeners("BleManagerDidUpdateValueForCharacteristic");
+                            bleManagerEmitter.removeAllListeners("BleManagerDisconnectPeripheral");
+                            bleManagerEmitter.removeAllListeners("BleManagerDiscoverPeripheral");
+                            BackgroundTimer.stopBackgroundTimer()
+                            return BackgroundService.stop()
+                          }).then(()=>{
+                            setConnectedDevice(-1)
+                            deviceIsConnected(false)
+                          }).catch((err)=>{
+                            console.log("Disconnecting the device error",err)
+                            deviceIsConnected(true)
+                          })
+                          
+                        }
                       }
                     }}
                     />}

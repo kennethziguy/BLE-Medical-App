@@ -92,20 +92,20 @@ function TrendsScreen(props)   {
                 <Text style={{color:"#8DC9AA",fontSize:24,justifyContent:"center",textAlign:"center",marginTop:-5,marginBottom:20}}>Trends</Text>
                 <Divider style={{height:2,marginLeft:50,marginRight:50}}/>
                 <LineChart
-                        style={{ flex: 1,height:scale(180) }}
+                        style={{ flex: 1,height:scale(180)}}
                         data={data}
                         
                         contentInset={{ top: 10, bottom: 10 }}
                         
                     />
                     <XAxis
-                        style={{ height: 5 }}
+                        // style={{ paddingBottom:scale(10),backgroundColor:"blue"}}
                         data={data}
                         formatLabel={(value, index) => {
                             return Months[index]
                         }}
-                        contentInset={{ left: 10, right: 10,height:30 }}
-                        svg={{ fontSize: 10,fill:"none",scale:"0.9",letterSpacing:5,fontVariant:"small-caps",lengthAdjust:'spacing'}}
+                        contentInset={{ left: 10, right: 10 }}
+                        svg={{ height:scale(20),fontSize:scale(10.5),fill:"none",letterSpacing:5,fontVariant:"small-caps",lengthAdjust:'spacing'}}
                     />
                </View>
                <View style={{flexWrap:"wrap",flexDirection:"row",justifyContent:"center"}}>
@@ -118,7 +118,7 @@ function TrendsScreen(props)   {
                                         backgroundColor:setting.selected?setting.color:setting.defaultColor,
                                         padding:scale(3),margin:scale(3),width:"20%",height:scale(45),justifyContent:"center",alignItems:"center",
                                        }}> 
-                                            <Text  style={{textAlign:"center",color:"white"}}>
+                                            <Text  style={{textAlign:"center",color:"white",fontSize:scale(12)}}>
                                         {setting.type}
                                         </Text>
                                        </View>

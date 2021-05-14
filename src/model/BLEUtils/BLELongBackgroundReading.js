@@ -7,7 +7,7 @@ import {convertBinaryToInt} from './BinaryToInt';
 import {generate_sequence_id} from '../../apis/centrePatient/CentrePatient'
 import { Notifications } from '../Notifications/Notifications';
 import { setConnectedDevice,deviceIsConnected } from '../../redux/actions/DeviceActions/actions';
-import { NativeModules, NativeEventEmitter } from "react-native";
+import { NativeModules, NativeEventEmitter,AppState } from "react-native";
 import BleManager from 'react-native-ble-manager' 
 
 const BleManagerModule = NativeModules.BleManager;
@@ -29,14 +29,7 @@ export class BLELongBackgroundTask {
     static #bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
    
     static async readECGSignalInBackground(token="",deviceInformation,appVersion,deviceID){
-        console.log("BLELongBackgroundTask: deviceInformation",deviceInformation)
-          const veryIntensiveTask = async (param) => {
-             
-           
-            const {deviceInformation} = param;
-            const {appVersion} = param;
-            const {token} = param;
-            const {deviceID} = param;
+          
             this.deviceID =  deviceID;
             
               generate_sequence_id(token).then((sequence_id)=>{
@@ -46,8 +39,7 @@ export class BLELongBackgroundTask {
                     this.#dataPersister = new DataPersister(token)
                     this.#dataPersister.init_dataPersister_storage_bucket(new TempLocalDatabase(sequence_id,deviceInformation,appVersion))
                     this.#dataPersister.persist_raw_ecg_signal();
-                    const ecgNotification = new Notifications();
-                    ecgNotification.triggerSignalMonitoringNotification()
+                    
                      this.#isReadingECGData = true;
                      this.deviceIsConnected = true;
                       
@@ -56,11 +48,18 @@ export class BLELongBackgroundTask {
                         this.#bleManagerEmitter.addListener(
                             "BleManagerDidUpdateValueForCharacteristic",
                             ({ value, peripheral, characteristic, service }) => {
-                               
-                               if(characteristic === "2c40e8d3-c84f-4528-9261-81a40fdcc8b7"){
+                               if(characteristic.toLowerCase() === "2c40e8d3-c84f-4528-9261-81a40fdcc8b7".toLowerCase()){
                                 const raw_signal =  convertBinaryToInt(value);
-                                this.#dataPersister.collect_raw_ecg_signal(raw_signal)
-                                this.BLEemitter.emit(this.ECG_MONITORING,{raw_signal:raw_signal})  
+                                if(raw_signal.length > 0){
+                                    this.#dataPersister.collect_raw_ecg_signal(raw_signal)
+                                    if(AppState.currentState === "active"){
+                                         this.BLEemitter.emit(this.ECG_MONITORING,{raw_signal:raw_signal}) 
+                                    }
+                                 
+                                console.log("ecg signal",raw_signal)
+
+                                }
+                                
                                }
                                 
                                 
@@ -73,7 +72,7 @@ export class BLELongBackgroundTask {
                             "BleManagerDidUpdateValueForCharacteristic",
                             ({ value, peripheral, characteristic, service }) => {
                                
-                                if(characteristic === "2f34428b-2b60-4794-bd14-67af528d4415"){
+                                if(characteristic.toLowerCase()  === "2f34428b-2b60-4794-bd14-67af528d4415".toLowerCase() ){
                                     const raw_signal =  Buffer.from(value,"base64").toString();
                                     // ax:-160,ay:-244,az:-13328,gx:-86,gy:209,gz:-11
                                     const finalVector = {};
@@ -82,8 +81,11 @@ export class BLELongBackgroundTask {
                                         let vectorArray = vectorKeyValue.split(":")
                                         finalVector[vectorArray[0]] = parseFloat(vectorArray[1])
                                     })
-                                    // console.log(`imu value ${characteristic}`,finalVector)
-                                    this.BLEemitter.emit(this.MOVEMENT_MONITORING,{motion_vectors:finalVector}) 
+                                    console.log(`imu value ${characteristic}`,finalVector)
+                                    if(AppState.currentState === "active"){
+                                        this.BLEemitter.emit(this.MOVEMENT_MONITORING,{motion_vectors:finalVector}) 
+                                    }
+                                    
                                 }
                                
                                 
@@ -95,7 +97,7 @@ export class BLELongBackgroundTask {
                             "BleManagerDidUpdateValueForCharacteristic",
                             ({ value, peripheral, characteristic, service }) => {
                                
-                                if(characteristic === "309bd418-acd8-471f-8340-3e566b3c647a"){
+                                if(characteristic.toLowerCase()  === "309bd418-acd8-471f-8340-3e566b3c647a".toLowerCase()){
                                     // HR:0,OX:0,CNF:0
                                     const raw_signal =  Buffer.from(value,"base64").toString();
                                     const finalVector = {};
@@ -104,10 +106,12 @@ export class BLELongBackgroundTask {
                                         let vectorArray = vectorKeyValue.split(":")
                                         finalVector[vectorArray[0]] = parseFloat(vectorArray[1])
                                     })
+                                        if(AppState.currentState === "active"){
+                                             // console.log(`SPo2_CHARACTERISTIC ${characteristic}`,finalVector)
+                                        this.BLEemitter.emit(this.SOP_MONITORING,{sop_vectors:finalVector}) 
+                                        }
                                     
-                                    
-                                    // console.log(`SPo2_CHARACTERISTIC ${characteristic}`,finalVector)
-                                    this.BLEemitter.emit(this.SOP_MONITORING,{sop_vectors:finalVector}) 
+                                   
                                 }
                                
                                 
@@ -121,29 +125,8 @@ export class BLELongBackgroundTask {
                   
               
              
-          };
-          const options = {
-              taskName: 'ECG Monitoring',
-              taskTitle: 'Electrocardiogram in progress',
-              taskDesc: '',
-              taskIcon: {
-                  name: 'ic_launcher',
-                  type: 'mipmap',
-              },
-              color: '#ff00ff',
-              linkingURI: 'yourSchemeHere://chat/jane', // See Deep Linking for more info
-              parameters: {
-                  deviceInformation:deviceInformation,
-                  appVersion:appVersion,
-                  token:token,
-                  deviceID:deviceID
-                
-              },
-              
-          };
-  
-          await BackgroundService.start(veryIntensiveTask, options);
-          // await BackgroundService.stop();
+          
+          
       }
       static  stopECGBackgroundCollection(){
         if(this.#isReadingECGData === true){

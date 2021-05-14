@@ -20,7 +20,10 @@ import { scale, verticalScale, moderateScale } from 'react-native-size-matters';
 import moment from 'moment';
 import BleManager from 'react-native-ble-manager';
 import { convertBinaryToInt } from '../../model/BLEUtils/BinaryToInt';
-
+import {Notifications} from '../../model/Notifications/Notifications'
+import PushNotificationIOS from '@react-native-community/push-notification-ios';
+import { Platform } from 'react-native';
+import * as BackgroundFetch from 'expo-background-fetch';
 
 const BleManagerModule = NativeModules.BleManager;
 
@@ -40,7 +43,25 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
     const tilesMenuRef = useRef(null);
     
 
-    
+    // BackgroundFetch.getStatusAsync().then((status)=>{
+    //     switch(status) {
+    //         case BackgroundFetch.Status.Restricted:
+    //           console.log("BackgroundFetch restricted");
+    //           alert("BackgroundFetch restricted")
+    //           break;
+    //         case BackgroundFetch.Status.Denied:
+    //           console.log("BackgroundFetch denied");
+    //           alert("BackgroundFetch denied")
+    //           break;
+    //         case BackgroundFetch.Status.Available:
+    //           console.log("BackgroundFetch is enabled");
+    //           alert("BackgroundFetch is enabled")
+    //           break;
+    //       }
+    // }).catch((err)=>{
+    //     console.log("BackgroundFetch status err",err)
+    // })
+
 
    
     
@@ -90,6 +111,7 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
 
     useEffect(()=>{
         if(userManager.getUserType() === "Patient" && props.connectedToDevice === true){
+            
               BLELongBackgroundTask.readECGSignalInBackground(props.token,props.deviceInformation,props.appVersion,props.connectedDevice.id).then().catch()
         }
     },[props.deviceInformation])
@@ -110,6 +132,10 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
         setHR(emittedData.sop_vectors.HR)
         setOX(emittedData.sop_vectors.OX)
       }
+
+      if(Platform.OS === "ios"){
+        PushNotificationIOS.requestPermissions().then().catch()
+      }
       
       // Add your events here
           raw_signal_Listener.on(BLELongBackgroundTask.ECG_MONITORING,raw_signal_callback)
@@ -118,7 +144,9 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
 
 
          
-         
+         return()=>{
+            raw_signal_Listener.removeAllListeners() 
+         }
     }, [props.navigation]);
    
     function updateUI(raw_signal){
@@ -145,7 +173,7 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
             {
             userManager.getUserType() === "Patient"?< >
             <Text style={{color:"#CCFFE5",fontSize:scale(12),flex:1,paddingTop:scale(5),justifyContent:"center",alignSelf:"center"}}>CARDIOLOGY MONITORING </Text>
-            <Text style={{color:"#CCFFE5",fontSize:scale(12),flex:1,justifyContent:"center",alignSelf:"center",marginTop:scale(-5)}}>IN PROGRESS</Text>
+            <Text style={{color:"#CCFFE5",fontSize:scale(12),flex:1,justifyContent:"center",alignSelf:"center",marginTop:scale(-3)}}>IN PROGRESS</Text>
             </>:
                 <>
                 <Text style={{color:"#CCFFE5",fontSize:scale(12),flex:1,marginTop:scale(-20),justifyContent:"center",alignSelf:"center"}}>{
@@ -186,7 +214,7 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
             </View>
             <View style={{flexDirection:"row",marginLeft:60,marginRight:60,marginTop:20}}>
                 <Divider style={{height:scale(2),flex:1,alignSelf:"center"}}/>
-                <Text style={{color:"white",textAlign:"center",flex:1,fontSize:scale(14)}}>Vital Statistics</Text>
+                <Text style={{color:"white",textAlign:"center",flex:1,fontSize:scale(14)}} allowFontScaling={true} adjustsFontSizeToFit={true} numberOfLines={0}>Vital Statistics</Text>
                 <Divider style={{height:scale(2),flex:1,alignSelf:"center"}}/>
            </View>
             <View style={{borderColor:"#E5E1E6",borderWidth:scale(2),margin:scale(5),marginLeft:scale(16),marginRight:scale(25),marginTop:scale(5),flexWrap:"wrap",flexDirection:"row",justifyContent:"space-between",padding:scale(5)}}

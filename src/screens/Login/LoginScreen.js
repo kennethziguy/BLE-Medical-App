@@ -4,7 +4,7 @@ import {connect} from 'react-redux'
 import { Input,Divider,Button } from 'react-native-elements';
 import {BoxShadow} from 'react-native-shadow';
 import * as AuthAPI from '../../apis/authentication/authentication'
-import {get_user_profile,get_user_config, get_profile_img} from "../../apis/userprofile/Profile"
+import {get_user_profile,get_user_config, get_profile_img, get_user_notifications} from "../../apis/userprofile/Profile"
 import CompanySignatureComponent from '../../components/CompanySignatureComponent'
 import {update_auth_state} from '../../redux/actions/AuthActions/authActions'
 import {updateUserSettings} from "../../redux/actions/UserDataStorageActions/actions"
@@ -12,6 +12,25 @@ import CentreAI from '../../components/CentreAI'
 import NoInternetModal from '../../components/NoInternetModal';
 import { update_internet_state } from '../../redux/actions/AppState/actions';
 import { scale } from 'react-native-size-matters';
+import * as BackgroundFetch from 'expo-background-fetch';
+import * as TaskManager from 'expo-task-manager';
+import {Notifications} from '../../model/Notifications/Notifications'
+import RNBackgroundFetch from "react-native-background-fetch";
+
+
+//  TaskManager.defineTask('remote_notifications',({data,error}) => {
+//     console.log("registered a task for background task",data)
+
+//         try {
+//             // const notification = new Notifications();
+//             // notification.triggerSignalMonitoringNotification()
+//             // alert("tell me you are working")
+//             console.log("background task data",data)
+//             return get_user_notifications(data.session_token)
+//         } catch (error) {
+//         return BackgroundFetch.Result.Failed;
+//         }
+//     });
 
 function Login(props) {
 
@@ -24,6 +43,9 @@ function Login(props) {
     const [passwordFocus,setPasswordFocus] = useState(false)
 
     let secondInputRef = null;
+    
+    
+    
 
     const shadowOpt = {
         width:304,
@@ -46,7 +68,30 @@ function Login(props) {
       }
 
       
-
+      async function initBackgroundFetch(session_token) {
+        // BackgroundFetch event handler.
+        const onEvent = async (taskId) => {
+          console.log('[BackgroundFetch] task: ', taskId);          
+           get_user_notifications(session_token).then().catch().finally(()=>{
+            return RNBackgroundFetch.finish(taskId);
+           })
+          // IMPORTANT:  You must signal to the OS that your task is complete.
+          
+        }
+    
+        // Timeout callback is executed when your Task has exceeded its allowed running-time.
+        // You must stop what you're doing immediately BackgorundFetch.finish(taskId)
+        const onTimeout = async (taskId) => {
+          console.warn('[BackgroundFetch] TIMEOUT task: ', taskId);
+          RNBackgroundFetch.finish(taskId);
+        }
+    
+        // Initialize BackgroundFetch only once when component mounts.
+        let status = await RNBackgroundFetch.configure({minimumFetchInterval: 15}, onEvent, onTimeout);
+    
+        console.log('[BackgroundFetch] configure status: ', status);
+        return status;
+      }
       function loginUser(){
         if(validateEmail(email) === true && pssword.length >= 6){
             AuthAPI.login({username:email.toLowerCase().trim(),password:pssword.trim()}).then((response)=>{
@@ -67,6 +112,16 @@ function Login(props) {
                      }).then(()=>{
                         return get_profile_img(response.session_token)
                      }).then(()=>{
+                        return initBackgroundFetch(response.session_token)
+                     }).then(()=>{
+                       
+                         return RNBackgroundFetch.scheduleTask({
+                             taskId:"com.transistorsoft.notificationfetch",
+                             periodic:true,
+
+                         })
+                     }).then((task)=>{
+                         console.log("task was scheduled",task)
                         update_auth_state(true,response.session_token);
                      }).catch().finally(()=>{
                         setIsLoading(false);
@@ -91,7 +146,7 @@ function Login(props) {
             <CentreAI style={{height:scale(63)}}/>
              <View style={{marginTop:scale(10)}}>
                     
-                    <Image  source={require("../../assets/icons/company2.png")} resizeMode='center' style={{alignSelf:"center",height:scale(90)}}/>
+                    <Image  source={require("../../assets/icons/company2.png")} resizeMode='contain' style={{alignSelf:"center",height:scale(90)}}/>
                     <View style={{width:"100%",flexDirection:"row",justifyContent:"center"}}>
                         <Text style={{color:"#8DC9AA",alignSelf:"center",fontSize:scale(20)}}>C</Text>
                         <Text style={{color:"white",fontSize:scale(17),margin:1,alignSelf:"center"}}>ontinous</Text>
@@ -118,7 +173,7 @@ function Login(props) {
                         onChangeText={(text)=>{
                             setEmail(text)
                         }}
-                        containerStyle={{marginRight:scale(2),marginLeft:scale(2),height:scale(32),marginBottom:scale(20)}}
+                        containerStyle={{alignSelf:'center',height:scale(32),marginBottom:scale(30)}}
                         inputContainerStyle={{paddingLeft:scale(10),borderWidth:1,borderColor:"#BDBDBD",borderRadius:scale(10),backgroundColor:"white"}}
                         errorMessage={validateEmail(email) === true || email.length === 0?'':"Invalid email address"}
                         errorStyle={{fontSize:scale(16)}}
@@ -179,7 +234,7 @@ function Login(props) {
                         containerStyle={{marginTop:scale(-30)}}
                         buttonStyle={{backgroundColor:registrationError === false?"#8DC9AA":"#EA2F11",width:scale(255), height:scale(52),borderRadius:100,elevation:200,alignItems:"center",justifyContent:'center',
                             shadowColor:"#000",shadowOffset:{width:0,height:2},
-                                shadowOpacity:0.1,shadowRadius:2 ,elevation:2}} 
+                                shadowOpacity:0.1,shadowRadius:2 ,elevation:2,alignSelf:"center"}} 
                                 
                                 titleStyle={{color:registrationError === false?"black":"white"}}
                         loading={isLoading}

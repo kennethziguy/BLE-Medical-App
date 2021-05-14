@@ -12,12 +12,14 @@ import SplashScreen from 'react-native-splash-screen'
 
 export default function App(props) {
     
+  useEffect(()=>{
     SplashScreen.hide();
-   
+  },[])
+
     return (
-            <Provider store={store}>
+            <Provider store={store} >
                 <PersistGate loading={null} persistor={persistor}>
-                    <View style={{flex:1}}>
+                    <View style={{flex:1,backgroundColor:"black"}}>
                        <AppScreens/>   
                     </View>
                 </PersistGate>
