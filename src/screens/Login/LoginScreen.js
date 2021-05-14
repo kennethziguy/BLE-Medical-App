@@ -12,25 +12,9 @@ import CentreAI from '../../components/CentreAI'
 import NoInternetModal from '../../components/NoInternetModal';
 import { update_internet_state } from '../../redux/actions/AppState/actions';
 import { scale } from 'react-native-size-matters';
-import * as BackgroundFetch from 'expo-background-fetch';
-import * as TaskManager from 'expo-task-manager';
-import {Notifications} from '../../model/Notifications/Notifications'
 import RNBackgroundFetch from "react-native-background-fetch";
 
 
-//  TaskManager.defineTask('remote_notifications',({data,error}) => {
-//     console.log("registered a task for background task",data)
-
-//         try {
-//             // const notification = new Notifications();
-//             // notification.triggerSignalMonitoringNotification()
-//             // alert("tell me you are working")
-//             console.log("background task data",data)
-//             return get_user_notifications(data.session_token)
-//         } catch (error) {
-//         return BackgroundFetch.Result.Failed;
-//         }
-//     });
 
 function Login(props) {
 

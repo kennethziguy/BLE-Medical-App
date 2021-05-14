@@ -51,12 +51,11 @@ export class BLELongBackgroundTask {
                                if(characteristic.toLowerCase() === "2c40e8d3-c84f-4528-9261-81a40fdcc8b7".toLowerCase()){
                                 const raw_signal =  convertBinaryToInt(value);
                                 if(raw_signal.length > 0){
-                                    this.#dataPersister.collect_raw_ecg_signal(raw_signal)
+                                    this.#dataPersister.collect_raw_signal({type:"ECG",data:raw_signal})
                                     if(AppState.currentState === "active"){
                                          this.BLEemitter.emit(this.ECG_MONITORING,{raw_signal:raw_signal}) 
                                     }
                                  
-                                console.log("ecg signal",raw_signal)
 
                                 }
                                 
@@ -74,6 +73,7 @@ export class BLELongBackgroundTask {
                                
                                 if(characteristic.toLowerCase()  === "2f34428b-2b60-4794-bd14-67af528d4415".toLowerCase() ){
                                     const raw_signal =  Buffer.from(value,"base64").toString();
+                                    this.#dataPersister.collect_raw_signal({type:"IMU",data:raw_signal})
                                     // ax:-160,ay:-244,az:-13328,gx:-86,gy:209,gz:-11
                                     const finalVector = {};
                                     let temp = raw_signal.split(",");
@@ -81,7 +81,7 @@ export class BLELongBackgroundTask {
                                         let vectorArray = vectorKeyValue.split(":")
                                         finalVector[vectorArray[0]] = parseFloat(vectorArray[1])
                                     })
-                                    console.log(`imu value ${characteristic}`,finalVector)
+                                    // console.log(`imu value ${characteristic}`,finalVector)
                                     if(AppState.currentState === "active"){
                                         this.BLEemitter.emit(this.MOVEMENT_MONITORING,{motion_vectors:finalVector}) 
                                     }
@@ -100,6 +100,7 @@ export class BLELongBackgroundTask {
                                 if(characteristic.toLowerCase()  === "309bd418-acd8-471f-8340-3e566b3c647a".toLowerCase()){
                                     // HR:0,OX:0,CNF:0
                                     const raw_signal =  Buffer.from(value,"base64").toString();
+                                    this.#dataPersister.collect_raw_signal({type:"SPO2",data:raw_signal})
                                     const finalVector = {};
                                     let temp = raw_signal.split(",");
                                     temp.forEach((vectorKeyValue)=>{
