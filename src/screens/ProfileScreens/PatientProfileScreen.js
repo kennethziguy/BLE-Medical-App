@@ -177,6 +177,7 @@ function PatientProfileScreen(props) {
                             shadowOpacity:0.1,shadowRadius:scale(2) ,elevation:scale(2),alignSelf:"center",marginTop:scale(10),marginRight:scale(10),marginLeft:scale(10)}}
                             title="Emergency Information"
                             titleStyle={{color:"black"}}
+                            onPress={()=>props.navigation.navigate("EmergencyInformationScreen")}
                             />
                         <View style={{flexDirection:"row",marginTop:scale(5)}}>
                             <Text style={{flex:1,color:"#8DC9AA",margin:scale(5),marginTop:scale(12),justifyContent:"center",textAlign:"center"}}>Gender</Text>

@@ -134,4 +134,55 @@ export class MainUserManagement{
         }
        
     }
+
+
+    //Emergency informations
+     getEmgergencyName(){
+        try{
+            const name =  this.#signedInUserProfile.emergencyInformation.name;
+            if(name)
+                return name;
+            else
+                return ""
+        }catch(err){
+            return "";
+        }
+
+    }
+
+    getEmergencyEmail(){
+        try{
+            const email =  this.#signedInUserProfile.emergencyInformation.email;
+            if(email)
+                return email;
+            else
+                return ""
+        }catch(err){
+            return "";
+        }
+    }
+
+    getEmergencyPhoneNumber(){
+        try{
+            const phone =  this.#signedInUserProfile.emergencyInformation.phone;
+            if(phone)
+                return phone;
+            else
+                return ""
+        }catch(err){
+            return "";
+        }
+    }
+
+    getEmergencyRole(){
+        try{
+            const role =  this.#signedInUserProfile.emergencyInformation.role;
+            if(role)
+                return role;
+            else
+                return ""
+        }catch(err){
+            return "";
+        }
+    }
 }

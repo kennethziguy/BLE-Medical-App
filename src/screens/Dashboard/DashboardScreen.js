@@ -244,15 +244,15 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
                 <View style={{alignSelf:"center",backgroundColor:'#43464B',flexBasis:"49.2%",
                             justifyContent:"center",height:scale(115),margin:scale(1),}}>
                     <View style={{flexDirection:"row",justifyContent:"space-around"}}>
-                        <Text adjustsFontSizeToFit={true} style={{fontSize:scale(14),color:"white"}}>Systolic</Text>
-                        <Text adjustsFontSizeToFit={true} style={{fontSize:scale(14),color:"white"}}>Diastolic</Text>
+                        {/* <Text adjustsFontSizeToFit={true} style={{fontSize:scale(14),color:"white"}}>Systolic</Text> */}
+                        {/* <Text adjustsFontSizeToFit={true} style={{fontSize:scale(14),color:"white"}}>Diastolic</Text> */}
                     </View>
                     <View style={{flexDirection:"row",justifyContent:"space-around"}}>
                         <Text adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#D63031",textAlign:'center'}}>{OX === null ? 0 : OX}</Text>
-                        <Text adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#D63031",textAlign:'center'}}>0</Text>
+                        {/* <Text adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#D63031",textAlign:'center'}}>0</Text> */}
                     </View>
                   
-                   <Text style={{fontSize:scale(14),color:"white",textAlign:'center'}}>Blood Pressure</Text>
+                   <Text style={{fontSize:scale(14),color:"white",textAlign:'center'}}>SOP2</Text>
                 </View> 
              
             </View>

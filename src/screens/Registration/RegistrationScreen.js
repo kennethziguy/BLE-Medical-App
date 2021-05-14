@@ -19,6 +19,7 @@ import { scale } from 'react-native-size-matters';
 import Hyperlink from 'react-native-hyperlink'
 import { Linking } from 'react-native';
 import Toast from 'react-native-toast-message';
+import {validateEmail} from '../../model/Utils/validators'
 
 function RegistrationScreen(props) {
     const [firstname,setFirstName] = useState('');
@@ -50,10 +51,7 @@ function RegistrationScreen(props) {
         style:{marginVertical:5,alignSelf:"center",marginTop:15}
     }
   
-    function validateEmail(email) {
-        const re = /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/;
-        return re.test(email);
-      }
+
       function getUserType(){
           if(isPatient === true)
             return USER_IS_PATIENT;

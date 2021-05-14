@@ -7,9 +7,7 @@ import {RemoteUserManagement} from "../../model/UserManagement/RemoteUserManagem
 import {get_remote_user_data} from '../../redux/actions/RemoteUserData/actions'
 import { update_internet_state } from '../../redux/actions/AppState/actions';
 import NoInternetModal from '../../components/NoInternetModal';
-
-
-import { Grid, LineChart, XAxis, YAxis } from 'react-native-svg-charts'
+import { LineChart, XAxis, YAxis } from 'react-native-svg-charts'
 import {connect} from 'react-redux'
 import {updateUserSettings} from '../../redux/actions/UserDataStorageActions/actions'
 import NavigationOverlayMenu from '../../components/NavigationOverlayMenu'
@@ -89,7 +87,7 @@ function TrendsScreen(props)   {
             
             <UsersControlMenu visible={visible} setVisible={setVisible} navigation={props.navigation} remoteUser={props.remoteUser}/>
             <View style={{flex:2.5,height:"4%",margin:20}}>
-                <Text style={{color:"#8DC9AA",fontSize:24,justifyContent:"center",textAlign:"center",marginTop:-5,marginBottom:20}}>Trends</Text>
+                <Text style={{color:"#8DC9AA",fontSize:24,justifyContent:"center",textAlign:"center",marginTop:-5,marginBottom:20}}>Trends (Coming Soon)</Text>
                 <Divider style={{height:2,marginLeft:50,marginRight:50}}/>
                 <LineChart
                         style={{ flex: 1,height:scale(180)}}

@@ -13,7 +13,7 @@ import NoInternetModal from '../../components/NoInternetModal';
 import { update_internet_state } from '../../redux/actions/AppState/actions';
 import { scale } from 'react-native-size-matters';
 import RNBackgroundFetch from "react-native-background-fetch";
-
+import {validateEmail} from '../../model/Utils/validators'
 
 
 function Login(props) {
@@ -46,11 +46,7 @@ function Login(props) {
 
     }
 
-    function validateEmail(email) {
-        const re = /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/;
-        return re.test(email);
-      }
-
+    
       
       async function initBackgroundFetch(session_token) {
         // BackgroundFetch event handler.
