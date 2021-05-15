@@ -1,4 +1,4 @@
-import {AreaOfService} from '../Utils/AreaOfService'
+import {AreaOfService} from '../Utils/areaOfService'
 
 export class RemoteUserManagement{
     

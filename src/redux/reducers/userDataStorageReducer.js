@@ -1,7 +1,9 @@
 import * as type from '../actions/UserDataStorageActions/type'
 
 const stateObject = {
-   userProfile:{},
+   userProfile:{
+       emergencyInformation:{}
+   },
    userSettings:[
     {type:"Heart Rate",selected:true,color:"#8DC9AA",defaultColor:"#43464B"},
     {type:"HRV",selected:true,color:"#E3A69F",defaultColor:"#43464B"},

@@ -12,7 +12,7 @@ import CentreAI from '../../components/CentreAI';
 import { update_internet_state } from '../../redux/actions/AppState/actions';
 import NoInternetModal from '../../components/NoInternetModal';
 import * as ImagePicker from 'expo-image-picker';
-import {AreaOfService} from '../../model/Utils/AreaOfService'
+import {AreaOfService} from '../../model/Utils/areaOfService'
 import {
     Dropdown,
   } from 'sharingan-rn-modal-dropdown';
@@ -136,7 +136,7 @@ function PatientProfileScreen(props) {
                    
                      <Divider style={{height:scale(2),marginRight:scale(30),marginLeft:scale(30),marginTop:scale(10)}}/>
                         <View style={{flexDirection:"row",alignContent:"center",justifyContent:"center"}}>
-                            <Text style={{color:"#8DC9AA",textAlignVertical:"center",marginTop:scale(5),marginRight:scale(10),marginLeft:scale(10)}}>Doctor</Text>
+                            <Text style={{color:"#8DC9AA",textAlignVertical:"center",marginTop:scale(20),marginRight:scale(10),marginLeft:scale(10)}}>Doctor</Text>
                             {Object.keys(selectedProvider).length > 0 && selectedProvider !== undefined?
                                <>
                                <Avatar
@@ -172,11 +172,12 @@ function PatientProfileScreen(props) {
                      <Divider style={{height:scale(2),marginRight:scale(30),marginLeft:scale(30),marginTop:scale(10)}}/>
                      <Button 
                             TouchableComponent={TouchableOpacity}
-                            buttonStyle={{backgroundColor:"#E5E1E6",width:scale(150), height:scale(40),borderRadius:scale(100),elevation:scale(200),alignItems:"center",justifyContent:'center',
+                            buttonStyle={{backgroundColor:"#E5E1E6",width:scale(200), height:scale(40),borderRadius:scale(100),elevation:scale(200),alignItems:"center",justifyContent:'center',
                             shadowColor:"#000",shadowOffset:{width:0,height:2},
                             shadowOpacity:0.1,shadowRadius:scale(2) ,elevation:scale(2),alignSelf:"center",marginTop:scale(10),marginRight:scale(10),marginLeft:scale(10)}}
                             title="Emergency Information"
                             titleStyle={{color:"black"}}
+                            onPress={()=>props.navigation.navigate("EmergencyInformationScreen")}
                             />
                         <View style={{flexDirection:"row",marginTop:scale(5)}}>
                             <Text style={{flex:1,color:"#8DC9AA",margin:scale(5),marginTop:scale(12),justifyContent:"center",textAlign:"center"}}>Gender</Text>

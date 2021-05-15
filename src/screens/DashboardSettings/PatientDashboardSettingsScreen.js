@@ -40,7 +40,7 @@ import { scale } from 'react-native-size-matters';
                                        setUpdatedSettings(!updatedSettings)
                                    }} style={{backgroundColor:setting.selected?setting.color:setting.defaultColor,padding:5,
                                    borderRadius:2,borderWidth:scale(3),borderColor:"white",margin:scale(2),width:"23.5%",height:"43%",justifyContent:"center"}}>
-                                        <Text style={{textAlign:"center",color:"white"}}>{setting.type}</Text>
+                                        <Text style={{textAlign:"center",color:"white",fontSize:scale(12)}} adjustsFontSizeToFit={true} allowFontScaling={true} numberOfLines={2}>{setting.type}</Text>
                                    </TouchableOpacity>
                                 )
                             })
@@ -49,20 +49,20 @@ import { scale } from 'react-native-size-matters';
                     <Text style={{color:"white",textAlign:"center",marginTop:scale(12),marginBottom:scale(2),fontSize:scale(18)}}>Centre AI</Text>
                     <View style={{height:"50%",borderWidth:scale(3),borderColor:"white",margin:scale(10)}}>
                         <View style={{flexDirection:"row",alignItems:"center",alignContent:"center"}}>
-                            <Text style={{color:"#8DC9AA",flex:3,fontSize:scale(18),padding:scale(10),marginLeft:scale(10),textAlign:"left"}}>App version:</Text>
-                            <Text style={{color:"white",flex:3,fontSize:scale(12)}}>{props.appVersion}</Text>
+                            <Text style={{color:"#8DC9AA",flex:3,fontSize:scale(14),padding:scale(10),marginLeft:scale(10),textAlign:"left"}}>App version:</Text>
+                            <Text style={{color:"white",flex:3,fontSize:scale(14)}}>{props.appVersion}</Text>
                         </View>
                         <View style={{flexDirection:"row",alignItems:"center",alignContent:"center"}}>
-                            <Text style={{color:"#8DC9AA",flex:3,fontSize:scale(18),padding:scale(10),marginLeft:scale(10),textAlign:"left"}}>Hardware version:</Text>
-                            <Text style={{color:"white",flex:3,fontSize:scale(12)}}>{deviceInformation.hardware}</Text>
+                            <Text style={{color:"#8DC9AA",flex:3,fontSize:scale(14),padding:scale(10),marginLeft:scale(10),textAlign:"left"}}>Hardware version:</Text>
+                            <Text style={{color:"white",flex:3,fontSize:scale(14)}}>{deviceInformation.hardware}</Text>
                         </View>
                         <View style={{flexDirection:"row",alignItems:"center",alignContent:"center"}}>
-                            <Text style={{color:"#8DC9AA",flex:3,fontSize:scale(18),padding:scale(10),marginLeft:scale(10),textAlign:"left"}}>Firmware version:</Text>
-                            <Text style={{color:"white",flex:3,fontSize:scale(12)}}>{deviceInformation.firmware}</Text>
+                            <Text style={{color:"#8DC9AA",flex:3,fontSize:scale(14),padding:scale(10),marginLeft:scale(10),textAlign:"left"}}>Firmware version:</Text>
+                            <Text style={{color:"white",flex:3,fontSize:scale(14)}}>{deviceInformation.firmware}</Text>
                         </View>
                         <View style={{flexDirection:"row",alignItems:"center",alignContent:"center"}}>
-                            <Text style={{color:"#8DC9AA",flex:3,fontSize:scale(18),padding:scale(10),marginLeft:scale(10),textAlign:"left"}}>Manufacturer:</Text>
-                            <Text style={{color:"white",flex:3,fontSize:scale(12)}}>{deviceInformation.manufacturer}</Text>
+                            <Text style={{color:"#8DC9AA",flex:3,fontSize:scale(14),padding:scale(10),marginLeft:scale(10),textAlign:"left"}}>Manufacturer:</Text>
+                            <Text style={{color:"white",flex:3,fontSize:scale(14)}}>{deviceInformation.manufacturer}</Text>
                         </View>
                         
                         

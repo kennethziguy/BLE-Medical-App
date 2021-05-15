@@ -8,6 +8,7 @@ import { update_internet_state } from '../../redux/actions/AppState/actions';
 import NoInternetModal from '../../components/NoInternetModal';
 import {connect} from 'react-redux'
 import Toast from 'react-native-toast-message';
+import {validateEmail} from '../../model/Utils/validators'
 
 function ForgotPasswordScreen(props) {
     
@@ -42,10 +43,7 @@ function ForgotPasswordScreen(props) {
 
 
     }
-    function validateEmail(email) {
-        const re = /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/;
-        return re.test(email);
-      }
+    
       function setUserPassword(){
         if(validateEmail(email) === true && currentPassword.length >= 6 
         && newPassword === repeatNewPassword 

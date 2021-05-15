@@ -21,7 +21,7 @@ export class Notifications{
     onNotification: function (notification) {
       console.log("NOTIFICATION:", notification);
   
-      BLELongBackgroundTask.notificationForStoppingECGBackgroundCollection();
+      // BLELongBackgroundTask.notificationForStoppingECGBackgroundCollection();
      
       PushNotification.removeAllDeliveredNotifications();
       // (required) Called when a remote is received or opened, or local notification is opened

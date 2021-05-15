@@ -1,6 +1,6 @@
 import React,{useState,useEffect,useRef,useLayoutEffect} from 'react'
 import { View, Text,Image,ScrollView,NativeModules, NativeEventEmitter } from 'react-native'
-import {Divider,Avatar} from 'react-native-elements'
+import {Divider,Avatar,Overlay,Button} from 'react-native-elements'
 import {connect} from 'react-redux';
 import { store_user_information, update_device_information} from '../../redux/actions/UserDataStorageActions/actions'
 import {update_auth_state} from '../../redux/actions/AuthActions/authActions'
@@ -20,7 +20,10 @@ import { scale, verticalScale, moderateScale } from 'react-native-size-matters';
 import moment from 'moment';
 import BleManager from 'react-native-ble-manager';
 import { convertBinaryToInt } from '../../model/BLEUtils/BinaryToInt';
-
+import {Notifications} from '../../model/Notifications/Notifications'
+import PushNotificationIOS from '@react-native-community/push-notification-ios';
+import { Platform } from 'react-native';
+import * as BackgroundFetch from 'expo-background-fetch';
 
 const BleManagerModule = NativeModules.BleManager;
 
@@ -37,12 +40,36 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
     const [HR,setHR] = useState(null)
     const [OX,setOX] = useState(null)
     const [noInternetConnection,setNoInternetConnection] = useState(!props.hasInternet)
+    const [helpMessageVisible,setHelpMessageVisible] = useState(false)
     const tilesMenuRef = useRef(null);
     
 
-    
-
    
+
+    function HelpMessage(){
+        return (
+            <Overlay isVisible={helpMessageVisible} onBackdropPress={toggleOverlayHelpMessage} overlayStyle={{backgroundColor:"#D9D9D9"}}>
+                <View style={{margin:scale(10)}}> 
+                    <Text style={{alignSelf:"center",fontSize:26,marginBottom:scale(20)}}>Help</Text>
+                    <Text style={{alignSelf:"center",fontSize:18,marginBottom:scale(20)}}>NumberOne AI, Inc. takes customer support very seriously. If you have a question, please email us at shared@numberone.ai.</Text>
+                    <Button 
+                        TouchableComponent={TouchableOpacity}
+                        buttonStyle={{backgroundColor:"grey",width:scale(120), height:52,borderRadius:100,elevation:200,alignItems:"center",justifyContent:'center',
+                        shadowColor:"#000",shadowOffset:{width:0,height:2},
+                            shadowOpacity:0.1,shadowRadius:2 ,elevation:2,alignSelf:"center"}}
+                            onPress={()=>{setHelpMessageVisible(false)}}
+                                title="OK"
+                                titleStyle={{color:"black"}}
+                                />
+                </View>
+            </Overlay>
+        )
+    }
+
+    const toggleOverlayHelpMessage = () => {
+        setHelpMessageVisible(false);
+      };
+    
     
 
     const [metrics,setMetrics] = useState({
@@ -90,6 +117,7 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
 
     useEffect(()=>{
         if(userManager.getUserType() === "Patient" && props.connectedToDevice === true){
+            
               BLELongBackgroundTask.readECGSignalInBackground(props.token,props.deviceInformation,props.appVersion,props.connectedDevice.id).then().catch()
         }
     },[props.deviceInformation])
@@ -110,6 +138,10 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
         setHR(emittedData.sop_vectors.HR)
         setOX(emittedData.sop_vectors.OX)
       }
+
+      if(Platform.OS === "ios"){
+        PushNotificationIOS.requestPermissions().then().catch()
+      }
       
       // Add your events here
           raw_signal_Listener.on(BLELongBackgroundTask.ECG_MONITORING,raw_signal_callback)
@@ -118,7 +150,9 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
 
 
          
-         
+         return()=>{
+            raw_signal_Listener.removeAllListeners() 
+         }
     }, [props.navigation]);
    
     function updateUI(raw_signal){
@@ -141,11 +175,12 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
             <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:30}}>
 
             <CentreAI/>
-            <UsersControlMenu  visible={visible} setVisible={setVisible} navigation={props.navigation} remoteUser={props.remoteUser}/>
+            <UsersControlMenu  visible={visible} setVisible={setVisible} navigation={props.navigation} remoteUser={props.remoteUser} setHelpMessageVisible={setHelpMessageVisible}/>
+            <HelpMessage />
             {
             userManager.getUserType() === "Patient"?< >
             <Text style={{color:"#CCFFE5",fontSize:scale(12),flex:1,paddingTop:scale(5),justifyContent:"center",alignSelf:"center"}}>CARDIOLOGY MONITORING </Text>
-            <Text style={{color:"#CCFFE5",fontSize:scale(12),flex:1,justifyContent:"center",alignSelf:"center",marginTop:scale(-5)}}>IN PROGRESS</Text>
+            <Text style={{color:"#CCFFE5",fontSize:scale(12),flex:1,justifyContent:"center",alignSelf:"center",marginTop:scale(-3)}}>IN PROGRESS</Text>
             </>:
                 <>
                 <Text style={{color:"#CCFFE5",fontSize:scale(12),flex:1,marginTop:scale(-20),justifyContent:"center",alignSelf:"center"}}>{
@@ -186,7 +221,7 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
             </View>
             <View style={{flexDirection:"row",marginLeft:60,marginRight:60,marginTop:20}}>
                 <Divider style={{height:scale(2),flex:1,alignSelf:"center"}}/>
-                <Text style={{color:"white",textAlign:"center",flex:1,fontSize:scale(14)}}>Vital Statistics</Text>
+                <Text style={{color:"white",textAlign:"center",flex:1,fontSize:scale(14)}} allowFontScaling={true} adjustsFontSizeToFit={true} numberOfLines={0}>Vital Statistics</Text>
                 <Divider style={{height:scale(2),flex:1,alignSelf:"center"}}/>
            </View>
             <View style={{borderColor:"#E5E1E6",borderWidth:scale(2),margin:scale(5),marginLeft:scale(16),marginRight:scale(25),marginTop:scale(5),flexWrap:"wrap",flexDirection:"row",justifyContent:"space-between",padding:scale(5)}}
@@ -216,15 +251,15 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
                 <View style={{alignSelf:"center",backgroundColor:'#43464B',flexBasis:"49.2%",
                             justifyContent:"center",height:scale(115),margin:scale(1),}}>
                     <View style={{flexDirection:"row",justifyContent:"space-around"}}>
-                        <Text adjustsFontSizeToFit={true} style={{fontSize:scale(14),color:"white"}}>Systolic</Text>
-                        <Text adjustsFontSizeToFit={true} style={{fontSize:scale(14),color:"white"}}>Diastolic</Text>
+                        {/* <Text adjustsFontSizeToFit={true} style={{fontSize:scale(14),color:"white"}}>Systolic</Text> */}
+                        {/* <Text adjustsFontSizeToFit={true} style={{fontSize:scale(14),color:"white"}}>Diastolic</Text> */}
                     </View>
                     <View style={{flexDirection:"row",justifyContent:"space-around"}}>
                         <Text adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#D63031",textAlign:'center'}}>{OX === null ? 0 : OX}</Text>
-                        <Text adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#D63031",textAlign:'center'}}>0</Text>
+                        {/* <Text adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#D63031",textAlign:'center'}}>0</Text> */}
                     </View>
                   
-                   <Text style={{fontSize:scale(14),color:"white",textAlign:'center'}}>Blood Pressure</Text>
+                   <Text style={{fontSize:scale(14),color:"white",textAlign:'center'}}>SOP2</Text>
                 </View> 
              
             </View>

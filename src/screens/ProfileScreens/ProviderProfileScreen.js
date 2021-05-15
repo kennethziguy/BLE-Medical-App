@@ -11,7 +11,7 @@ import CentreAI from '../../components/CentreAI';
 import * as ImagePicker from 'expo-image-picker';
 import { update_internet_state } from '../../redux/actions/AppState/actions';
 import NoInternetModal from '../../components/NoInternetModal';
-import {AreaOfService} from '../../model/Utils/AreaOfService'
+import {AreaOfService} from '../../model/Utils/areaOfService'
 import {
     Dropdown,
   } from 'sharingan-rn-modal-dropdown';

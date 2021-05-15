@@ -19,6 +19,7 @@ import { scale } from 'react-native-size-matters';
 import Hyperlink from 'react-native-hyperlink'
 import { Linking } from 'react-native';
 import Toast from 'react-native-toast-message';
+import {validateEmail} from '../../model/Utils/validators'
 
 function RegistrationScreen(props) {
     const [firstname,setFirstName] = useState('');
@@ -50,10 +51,7 @@ function RegistrationScreen(props) {
         style:{marginVertical:5,alignSelf:"center",marginTop:15}
     }
   
-    function validateEmail(email) {
-        const re = /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/;
-        return re.test(email);
-      }
+
       function getUserType(){
           if(isPatient === true)
             return USER_IS_PATIENT;
@@ -312,13 +310,13 @@ function RegistrationScreen(props) {
         <View style={{flex:1,backgroundColor:'#000000'}}>
             {isScanning === true ? <ScanScreen setIsScanning={setIsScanning} navigation = {props.navigation}/>: <></>}
                 <ConsentComponent/>
-            <KeyboardAvoidingView style={{flex:1}} behavior="height" enabled={true}>
+            <KeyboardAvoidingView style={{flex:1}} behavior="padding" enabled={true} >
             <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} >
 
                    <CentreAI/>
                    <Toast ref={(ref) => Toast.setRef(ref)} style={{backgroundColor:"black"}} />
 
-                    <Text style={{color:"white",fontSize:21,textAlign:"center",marginTop:5}}>Registration</Text>
+                    <Text style={{color:"white",fontSize:21,textAlign:"center",marginTop:scale(-10)}}>Registration</Text>
           
               <Text style={{fontSize:18,color:"white",padding:10}}>I am a:</Text>
             <View style={{flex:1,flexDirection:'row',justifyContent:"center",width:"100%",padding:5}}>

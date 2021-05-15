@@ -8,7 +8,7 @@ import { update_auth_state } from '../../redux/actions/AuthActions/authActions'
 import {list_service_request,download_patient_img_from_request, reject_patient_service_request, accept_patient_service_request} from '../../apis/centreProvider/CentreProvider'
 import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder'
-import { AreaOfService } from '../../model/Utils/AreaOfService'
+import { AreaOfService } from '../../model/Utils/areaOfService'
 const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient)
 const FacebookContent = ({ isReversed, shimmerColors, hasData, hasBorder, randomWidth }) => {
   // Handle visible

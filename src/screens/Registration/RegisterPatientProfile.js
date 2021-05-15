@@ -4,7 +4,7 @@ import {  Text, Input,Button,Avatar,ButtonGroup } from 'react-native-elements'
 import { ScrollView,TouchableOpacity } from 'react-native-gesture-handler'
 import { scale } from 'react-native-size-matters'
 import { TextInput } from 'react-native-paper';
-import {AreaOfService} from '../../model/Utils/AreaOfService'
+import {AreaOfService} from '../../model/Utils/areaOfService'
 import {
     Dropdown,
   } from 'sharingan-rn-modal-dropdown';
@@ -90,200 +90,200 @@ export default function RegisterPatientProfile(props) {
         <View style={{flex:1,backgroundColor:"black"}}>
                     <Toast ref={(ref) => Toast.setRef(ref)} style={{backgroundColor:"black"}} config={toastConfig}/>
 
-                 <KeyboardAvoidingView style={{flex:1}} behavior="height" enabled={true}>
-           <ScrollView >
+                 <KeyboardAvoidingView style={{flex:1}} behavior="height" enabled={true} contentContainerStyle={{marginBottom:scale(1000)}}>
+                <ScrollView >
                 <Text h3 style={{color:"white",marginBottom:scale(20),marginTop:scale(20),alignSelf:"center"}}>Complete your profile information </Text>
-            <Text style={{color:"white",fontSize:scale(12),alignSelf:"center"}}>Your profile information makes it easy for providers to identify you</Text>
-            <Toast ref={(ref) => Toast.setRef(ref)} style={{backgroundColor:"black"}} />
-            <Avatar
-                            rounded
-                            source={profilePicture === undefined || profilePicture.length === 0 ?require("../../assets/icons/dummy_profile_pic.png"):{uri:"data:image/png;base64," + profilePicture}}
-                            containerStyle={{alignSelf:"center",marginTop:scale(40)}}
-                            size='large'
-                            onPress={()=>openImagePickerAsync()}
+                    <Text style={{color:"white",fontSize:scale(12),alignSelf:"center"}}>Your profile information makes it easy for providers to identify you</Text>
+                    <Toast ref={(ref) => Toast.setRef(ref)} style={{backgroundColor:"black"}} />
+                    <Avatar
+                                    rounded
+                                    source={profilePicture === undefined || profilePicture.length === 0 ?require("../../assets/icons/dummy_profile_pic.png"):{uri:"data:image/png;base64," + profilePicture}}
+                                    containerStyle={{alignSelf:"center",marginTop:scale(40)}}
+                                    size='large'
+                                    onPress={()=>openImagePickerAsync()}
+                                    />
+                
+                        <Input
+                                value = {zipCode}
+                                placeholder="Zip Code" 
+                                inputStyle={{color:"black",height:scale(42)}}
+                                containerStyle={{marginRight:scale(2),marginLeft:scale(2),marginTop:scale(5)}}
+                                inputContainerStyle={{paddingLeft:scale(10),borderWidth:scale(1),borderColor:"#BDBDBD",borderRadius:scale(10),backgroundColor:"white"}}
+                                onChangeText={(text)=>{
+                                        setZipCode(text)
+                                }}
+                                errorMessage={zipcodeRegex.test(zipCode) === true || zipCode.length === 0?'':"Invalid zip code"}
+                                errorStyle={{fontSize:scale(16),marginBottom:scale(0)}}
+                            />    
+                            <Dropdown
+                                label="Country"
+                                data={dropdownData}
+                                enableSearch
+                                value={country}
+                                onChange={(e)=>{
+                                    console.log("country selected",e)
+                                    setCountry(e)
+                                }}
+                                floating
+                                rippleColor="#595959"
+                                elevation={scale(2)}
+                                showLoader={false}
+                                mainContainerStyle={{marginBottom:scale(15)}}
+                                textInputStyle={{height:scale(42),paddingTop:scale(1),paddingBottom:scale(1),backgroundColor:"white",marginLeft:scale(10),marginRight:scale(10),borderRadius:scale(7)}}
                             />
-          
-                <Input
-                        value = {zipCode}
-                        placeholder="Zip Code" 
-                        inputStyle={{color:"black",height:scale(42)}}
-                        containerStyle={{marginRight:scale(2),marginLeft:scale(2),marginTop:scale(5)}}
-                        inputContainerStyle={{paddingLeft:scale(10),borderWidth:scale(1),borderColor:"#BDBDBD",borderRadius:scale(10),backgroundColor:"white"}}
-                        onChangeText={(text)=>{
-                                setZipCode(text)
-                        }}
-                        errorMessage={zipcodeRegex.test(zipCode) === true || zipCode.length === 0?'':"Invalid zip code"}
-                        errorStyle={{fontSize:scale(16),marginBottom:scale(0)}}
-                    />    
-                    <Dropdown
-                        label="Country"
-                        data={dropdownData}
-                        enableSearch
-                        value={country}
-                        onChange={(e)=>{
-                            console.log("country selected",e)
-                            setCountry(e)
-                        }}
-                        floating
-                        rippleColor="#595959"
-                        elevation={scale(2)}
-                        showLoader={false}
-                        mainContainerStyle={{marginBottom:scale(15)}}
-                        textInputStyle={{height:scale(42),paddingTop:scale(1),paddingBottom:scale(1),backgroundColor:"white",marginLeft:scale(10),marginRight:scale(10),borderRadius:scale(7)}}
-                    />
-                 <View style={{flexDirection:"row",marginTop:scale(5)}}>
-                            <Text style={{flex:1,color:"#8DC9AA",margin:scale(5),marginTop:scale(12),justifyContent:"center",textAlign:"center"}}>Gender</Text>
-                            <ButtonGroup
-                                onPress={index=>{
-                                    setGenderSelectedIndex(index)
-                                }}
-                                selectedIndex={genderSelectedIndex}
-                                buttons={genderButtons}
-                                containerStyle={{height:scale(30),flex:5}}
-                                selectedButtonStyle={{backgroundColor:"#8DC9AA"}}
-                                selectedTextStyle={{color:"black"}}
-                                />
-                    </View>
-                    <View style={{flexDirection:"row",marginTop:5}}>
-                            <Text style={{color:"#8DC9AA",margin:5,marginLeft:19,marginTop:12,paddingRight:30}}>Age</Text>
-                            <Input
-                                value={age}
-                                placeholder={"45"}
-                                inputStyle={{color:"black",height:42}}
-                                onChangeText={(text)=>{
-                                    if(!isNaN(text))
-                                        setAge(text)
-                                }}
-                                containerStyle={{alignSelf:"flex-start",width:79,height:29,marginBottom:20}}
-                                inputContainerStyle={{paddingLeft:10,borderWidth:1,borderColor:"#BDBDBD",backgroundColor:"white"}} 
-                                />
-                        </View>
-                        <View style={{flexDirection:"row",marginTop:5}}>
-                            <Text style={{color:"#8DC9AA",margin:5,marginLeft:18,marginTop:12,paddingRight:15}}>Weight</Text>
-                            <Input
-                                value={weight}
-                                placeholder={"195"}
-                                inputStyle={{color:"black",height:42}}
-                                onChangeText={(text)=>{
-                                    if(!isNaN(text) )
-                                        setWeight(text)
-                                }}
-                                containerStyle={{alignSelf:"flex-start",width:79,height:29,marginBottom:20}}
-                                inputContainerStyle={{paddingLeft:10,borderWidth:1,borderColor:"#BDBDBD",backgroundColor:"white"}}/>
+                        <View style={{flexDirection:"row",marginTop:scale(5)}}>
+                                    <Text style={{flex:1,color:"#8DC9AA",margin:scale(5),marginTop:scale(12),justifyContent:"center",textAlign:"center"}}>Gender</Text>
+                                    <ButtonGroup
+                                        onPress={index=>{
+                                            setGenderSelectedIndex(index)
+                                        }}
+                                        selectedIndex={genderSelectedIndex}
+                                        buttons={genderButtons}
+                                        containerStyle={{height:scale(30),flex:5}}
+                                        selectedButtonStyle={{backgroundColor:"#8DC9AA"}}
+                                        selectedTextStyle={{color:"black"}}
+                                        />
+                            </View>
+                            <View style={{flexDirection:"row",marginTop:5}}>
+                                    <Text style={{color:"#8DC9AA",margin:5,marginLeft:19,marginTop:12,paddingRight:30}}>Age</Text>
+                                    <Input
+                                        value={age}
+                                        placeholder={"45"}
+                                        inputStyle={{color:"black",height:42}}
+                                        onChangeText={(text)=>{
+                                            if(!isNaN(text))
+                                                setAge(text)
+                                        }}
+                                        containerStyle={{alignSelf:"flex-start",width:79,height:29,marginBottom:20}}
+                                        inputContainerStyle={{paddingLeft:10,borderWidth:1,borderColor:"#BDBDBD",backgroundColor:"white"}} 
+                                        />
+                                </View>
+                                <View style={{flexDirection:"row",marginTop:5}}>
+                                    <Text style={{color:"#8DC9AA",margin:5,marginLeft:18,marginTop:12,paddingRight:15}}>Weight</Text>
+                                    <Input
+                                        value={weight}
+                                        placeholder={"195"}
+                                        inputStyle={{color:"black",height:42}}
+                                        onChangeText={(text)=>{
+                                            if(!isNaN(text) )
+                                                setWeight(text)
+                                        }}
+                                        containerStyle={{alignSelf:"flex-start",width:79,height:29,marginBottom:20}}
+                                        inputContainerStyle={{paddingLeft:10,borderWidth:1,borderColor:"#BDBDBD",backgroundColor:"white"}}/>
 
-                            <Text style={{color:"white",margin:5,marginTop:12,fontSize:16}}>Pounds</Text>
+                                    <Text style={{color:"white",margin:5,marginTop:12,fontSize:16}}>Pounds</Text>
 
-                        </View>
-                    <View style={{flexDirection:"row",marginTop:5}}>
-                            <Text style={{color:"#8DC9AA",margin:5,marginTop:12,marginLeft:18,paddingRight:16}}>Height</Text>
-                            <Input
-                                value={heightinFeet}
-                                placeholder={"5"}
-                                inputStyle={{color:"black",height:42}}
-                                onChangeText={(text)=>{
-                                  
-                                    if(!isNaN(text) )
-                                        setHeightinFeet(text)
-                                }}
-                                containerStyle={{alignSelf:"flex-start",width:79,height:29}}
-                                inputContainerStyle={{paddingLeft:10,borderWidth:1,borderColor:"#BDBDBD",backgroundColor:"white"}}
-                                />
-                                 <Text style={{color:"white",margin:5,marginTop:12,fontSize:16}}>Feet</Text>
-                                 <Input
-                                    value={heightinInches}
-                                    placeholder={ "11"}
-                                    inputStyle={{color:"black",height:42}}
-                                    onChangeText={(text)=>{
-                                        if(!isNaN(text))
-                                            setHeightinInches(text)
-                                    }}
-                                    containerStyle={{alignSelf:"flex-start",width:79,height:29}}
-                                    inputContainerStyle={{paddingLeft:10,borderWidth:1,borderColor:"#BDBDBD",backgroundColor:"white"}}
-                                />
-                                 <Text style={{color:"white",margin:5,marginTop:12,fontSize:16}}>Inches</Text>
-                        </View>
-                        <Button 
-                        TouchableComponent={TouchableOpacity}
-                        buttonStyle={{backgroundColor:registrationError === false?"#8DC9AA":"#EA2F11",width:scale(300), height:scale(52),borderRadius:scale(100),elevation:scale(200),alignItems:"center",justifyContent:'center',
-                            shadowColor:"#000",shadowOffset:{width:0,height:2},
-                                shadowOpacity:0.1,shadowRadius:2 ,elevation:2,alignSelf:"center",marginTop:scale(30)}}
-                        title="Register"
-                        titleStyle={{color:"black"}}
-                        titleStyle={{color:registrationError === false?"black":"white"}}
-                        loading={isLoading}
-                        onPress={()=>{
-                            if(zipcodeRegex.test(zipCode) === true && zipCode.length > 0
-                                && country.length > 0 && age.length > 0 && weight.length > 0
-                                && heightinFeet.length > 0 && heightinInches.length > 0)
-                                {
-                                  
-                                
-                                   
-                                    const userProfile = {
-                                                            first_name:props.route.params.firstname,
-                                                            last_name:props.route.params.lastname,
-                                                            country:country,
-                                                            zip_code:zipCode.replace(/\s+/g, ''),
-                                                            user_type:USER_IS_PATIENT,
-                                                            gender:genderSelectedIndex,
-                                                            age:age,
-                                                            weight:weight,
-                                                            height_in_feet:heightinFeet,
-                                                            height_in_inches:heightinInches
-                                                        }
-                                                        console.log("userProfile",userProfile)
-
-                                    AuthAPI.register({username:props.route.params.email.toLowerCase(),
-                                                                      password:props.route.params.pssword,
-                                                                      invite_token:props.route.params.registrationCode,
-                                                                      user_type:USER_IS_PATIENT,
-                                                                      user_profile:userProfile
-                                                            }).then((result)=>{
-                                                                console.log("registration method",result)
-                                                                if(result === true){
-                                                                    store_user_information(userProfile);
-                                                                    store_profile_picture(profilePicture)
-                                                                    has_updated_profile_a_registration(false)
-                                                                    Toast.show({
-                                                                    text1: 'Registration successful',
-                                                                    position:"top",
-                                                                    visibilityTime: 4000,
-                                                                    type:"success",
-                                                                    });
-                                                                    props.navigation.navigate("LoginScreen")
-                                                                }else{
-                                                                    setTimeout(()=>{
-                                                                        setRegistionError(false);  
-                                                                    },1000)
-                                                                    Toast.show({
-                                                                    text1: 'Registration failed',
-                                                                    position:"top",
-                                                                    visibilityTime: 4000,
-                                                                    type:"error",
-                                                                
-                                                                    });
-                                                                    setRegistionError(true);
-                                                                    setIsLoading(false)
+                                </View>
+                            <View style={{flexDirection:"row",marginTop:5}}>
+                                    <Text style={{color:"#8DC9AA",margin:5,marginTop:12,marginLeft:18,paddingRight:16}}>Height</Text>
+                                    <Input
+                                        value={heightinFeet}
+                                        placeholder={"5"}
+                                        inputStyle={{color:"black",height:42}}
+                                        onChangeText={(text)=>{
+                                        
+                                            if(!isNaN(text) )
+                                                setHeightinFeet(text)
+                                        }}
+                                        containerStyle={{alignSelf:"flex-start",width:79,height:29}}
+                                        inputContainerStyle={{paddingLeft:10,borderWidth:1,borderColor:"#BDBDBD",backgroundColor:"white"}}
+                                        />
+                                        <Text style={{color:"white",margin:5,marginTop:12,fontSize:16}}>Feet</Text>
+                                        <Input
+                                            value={heightinInches}
+                                            placeholder={ "11"}
+                                            inputStyle={{color:"black",height:42}}
+                                            onChangeText={(text)=>{
+                                                if(!isNaN(text))
+                                                    setHeightinInches(text)
+                                            }}
+                                            containerStyle={{alignSelf:"flex-start",width:79,height:29}}
+                                            inputContainerStyle={{paddingLeft:10,borderWidth:1,borderColor:"#BDBDBD",backgroundColor:"white"}}
+                                        />
+                                        <Text style={{color:"white",margin:5,marginTop:12,fontSize:16}}>Inches</Text>
+                                </View>
+                                <Button 
+                                TouchableComponent={TouchableOpacity}
+                                buttonStyle={{backgroundColor:registrationError === false?"#8DC9AA":"#EA2F11",width:scale(300), height:scale(52),borderRadius:scale(100),elevation:scale(200),alignItems:"center",justifyContent:'center',
+                                    shadowColor:"#000",shadowOffset:{width:0,height:2},
+                                        shadowOpacity:0.1,shadowRadius:2 ,elevation:2,alignSelf:"center",marginTop:scale(30)}}
+                                title="Register"
+                                titleStyle={{color:"black"}}
+                                titleStyle={{color:registrationError === false?"black":"white"}}
+                                loading={isLoading}
+                                onPress={()=>{
+                                    if(zipcodeRegex.test(zipCode) === true && zipCode.length > 0
+                                        && country.length > 0 && age.length > 0 && weight.length > 0
+                                        && heightinFeet.length > 0 && heightinInches.length > 0)
+                                        {
+                                        
+                                        
+                                        
+                                            const userProfile = {
+                                                                    first_name:props.route.params.firstname,
+                                                                    last_name:props.route.params.lastname,
+                                                                    country:country,
+                                                                    zip_code:zipCode.replace(/\s+/g, ''),
+                                                                    user_type:USER_IS_PATIENT,
+                                                                    gender:genderSelectedIndex,
+                                                                    age:age,
+                                                                    weight:weight,
+                                                                    height_in_feet:heightinFeet,
+                                                                    height_in_inches:heightinInches
                                                                 }
-                                                            }).finally(()=>setIsLoading(false)) 
-                                                            setIsLoading(true)
+                                                                console.log("userProfile",userProfile)
 
-                                }else{
-                                    Toast.show({
-                                    text1: 'Required step',
-                                    text2: 'Complete all fields to register',
-                                    position:"top",
-                                    visibilityTime: 4000,
-                                    type:"error",
-                                   
-                                    });
+                                            AuthAPI.register({username:props.route.params.email.toLowerCase(),
+                                                                            password:props.route.params.pssword,
+                                                                            invite_token:props.route.params.registrationCode,
+                                                                            user_type:USER_IS_PATIENT,
+                                                                            user_profile:userProfile
+                                                                    }).then((result)=>{
+                                                                        console.log("registration method",result)
+                                                                        if(result === true){
+                                                                            store_user_information(userProfile);
+                                                                            store_profile_picture(profilePicture)
+                                                                            has_updated_profile_a_registration(false)
+                                                                            Toast.show({
+                                                                            text1: 'Registration successful',
+                                                                            position:"top",
+                                                                            visibilityTime: 4000,
+                                                                            type:"success",
+                                                                            });
+                                                                            props.navigation.navigate("LoginScreen")
+                                                                        }else{
+                                                                            setTimeout(()=>{
+                                                                                setRegistionError(false);  
+                                                                            },1000)
+                                                                            Toast.show({
+                                                                            text1: 'Registration failed',
+                                                                            position:"top",
+                                                                            visibilityTime: 4000,
+                                                                            type:"error",
+                                                                        
+                                                                            });
+                                                                            setRegistionError(true);
+                                                                            setIsLoading(false)
+                                                                        }
+                                                                    }).finally(()=>setIsLoading(false)) 
+                                                                    setIsLoading(true)
 
-                                    
-                                }
-                        }}
-                        
-                        />
-                </ScrollView>
+                                        }else{
+                                            Toast.show({
+                                            text1: 'Required step',
+                                            text2: 'Complete all fields to register',
+                                            position:"top",
+                                            visibilityTime: 4000,
+                                            type:"error",
+                                        
+                                            });
+
+                                            
+                                        }
+                                }}
+                                
+                                />
+                        </ScrollView>
                 </KeyboardAvoidingView> 
         </View>
     )
