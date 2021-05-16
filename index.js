@@ -1,5 +1,7 @@
 import { registerRootComponent } from 'expo';
 import App from './App';
+import 'expo-asset';
+
 // import './shim'
 
 // import './global.js'

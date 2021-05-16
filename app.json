@@ -1,6 +1,6 @@
 {
   "name": "bluetoothapp",
-  "displayName": "bluetoothapp",
+  "displayName": "Centre AI",
   "expo": {
     "name": "bluetoothapp",
     "slug": "bluetoothapp",
@@ -8,23 +8,8 @@
       "requireFullScreen": true,
       "infoPlist": {
         "NSLocationAlwaysUsageDescription": "This is required to provide your info with your physician(s)"
-      },
-      "packagerOpts": {
-        "config": "metro.config.js",
-        "sourceExts": [
-          "expo.ts",
-          "expo.tsx",
-          "expo.js",
-          "expo.jsx",
-          "ts",
-          "tsx",
-          "js",
-          "jsx",
-          "json",
-          "wasm",
-          "svg"
-        ]
       }
+      
     },
     "version": "1.0.0",
     "assetBundlePatterns": [
