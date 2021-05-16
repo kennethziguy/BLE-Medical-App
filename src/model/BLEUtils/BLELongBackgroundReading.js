@@ -36,7 +36,7 @@ export class BLELongBackgroundTask {
 
                  if(sequence_id !== null){
                      //get parameters for background task 
-                    this.#dataPersister = new DataPersister(token)
+                    this.#dataPersister = new DataPersister(token,deviceID)
                     this.#dataPersister.init_dataPersister_storage_bucket(new TempLocalDatabase(sequence_id,deviceInformation,appVersion))
                     this.#dataPersister.persist_raw_ecg_signal();
                     

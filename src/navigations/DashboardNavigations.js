@@ -13,6 +13,7 @@ import { registerCustomIconType,Divider,Icon } from 'react-native-elements';
 import Heartbottomnavigation from '../assets/icons/HeartbottomnavigationIcon'
 import CompanyIcon from '../assets/icons/CompanyIcon';
 import { BLELongBackgroundTask } from '../model/BLEUtils/BLELongBackgroundReading';
+import { scale } from 'react-native-size-matters';
 
 // MaterialCommunityIcons: chart-timeline-variant
 function CustomButtonTab({ state, descriptors, navigation,connectedDevice,isPatient,isProvider,isDeviceConnected }) {
@@ -95,16 +96,16 @@ function CustomButtonTab({ state, descriptors, navigation,connectedDevice,isPati
               activeOpacity={1}
               >
                 {label === "ECG"?
-                <Heartbottomnavigation width={53} height={53} fill={"white"} alignSelf="center"/>:
-                label === "Dashboard"?<CompanyIcon width={53} height={53} fill={isFocused ? '#8DC9AA' : 'white'} alignSelf="center"/>:
+                <Heartbottomnavigation width={scale(53)} height={scale(53)} fill={"white"} alignSelf="center"/>:
+                label === "Dashboard"?<CompanyIcon width={scale(53)} height={scale(53)} fill={isFocused ? '#8DC9AA' : 'white'} alignSelf="center"/>:
                 <Icon
                   name='timeline'
                   type='MaterialIcons'
                   color={isFocused ? '#8DC9AA' : 'white'}
-                  size={53}
+                  size={scale(53)}
                 />}
-                  <Divider style={{height:2,marginLeft:30,marginRight:30,marginTop:10,backgroundColor: isFocused ? '#8DC9AA' : 'white'}}/>
-                  <Text style={{ color: isFocused ? '#8DC9AA' : 'white' ,fontSize:18,textAlign:"center"}}>
+                  <Divider style={{height:2,marginLeft:scale(30),marginRight:scale(30),marginTop:scale(10),backgroundColor: isFocused ? '#8DC9AA' : 'white'}}/>
+                  <Text style={{ color: isFocused ? '#8DC9AA' : 'white' ,fontSize:scale(18),textAlign:"center"}}>
                     {label}
                   </Text>
                 

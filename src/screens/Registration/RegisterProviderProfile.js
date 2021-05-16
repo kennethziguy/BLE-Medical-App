@@ -4,7 +4,7 @@ import {  Text, Input,Button,Avatar,ButtonGroup } from 'react-native-elements'
 import { ScrollView,TouchableOpacity } from 'react-native-gesture-handler'
 import { scale } from 'react-native-size-matters'
 import { TextInput } from 'react-native-paper';
-import {AreaOfService} from '../../model/Utils/areaOfService'
+import {AreaOfService} from '../../model/Utils/AreaOfService'
 import {
     Dropdown,
   } from 'sharingan-rn-modal-dropdown';

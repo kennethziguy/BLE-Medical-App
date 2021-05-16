@@ -13,7 +13,7 @@ import UsersControlMenu from '../../components/UsersControlMenu';
 import { update_internet_state } from '../../redux/actions/AppState/actions';
 import NoInternetModal from '../../components/NoInternetModal';
 import { get_patient_img_from_assId, list_patients_for_provider } from '../../apis/centreProvider/CentreProvider'
-import {AreaOfService} from "../../model/Utils/areaOfService"
+import {AreaOfService} from "../../model/Utils/AreaOfService"
 import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder'
 import { scale } from 'react-native-size-matters'

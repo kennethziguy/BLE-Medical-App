@@ -5,7 +5,7 @@ import CentreAI from '../../components/CentreAI'
 import {connect} from 'react-redux'
 import { update_auth_state } from '../../redux/actions/AuthActions/authActions'
 import { ListItem, Avatar, colors } from 'react-native-elements'
-import { AreaOfService } from '../../model/Utils/areaOfService'
+import { AreaOfService } from '../../model/Utils/AreaOfService'
 import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import {Icon} from "react-native-elements"

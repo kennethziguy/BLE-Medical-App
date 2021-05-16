@@ -1,5 +1,5 @@
 import React,{useState,useEffect,useRef,useLayoutEffect} from 'react'
-import { View, Text,Image,ScrollView,NativeModules, NativeEventEmitter } from 'react-native'
+import { View, Text,Image,ScrollView,NativeModules, NativeEventEmitter,TouchableOpacity } from 'react-native'
 import {Divider,Avatar,Overlay,Button} from 'react-native-elements'
 import {connect} from 'react-redux';
 import { store_user_information, update_device_information} from '../../redux/actions/UserDataStorageActions/actions'
@@ -10,7 +10,6 @@ import {RemoteUserManagement} from "../../model/UserManagement/RemoteUserManagem
 import { deviceIsConnected, setConnectedDevice} from '../../redux/actions/DeviceActions/actions';
 import { ECGToolBoxCalculator } from '../../model/ECGUtils/ECGToolBoxCalculator';
 import { BLELongBackgroundTask } from '../../model/BLEUtils/BLELongBackgroundReading';
-import {TouchableOpacity} from 'react-native-gesture-handler'
 import UsersControlMenu from '../../components/UsersControlMenu';
 import CentreAI from '../../components/CentreAI';
 import {  update_internet_state } from '../../redux/actions/AppState/actions';
@@ -37,6 +36,7 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
     const [connectedDevice,setConnectedDevice] = useState(props.connectedDevice)
     const [raw_signal_Listener,setSignalListener] = useState(BLELongBackgroundTask.BLEemitter);
     const [movement,setMovement] = useState(null)
+    const [sop,setSop] = useState({hr:0,ox:0})
     const [HR,setHR] = useState(null)
     const [OX,setOX] = useState(null)
     const [noInternetConnection,setNoInternetConnection] = useState(!props.hasInternet)
@@ -48,7 +48,7 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
 
     function HelpMessage(){
         return (
-            <Overlay isVisible={helpMessageVisible} onBackdropPress={toggleOverlayHelpMessage} overlayStyle={{backgroundColor:"#D9D9D9"}}>
+            <Overlay isVisible={helpMessageVisible} onBackdropPress={toggleOverlayHelpMessage} overlayStyle={{backgroundColor:"#D9D9D9"}} fullScreen={true}>
                 <View style={{margin:scale(10)}}> 
                     <Text style={{alignSelf:"center",fontSize:26,marginBottom:scale(20)}}>Help</Text>
                     <Text style={{alignSelf:"center",fontSize:18,marginBottom:scale(20)}}>NumberOne AI, Inc. takes customer support very seriously. If you have a question, please email us at shared@numberone.ai.</Text>
@@ -125,7 +125,7 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
     useEffect(() => {
         // list_user_biometrics_parts(props.token,remoteUserManager.getAssociationId,remoteUserManager.getAssociationId())
       const raw_signal_callback = (emittedData)=>{
-          updateUI(emittedData.raw_signal)
+        //   updateUI(emittedData.raw_signal)
       }
 
       const raw_imu = (emittedData)=>{
@@ -135,12 +135,14 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
 
       const raw_sop = (emittedData)=>{
           console.log("emitted sop",emittedData)
-        setHR(emittedData.sop_vectors.HR)
-        setOX(emittedData.sop_vectors.OX)
+        setSop({hr:emittedData.sop_vectors.HR,ox:emittedData.sop_vectors.OX} )
+        
+       
       }
 
       if(Platform.OS === "ios"){
         PushNotificationIOS.requestPermissions().then().catch()
+        
       }
       
       // Add your events here
@@ -231,7 +233,7 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
                <View style={{alignSelf:"center",backgroundColor:'#43464B',
                         justifyContent:"center",flexBasis:"49.2%",height:scale(115),margin:scale(1)}}>
                    <Text adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#8DC9AA",textAlign:'center'}}>{
-                      HR === null ? 0:HR
+                      sop.hr
                     }</Text>
                    <Text style={{fontSize:scale(13),color:"white",textAlign:"center"}}>Heart Rate</Text>
                 </View> 
@@ -255,11 +257,11 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
                         {/* <Text adjustsFontSizeToFit={true} style={{fontSize:scale(14),color:"white"}}>Diastolic</Text> */}
                     </View>
                     <View style={{flexDirection:"row",justifyContent:"space-around"}}>
-                        <Text adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#D63031",textAlign:'center'}}>{OX === null ? 0 : OX}</Text>
+                        <Text adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#D63031",textAlign:'center'}}>{sop.ox}</Text>
                         {/* <Text adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#D63031",textAlign:'center'}}>0</Text> */}
                     </View>
                   
-                   <Text style={{fontSize:scale(14),color:"white",textAlign:'center'}}>SOP2</Text>
+                   <Text style={{fontSize:scale(14),color:"white",textAlign:'center'}}>Sop2</Text>
                 </View> 
              
             </View>

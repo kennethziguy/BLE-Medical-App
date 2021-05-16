@@ -6,13 +6,14 @@ import Pako from 'pako'
 
 export class DataPersister {
 
-    constructor(session_token = ""){
+    constructor(session_token = "",deviceId){
         this.raw_ecg_list = [];
         this.raw_imu_list = [];
         this.raw_sop_list = [];
         this.startTime = -1;
         this.endTime = -1;   
-        this.token = session_token;  
+        this.token = session_token; 
+        this.deviceID = deviceId; 
     }
 
     init_dataPersister_storage_bucket(localDatabase){
@@ -67,45 +68,25 @@ export class DataPersister {
                 const current_batch_start_time = this.startTime;
                 const current_batch_end_time = Date.now();
 
-                 if(ecg_data_to_save.length > 0){
-                    this.localDb.add_raw_ecg_batch(this.token,current_batch_start_time ,current_batch_end_time,ecg_data_to_save).then((dataSavedLocally)=>{
-                  
+                 
+                    const dataPackage = {
+                        ecg:{bio_key:"ecg_0",data:ecg_data_to_save,format:"batch_pipe_int_csv"},
+                        imu:{bio_key:"imu_0",data:imu_data_to_save,format:"batch_kv_csv_float"},
+                        sop:{bio_key:"plsox_0",data:sop_data_to_save,format:"batch_kv_csv_float"}
+                    }
+                    this.localDb.add_raw_ecg_batch(this.token,current_batch_start_time ,current_batch_end_time,dataPackage,this.deviceID).then((dataSavedLocally)=>{
+                        console.log("api call",dataSavedLocally)
 
-                    
                         return Pako.gzip(JSON.stringify(dataSavedLocally))
                      }).then((compressedSignal)=>{
                         return RemoteDatabase.save_batch(this.token,compressedSignal)
                      }).catch((err)=>{
                          console.log("saving data locally failed",err)
                      })
-                 }
+                 
 
-                 if(imu_data_to_save.length > 0 ){
-                    this.localDb.add_raw_imu_batch(this.token,current_batch_start_time ,current_batch_end_time,imu_data_to_save).then((dataSavedLocally)=>{
-                  
-                        console.log("???????????????????????",dataSavedLocally)
-                    
-                        return Pako.gzip(JSON.stringify(dataSavedLocally))
-                     }).then((compressedSignal)=>{
-                        return RemoteDatabase.save_batch(this.token,compressedSignal)
-                     }).catch((err)=>{
-                         console.log("saving data locally failed",err)
-                     })
-                 } 
-
-                 if(sop_data_to_save.length > 0 ){
-                    this.localDb.add_raw_sop2_batch(this.token,current_batch_start_time ,current_batch_end_time,sop_data_to_save).then((dataSavedLocally)=>{
-                  
-
-                    console.log('vvvvvvvvvvvvvv',dataSavedLocally)
-                        return Pako.gzip(JSON.stringify(dataSavedLocally))
-                     }).then((compressedSignal)=>{
-                        return RemoteDatabase.save_batch(this.token,compressedSignal)
-                     }).catch((err)=>{
-                         console.log("saving data locally failed",err)
-                     })
-                 }
-             
+                
+                
 
             }
             // 60000

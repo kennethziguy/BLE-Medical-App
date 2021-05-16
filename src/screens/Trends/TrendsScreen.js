@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from 'react';
-import { View, Text, Image,ScrollView,Dimensions } from 'react-native';
+import { View, Text, Image,ScrollView,Dimensions,TouchableOpacity } from 'react-native';
 import { Divider,Overlay,Button } from 'react-native-elements';
 import {MainUserManagement} from "../../model/UserManagement/MainUserManagement"
 import {store_user_information} from '../../redux/actions/UserDataStorageActions/actions'
@@ -14,7 +14,6 @@ import NavigationOverlayMenu from '../../components/NavigationOverlayMenu'
 import UsersControlMenu from '../../components/UsersControlMenu';
 import CentreAI from '../../components/CentreAI';
 import { scale } from 'react-native-size-matters';
-import {TouchableOpacity} from 'react-native-gesture-handler'
 
 function TrendsScreen(props)   {
     
