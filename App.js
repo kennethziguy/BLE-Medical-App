@@ -6,7 +6,6 @@ import {Provider} from "react-redux";
 import {store,persistor} from "./src/redux/index";
 import { PersistGate } from 'redux-persist/integration/react'
 import SplashScreen from 'react-native-splash-screen'
-import Updates from 'expo-updates'
 
 
 
@@ -14,7 +13,7 @@ export default function App(props) {
     
   useEffect(()=>{
     SplashScreen.hide();
-    // Updates.fetchUpdateAsync().catch()
+    
   },[])
 
     return (
