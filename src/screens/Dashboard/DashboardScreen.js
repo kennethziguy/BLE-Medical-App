@@ -45,7 +45,6 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
     
 
    
-
     function HelpMessage(){
         return (
             <Overlay isVisible={helpMessageVisible} onBackdropPress={toggleOverlayHelpMessage} overlayStyle={{backgroundColor:"#D9D9D9"}} fullScreen={true}>
@@ -134,7 +133,7 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
       }
 
       const raw_sop = (emittedData)=>{
-          console.log("emitted sop",emittedData)
+        //   console.log("emitted sop",emittedData)
         setSop({hr:emittedData.sop_vectors.HR,ox:emittedData.sop_vectors.OX} )
         
        
@@ -261,7 +260,7 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
                         {/* <Text adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#D63031",textAlign:'center'}}>0</Text> */}
                     </View>
                   
-                   <Text style={{fontSize:scale(14),color:"white",textAlign:'center'}}>Sop2</Text>
+                   <Text style={{fontSize:scale(14),color:"white",textAlign:'center'}}>Sp02</Text>
                 </View> 
              
             </View>
