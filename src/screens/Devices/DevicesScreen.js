@@ -191,7 +191,9 @@ const handleDiscoverPeripheral = (peripheral) => {
                    discoverDevices();
                   }}
                   />
+                  {props.deviceIsConnected === true?<Text style={{color:"white",textAlign:"center",paddingTop:scale(10),fontSize:16}}>firmware:{props.deviceInformation.firmware}, hardware:{props.deviceInformation.hardware}</Text>:<></>}
               </View>
+              
            <View style={{flex:3,backgroundColor:"#C4C4C4",margin:scale(20),marginTop:scale(110)}}
            
            onStartShouldSetResponderCapture={(e) => {
@@ -200,7 +202,6 @@ const handleDiscoverPeripheral = (peripheral) => {
               }}
             >
               
-           
                 <BLEDevicesListComponent parentProps={devicesListValues} />
               
            </View> 
