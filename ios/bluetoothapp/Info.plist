@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key> NSBluetoothPeripheralUsageDescription</key>
+	<string>Required permission to record your medical data</string>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
 		<string>com.transistorsoft.notificationfetch</string>
@@ -55,7 +57,7 @@
 		</dict>
 	</dict>
 	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>Need permission to access the find our devices</string>
+	<string>Required permission to find  and connect to our devices</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Need camera access to register</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
