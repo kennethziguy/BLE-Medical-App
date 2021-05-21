@@ -1,5 +1,5 @@
 import React,{useState,useEffect,useRef,useLayoutEffect} from 'react'
-import { View, Text,Image,ScrollView,NativeModules, NativeEventEmitter,TouchableOpacity } from 'react-native'
+import { View, Text,Image,ScrollView,NativeModules, NativeEventEmitter,TouchableOpacity,TextInput } from 'react-native'
 import {Divider,Avatar,Overlay,Button} from 'react-native-elements'
 import {connect} from 'react-redux';
 import { store_user_information, update_device_information} from '../../redux/actions/UserDataStorageActions/actions'
@@ -42,12 +42,13 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
     const [noInternetConnection,setNoInternetConnection] = useState(!props.hasInternet)
     const [helpMessageVisible,setHelpMessageVisible] = useState(false)
     const tilesMenuRef = useRef(null);
-    
-
+    const movementRef = useRef(null)
+    const hrRef = useRef(null);
+    const oxRef = useRef(null)
    
     function HelpMessage(){
         return (
-            <Overlay isVisible={helpMessageVisible} onBackdropPress={toggleOverlayHelpMessage} overlayStyle={{backgroundColor:"#D9D9D9"}} fullScreen={true}>
+            <Overlay isVisible={helpMessageVisible} onBackdropPress={toggleOverlayHelpMessage} overlayStyle={{backgroundColor:"#D9D9D9"}} >
                 <View style={{margin:scale(10)}}> 
                     <Text style={{alignSelf:"center",fontSize:26,marginBottom:scale(20)}}>Help</Text>
                     <Text style={{alignSelf:"center",fontSize:18,marginBottom:scale(20)}}>NumberOne AI, Inc. takes customer support very seriously. If you have a question, please email us at shared@numberone.ai.</Text>
@@ -128,15 +129,23 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
       }
 
       const raw_imu = (emittedData)=>{
-        //   console.log("emitted imu",emittedData)
-        setMovement(emittedData.motion_vectors.ax)
+          console.log("emitted imu",emittedData)
+        // setMovement(emittedData.motion_vectors.ax)
+        movementRef.current.setNativeProps({
+            text:'' + emittedData.motion_vectors.ax
+        })
       }
 
       const raw_sop = (emittedData)=>{
         //   console.log("emitted sop",emittedData)
-        setSop({hr:emittedData.sop_vectors.HR,ox:emittedData.sop_vectors.OX} )
-        
+        // setSop({hr:emittedData.sop_vectors.HR,ox:emittedData.sop_vectors.OX} )
+        hrRef.current.setNativeProps({
+            text: '' + emittedData.sop_vectors.HR
+        })
        
+        oxRef.current.setNativeProps({
+            text:'' + emittedData.sop_vectors.OX
+        })
       }
 
       if(Platform.OS === "ios"){
@@ -231,10 +240,8 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
                 }}>
                <View style={{alignSelf:"center",backgroundColor:'#43464B',
                         justifyContent:"center",flexBasis:"49.2%",height:scale(115),margin:scale(1)}}>
-                   <Text adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#8DC9AA",textAlign:'center'}}>{
-                      sop.hr
-                    }</Text>
-                   <Text style={{fontSize:scale(13),color:"white",textAlign:"center"}}>Heart Rate</Text>
+                   <TextInput ref={hrRef} adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#8DC9AA",textAlign:'center'}} value={`0`} editable={false}/>
+                   <Text  style={{fontSize:scale(13),color:"white",textAlign:"center"}}>Heart Rate</Text>
                 </View> 
                 <View style={{alignSelf:"center",backgroundColor:'#43464B',flexBasis:"49.2%",
                             justifyContent:"center",height:scale(115),width:scale(167),margin:scale(1)}}>
@@ -246,8 +253,8 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
                 </View> 
                 <View style={{alignSelf:"center",backgroundColor:'#43464B',flexBasis:"49.2%",
                             justifyContent:"center",height:scale(115),width:scale(167),margin:scale(1)}}>
-                   <Text adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#E3A69F",textAlign:'center'}}>{movement === null? 0:movement}</Text>
-                   <Text style={{fontSize:scale(14),color:"white",textAlign:'center'}}>Movement</Text>
+                   <TextInput  ref={movementRef} adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#E3A69F",textAlign:'center'}} value={`0`} editable={false}/>
+                   <Text  style={{fontSize:scale(14),color:"white",textAlign:'center'}}>Movement</Text>
                 </View> 
                 <View style={{alignSelf:"center",backgroundColor:'#43464B',flexBasis:"49.2%",
                             justifyContent:"center",height:scale(115),margin:scale(1),}}>
@@ -256,7 +263,7 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
                         {/* <Text adjustsFontSizeToFit={true} style={{fontSize:scale(14),color:"white"}}>Diastolic</Text> */}
                     </View>
                     <View style={{flexDirection:"row",justifyContent:"space-around"}}>
-                        <Text adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#D63031",textAlign:'center'}}>{sop.ox}</Text>
+                        <TextInput ref={oxRef} adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#D63031",textAlign:'center'}} editable={false} value={`0`}/>
                         {/* <Text adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#D63031",textAlign:'center'}}>0</Text> */}
                     </View>
                   

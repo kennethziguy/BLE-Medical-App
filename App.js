@@ -15,6 +15,7 @@ export default function App(props) {
   useEffect(()=>{
     SplashScreen.hide();
     Updates.fetchUpdateAsync().then((data)=>{
+      alert("New phone update")
       console.log("New update")
     }).catch((err)=>{
       console.log("update err",err)
