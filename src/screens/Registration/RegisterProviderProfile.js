@@ -69,9 +69,9 @@ export default function RegisterPatientProfile(props) {
             <BaseToast
               {...rest}
               style={{ backgroundColor: 'red' }}
-              contentContainerStyle={{ paddingHorizontal: 15,backgroundColor:"blue" }}
+              contentContainerStyle={{ paddingHorizontal: scale(15),backgroundColor:"blue" }}
               text1Style={{
-                fontSize: 15,
+                fontSize: scale(15),
                 fontWeight: '400'
               }}
             //   text1={text1}
@@ -90,7 +90,7 @@ export default function RegisterPatientProfile(props) {
             
          <KeyboardAvoidingView style={{flex:1}} behavior="height" enabled={true}>
            <ScrollView >
-                <Text h3 style={{color:"white",marginBottom:scale(20),marginTop:scale(20),alignSelf:"center"}}>Complete your profile information </Text>
+                <Text h4 style={{color:"white",marginBottom:scale(20),marginTop:scale(50),alignSelf:"center"}}>Complete your profile information </Text>
             <Text style={{color:"white",fontSize:scale(12),alignSelf:"center"}}>Add an area of service for patients to find you</Text>
             <Toast ref={(ref) => Toast.setRef(ref)} style={{backgroundColor:"black"}} config={toastConfig}/>
             <Avatar
@@ -111,7 +111,7 @@ export default function RegisterPatientProfile(props) {
                                 setZipCode(text)
                         }}
                         errorMessage={zipcodeRegex.test(zipCode) === true || zipCode.length === 0?'':"Invalid zip code"}
-                        errorStyle={{fontSize:scale(16),marginBottom:scale(0)}}
+                        errorStyle={{fontSize:scale(12),marginBottom:scale(0)}}
                     />    
                     <Dropdown
                         label="Country"
@@ -133,8 +133,8 @@ export default function RegisterPatientProfile(props) {
                   <Button 
                         TouchableComponent={TouchableOpacity}
                         buttonStyle={{backgroundColor:registrationError === false?"#8DC9AA":"#EA2F11",width:scale(300), height:scale(52),borderRadius:scale(100),elevation:scale(200),alignItems:"center",justifyContent:'center',
-                            shadowColor:"#000",shadowOffset:{width:0,height:2},
-                                shadowOpacity:0.1,shadowRadius:2 ,elevation:2,alignSelf:"center"}}
+                            shadowColor:"#000",shadowOffset:{width:scale(0),height:scale(2)},
+                                shadowOpacity:0.1,shadowRadius:scale(2) ,elevation:scale(2),alignSelf:"center"}}
                         title="Register"
                         titleStyle={{color:"black"}}
                         titleStyle={{color:registrationError === false?"black":"white"}}

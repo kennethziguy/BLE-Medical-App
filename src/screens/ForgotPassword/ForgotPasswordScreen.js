@@ -9,6 +9,7 @@ import NoInternetModal from '../../components/NoInternetModal';
 import {connect} from 'react-redux'
 import Toast from 'react-native-toast-message';
 import {validateEmail} from '../../model/Utils/validators'
+import { scale } from 'react-native-size-matters';
 
 function ForgotPasswordScreen(props) {
     
@@ -30,16 +31,16 @@ function ForgotPasswordScreen(props) {
     let repeatNewPassInputRef = null;
 
     const shadowOpt = {
-        width:304,
-        height:47,
+        width:scale(304),
+        height:scale(47),
         color:"#000",
-        border:3,
-        radius:15,
+        border:scale(3),
+        radius:scale(15),
         opacity:0.15,
         x:2,
         y:6,
-        style:{marginVertical:5,
-            alignSelf:"center",marginTop:15}
+        style:{marginVertical:scale(5),
+            alignSelf:"center",marginTop:scale(15)}
 
 
     }
@@ -80,22 +81,22 @@ function ForgotPasswordScreen(props) {
         
             <KeyboardAvoidingView behavior="height" enabled={true}>
             
-            <ScrollView style={{marginTop:50,padding:5}}>
+            <ScrollView style={{marginTop:scale(50),padding:scale(5)}}>
             
-                <Text style={{color:"#8DC9AA",alignSelf:"center",fontSize:32}}>PASSWORD RESET</Text>
+                <Text style={{color:"#8DC9AA",alignSelf:"center",fontSize:scale(32)}}>PASSWORD RESET</Text>
                 
             <Input
                     placeholder="Email" 
                     label="Current credential"
-                    labelStyle={{color:"#8DC9AA",fontSize:16,paddingBottom:5}}
-                    inputStyle={{color:"black",height:42}}
+                    labelStyle={{color:"#8DC9AA",fontSize:scale(16),paddingBottom:scale(5)}}
+                    inputStyle={{color:"black",height:scale(42)}}
                     onChangeText={(text)=>{
                         setEmail(text)
                     }}
-                    containerStyle={{marginRight:2,marginLeft:2,marginTop:15}}
-                    inputContainerStyle={{paddingLeft:10,borderWidth:1,borderColor:"#BDBDBD",borderRadius:10,backgroundColor:"white"}}
+                    containerStyle={{marginRight:scale(2),marginLeft:scale(2),marginTop:scale(15)}}
+                    inputContainerStyle={{paddingLeft:scale(10),borderWidth:1,borderColor:"#BDBDBD",borderRadius:scale(10),backgroundColor:"white"}}
                     errorMessage={email.length === 0? "":validateEmail(email) === true ?"":"Invalid email address"}
-                    errorStyle={{fontSize:16}}
+                    errorStyle={{fontSize:scale(12)}}
                     autoFocus={emailFocus}
                     autoCapitalize="words"
                     autoCorrect={false}
@@ -112,14 +113,14 @@ function ForgotPasswordScreen(props) {
                     onChangeText={(text)=>{
                         setCurrentPssword(text)
                     }}
-                    inputStyle={{color:"black",height:42}}
-                    containerStyle={{marginRight:2,marginLeft:2,marginTop:-5}}
-                    inputContainerStyle={{paddingLeft:10,borderWidth:1,borderColor:"#BDBDBD",borderRadius:10,backgroundColor:"white"}}
+                    inputStyle={{color:"black",height:scale(42)}}
+                    containerStyle={{marginRight:scale(2),marginLeft:scale(2),marginTop:scale(-5)}}
+                    inputContainerStyle={{paddingLeft:scale(10),borderWidth:1,borderColor:"#BDBDBD",borderRadius:scale(10),backgroundColor:"white"}}
                     errorMessage={currentPassword.length === 0? "":currentPassword.length < 6? "password must be at least 6 characters":""}
-                    errorStyle={{fontSize:16}}
+                    errorStyle={{fontSize:scale(12)}}
                     rightIcon={
                         <TouchableOpacity onPress={()=>setCurrentPasswordSecure(!currentPasswordSecure)}>
-                            <Text style={{fontSize:16,color:"#5DB075",paddingRight:16,}}>Show</Text>
+                            <Text style={{fontSize:scale(16),color:"#5DB075",paddingRight:scale(16),}}>Show</Text>
                         </TouchableOpacity>
                     }
                     secureTextEntry={currentPasswordSecure}
@@ -133,18 +134,18 @@ function ForgotPasswordScreen(props) {
                  <Input
                     placeholder="New Password" 
                     label="New Password"
-                    labelStyle={{color:"#8DC9AA",fontSize:16,paddingBottom:5}}
-                    inputStyle={{color:"black",height:42}}
+                    labelStyle={{color:"#8DC9AA",fontSize:scale(16),paddingBottom:scale(5)}}
+                    inputStyle={{color:"black",height:scale(42)}}
                     onChangeText={(text)=>{
                         setNewPssword(text)
                     }}
-                    containerStyle={{marginRight:2,marginLeft:2,marginTop:30}}
-                    inputContainerStyle={{paddingLeft:10,borderWidth:1,borderColor:"#BDBDBD",borderRadius:10,backgroundColor:"white"}}
+                    containerStyle={{marginRight:scale(2),marginLeft:scale(2),marginTop:scale(30)}}
+                    inputContainerStyle={{paddingLeft:scale(10),borderWidth:1,borderColor:"#BDBDBD",borderRadius:scale(10),backgroundColor:"white"}}
                     errorMessage={newPassword.length === 0? "":newPassword.length < 6 ?"password must be at least 6 characters":newPassword === repeatNewPassword?'':"password must match"}
-                    errorStyle={{fontSize:16}}
+                    errorStyle={{fontSize:scale(12)}}
                     rightIcon={
                         <TouchableOpacity onPress={()=>setNewPasswordSecure(!newPasswordSecure)}>
-                            <Text style={{fontSize:16,color:"#5DB075",paddingRight:16,}}>Show</Text>
+                            <Text style={{fontSize:scale(16),color:"#5DB075",paddingRight:scale(16),}}>Show</Text>
                         </TouchableOpacity>
                     }
                     secureTextEntry={newPasswordSecure}
@@ -157,18 +158,18 @@ function ForgotPasswordScreen(props) {
                     />
                      <Input
                         placeholder="Repeat New Password" 
-                        labelStyle={{color:"#8DC9AA",fontSize:16,paddingBottom:5}}
-                        inputStyle={{color:"black",height:42}}
+                        labelStyle={{color:"#8DC9AA",fontSize:scale(16),paddingBottom:scale(5)}}
+                        inputStyle={{color:"black",height:scale(42)}}
                         onChangeText={(text)=>{
                             setRepeatNewPssword(text)
                         }}
-                    containerStyle={{marginRight:2,marginLeft:2}}
-                    inputContainerStyle={{paddingLeft:10,borderWidth:1,borderColor:"#BDBDBD",borderRadius:10,backgroundColor:"white"}}
+                    containerStyle={{marginRight:scale(2),marginLeft:scale(2)}}
+                    inputContainerStyle={{paddingLeft:scale(10),borderWidth:1,borderColor:"#BDBDBD",borderRadius:scale(10),backgroundColor:"white"}}
                     errorMessage={repeatNewPassword.length === 0? "":repeatNewPassword.length < 6 ?"password must be at least 6 characters":newPassword === repeatNewPassword?'':"password must match"}
-                    errorStyle={{fontSize:16}}
+                    errorStyle={{fontSize:scale(12)}}
                     rightIcon={
                         <TouchableOpacity onPress={()=>setRepeatPasswordSecure(!repeatPasswordSecure)}>
-                            <Text style={{fontSize:16,color:"#5DB075",paddingRight:16,}}>Show</Text>
+                            <Text style={{fontSize:scale(16),color:"#5DB075",paddingRight:scale(16),}}>Show</Text>
                         </TouchableOpacity>
                     }
                     secureTextEntry={repeatPasswordSecure}
@@ -183,9 +184,9 @@ function ForgotPasswordScreen(props) {
                     <BoxShadow setting={shadowOpt}>
                         <Button 
                         TouchableComponent={TouchableOpacity}
-                        buttonStyle={{backgroundColor:"#8DC9AA",width:311, height:52,borderRadius:100,elevation:200,alignItems:"center",justifyContent:'center',
-                        shadowColor:"#000",shadowOffset:{width:0,height:2},
-                            shadowOpacity:0.1,shadowRadius:2 ,elevation:2}}
+                        buttonStyle={{backgroundColor:"#8DC9AA",width:scale(311), height:scale(52),borderRadius:scale(100),elevation:scale(200),alignItems:"center",justifyContent:'center',
+                        shadowColor:"#000",shadowOffset:{width:0,height:scale(2)},
+                            shadowOpacity:0.1,shadowRadius:scale(2) ,elevation:scale(2)}}
                                 onPress={()=>{ setUserPassword()}}
                                 title="Save"
                                 titleStyle={{color:"black"}}

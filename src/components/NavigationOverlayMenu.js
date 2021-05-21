@@ -13,6 +13,7 @@ import BackgroundTimer from "react-native-background-timer"
 import * as BackgroundFetch from 'expo-background-fetch';
 import * as TaskManager from 'expo-task-manager';
 import RNBackgroundFetch from "react-native-background-fetch";
+import { scale } from 'react-native-size-matters';
 
 const BleManagerModule = NativeModules.BleManager;
 const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
@@ -33,7 +34,7 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
   
     return (
         <Overlay isVisible={props.visible} onBackdropPress={toggleOverlay}
-    overlayStyle={[{position:"absolute",top:"10%",left:"5%",width:253,backgroundColor:"#43464B"},props.style]}>
+    overlayStyle={[{position:"absolute",top:"10%",left:"5%",backgroundColor:"#43464B"},props.style]}>
     <ScrollView style={{flex:1}}>
     
 
@@ -46,7 +47,7 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
             
             toggleOverlay()
         }}>
-        <Text style={{fontSize:22,padding:8,color:"white"}}>ECG</Text>
+        <Text style={{fontSize:scale(22),padding:scale(8),color:"white"}}>ECG</Text>
     </TouchableOpacity>:<></>
 
     }
@@ -57,14 +58,14 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
             navigation.navigate("Dashboard")
             toggleOverlay()
         }}>
-            <Text style={{fontSize:22,padding:8,color:"white"}}>Dashboard</Text>
+            <Text style={{fontSize:scale(22),padding:scale(8),color:"white"}}>Dashboard</Text>
          </TouchableOpacity>
          :
          <TouchableOpacity onPress={()=>{
             navigation.navigate("ProviderDashboardScreen")
             toggleOverlay()
          }}>
-        <Text style={{fontSize:22,padding:8,color:"white"}}>Dashboard</Text>
+        <Text style={{fontSize:scale(22),padding:scale(8),color:"white"}}>Dashboard</Text>
         </TouchableOpacity>
     
 
@@ -74,10 +75,10 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
             navigation.navigate("Trends")
             toggleOverlay()
          }}>
-            <Text style={{fontSize:22,padding:8,color:"white"}}>Trends</Text>
+            <Text style={{fontSize:scale(22),padding:scale(8),color:"white"}}>Trends</Text>
         </TouchableOpacity>:<></>
     }
-    <Divider style={{height:2,marginRight:"70%",marginTop:5}}/>
+    <Divider style={{height:scale(2),marginRight:"70%",marginTop:scale(5)}}/>
 
     {
         userManager.getUserType() === "Patient"?
@@ -85,20 +86,20 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
             navigation.navigate("PatientProfileScreen");
             toggleOverlay()
         }}>
-            <Text style={{fontSize:22,padding:8,color:"white"}}>Profile</Text>
+            <Text style={{fontSize:scale(22),padding:scale(8),color:"white"}}>Profile</Text>
         </TouchableOpacity>
         :<TouchableOpacity onPress={()=>{
             navigation.navigate("ProviderProfileScreen");
             toggleOverlay()
         }}>
-            <Text style={{fontSize:22,padding:8,color:"white"}}>Profile</Text>
+            <Text style={{fontSize:scale(22),padding:scale(8),color:"white"}}>Profile</Text>
         </TouchableOpacity>
     }
     
     {
         userManager.getUserType() === "Provider"?
         <>
-        <Divider style={{height:2,marginRight:"70%",marginTop:5}}/>
+        <Divider style={{height:scale(2),marginRight:"70%",marginTop:scale(5)}}/>
         <TouchableOpacity onPress={()=>{
             const token = get_invite_token({session_token:props.token,requested_user_type:userManager.getUserType() === "Provider"? "patient":"provider"});
             token.then((token)=>{
@@ -110,14 +111,14 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
             })
             toggleOverlay()
         }}>
-            <Text style={{fontSize:22,padding:8,color:"white"}}>QR Code </Text>
+            <Text style={{fontSize:scale(22),padding:scale(8),color:"white"}}>QR Code </Text>
         </TouchableOpacity>
         <TouchableOpacity onPress={()=>{
             
             navigation.navigate("ProviderServiceRequestScreen");   
             toggleOverlay()
         }}>
-            <Text style={{fontSize:22,padding:8,color:"white"}}>Service Request</Text>
+            <Text style={{fontSize:scale(22),padding:scale(8),color:"white"}}>Service Request</Text>
         </TouchableOpacity>
         </>
         :<></>
@@ -128,7 +129,7 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
             navigation.navigate("PatientDashboardSettingsScreen");
             toggleOverlay()
         }}>
-            <Text style={{fontSize:22,padding:8,color:"white"}}>Settings</Text>
+            <Text style={{fontSize:scale(22),padding:scale(8),color:"white"}}>Settings</Text>
         </TouchableOpacity>: <></>}
 
     {userManager.getUserType() === "Patient"?
@@ -136,10 +137,10 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
             navigation.navigate("PatientBiometricsScreen");
             toggleOverlay()
         }}>
-            <Text style={{fontSize:22,padding:8,color:"white"}}>Recorded Data</Text>
+            <Text style={{fontSize:scale(22),padding:scale(8),color:"white"}}>Recorded Data</Text>
     </TouchableOpacity>: <></>}
 
-    <Divider style={{height:2,marginRight:"70%",marginTop:5}}/>
+    <Divider style={{height:scale(2),marginRight:"70%",marginTop:scale(5)}}/>
 
     <TouchableOpacity onPress={()=>{
         
@@ -169,16 +170,16 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
         })
         
     }}>
-        <Text style={{fontSize:22,padding:8,color:"white"}}>Logoff</Text>
+        <Text style={{fontSize:scale(22),padding:scale(8),color:"white"}}>Logoff</Text>
     </TouchableOpacity>
-    <Divider style={{height:2,marginRight:"70%",marginTop:5}}/>
+    <Divider style={{height:scale(2),marginRight:"70%",marginTop:scale(5)}}/>
 
     <TouchableOpacity onPress={()=>{
         console.log("NavigationOverlayMenu",props)
         props.setHelpMessageVisible(true)
         props.setVisible(false);
     }}>
-        <Text style={{fontSize:22,padding:8,color:"white"}}>Help</Text>
+        <Text style={{fontSize:scale(22),padding:scale(8),color:"white"}}>Help</Text>
     </TouchableOpacity> 
     </ScrollView>
 </Overlay>

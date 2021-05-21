@@ -40,15 +40,15 @@ function RegistrationScreen(props) {
     const [consentScreenVisible, setConsentScreenVisible] = useState(false);
     const [hasUserConsent,setHasUserConsent] = useState(false)
     const shadowOpt = {
-        width:304,
-        height:47,
+        width:scale(304),
+        height:scale(47),
         color:"#000",
-        border:3,
-        radius:15,
+        border:scale(3),
+        radius:scale(15),
         opacity:0.5,
         x:2,
         y:6,
-        style:{marginVertical:5,alignSelf:"center",marginTop:15}
+        style:{marginVertical:scale(5),alignSelf:"center",marginTop:scale(15)}
     }
   
 
@@ -92,10 +92,10 @@ function RegistrationScreen(props) {
             <Overlay isVisible={visible} overlayStyle={{backgroundColor:"black"}} onBackdropPress={toggleOverlay} onRequestClose={()=>setIsScanning(false)} onDismiss={()=>setIsScanning(false)}>
                 <View style={{flex:1}}>
                 <>
-                             <Text style={{textAlign:"center",alignSelf:"center",fontSize:32,color:"#8DC9AA",marginBottom:10}}>
+                             <Text style={{textAlign:"center",alignSelf:"center",fontSize:scale(32),color:"#8DC9AA",marginBottom:scale(10),marginTop:scale(20)}}>
                                 Registration Code  
                             </Text>
-                            <Text style={{textAlign:"center",alignSelf:"center",fontSize:16,color:"white",marginBottom:10}}>
+                            <Text style={{textAlign:"center",alignSelf:"center",fontSize:scale(16),color:"white",marginBottom:scale(10)}}>
                                 Scan QR code with your provider for your registration code  
                             </Text>
 
@@ -113,6 +113,17 @@ function RegistrationScreen(props) {
                     checkAndroid6Permissions={true}
                     
                 />
+                    <Button 
+                    TouchableComponent={TouchableOpacity}
+                    buttonStyle={{backgroundColor:"#E5E1E6",width:scale(150), height:scale(48.39),borderRadius:scale(100),elevation:scale(200),alignSelf:"center",
+                    shadowColor:"#000",margin:scale(5),shadowOffset:{width:scale(0),height:scale(2)},
+                    shadowOpacity:0.1,shadowRadius:scale(2) ,elevation:scale(2),marginBottom:scale(20)}}
+                    title="Quit"
+                    titleStyle={{color:"black"}}
+                    onPress={()=>{
+                        toggleOverlay()
+                    }}
+                    />
                 </View>
             </Overlay>
             
@@ -127,13 +138,13 @@ function RegistrationScreen(props) {
         };
         return (
         <Overlay fullScreen={true} isVisible={consentScreenVisible} onBackdropPress={toggleOverlay} overlayStyle={{backgroundColor:"white"}}>
-          <View style={{width:"100%",borderRadius:20}}>
+          <View style={{width:"100%",borderRadius:scale(20)}}>
           
             <ScrollView >
-                <Text h3  style={{color:"#8DC9AA",textAlign:"center",marginBottom:scale(10),textDecorationLine:"underline"}}>TERMS OF SERVICE</Text>
+                <Text h3  style={{color:"#8DC9AA",textAlign:"center",marginBottom:scale(10),marginTop:scale(20),textDecorationLine:"underline"}}>TERMS OF SERVICE</Text>
                 <Text style={{color:"black",fontSize:scale(12),lineHeight:scale(20),margin:scale(2)}}>This Notice and Consent describes how medical information about you may be used and Disclosed by NumberOne AI, Inc., and how you can get access to this information. Please review this document carefully before consenting.</Text>
 
-                <Text h4 style={{color:"#8DC9AA",fontSize:16,marginTop:scale(30)}}>Patient Health Information (PHI)</Text>
+                <Text h4 style={{color:"#8DC9AA",fontSize:scale(16),marginTop:scale(30)}}>Patient Health Information (PHI)</Text>
                 <Text style={{color:"black",fontSize:scale(12),lineHeight:scale(20),margin:scale(2),marginTop:scale(10)}}>
                 Under federal law, your patient health information (PHI) is protected and confidential. 
                 Patient health information (PHI) includes information about your symptoms, test results, diagnosis, treatment, biometrics such as heart 
@@ -141,7 +152,7 @@ function RegistrationScreen(props) {
                 mailing address, billing and insurance information. We are committed to protect the privacy of your PHI.
                 </Text>
 
-                <Text h4 style={{color:"#8DC9AA",fontSize:16,marginTop:scale(30)}}>How we use your patient health information (PHI)</Text>
+                <Text h4 style={{color:"#8DC9AA",fontSize:scale(16),marginTop:scale(30)}}>How we use your patient health information (PHI)</Text>
                 <Text style={{color:"black",fontSize:scale(12),lineHeight:scale(20),margin:scale(2),marginTop:scale(10)}}>
                 This Notice and Consent of Privacy Practices (Notice) describes how we may use your PHI
                  within our practice or network and disclose (share outside of our practice or network) your PHI to 
@@ -151,7 +162,7 @@ function RegistrationScreen(props) {
                  control your PHI. Under some circumstances we may be required to use or disclose your PHI without your consent.
                 </Text>
 
-                <Text h5 style={{color:"#8DC9AA",fontSize:16,fontWeight:"bold",marginTop:scale(10)}}>Treatment: </Text>
+                <Text h5 style={{color:"#8DC9AA",fontSize:scale(16),fontWeight:"bold",marginTop:scale(10)}}>Treatment: </Text>
                 <Text style={{color:"black",fontSize:scale(12),lineHeight:scale(20),margin:scale(2),marginTop:scale(5)}}>
                 We will use and disclose your PHI to provide you with medical treatment or services.
                  We may also disclose your PHI to other health care providers who are participating in your treatment, 
@@ -159,14 +170,14 @@ function RegistrationScreen(props) {
                  members who are helping with your care, and so forth. 
                 </Text>
 
-                <Text h5 style={{color:"#8DC9AA",fontSize:16,fontWeight:"bold",marginTop:scale(10)}}>Payment: </Text>
+                <Text h5 style={{color:"#8DC9AA",fontSize:scale(16),fontWeight:"bold",marginTop:scale(10)}}>Payment: </Text>
                 <Text style={{color:"black",fontSize:scale(12),lineHeight:scale(20),margin:scale(2),marginTop:scale(5)}}>
                     We may use and disclose your PHI for payment purposes. For example, we may need to obtain authorization
                     from your insurance company before providing certain types of treatment. We may submit bills and maintainù
                     records of payments from your health plan. PHI may be shared with the following: billing companies, insurance companies (health plans),
                     government agencies in order to assist with qualifications of benefits, or collection agencies.
                 </Text>
-                <Text style={{color:"black",fontSize:scale(12),lineHeight:scale(20),margin:scale(2),marginTop:5}}>
+                <Text style={{color:"black",fontSize:scale(12),lineHeight:scale(20),margin:scale(2),marginTop:scale(5)}}>
                 We may use and disclose your PHI to perform various routine functions 
                 (e.g. quality evaluations or records analysis, training students, 
                 other health care providers or ancillary staff such as billing personnel, 
@@ -175,7 +186,7 @@ function RegistrationScreen(props) {
                 for follow-up with lab results, to
                 inquire about your health or for other reasons. We may share your PHI with Business Associates who assist us in performing routine operational functions, but we will always obtain assurances from them to protect your PHI the same as we do.
                 </Text>
-                <Text h5 style={{color:"#8DC9AA",fontSize:16,fontWeight:"bold",marginTop:scale(10)}}>Special Situations that DO NOT require your permission: </Text>
+                <Text h5 style={{color:"#8DC9AA",fontSize:scale(16),fontWeight:"bold",marginTop:scale(10)}}>Special Situations that DO NOT require your permission: </Text>
                 <Text style={{color:"black",fontSize:scale(12),lineHeight:scale(20),margin:scale(2),marginTop:scale(5)}}>
                 We may be required by law to report gunshot wounds, 
                 suspected abuse or neglect, and so on; we may be required to disclose vital statistics, 
@@ -188,7 +199,7 @@ function RegistrationScreen(props) {
                 custody of the law which is necessary for your health or the health and safety of other individuals.
                 </Text>
 
-                <Text h5 style={{color:"#8DC9AA",fontSize:16,fontWeight:"bold",marginTop:scale(10)}}>Military Activity and National Security:  </Text>
+                <Text h5 style={{color:"#8DC9AA",fontSize:scale(16),fontWeight:"bold",marginTop:scale(10)}}>Military Activity and National Security:  </Text>
                 <Text style={{color:"black",fontSize:scale(12),lineHeight:scale(20),margin:scale(2),marginTop:scale(5)}}>
                 When the appropriate conditions apply, we may use or disclose PHI of individuals who are Armed Forces personnel for activities 
                 deemed necessary by appropriate military command authorities, for the purpose of a determination by the Department of Veterans
@@ -198,7 +209,7 @@ function RegistrationScreen(props) {
 
                 </Text>
 
-                <Text h4 style={{color:"#8DC9AA",fontSize:16,marginTop:scale(30)}}>Individual Rights</Text>
+                <Text h4 style={{color:"#8DC9AA",fontSize:scale(16),marginTop:scale(30)}}>Individual Rights</Text>
                 <Text style={{color:"black",fontSize:scale(12),lineHeight:scale(20),margin:scale(2),marginTop:scale(5)}}>
                 You have certain rights with regard to your PHI, for example: Unless you object, we may share your PHI with friends or family members, 
                 or other persons directly identified by you at the level they are involved in your care or payment of services. 
@@ -229,7 +240,7 @@ function RegistrationScreen(props) {
                    You have the right to receive notification of any breach of your protected health information.
                 </Text>
                 
-                <Text h4 style={{color:"#8DC9AA",fontSize:16,marginTop:scale(30)}}>Our Legal Duty</Text>
+                <Text h4 style={{color:"#8DC9AA",fontSize:scale(16),marginTop:scale(30)}}>Our Legal Duty</Text>
                <Hyperlink linkStyle={ { color: '#2980b9',textDecorationLine:"underline"} } 
                onPress={(url)=>{
                    Linking.openURL(url)
@@ -248,7 +259,7 @@ function RegistrationScreen(props) {
                     </Text>
                </Hyperlink>
 
-                <Text h4 style={{color:"#8DC9AA",fontSize:16,marginTop:scale(30)}}>Contact</Text>
+                <Text h4 style={{color:"#8DC9AA",fontSize:scale(16),marginTop:scale(30)}}>Contact</Text>
                 <Text style={{color:"black",fontSize:scale(12),lineHeight:scale(20),margin:scale(2),marginTop:scale(5)}}>
                 If you have any questions, requests, or complaints, please contact:
                 </Text>
@@ -264,7 +275,7 @@ function RegistrationScreen(props) {
                 <Text style={{color:"black",fontSize:scale(12),lineHeight:scale(20),margin:scale(2),marginTop:scale(1)}}>
                 #335
                 </Text>
-                <Text style={{color:"black",fontSize:14,margin:scale(2),marginTop:scale(1)}}>
+                <Text style={{color:"black",fontSize:scale(14),margin:scale(2),marginTop:scale(1)}}>
                 Newport Beach, CA 92660
                 </Text>
                 <Text style={{color:"black",fontSize:scale(12),lineHeight:scale(20),margin:scale(2),marginTop:scale(1)}}>
@@ -275,9 +286,9 @@ function RegistrationScreen(props) {
                <View style={{flexDirection:"row",alignContent:"center",alignSelf:"center"}}>
                <Button 
                     TouchableComponent={TouchableOpacity}
-                    buttonStyle={{backgroundColor:"#E5E1E6",width:scale(150), height:48.39,borderRadius:100,elevation:200,alignSelf:"center",
-                    shadowColor:"#000",margin:5,shadowOffset:{width:0,height:2},
-                    shadowOpacity:0.1,shadowRadius:2 ,elevation:2,marginTop:10}}
+                    buttonStyle={{backgroundColor:"#E5E1E6",width:scale(150), height:scale(48.39),borderRadius:scale(100),elevation:scale(200),alignSelf:"center",
+                    shadowColor:"#000",margin:scale(5),shadowOffset:{width:scale(0),height:scale(2)},
+                    shadowOpacity:0.1,shadowRadius:scale(2) ,elevation:scale(2),marginTop:scale(10)}}
                     title="Decline"
                     titleStyle={{color:"black"}}
                     onPress={()=>{
@@ -287,9 +298,9 @@ function RegistrationScreen(props) {
                     />
                      <Button 
                     TouchableComponent={TouchableOpacity}
-                    buttonStyle={{backgroundColor:"#8DC9AA",width:scale(150), height:48.39,borderRadius:100,elevation:200,alignSelf:"center",
-                    shadowColor:"#000",shadowOffset:{width:0,height:2},
-                    shadowOpacity:0.1,margin:5,shadowRadius:2 ,elevation:2,marginTop:10}}
+                    buttonStyle={{backgroundColor:"#8DC9AA",width:scale(150), height:scale(48.39),borderRadius:scale(100),elevation:scale(200),alignSelf:"center",
+                    shadowColor:"#000",shadowOffset:{width:scale(0),height:scale(2)},
+                    shadowOpacity:0.1,margin:scale(5),shadowRadius:scale(2) ,elevation:scale(2),marginTop:scale(10)}}
                     title="Consent"
                     titleStyle={{color:"black"}}
                     onPress={()=>{
@@ -316,15 +327,15 @@ function RegistrationScreen(props) {
                    <CentreAI/>
                    <Toast ref={(ref) => Toast.setRef(ref)} style={{backgroundColor:"black"}} />
 
-                    <Text style={{color:"white",fontSize:21,textAlign:"center",marginTop:scale(-10)}}>Registration</Text>
+                    <Text style={{color:"white",fontSize:scale(21),textAlign:"center",marginTop:scale(-10)}}>Registration</Text>
           
-              <Text style={{fontSize:18,color:"white",padding:10}}>I am a:</Text>
-            <View style={{flex:1,flexDirection:'row',justifyContent:"center",width:"100%",padding:5}}>
+              <Text style={{fontSize:scale(18),color:"white",padding:scale(10)}}>I am a:</Text>
+            <View style={{flex:1,flexDirection:'row',justifyContent:"center",width:"100%",padding:scale(5)}}>
                 <CheckBox
                 title='Patient'
                 checked={isPatient}
-                containerStyle={{width:120,backgroundColor:"#000000",borderColor:'#000000'}}
-                textStyle={{fontSize:18,color:isPatient===true?"#8DC9AA":"white"}}
+                containerStyle={{width:scale(120),backgroundColor:"#000000",borderColor:'#000000'}}
+                textStyle={{fontSize:scale(18),color:isPatient===true?"#8DC9AA":"white"}}
                 onPress={()=>{
                     if(isPatient === true){
                         setIsPatient(false)
@@ -341,8 +352,8 @@ function RegistrationScreen(props) {
                 <CheckBox
                 title='Provider'
                 checked={isProvider}
-                containerStyle={{width:120,backgroundColor:"#000000",borderColor:'#000000'}}
-                textStyle={{fontSize:18,color:"white"}}
+                containerStyle={{width:scale(120),backgroundColor:"#000000",borderColor:'#000000'}}
+                textStyle={{fontSize:scale(18),color:"white"}}
                 onPress={()=>{
                    if(isProvider === true){
                     setIsPatient(false)
@@ -353,16 +364,16 @@ function RegistrationScreen(props) {
                    }
                 }}
                 checkedColor="#8DC9AA"
-                textStyle={{fontSize:18,color:isProvider===true?"#8DC9AA":"white"}}
+                textStyle={{fontSize:scale(18),color:isProvider===true?"#8DC9AA":"white"}}
                 uncheckedIcon={<Icon type='MaterialIcons' name='radio-button-unchecked' color="#C4C4C4"/>}
                 checkedIcon={<Icon type='MaterialIcons' name='check-circle-outline' color="#8DC9AA"/>}
                 />
             </View>
             <Input
                 placeholder={"First Name"} 
-                inputStyle={{color:"black",height:42}}
-                containerStyle={{marginRight:2,marginLeft:2,marginBottom:-10}}
-                inputContainerStyle={{paddingLeft:10,borderWidth:1,borderColor:"#BDBDBD",borderRadius:10,backgroundColor:"white"}}
+                inputStyle={{color:"black",height:scale(42)}}
+                containerStyle={{marginRight:scale(2),marginLeft:scale(2),marginBottom:scale(-10)}}
+                inputContainerStyle={{paddingLeft:scale(10),borderWidth:scale(1),borderColor:"#BDBDBD",borderRadius:scale(10),backgroundColor:"white"}}
                 onChangeText={(text)=>{
                     setFirstName(text)
                 }}
@@ -370,51 +381,51 @@ function RegistrationScreen(props) {
                 />
                 <Input
                 placeholder={"Last Name"} 
-                inputStyle={{color:"black",height:42}}
-                containerStyle={{marginRight:2,marginLeft:2,marginBottom:-10}}
-                inputContainerStyle={{paddingLeft:10,borderWidth:1,borderColor:"#BDBDBD",borderRadius:10,backgroundColor:"white"}}
+                inputStyle={{color:"black",height:scale(42)}}
+                containerStyle={{marginRight:scale(2),marginLeft:scale(2),marginBottom:scale(-10)}}
+                inputContainerStyle={{paddingLeft:scale(10),borderWidth:scale(1),borderColor:"#BDBDBD",borderRadius:scale(10),backgroundColor:"white"}}
                 onChangeText={(text)=>{
                     setLastName(text)
                 }}
                 />
                  <Input
                 placeholder={"Email"} 
-                inputStyle={{color:"black",height:42}}
-                containerStyle={{marginRight:2,marginLeft:2,marginBottom:-5}}
-                inputContainerStyle={{paddingLeft:10,borderWidth:1,borderColor:"#BDBDBD",borderRadius:10,backgroundColor:"white"}}
+                inputStyle={{color:"black",height:scale(42)}}
+                containerStyle={{marginRight:scale(2),marginLeft:scale(2),marginBottom:scale(-5)}}
+                inputContainerStyle={{paddingLeft:scale(10),borderWidth:scale(1),borderColor:"#BDBDBD",borderRadius:scale(10),backgroundColor:"white"}}
                 onChangeText={(text)=>{
                     setEmail(text)
                 }}
                 errorMessage={email.length === 0?"":validateEmail(email) === false?"Invalid email address":""}
-                errorStyle={{fontSize:16}}
+                errorStyle={{fontSize:scale(12)}}
                 />
                 <Input
                 placeholder={'Set Password'} 
-                inputStyle={{color:"black",height:42}}
+                inputStyle={{color:"black",height:scale(42)}}
                 onChangeText={(text)=>{
                     setpssword(text)
                 }}
-                containerStyle={{marginRight:2,marginLeft:2,marginBottom:-5}}
-                inputContainerStyle={{paddingLeft:10,borderWidth:1,borderColor:"#BDBDBD",borderRadius:10,backgroundColor:"white"}}
+                containerStyle={{marginRight:scale(2),marginLeft:scale(2),marginBottom:scale(-5)}}
+                inputContainerStyle={{paddingLeft:scale(10),borderWidth:scale(1),borderColor:"#BDBDBD",borderRadius:scale(10),backgroundColor:"white"}}
                 rightIcon={
                     <TouchableOpacity onPress={()=>setPsswordSecure(!psswordSecure)}>
-                        <Text style={{fontSize:16,color:"#5DB075",paddingRight:16,}}>Show</Text>
+                        <Text style={{fontSize:scale(16),color:"#5DB075",paddingRight:scale(16),}}>Show</Text>
                     </TouchableOpacity>
                 }
                 errorMessage={pssword.length === 0? "":pssword.length < 6 ?"password must be at least 6 characters":pssword === repeat_password?'':"password must match"}
-                errorStyle={{fontSize:16}}
+                errorStyle={{fontSize:scale(12)}}
                 secureTextEntry={psswordSecure}
                 />
                 <Input
                 placeholder={'Repeat Password'}
                 errorMessage={repeat_password.length === 0?"":repeat_password.length<6?"password must be at least 6 characters":pssword === repeat_password?'':"password must match"}
-                errorStyle={{fontSize:16}}
-                inputStyle={{color:"black",height:42}}
-                containerStyle={{marginRight:2,marginLeft:2,marginBottom:-5}}
-                inputContainerStyle={{paddingLeft:10,borderWidth:1,borderColor:"#BDBDBD",borderRadius:10,backgroundColor:"white"}}
+                errorStyle={{fontSize:scale(12)}}
+                inputStyle={{color:"black",height:scale(42)}}
+                containerStyle={{marginRight:scale(2),marginLeft:scale(2),marginBottom:scale(-5)}}
+                inputContainerStyle={{paddingLeft:scale(10),borderWidth:scale(1),borderColor:"#BDBDBD",borderRadius:scale(10),backgroundColor:"white"}}
                 rightIcon={
                     <TouchableOpacity onPress={()=>setRepeatPsswordSecure(!repeatPsswordSecure)}>
-                        <Text style={{fontSize:16,color:"#5DB075",paddingRight:16,}}>Show</Text>
+                        <Text style={{fontSize:scale(16),color:"#5DB075",paddingRight:scale(16),}}>Show</Text>
                     </TouchableOpacity>
                 }
                 onChangeText={(text)=>{
@@ -425,13 +436,13 @@ function RegistrationScreen(props) {
                 />
                 <Input
                 placeholder={"Registration Code"} 
-                inputStyle={{color:"black",height:42}}
-                containerStyle={{marginRight:2,marginLeft:2,marginBottom:-10}}
-                inputContainerStyle={{paddingLeft:10,borderWidth:1,borderColor:"#BDBDBD",borderRadius:10,backgroundColor:"white"}}
+                inputStyle={{color:"black",height:scale(42)}}
+                containerStyle={{marginRight:scale(2),marginLeft:scale(2),marginBottom:scale(-10)}}
+                inputContainerStyle={{paddingLeft:scale(10),borderWidth:scale(1),borderColor:"#BDBDBD",borderRadius:scale(10),backgroundColor:"white"}}
                 onChangeText={(text)=>setRegistrationCode(text)}
                 value={typeof registrationCode === "string"?registrationCode:""}
                 rightIcon={
-                    <TouchableOpacity style={{marginRight:20,padding:5}} onPress={()=>scanQRCode()}>
+                    <TouchableOpacity style={{marginRight:scale(20),padding:scale(5)}} onPress={()=>scanQRCode()}>
                         <Icon
                         name='qrcode'
                         type='antdesign'
@@ -445,9 +456,9 @@ function RegistrationScreen(props) {
                         <Button 
                         TouchableComponent={TouchableOpacity}
                        
-                        buttonStyle={{backgroundColor:"#E3A69F",width:311, height:52,borderRadius:100,elevation:200,alignItems:"center",justifyContent:'center',
-                            shadowColor:"#000",shadowOffset:{width:0,height:2},
-                                shadowOpacity:0.1,shadowRadius:2 ,elevation:2}} 
+                        buttonStyle={{backgroundColor:"#E3A69F",width:scale(311), height:scale(52),borderRadius:scale(100),elevation:scale(200),alignItems:"center",justifyContent:'center',
+                            shadowColor:"#000",shadowOffset:{width:scale(0),height:scale(2)},
+                                shadowOpacity:0.1,shadowRadius:scale(2) ,elevation:scale(2)}} 
                                 onPress={()=>setConsentScreenVisible(!consentScreenVisible)}
                                 title="Data Sharing Consent"
                                 titleStyle={{color:"black"}}
@@ -458,9 +469,9 @@ function RegistrationScreen(props) {
                         <Button 
                         TouchableComponent={TouchableOpacity}
                        
-                        buttonStyle={{backgroundColor:registrationError === false?"#8DC9AA":"#EA2F11",width:311, height:52,borderRadius:100,elevation:200,alignItems:"center",justifyContent:'center',
-                            shadowColor:"#000",shadowOffset:{width:0,height:2},
-                                shadowOpacity:0.1,shadowRadius:2 ,elevation:2}} 
+                        buttonStyle={{backgroundColor:registrationError === false?"#8DC9AA":"#EA2F11",width:scale(311), height:scale(52),borderRadius:scale(100),elevation:scale(200),alignItems:"center",justifyContent:'center',
+                            shadowColor:"#000",shadowOffset:{width:scale(0),height:scale(2)},
+                                shadowOpacity:0.1,shadowRadius:scale(2) ,elevation:scale(2)}} 
                                 onPress={()=>{
                                                 //implement it with the registration code 
                                             if(firstname.length > 0 && lastname.length > 0 

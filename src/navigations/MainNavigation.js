@@ -40,10 +40,9 @@ const Stack = createStackNavigator();
     
     if(userManager.getUserType() === "Patient"){
      get_patient_provider_profile(props.token).then((provider)=>{
-      console.log("provider",provider)
+      console.log("<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<provider  Information>>>>>>>>>>>>>>>>>>>>>>>>>>>>>",provider)
       set_selected_provider(provider)
       return download_patient_provider_profile_img(props.token).then((providerImg)=>{
-        console.log("providerImg",providerImg)
         set_selected_provider_img(providerImg)
       })
      })

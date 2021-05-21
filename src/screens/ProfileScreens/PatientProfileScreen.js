@@ -35,7 +35,7 @@ function PatientProfileScreen(props) {
 
     const selectedProvider = props.route.params === null || props.route.params === undefined? props.selectedProvider === null ||  props.selectedProvider === undefined?{}: props.selectedProvider:props.route.params.selectedProvider;
     const selectedProviderImg = props.route.params === null || props.route.params === undefined? props.selectedProviderImg === null || props.selectedProviderImg === undefined || props.selectedProviderImg === ""?"":props.selectedProviderImg :props.route.params.selectedProviderImg
-    console.log("PatientProfileScreen: selectedProvider",selectedProvider)
+    console.log("PatientProfileScreen: selectedProvider",props.selectedProvider)
     // console.log("PatientProfileScreen: selecntedProviderImg",selectedProviderImg)
     //Variables
     const genderButtons = ['Male', 'Female', 'Other'];
@@ -67,20 +67,22 @@ function PatientProfileScreen(props) {
           }
           return result
       }
+
+    //   || (selectedProviderImg !== null && selectedProviderImg!== undefined && selectedProviderImg.length > 0)
     return (
         <View style={{flex:1,backgroundColor:"#000000"}}> 
-            <CentreAI style={{flex:1,marginBottom:"-20%"}}/>
+            <CentreAI style={{flex:1,marginBottom:scale(-20)}}/>
             <View style={{flex:3}}>
             
                 <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} > 
                 
-                <View style={{backgroundColor:"#43464B",paddingBottom:20,margin:20}}>
+                <View style={{backgroundColor:"#43464B",paddingBottom:scale(20),margin:scale(20)}}>
                     <Text style={{fontSize:scale(21),color:"white",textAlign:"center",paddingTop:scale(5)}}>Health Profile</Text> 
                     <Avatar
                             rounded
                             source={profilePicture === undefined || profilePicture.length === 0 ?require("../../assets/icons/dummy_profile_pic.png"):{uri:"data:image/png;base64," + profilePicture}}
                             containerStyle={{alignSelf:"center",marginTop:scale(20)}}
-                            size='large'
+                            size={scale(50)}
                             onPress={()=>openImagePickerAsync()}
                             />
                     <Text style={{alignSelf:"center",color:"#CCFFE5",fontSize:scale(18),marginTop:scale(10)}}>{firstname + " " + lastname}</Text>
@@ -89,7 +91,7 @@ function PatientProfileScreen(props) {
                     <Input
                         value={firstname}
                         placeholder={"First Name"} 
-                        inputStyle={{color:"black",height:scale(42)}}
+                        inputStyle={{color:"black",height:scale(42),fontSize:scale(16)}}
                         containerStyle={{marginRight:scale(2),marginLeft:scale(2),marginBottom:scale(-10),marginTop:scale(10)}}
                         inputContainerStyle={{paddingLeft:scale(10),borderWidth:scale(1),borderColor:"#BDBDBD",borderRadius:scale(10),backgroundColor:"white"}}
                         onChangeText={(text)=>{
@@ -99,7 +101,7 @@ function PatientProfileScreen(props) {
                     <Input
                     value={lastname}
                     placeholder={"Last Name"} 
-                    inputStyle={{color:"black",height:scale(42)}}
+                    inputStyle={{color:"black",height:scale(42),fontSize:scale(16)}}
                     containerStyle={{marginRight:scale(2),marginLeft:scale(2),marginBottom:scale(-10)}}
                     inputContainerStyle={{paddingLeft:scale(10),borderWidth:scale(1),borderColor:"#BDBDBD",borderRadius:scale(10),backgroundColor:"white"}}
                     onChangeText={(text)=>{
@@ -109,14 +111,14 @@ function PatientProfileScreen(props) {
                     <Input
                         value = {zipCode}
                         placeholder={"Zip Code"} 
-                        inputStyle={{color:"black",height:scale(42)}}
+                        inputStyle={{color:"black",height:scale(42),fontSize:scale(16)}}
                         containerStyle={{marginRight:scale(2),marginLeft:scale(2),marginBottom:scale(-10)}}
                         inputContainerStyle={{paddingLeft:scale(10),borderWidth:scale(1),borderColor:"#BDBDBD",borderRadius:scale(10),backgroundColor:"white"}}
                         onChangeText={(text)=>{
                                 setZipCode(text)
                         }}
                         errorMessage={zipcodeRegex.test(zipCode) === true || zipCode.length === 0?'':"Invalid zip code"}
-                        errorStyle={{fontSize:scale(16),marginBottom:scale(20)}}
+                        errorStyle={{fontSize:scale(12),marginBottom:scale(20)}}
                     />
                   <Dropdown
                     label="Country"
@@ -131,30 +133,30 @@ function PatientProfileScreen(props) {
                     rippleColor="#595959"
                     elevation={scale(2)}
                     showLoader={false}
-                    textInputStyle={{height:scale(42),paddingTop:scale(1),paddingBottom:scale(1),backgroundColor:"white",marginLeft:scale(10),marginRight:scale(10),borderRadius:scale(7),marginTop:scale(-10)}}
+                    textInputStyle={{height:scale(42),paddingTop:scale(1),paddingBottom:scale(1),backgroundColor:"white",marginLeft:scale(10),marginRight:scale(10),borderRadius:scale(7),marginTop:scale(-10),fontSize:scale(16)}}
                 />
                    
                      <Divider style={{height:scale(2),marginRight:scale(30),marginLeft:scale(30),marginTop:scale(10)}}/>
                         <View style={{flexDirection:"row",alignContent:"center",justifyContent:"center"}}>
-                            <Text style={{color:"#8DC9AA",textAlignVertical:"center",marginTop:scale(20),marginRight:scale(10),marginLeft:scale(10)}}>Doctor</Text>
-                            {Object.keys(selectedProvider).length > 0 && selectedProvider !== undefined?
+                            <Text style={{color:"#8DC9AA",textAlignVertical:"center",marginTop:scale(20),marginRight:scale(10),marginLeft:scale(10),fontSize:scale(12)}}>Doctor</Text>
+                            {(Object.keys(selectedProvider).length > 0 && selectedProvider !== undefined) ?
                                <>
                                <Avatar
                                 rounded
                                 source={selectedProviderImg === undefined || selectedProviderImg === null ||selectedProviderImg === "" ?require("../../assets/icons/doctor.png"):{uri: `data:image/png;base64,${selectedProviderImg}`}}
-                                containerStyle={{alignSelf:"center",marginTop:scale(5),marginRight:scale(10),marginLeft:scale(10)}}
-                                size='small'
+                                containerStyle={{alignSelf:"center",marginTop:scale(5),marginRight:scale(5),marginLeft:scale(5)}}
+                                size={scale(32)}
                             />
-                            <Text style={{color:"white",textAlign:"center",marginTop:scale(5),marginRight:scale(10),marginLeft:scale(10)}}>{`Dr. ${selectedProvider.profile.first_name} ${selectedProvider.profile.last_name}\nCardiologist`}</Text>
+                            <Text accessible={true} adjustsFontSizeToFit={true} allowFontScaling={true} style={{color:"white",textAlign:"center",marginTop:scale(5),width:scale(100),fontSize:scale(10)}}>{`Dr. ${selectedProvider.first_name} ${selectedProvider.last_name}\nCardiologist`}</Text>
 
                                </>:<></>}
                             <Button 
                             TouchableComponent={TouchableOpacity}
-                            buttonStyle={{backgroundColor:"#E5E1E6",width:scale(94), height:scale(32),borderRadius:scale(100),elevation:scale(200),alignItems:"center",justifyContent:'center',
-                            shadowColor:"#000",shadowOffset:{width:0,height:scale(2)},
+                            buttonStyle={{backgroundColor:"#E5E1E6",width:scale(94), height:scale(36),borderRadius:scale(100),elevation:scale(200),alignItems:"center",justifyContent:'center',
+                            shadowColor:"#000",shadowOffset:{width:scale(0),height:scale(2)},
                             shadowOpacity:0.1,shadowRadius:scale(2) ,elevation:scale(2),alignSelf:"center",marginTop:scale(10),marginRight:scale(10),marginLeft:scale(10)}}
                             title="Choose"
-                            titleStyle={{color:"black"}}
+                            titleStyle={{color:"black",fontSize:scale(16)}}
                             onPress={()=>{
                                 if(zipcodeRegex.test(zipCode) === false || country.length === 0){
                                     alert("zip code and country are required")
@@ -173,14 +175,14 @@ function PatientProfileScreen(props) {
                      <Button 
                             TouchableComponent={TouchableOpacity}
                             buttonStyle={{backgroundColor:"#E5E1E6",width:scale(200), height:scale(40),borderRadius:scale(100),elevation:scale(200),alignItems:"center",justifyContent:'center',
-                            shadowColor:"#000",shadowOffset:{width:0,height:2},
+                            shadowColor:"#000",shadowOffset:{width:scale(0),height:scale(2)},
                             shadowOpacity:0.1,shadowRadius:scale(2) ,elevation:scale(2),alignSelf:"center",marginTop:scale(10),marginRight:scale(10),marginLeft:scale(10)}}
                             title="Emergency Information"
-                            titleStyle={{color:"black"}}
+                            titleStyle={{color:"black",fontSize:scale(16)}}
                             onPress={()=>props.navigation.navigate("EmergencyInformationScreen")}
                             />
                         <View style={{flexDirection:"row",marginTop:scale(5)}}>
-                            <Text style={{flex:1,color:"#8DC9AA",margin:scale(5),marginTop:scale(12),justifyContent:"center",textAlign:"center"}}>Gender</Text>
+                            <Text  style={{flex:1,color:"#8DC9AA",margin:scale(5),marginTop:scale(12),justifyContent:"center",textAlign:"center",fontSize:scale(12)}}>Gender</Text>
                             <ButtonGroup
                                 onPress={index=>{
                                     setGenderSelectedIndex(index)
@@ -190,65 +192,66 @@ function PatientProfileScreen(props) {
                                 containerStyle={{height:scale(30),flex:5}}
                                 selectedButtonStyle={{backgroundColor:"#8DC9AA"}}
                                 selectedTextStyle={{color:"black"}}
+                                
                                 />
                         </View>
-                        <View style={{flexDirection:"row",marginTop:5}}>
-                            <Text style={{color:"#8DC9AA",margin:5,marginLeft:19,marginTop:12,paddingRight:30}}>Age</Text>
+                        <View style={{flexDirection:"row",marginTop:scale(5)}}>
+                            <Text style={{color:"#8DC9AA",margin:scale(5),marginLeft:scale(18),marginTop:scale(12),paddingRight:scale(30),fontSize:scale(12)}}>Age</Text>
                             <Input
                                 value={age}
                                 placeholder={"45"}
-                                inputStyle={{color:"black",height:42}}
+                                inputStyle={{color:"black",height:scale(42),fontSize:scale(16)}}
                                 onChangeText={(text)=>{
                                     if(!isNaN(text))
                                         setAge(text)
                                 }}
-                                containerStyle={{alignSelf:"flex-start",width:79,height:29,marginBottom:20}}
-                                inputContainerStyle={{paddingLeft:10,borderWidth:1,borderColor:"#BDBDBD",backgroundColor:"white"}} 
+                                containerStyle={{alignSelf:"flex-start",width:scale(79),height:scale(29),marginBottom:scale(20)}}
+                                inputContainerStyle={{paddingLeft:scale(10),borderWidth:scale(1),borderColor:"#BDBDBD",backgroundColor:"white"}} 
                                 />
                         </View>
-                        <View style={{flexDirection:"row",marginTop:5}}>
-                            <Text style={{color:"#8DC9AA",margin:5,marginLeft:18,marginTop:12,paddingRight:15}}>Weight</Text>
+                        <View style={{flexDirection:"row",marginTop:scale(5)}}>
+                            <Text style={{color:"#8DC9AA",margin:scale(5),marginLeft:scale(18),marginTop:scale(12),paddingRight:scale(15),fontSize:scale(12)}}>Weight</Text>
                             <Input
                                 value={weight}
                                 placeholder={"195"}
-                                inputStyle={{color:"black",height:42}}
+                                inputStyle={{color:"black",height:scale(42),fontSize:scale(16)}}
                                 onChangeText={(text)=>{
                                     if(!isNaN(text) )
                                         setWeight(text)
                                 }}
-                                containerStyle={{alignSelf:"flex-start",width:79,height:29,marginBottom:20}}
-                                inputContainerStyle={{paddingLeft:10,borderWidth:1,borderColor:"#BDBDBD",backgroundColor:"white"}}/>
+                                containerStyle={{alignSelf:"flex-start",width:scale(79),height:scale(29),marginBottom:scale(20)}}
+                                inputContainerStyle={{paddingLeft:scale(10),borderWidth:scale(1),borderColor:"#BDBDBD",backgroundColor:"white"}}/>
 
-                            <Text style={{color:"white",margin:5,marginTop:12,fontSize:16}}>Pounds</Text>
+                            <Text style={{color:"white",margin:scale(5),marginTop:scale(12),fontSize:scale(12)}}>Pounds</Text>
 
                         </View>
-                        <View style={{flexDirection:"row",marginTop:5}}>
-                            <Text style={{color:"#8DC9AA",margin:5,marginTop:12,marginLeft:18,paddingRight:16}}>Height</Text>
+                        <View style={{flexDirection:"row",marginTop:scale(5)}}>
+                            <Text style={{color:"#8DC9AA",margin:scale(5),marginLeft:scale(18),marginTop:scale(12),paddingRight:scale(15),fontSize:scale(12)}}>Height</Text>
                             <Input
                                 value={heightinFeet}
                                 placeholder={"5"}
-                                inputStyle={{color:"black",height:42}}
+                                inputStyle={{color:"black",height:scale(42),fontSize:scale(16)}}
                                 onChangeText={(text)=>{
                                   
                                     if(!isNaN(text) )
                                         setHeightinFeet(text)
                                 }}
-                                containerStyle={{alignSelf:"flex-start",width:79,height:29}}
-                                inputContainerStyle={{paddingLeft:10,borderWidth:1,borderColor:"#BDBDBD",backgroundColor:"white"}}
+                                containerStyle={{alignSelf:"flex-start",width:scale(79),height:scale(29)}}
+                                inputContainerStyle={{paddingLeft:scale(10),borderWidth:scale(1),borderColor:"#BDBDBD",backgroundColor:"white"}}
                                 />
-                                 <Text style={{color:"white",margin:5,marginTop:12,fontSize:16}}>Feet</Text>
+                                 <Text style={{color:"white",margin:scale(5),marginTop:scale(12),fontSize:scale(12),marginLeft:scale(-2)}}>Feet</Text>
                                  <Input
                                     value={heightinInches}
                                     placeholder={ "11"}
-                                    inputStyle={{color:"black",height:42}}
+                                    inputStyle={{color:"black",height:scale(42),fontSize:scale(16)}}
                                     onChangeText={(text)=>{
                                         if(!isNaN(text))
                                             setHeightinInches(text)
                                     }}
-                                    containerStyle={{alignSelf:"flex-start",width:79,height:29}}
-                                    inputContainerStyle={{paddingLeft:10,borderWidth:1,borderColor:"#BDBDBD",backgroundColor:"white"}}
+                                    containerStyle={{alignSelf:"flex-start",width:scale(79),height:scale(29),marginLeft:scale(-7)}}
+                                    inputContainerStyle={{paddingLeft:scale(10),borderWidth:scale(1),borderColor:"#BDBDBD",backgroundColor:"white"}}
                                 />
-                                 <Text style={{color:"white",margin:5,marginTop:12,fontSize:16}}>Inches</Text>
+                                 <Text style={{color:"white",margin:scale(5),marginTop:scale(12),marginLeft:scale(-2),fontSize:scale(12)}}>Inches</Text>
                         </View>
                         
                     </View>
@@ -263,11 +266,11 @@ function PatientProfileScreen(props) {
          <View style={{flex:1,marginTop:7}}>
                 <Button 
                         TouchableComponent={TouchableOpacity}
-                        buttonStyle={{backgroundColor:"#8DC9AA",width:311, height:52,borderRadius:100,elevation:200,alignItems:"center",justifyContent:'center',
-                        shadowColor:"#000",shadowOffset:{width:0,height:2},
-                        shadowOpacity:0.1,shadowRadius:2 ,elevation:2,alignSelf:"center"}}
+                        buttonStyle={{backgroundColor:"#8DC9AA",width:scale(300), height:scale(52),borderRadius:scale(100),elevation:scale(200),alignItems:"center",justifyContent:'center',
+                        shadowColor:"#000",shadowOffset:{width:scale(0),height:scale(2)},
+                        shadowOpacity:0.1,shadowRadius:scale(2) ,elevation:scale(2),alignSelf:"center"}}
                         title="Save"
-                        titleStyle={{color:"black"}}
+                        titleStyle={{color:"black",fontSize:scale(16)}}
                         loading={isLoading}
                         onPress={()=>{
                             const updatedUserProfile = props.userProfile;
@@ -300,11 +303,11 @@ function PatientProfileScreen(props) {
                         }}/>
                     <Button 
                         TouchableComponent={TouchableOpacity}
-                        buttonStyle={{backgroundColor:"#E5E1E6",width:311, height:52,borderRadius:100,elevation:200,alignItems:"center",justifyContent:'center',
-                        shadowColor:"#000",shadowOffset:{width:0,height:2},
-                        shadowOpacity:0.1,shadowRadius:2 ,elevation:2,alignSelf:"center",marginTop:10}}
+                        buttonStyle={{backgroundColor:"#E5E1E6",width:scale(300), height:scale(52),borderRadius:scale(100),elevation:scale(200),alignItems:"center",justifyContent:'center',
+                        shadowColor:"#000",shadowOffset:{width:scale(0),height:scale(2)},
+                        shadowOpacity:0.1,shadowRadius:scale(2) ,elevation:scale(2),alignSelf:"center",marginTop:scale(10)}}
                         title="Reset Password"
-                        titleStyle={{color:"black"}}
+                        titleStyle={{color:"black",fontSize:scale(16)}}
                         onPress={()=>props.navigation.navigate("ForgotPasswordScreen")}
                         
                         />

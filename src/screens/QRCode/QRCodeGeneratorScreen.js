@@ -7,6 +7,8 @@ import { MainUserManagement } from '../../model/UserManagement/MainUserManagemen
 import {store_user_information} from '../../redux/actions/UserDataStorageActions/actions'
 import {update_auth_state} from '../../redux/actions/AuthActions/authActions'
 import {connect} from 'react-redux'
+import { scale } from 'react-native-size-matters';
+import { ScrollView } from 'react-native-gesture-handler';
 
  function QRCodeGeneratorScreen(props) {
     const [inviteToken, setInviteToken] = useState(props.route.params.invite_token);
@@ -18,8 +20,8 @@ import {connect} from 'react-redux'
        
             RNQRGenerator.generate({
                 value: props.route.params.invite_token,
-                height: 1000,
-                width: 1000,
+                height: scale(1000),
+                width: scale(1000),
                 })
                 .then(response => {
                     const { uri, width, height, base64 } = response;
@@ -36,10 +38,11 @@ import {connect} from 'react-redux'
    
     return (
         <View style={{flex:1,backgroundColor:"black"}}>
-            <Text style={{color:"#8DC9AA",fontSize:32,textAlign:"center",alignSelf:"center",marginTop:20}}>Registration Code</Text>
-            <Text  style={{color:"white",fontSize:18,textAlign:"center",alignSelf:"center"}}>Scan your registration code</Text>
+           <ScrollView contentContainerStyle={{flex:1}}> 
+           <Text style={{color:"#8DC9AA",fontSize:scale(32),textAlign:"center",alignSelf:"center",marginTop:scale(50)}}>Registration Code</Text>
+            <Text  style={{color:"white",fontSize:scale(18),textAlign:"center",alignSelf:"center"}}>Scan your registration code</Text>
             <Image
-                style={{height:"70%",width:"90%",alignSelf:"center",marginBottom:-50,marginTop:-10}}
+                style={{height:"70%",width:"90%",alignSelf:"center",marginBottom:scale(-50),marginTop:scale(-10)}}
                 source={{
                 uri: qrCode,
                 }}
@@ -47,11 +50,11 @@ import {connect} from 'react-redux'
             />
                 <Button 
                 TouchableComponent={TouchableOpacity}
-                buttonStyle={{backgroundColor:"#8DC9AA",width:311, height:52,borderRadius:100,elevation:200,alignSelf:"center",
-                shadowColor:"#000",shadowOffset:{width:0,height:2},
-                shadowOpacity:0.1,shadowRadius:2 ,elevation:2,marginTop:20}}
+                buttonStyle={{backgroundColor:"#8DC9AA",width:scale(311), height:scale(52),borderRadius:scale(100),elevation:scale(200),alignSelf:"center",
+                shadowColor:"#000",shadowOffset:{width:scale(0),height:scale(2)},
+                shadowOpacity:0.1,shadowRadius:scale(2) ,elevation:scale(2),marginTop:scale(20)}}
                 title="New Code"
-                titleStyle={{color:"black"}}
+                titleStyle={{color:"black",fontSize:scale(16)}}
                     onPress={()=>{
                         const token = get_invite_token({session_token:props.token,requested_user_type:userManager.getUserType() === "Provider"? "patient":"provider"});
                     token.then((token)=>{
@@ -66,13 +69,14 @@ import {connect} from 'react-redux'
 
             <Button 
                 TouchableComponent={TouchableOpacity}
-                buttonStyle={{backgroundColor:"#E5E1E6",width:311, height:52,borderRadius:100,elevation:200,alignSelf:"center",
-                shadowColor:"#000",shadowOffset:{width:0,height:2},
-                shadowOpacity:0.1,shadowRadius:2 ,elevation:2,marginTop:20}}
+                buttonStyle={{backgroundColor:"#E5E1E6",width:scale(311), height:scale(52),borderRadius:scale(100),elevation:scale(200),alignSelf:"center",
+                shadowColor:"#000",shadowOffset:{width:scale(0),height:scale(2)},
+                shadowOpacity:0.1,shadowRadius:scale(2) ,elevation:scale(2),marginTop:scale(10)}}
                 title="Done"
-                titleStyle={{color:"black"}}
+                titleStyle={{color:"black",fontSize:scale(16)}}
                     onPress={()=>props.navigation.goBack()}
                     />
+           </ScrollView>
         </View>
     )
 }

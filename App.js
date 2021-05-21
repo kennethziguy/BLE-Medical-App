@@ -13,15 +13,13 @@ export default function App(props) {
     
   useEffect(()=>{
     SplashScreen.hide();
-<<<<<<< HEAD
-    
-=======
+
     Updates.fetchUpdateAsync().then((data)=>{
+      alert("we have a new update")
       console.log("New update")
     }).catch((err)=>{
       console.log("update err",err)
     })
->>>>>>> d26e25b8425f326962bdd70f97f1d93b99823785
   },[])
 
     return (

@@ -41,12 +41,12 @@ const FacebookContent = ({ isReversed, shimmerColors, hasData, hasBorder, random
   }, [])
 
   return (
-    <View style={{margin:10}}>
+    <View style={{margin:scale(10)}}>
       <View style={{ flexDirection: "row" }}>
         <View style={{ justifyContent: "space-between" }}>
           <ShimmerPlaceholder
-            width={500}
-            style={{marginBottom:5}}
+            width={scale(500)}
+            style={{marginBottom:scale(5)}}
             ref={firstLineRef}
             isReversed={isReversed}
             shimmerColors={shimmerColors}
@@ -55,17 +55,17 @@ const FacebookContent = ({ isReversed, shimmerColors, hasData, hasBorder, random
             visible={visible}
           /> 
           <ShimmerPlaceholder
-            width={500}
+            width={scale(500)}
             ref={secondLineRef}
             isReversed={isReversed}
             shimmerColors={shimmerColors}
             shimmerStyle={[hasBorder]}
             stopAutoRun
             visible={visible}
-            style={{marginBottom:5}}
+            style={{marginBottom:scale(5)}}
           />
           <ShimmerPlaceholder
-            width={500}
+            width={scale(500)}
             ref={thirdLineRef}
             isReversed={isReversed}
             shimmerColors={shimmerColors}
@@ -118,7 +118,7 @@ function ShowShimmers(){
     },[props.navigation])
     function renderElement({item,i}){
         return(
-                 <ListItem  key={i} bottomDivider containerStyle={{margin:5,backgroundColor:"#DBE2E9",borderRadius:10}}
+                 <ListItem  key={i} bottomDivider containerStyle={{margin:scale(5),backgroundColor:"#DBE2E9",borderRadius:scale(10)}}
                  onPress={()=>{
                    
                      
@@ -129,8 +129,8 @@ function ShowShimmers(){
  
                  }}> 
                      <ListItem.Content >
-                     <ListItem.Title style={{fontSize:20}}>{moment(item.start_time).format('dddd Do YYYY')}</ListItem.Title>
-                     <ListItem.Subtitle style={{fontSize:16}}>{moment(item.start_time).format('MMMM Do YYYY, h:mm:ss a')}</ListItem.Subtitle>
+                     <ListItem.Title style={{fontSize:scale(20)}}>{moment(item.start_time).format('dddd Do YYYY')}</ListItem.Title>
+                     <ListItem.Subtitle style={{fontSize:scale(16)}}>{moment(item.start_time).format('MMMM Do YYYY, h:mm:ss a')}</ListItem.Subtitle>
                      </ListItem.Content>
                  </ListItem>
         )
@@ -139,9 +139,9 @@ function ShowShimmers(){
 
      function NoBiometricsComponent(){
         return(
-          <View style={{flex:1,alignItems:"center",justifyContent:"center",alignSelf:"center",margin:10,marginTop:"55%"}}>
-              <Text style={{color:"grey",fontSize:24,textAlign:"center",alignSelf:"center",marginBottom:10}}>Patient {remoteUserManager.getRemoteUser_firstName} {remoteUserManager.getRemoteUser_lastName()} has no medical data recorded</Text>
-              <Text style={{color:"grey",fontSize:14,textAlign:"center",alignSelf:"center",marginBottom:10}}>Request medical data</Text>
+          <View style={{flex:1,alignItems:"center",justifyContent:"center",alignSelf:"center",margin:scale(10),marginTop:"55%"}}>
+              <Text style={{color:"grey",fontSize:scale(24),textAlign:"center",alignSelf:"center",marginBottom:scale(10)}}>Patient {remoteUserManager.getRemoteUser_firstName} {remoteUserManager.getRemoteUser_lastName()} has no medical data recorded</Text>
+              <Text style={{color:"grey",fontSize:scale(14),textAlign:"center",alignSelf:"center",marginBottom:scale(10)}}>Request medical data</Text>
              
           </View>
         )
@@ -149,7 +149,7 @@ function ShowShimmers(){
     return (
         <View style={{flex:1,backgroundColor:"#000000"}}>
             <CentreAI />
-            <Text style={{color:"white",fontSize:24,textAlign:"center",alignSelf:"center"}}>{remoteUserManager.getRemoteUser_firstName} {remoteUserManager.getRemoteUser_lastName()} Biometrics</Text>
+            <Text style={{color:"white",fontSize:scale(24),textAlign:"center",alignSelf:"center"}}>{remoteUserManager.getRemoteUser_firstName} {remoteUserManager.getRemoteUser_lastName()} Biometrics</Text>
             <FlatList
                         data={biometrics}
                         renderItem={renderElement}

@@ -27,7 +27,7 @@ import {scale} from 'react-native-size-matters'
 function HorizontalMetrics(props) {
   const DEFAULT = "Raw Signal";
   const HIGHPASS = "Baseline";
-  const SMOOTHING = "Smooth Filter";
+  const SMOOTHING = "Smoothing";
   const BASELINE_SMOOTHING = "Baseline & Smoothing"
 
   const [runningState,setRunningState] = useState(false);
@@ -83,12 +83,12 @@ function HorizontalMetrics(props) {
       
         <ScrollView contentContainerStyle={{height:"100%"}}>
           <View style={{flexDirection:"row",alignItems:"center"}}>
-              <TouchableOpacity style={{alignSelf:"center",marginLeft:20}} onPress={()=>props.navigation.goBack()}>
-                  <Image style={{width:40,height:32}} source={require("../../assets/icons/left-arrow.png")}/>
+              <TouchableOpacity style={{alignSelf:"center",marginLeft:scale(20)}} onPress={()=>props.navigation.goBack()}>
+                  <Image style={{width:scale(40),height:scale(32)}} source={require("../../assets/icons/left-arrow.png")}/>
               </TouchableOpacity>
-              <View style={[{flex:1,marginBottom:20,marginLeft:-20}]}>
-                <Image  source={require("../../assets/icons/company.png")} resizeMode='contain' style={{alignSelf:"center",height:77,width:224,marginLeft:2}}/>
-                <Divider style={{height:2,marginRight:30,marginLeft:30}}/>
+              <View style={[{flex:1,marginBottom:scale(20),marginLeft:scale(-20)}]}>
+                <Image  source={require("../../assets/icons/company.png")} resizeMode='contain' style={{alignSelf:"center",height:scale(77),width:scale(224),marginLeft:scale(50) }}/>
+                <Divider style={{height:scale(2),marginRight:scale(30),marginLeft:scale(30)}}/>
             </View>
             <FlatList
             keyExtractor={keyExtractor}
@@ -100,7 +100,7 @@ function HorizontalMetrics(props) {
               ]}
             horizontal= {true}
             renderItem={renderItem}
-          style={{flex:1,marginTop:20,padding:10}}
+          style={{flex:scale(5),marginTop:scale(5),marginLeft:scale(30),paddingRight:scale(100),paddingLeft:scale(20)}}
           />
               <View style={{flexDirection:"row",justifyContent:"flex-end",flex:1}}>
                  {
@@ -108,7 +108,7 @@ function HorizontalMetrics(props) {
                    <Avatar
                    rounded
                    source={remoteUserManager.getRemoteUser_profile_picture()}
-                   containerStyle={{marginTop:20,marginStart:-20}}
+                   containerStyle={{marginTop:scale(20),marginStart:scale(-20)}}
                    size='medium'
                    />
                   :
@@ -116,21 +116,21 @@ function HorizontalMetrics(props) {
                      <Avatar
                       rounded
                       source={typeof profilePicture === "string" && profilePicture.length > 0?{uri:"data:image/png;base64," + profilePicture}:require("../../assets/icons/dummy_profile_pic.png")}
-                      containerStyle={{marginTop:20}}
+                      containerStyle={{marginTop:scale(20)}}
                       size='medium'
                           />
                     <Avatar 
                         rounded
                         source={typeof providerImg === "string" && providerImg.length > 0?{uri:"data:image/png;base64," + providerImg}:require("../../assets/icons/doctor.png")}
-                        containerStyle={{marginTop:20,marginStart:-20}}
+                        containerStyle={{marginTop:scale(20),marginStart:scale(-20)}}
                         size='medium'
                         />
                    </>
                  }
               </View>
           </View>
-          <Text style={{fontSize:26,color:"#8DC9AA",textAlign:"center",justifyContent:"center"}}>ECG</Text>
-          <View style={{flex:10,width:"100%",margin:5}}>
+          <Text style={{fontSize:scale(26),color:"#8DC9AA",textAlign:"center",justifyContent:"center"}}>ECG</Text>
+          <View style={{flex:10,width:"100%",margin:scale(5)}}>
             {
               userManager.getUserType() === "Provider" || userManager.getUserType() === "Nurse"?
               <ProviderECGGraph navigation={props.navigation} selectedFilter={selectedFilter}/> :<ECGChart  navigation={props.navigation} token={props.token} selectedFilter={selectedFilter} />
@@ -145,7 +145,7 @@ function HorizontalMetrics(props) {
   
   const styles = StyleSheet.create({
     scrollViewContainer: {
-      height: 360,
+      height: scale(360),
       backgroundColor: '#fff',
     },
     container: {

@@ -78,13 +78,13 @@ function TrendsScreen(props)   {
         return (
             <Overlay isVisible={helpMessageVisible} onBackdropPress={toggleOverlayHelpMessage} overlayStyle={{backgroundColor:"#D9D9D9"}}>
                 <View style={{margin:scale(10)}}> 
-                    <Text style={{alignSelf:"center",fontSize:26,marginBottom:scale(20)}}>Help</Text>
-                    <Text style={{alignSelf:"center",fontSize:18,marginBottom:scale(20)}}>NumberOne AI, Inc. takes customer support very seriously. If you have a question, please email us at shared@numberone.ai.</Text>
+                    <Text style={{alignSelf:"center",fontSize:scale(26),marginBottom:scale(20)}}>Help</Text>
+                    <Text style={{alignSelf:"center",fontSize:scale(18),marginBottom:scale(20)}}>NumberOne AI, Inc. takes customer support very seriously. If you have a question, please email us at shared@numberone.ai.</Text>
                     <Button 
                         TouchableComponent={TouchableOpacity}
-                        buttonStyle={{backgroundColor:"grey",width:scale(120), height:52,borderRadius:100,elevation:200,alignItems:"center",justifyContent:'center',
-                        shadowColor:"#000",shadowOffset:{width:0,height:2},
-                            shadowOpacity:0.1,shadowRadius:2 ,elevation:2,alignSelf:"center"}}
+                        buttonStyle={{backgroundColor:"grey",width:scale(120), height:scale(52),borderRadius:scale(100),elevation:scale(200),alignItems:"center",justifyContent:'center',
+                        shadowColor:"#000",shadowOffset:{width:scale(0),height:scale(2)},
+                            shadowOpacity:0.1,shadowRadius:scale(2) ,elevation:scale(2),alignSelf:"center"}}
                             onPress={()=>{setHelpMessageVisible(false)}}
                                 title="OK"
                                 titleStyle={{color:"black"}}
@@ -107,14 +107,14 @@ function TrendsScreen(props)   {
             
             <UsersControlMenu visible={visible} setVisible={setVisible} navigation={props.navigation} remoteUser={props.remoteUser} setHelpMessageVisible={setHelpMessageVisible}/>
             <HelpMessage />
-            <View style={{flex:2.5,height:"4%",margin:20}}>
-                <Text style={{color:"#8DC9AA",fontSize:24,justifyContent:"center",textAlign:"center",marginTop:-5,marginBottom:20}}>Trends (Coming Soon)</Text>
-                <Divider style={{height:2,marginLeft:50,marginRight:50}}/>
+            <View style={{flex:2.5,height:"4%",margin:scale(20)}}>
+                <Text style={{color:"#8DC9AA",fontSize:scale(24),justifyContent:"center",textAlign:"center",marginTop:scale(-5),marginBottom:scale(20)}}>Trends (Coming Soon)</Text>
+                <Divider style={{height:2,marginLeft:scale(50),marginRight:scale(50)}}/>
                 <LineChart
                         style={{ flex: 1,height:scale(180)}}
                         data={data}
                         
-                        contentInset={{ top: 10, bottom: 10 }}
+                        contentInset={{ top: scale(10), bottom: scale(10) }}
                         
                     />
                     <XAxis
@@ -123,8 +123,8 @@ function TrendsScreen(props)   {
                         formatLabel={(value, index) => {
                             return Months[index]
                         }}
-                        contentInset={{ left: 10, right: 10 }}
-                        svg={{ height:scale(20),fontSize:scale(10.5),fill:"none",letterSpacing:5,fontVariant:"small-caps",lengthAdjust:'spacing'}}
+                        contentInset={{ left: scale(10), right: scale(10) }}
+                        svg={{ height:scale(20),fontSize:scale(10.5),fill:"none",letterSpacing:scale(5),fontVariant:"small-caps",lengthAdjust:'spacing'}}
                     />
                </View>
                <View style={{flexWrap:"wrap",flexDirection:"row",justifyContent:"center"}}>
@@ -137,7 +137,7 @@ function TrendsScreen(props)   {
                                         backgroundColor:setting.selected?setting.color:setting.defaultColor,
                                         padding:scale(3),margin:scale(3),width:"20%",height:scale(45),justifyContent:"center",alignItems:"center",
                                        }}> 
-                                            <Text  style={{textAlign:"center",color:"white",fontSize:scale(12)}}>
+                                            <Text style={{textAlign:"center",color:"white",fontSize:scale(11)}} allowFontScaling={true} adjustsFontSizeToFit={true} numberOfLines={3} maxFontSizeMultiplier={0}>
                                         {setting.type}
                                         </Text>
                                        </View>

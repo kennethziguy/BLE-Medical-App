@@ -1,6 +1,6 @@
 import React,{useState,useEffect} from 'react'
 import { View, Text,ScrollView,Image,TouchableOpacity,FlatList,BackHandler,Animated } from 'react-native'
-import {Button,Avatar,ListItem,Icon} from 'react-native-elements'
+import {Button,Avatar,ListItem,Icon,Overlay} from 'react-native-elements'
 import {MainUserManagement} from "../../model/UserManagement/MainUserManagement"
 import CompanySignatureComponent from '../../components/CompanySignatureComponent'
 import {connect} from 'react-redux';
@@ -46,23 +46,23 @@ const FacebookContent = ({ isReversed, shimmerColors, hasData, hasBorder, random
   }, [])
 
   return (
-    <View style={{margin:10}}>
+    <View style={{margin:scale(10)}}>
       <View style={{ flexDirection: "row" }}>
         <ShimmerPlaceholder
-          width={40} height={40}
-          style={{ marginRight: 5,borderRadius:20 }}
+          width={scale(40)} height={scale(40)}
+          style={{ marginRight:scale(5),borderRadius:scale(20) }}
           ref={avatarRef}
           isReversed={isReversed}
           shimmerColors={shimmerColors}
-          shimmerStyle={[hasBorder && { borderRadius: 40 }]}
+          shimmerStyle={[hasBorder && { borderRadius: scale(40) }]}
           stopAutoRun
           visible={avatarVisible}
         />
          
         <View style={{ justifyContent: "space-between" }}>
           <ShimmerPlaceholder
-            width={300}
-            style={{marginBottom:5}}
+            width={scale(300)}
+            style={{marginBottom:scale(5)}}
             ref={firstLineRef}
             isReversed={isReversed}
             shimmerColors={shimmerColors}
@@ -71,17 +71,17 @@ const FacebookContent = ({ isReversed, shimmerColors, hasData, hasBorder, random
             visible={visible}
           /> 
           <ShimmerPlaceholder
-            width={300}
+            width={scale(300)}
             ref={secondLineRef}
             isReversed={isReversed}
             shimmerColors={shimmerColors}
             shimmerStyle={[hasBorder]}
             stopAutoRun
             visible={visible}
-            style={{marginBottom:5}}
+            style={{marginBottom:scale(5)}}
           />
           <ShimmerPlaceholder
-            width={300}
+            width={scale(300)}
             ref={thirdLineRef}
             isReversed={isReversed}
             shimmerColors={shimmerColors}
@@ -112,16 +112,17 @@ function ShowShimmers(){
    </>
  )
 }
-function NoAssociatedPatientComponent(){
+function NoAssociatedPatientComponent({navigation}){
   return(
     <View style={{flex:1,alignItems:"center",justifyContent:"center",alignSelf:"center",marginTop:"30%"}}>
-        <Text style={{color:"grey",fontSize:24,textAlign:"center",alignSelf:"center",marginBottom:10}}>No associated patients</Text>
-        <Text style={{color:"grey",fontSize:14,textAlign:"center",alignSelf:"center",marginBottom:10}}>Check your patients request</Text>
+        <Text style={{color:"grey",fontSize:scale(18),textAlign:"center",alignSelf:"center",marginBottom:scale(10)}}>No associated patients</Text>
+        <Text style={{color:"grey",fontSize:scale(12),textAlign:"center",alignSelf:"center",marginBottom:scale(10)}}>Check your patients request</Text>
         <Icon
         name='person-add-alt-1'
         type='MaterialIcons'
         color='#517fa4'
-        size={56}
+        size={scale(36)}
+        onPress={()=>navigation.navigate("ProviderServiceRequestScreen")}
       />
     </View>
   )
@@ -133,6 +134,7 @@ function ProviderDashboardScreen(props) {
     const [noInternetConnection,setNoInternetConnection] = useState(!props.hasInternet)
     const [Patients,setPatients] = useState([])
     const [loadingData,setLoadingData] = useState(true)
+    const [helpMessageVisible,setHelpMessageVisible] = useState(false)
     const toggleOverlay = () => {
       setVisible(!visible);
     };
@@ -171,9 +173,14 @@ function ProviderDashboardScreen(props) {
         }
       },3000)
     },[props.navigation])
+
+    const toggleOverlayHelpMessage = () => {
+      setHelpMessageVisible(false);
+    };
+
     function renderElement({item,i}){
        return(
-                <ListItem  key={i} bottomDivider containerStyle={{margin:5,backgroundColor:"#DBE2E9"}}
+                <ListItem  key={i} bottomDivider containerStyle={{margin:scale(5),backgroundColor:"#DBE2E9"}}
                 onPress={()=>{
                   
                     props.navigation.navigate("BiometricsScreen")
@@ -190,20 +197,41 @@ function ProviderDashboardScreen(props) {
        )
     }
 
+    function HelpMessage(){
+      return (
+          <Overlay isVisible={helpMessageVisible} onBackdropPress={toggleOverlayHelpMessage} overlayStyle={{backgroundColor:"#D9D9D9"}} fullScreen={false}>
+              <View style={{margin:scale(10)}}> 
+                  <Text style={{alignSelf:"center",fontSize:scale(26),marginBottom:scale(20)}}>Help</Text>
+                  <Text style={{alignSelf:"center",fontSize:scale(18),marginBottom:scale(20)}}>NumberOne AI, Inc. takes customer support very seriously. If you have a question, please email us at shared@numberone.ai.</Text>
+                  <Button 
+                      TouchableComponent={TouchableOpacity}
+                      buttonStyle={{backgroundColor:"grey",width:scale(120), height:scale(52),borderRadius:scale(100),elevation:scale(200),alignItems:"center",justifyContent:'center',
+                      shadowColor:"#000",shadowOffset:{width:scale(0),height:scale(2)},
+                          shadowOpacity:0.1,shadowRadius:scale(2) ,elevation:scale(2),alignSelf:"center"}}
+                          onPress={()=>{setHelpMessageVisible(false)}}
+                              title="OK"
+                              titleStyle={{color:"black"}}
+                              />
+              </View>
+          </Overlay>
+      )
+  }
+
   
     return (
         <View style={{flex:1,backgroundColor:"#000000"}}> 
          <CentreAI />
-                <UsersControlMenu  visible={visible} setVisible={setVisible} navigation={props.navigation} remoteUser={props.remoteUser}/>
+                <UsersControlMenu  visible={visible} setVisible={setVisible} navigation={props.navigation} remoteUser={props.remoteUser} setHelpMessageVisible={setHelpMessageVisible}/>
+                <HelpMessage />
         <View style={{flex:6}}>   
-                <Text style={{alignSelf:"center",color:"#CCFFE5",fontSize:18}}>Dr. {userManager.getSignedUser_firstName() + " " + userManager.getSignedUser_last_name()}</Text>
-               <View style={{margin:10,flex:2}}>
+                <Text style={{alignSelf:"center",color:"#CCFFE5",fontSize:scale(18)}}>Dr. {userManager.getSignedUser_firstName() + " " + userManager.getSignedUser_last_name()}</Text>
+               <View style={{margin:scale(10),flex:2}}>
                <FlatList
                         data={Patients}
                         renderItem={renderElement}
                         showsVerticalScrollIndicator={false}
                         showsHorizontalScrollIndicator={false}
-                        ListEmptyComponent={loadingData === true? <ShowShimmers/>:<NoAssociatedPatientComponent/>}
+                      ListEmptyComponent={loadingData === true? <ShowShimmers/>:<NoAssociatedPatientComponent navigation={props.navigation}/>}
                         
                     />
                </View>
@@ -212,11 +240,11 @@ function ProviderDashboardScreen(props) {
       
             <Button 
                 TouchableComponent={TouchableOpacity}
-                buttonStyle={{backgroundColor:"#8DC9AA",width:311,marginBottom:scale(20), height:52,borderRadius:100,elevation:200,alignItems:"center",justifyContent:'center',
-                shadowColor:"#000",shadowOffset:{width:0,height:2},
-                shadowOpacity:0.1,shadowRadius:2 ,elevation:2,alignSelf:"center"}}
+                buttonStyle={{backgroundColor:"#8DC9AA",width:scale(300),marginBottom:scale(20), height:scale(52),borderRadius:scale(100),elevation:scale(200),alignItems:"center",justifyContent:'center',
+                shadowColor:"#000",shadowOffset:{width:scale(0),height:scale(2)},
+                shadowOpacity:0.1,shadowRadius:scale(2) ,elevation:scale(2),alignSelf:"center"}}
                 title="Logout"
-                titleStyle={{color:"black"}}
+                titleStyle={{color:"black",fontSize:scale(16)}}
                 onPress={()=>{
                         logout({session_token:props.token})
                 }}/>

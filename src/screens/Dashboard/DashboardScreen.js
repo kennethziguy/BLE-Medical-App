@@ -49,13 +49,13 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
         return (
             <Overlay isVisible={helpMessageVisible} onBackdropPress={toggleOverlayHelpMessage} overlayStyle={{backgroundColor:"#D9D9D9"}} fullScreen={true}>
                 <View style={{margin:scale(10)}}> 
-                    <Text style={{alignSelf:"center",fontSize:26,marginBottom:scale(20)}}>Help</Text>
-                    <Text style={{alignSelf:"center",fontSize:18,marginBottom:scale(20)}}>NumberOne AI, Inc. takes customer support very seriously. If you have a question, please email us at shared@numberone.ai.</Text>
+                    <Text style={{alignSelf:"center",fontSize:scale(26),marginBottom:scale(20)}}>Help</Text>
+                    <Text style={{alignSelf:"center",fontSize:scale(18),marginBottom:scale(20)}}>NumberOne AI, Inc. takes customer support very seriously. If you have a question, please email us at shared@numberone.ai.</Text>
                     <Button 
                         TouchableComponent={TouchableOpacity}
-                        buttonStyle={{backgroundColor:"grey",width:scale(120), height:52,borderRadius:100,elevation:200,alignItems:"center",justifyContent:'center',
-                        shadowColor:"#000",shadowOffset:{width:0,height:2},
-                            shadowOpacity:0.1,shadowRadius:2 ,elevation:2,alignSelf:"center"}}
+                        buttonStyle={{backgroundColor:"grey",width:scale(120), height:scale(52),borderRadius:scale(100),elevation:scale(200),alignItems:"center",justifyContent:'center',
+                        shadowColor:"#000",shadowOffset:{width:0,height:scale(2)},
+                            shadowOpacity:0.1,shadowRadius:scale(2) ,elevation:scale(2),alignSelf:"center"}}
                             onPress={()=>{setHelpMessageVisible(false)}}
                                 title="OK"
                                 titleStyle={{color:"black"}}
@@ -173,7 +173,7 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
     return (
         <View style={{flex:1,backgroundColor:"#000000"}}>
                     
-            <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:30}}>
+            <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:scale(30)}}>
 
             <CentreAI/>
             <UsersControlMenu  visible={visible} setVisible={setVisible} navigation={props.navigation} remoteUser={props.remoteUser} setHelpMessageVisible={setHelpMessageVisible}/>
@@ -193,7 +193,7 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
                 </>
            } 
           
-            <View style={{flexDirection:"row",justifyContent:'space-between',marginTop:10,width:'100%',flex:1}}>
+            <View style={{flexDirection:"row",justifyContent:'space-between',marginTop:scale(10),width:'100%',flex:1}}>
                 {
                     dates.map((value,index,list)=>{
                         return(
@@ -220,7 +220,7 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
                     })
                 }
             </View>
-            <View style={{flexDirection:"row",marginLeft:60,marginRight:60,marginTop:20}}>
+            <View style={{flexDirection:"row",marginLeft:scale(60),marginRight:scale(60),marginTop:scale(10)}}>
                 <Divider style={{height:scale(2),flex:1,alignSelf:"center"}}/>
                 <Text style={{color:"white",textAlign:"center",flex:1,fontSize:scale(14)}} allowFontScaling={true} adjustsFontSizeToFit={true} numberOfLines={0}>Vital Statistics</Text>
                 <Divider style={{height:scale(2),flex:1,alignSelf:"center"}}/>
@@ -231,14 +231,14 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
                 }}>
                <View style={{alignSelf:"center",backgroundColor:'#43464B',
                         justifyContent:"center",flexBasis:"49.2%",height:scale(115),margin:scale(1)}}>
-                   <Text adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#8DC9AA",textAlign:'center'}}>{
+                   <Text adjustsFontSizeToFit={true} style={{fontSize:scale(42),color:"#8DC9AA",textAlign:'center'}}>{
                       sop.hr
                     }</Text>
                    <Text style={{fontSize:scale(13),color:"white",textAlign:"center"}}>Heart Rate</Text>
                 </View> 
                 <View style={{alignSelf:"center",backgroundColor:'#43464B',flexBasis:"49.2%",
                             justifyContent:"center",height:scale(115),width:scale(167),margin:scale(1)}}>
-                   <Text adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#E3A69F",textAlign:"center"}}>{
+                   <Text adjustsFontSizeToFit={true} style={{fontSize:scale(42),color:"#E3A69F",textAlign:"center"}}>{
                        metrics.heartRateVariability
                        }</Text>
                    <Text style={{fontSize:scale(13),color:"white",textAlign:'center'}}>Heart Rate Variability</Text>
@@ -246,7 +246,7 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
                 </View> 
                 <View style={{alignSelf:"center",backgroundColor:'#43464B',flexBasis:"49.2%",
                             justifyContent:"center",height:scale(115),width:scale(167),margin:scale(1)}}>
-                   <Text adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#E3A69F",textAlign:'center'}}>{movement === null? 0:movement}</Text>
+                   <Text adjustsFontSizeToFit={true} style={{fontSize:scale(42),color:"#E3A69F",textAlign:'center'}}>{movement === null? 0:movement}</Text>
                    <Text style={{fontSize:scale(14),color:"white",textAlign:'center'}}>Movement</Text>
                 </View> 
                 <View style={{alignSelf:"center",backgroundColor:'#43464B',flexBasis:"49.2%",
@@ -256,7 +256,7 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
                         {/* <Text adjustsFontSizeToFit={true} style={{fontSize:scale(14),color:"white"}}>Diastolic</Text> */}
                     </View>
                     <View style={{flexDirection:"row",justifyContent:"space-around"}}>
-                        <Text adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#D63031",textAlign:'center'}}>{sop.ox}</Text>
+                        <Text adjustsFontSizeToFit={true} style={{fontSize:scale(42),color:"#D63031",textAlign:'center'}}>{sop.ox}</Text>
                         {/* <Text adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#D63031",textAlign:'center'}}>0</Text> */}
                     </View>
                   

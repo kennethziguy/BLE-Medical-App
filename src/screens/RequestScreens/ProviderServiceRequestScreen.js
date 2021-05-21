@@ -9,6 +9,7 @@ import {list_service_request,download_patient_img_from_request, reject_patient_s
 import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder'
 import { AreaOfService } from '../../model/Utils/AreaOfService'
+import { scale } from 'react-native-size-matters'
 const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient)
 const FacebookContent = ({ isReversed, shimmerColors, hasData, hasBorder, randomWidth }) => {
   // Handle visible
@@ -40,20 +41,20 @@ const FacebookContent = ({ isReversed, shimmerColors, hasData, hasBorder, random
     <View style={{margin:10}}>
       <View style={{ flexDirection: "row" }}>
         <ShimmerPlaceholder
-          width={40} height={40}
-          style={{ marginRight: 5,borderRadius:20 }}
+          width={scale(40)} height={scale(40)}
+          style={{ marginRight: scale(5),borderRadius:scale(20) }}
           ref={avatarRef}
           isReversed={isReversed}
           shimmerColors={shimmerColors}
-          shimmerStyle={[hasBorder && { borderRadius: 40 }]}
+          shimmerStyle={[hasBorder && { borderRadius: scale(40) }]}
           stopAutoRun
           visible={avatarVisible}
         />
          
         <View style={{ justifyContent: "space-between" }}>
           <ShimmerPlaceholder
-            width={300}
-            style={{marginBottom:5}}
+            width={scale(300)}
+            style={{marginBottom:scale(5)}}
             ref={firstLineRef}
             isReversed={isReversed}
             shimmerColors={shimmerColors}
@@ -62,17 +63,17 @@ const FacebookContent = ({ isReversed, shimmerColors, hasData, hasBorder, random
             visible={visible}
           /> 
           <ShimmerPlaceholder
-            width={300}
+            width={scale(300)}
             ref={secondLineRef}
             isReversed={isReversed}
             shimmerColors={shimmerColors}
             shimmerStyle={[hasBorder]}
             stopAutoRun
             visible={visible}
-            style={{marginBottom:5}}
+            style={{marginBottom:scale(5)}}
           />
           <ShimmerPlaceholder
-            width={300}
+            width={scale(300)}
             ref={thirdLineRef}
             isReversed={isReversed}
             shimmerColors={shimmerColors}
@@ -105,7 +106,7 @@ function ShowShimmers(){
 function NoAssociatedPatientComponent(){
   return(
     <View style={{flex:1,alignItems:"center",justifyContent:"center",alignSelf:"center",marginTop:"30%"}}>
-        <Text style={{color:"grey",fontSize:24,textAlign:"center",alignSelf:"center",marginBottom:10}}>No service request available</Text>
+        <Text style={{color:"grey",fontSize:scale(24),textAlign:"center",alignSelf:"center",marginBottom:scale(10)}}>No service request available</Text>
         
     </View>
   )
@@ -149,14 +150,14 @@ function NoAssociatedPatientComponent(){
             
         return(
            <Card style={{}}>
-               <View style={{flexDirection:"row",marginBottom:20}}>
+               <View style={{flexDirection:"row",marginBottom:scale(20)}}>
             
                         <Card.Image 
                         resizeMode="contain"
                         source={{uri: dataItem.item.profile_image.length === 0? require("../../assets/icons/dummy_profile_pic.png"):`data:image/png;base64,${dataItem.item.profile_image}`}} 
-                            style={{width:120,borderRadius:20}}
+                            style={{width:scale(120),borderRadius:scale(20)}}
                         />
-                    <Card bottomDivider containerStyle={{margin:2,flex:3,borderRadius:10}}>
+                    <Card bottomDivider containerStyle={{margin:scale(2),flex:scale(3),borderRadius:scale(10)}}>
             
                         <Card.Title style={{}}>{dataItem.item.profile.first_name} {dataItem.item.profile.last_name}</Card.Title>
                         <Card.FeaturedSubtitle style={{color:"black"}}>Age: {dataItem.item.profile.age} </Card.FeaturedSubtitle>
@@ -168,9 +169,9 @@ function NoAssociatedPatientComponent(){
         <View style={{flexDirection:"row",alignContent:"center",alignItems:"center",justifyContent:"center",width:"100%"}}>
                     <Button 
                             TouchableComponent={TouchableOpacity}
-                            buttonStyle={{backgroundColor:"#E5E1E6",width:120, height:32,borderRadius:100,elevation:200,alignItems:"center",justifyContent:'center',
-                            shadowColor:"#000",shadowOffset:{width:0,height:2},
-                                shadowOpacity:0.1,shadowRadius:2 ,elevation:2,marginRight:10}}
+                            buttonStyle={{backgroundColor:"#E5E1E6",width:scale(120), height:scale(32),borderRadius:scale(100),elevation:scale(200),alignItems:"center",justifyContent:'center',
+                            shadowColor:"#000",shadowOffset:{width:scale(0),height:scale(2)},
+                                shadowOpacity:0.1,shadowRadius:scale(2) ,elevation:scale(2),marginRight:scale(10)}}
                                     onPress={()=>{
                                         const {index} = dataItem;
                                         reject_patient_service_request(props.token,dataItem.item.servreq_id).then((response)=>{
@@ -186,9 +187,9 @@ function NoAssociatedPatientComponent(){
                                     />
                     <Button 
                             TouchableComponent={TouchableOpacity}
-                            buttonStyle={{backgroundColor:"#8DC9AA",width:120,height:32,borderRadius:100,elevation:200,alignItems:"center",justifyContent:'center',
-                            shadowColor:"#000",shadowOffset:{width:0,height:2},
-                                shadowOpacity:0.1,shadowRadius:2 ,elevation:2,marginLeft:10}}
+                            buttonStyle={{backgroundColor:"#8DC9AA",width:scale(120),height:scale(32),borderRadius:scale(100),elevation:scale(200),alignItems:"center",justifyContent:'center',
+                            shadowColor:"#000",shadowOffset:{width:scale(0),height:scale(2)},
+                                shadowOpacity:0.1,shadowRadius:scale(2) ,elevation:scale(2),marginLeft:scale(10)}}
                                     onPress={()=>{
                                         const {index} = dataItem;
                                         accept_patient_service_request(props.token,dataItem.item.servreq_id).then((response)=>{
@@ -217,11 +218,12 @@ function NoAssociatedPatientComponent(){
     return (
         <View style={{backgroundColor:"black",flex:1}}>
             <CentreAI/>
+            <Text style={{textAlign:"center",fontSize:scale(24),color:"white"}}>Service Request</Text>
             <FlatList
                 keyExtractor={(item,index)=>keyExtractor(item,index)}
                 data={patientRequests}
                 renderItem={(item)=>renderItem(item)}
-                style={{flex:1,margin:10}}
+                style={{flex:1,margin:scale(10)}}
                 ListEmptyComponent={loadingData === true? <ShowShimmers/>:<NoAssociatedPatientComponent/>}
                 />
         </View>

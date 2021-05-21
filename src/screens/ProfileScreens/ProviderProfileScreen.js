@@ -17,6 +17,7 @@ import {
   } from 'sharingan-rn-modal-dropdown';
 import { add_area_of_service,list_area_of_service, remove_area_of_service } from '../../apis/centreProvider/CentreProvider';
 import { Chip } from 'react-native-paper';
+import { scale } from 'react-native-size-matters';
 
 
 function ProviderProfileScreen(props) {
@@ -104,7 +105,7 @@ function renderItem(dataItem,index ){
            removeService(dataItem.index,dataItem.item)
         }}
         textStyle={{color:"white"}}
-        style={{height:36,marginTop:8,backgroundColor:"#506AD4"}} onPress={() => console.log('Pressed')}>{dataItem.item.country_name},{dataItem.item.zip_code}</Chip>
+        style={{height:scale(36),marginTop:scale(8),backgroundColor:"#506AD4"}} onPress={() => console.log('Pressed')}>{dataItem.item.country_name},{dataItem.item.zip_code}</Chip>
     </View>
    )
 } 
@@ -115,7 +116,7 @@ function renderItem(dataItem,index ){
                   data={servicesList}
                   horizontal={true}
                   renderItem={(item,index)=>renderItem(item,index)}
-                  style={{margin:5}}
+                  style={{margin:scale(5)}}
                 />
               )
         )
@@ -125,25 +126,25 @@ function renderItem(dataItem,index ){
             <View style={{flex:3}}>
             <CentreAI/>
             <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} > 
-                <View style={{backgroundColor:"#43464B",margin:20}}>
+                <View style={{backgroundColor:"#43464B",margin:scale(20)}}>
                    
                         <Avatar
                             rounded
                             source={profilePicture === undefined || profilePicture.length === 0 ?require("../../assets/icons/doctor.png"):{uri:"data:image/png;base64," + profilePicture}}
-                            containerStyle={{alignSelf:"center",marginTop:20}}
-                            size='large'
+                            containerStyle={{alignSelf:"center",marginTop:scale(20)}}
+                            size={scale(50)}
                             onPress={()=>openImagePickerAsync()}
                             />
            
-                    <Text style={{alignSelf:"center",color:"#CCFFE5",fontSize:18,marginTop:10}}>{`${firstname} ${lastname}`}</Text>
-                    <Text style={{alignSelf:"center",color:"#CCFFE5",fontSize:18,marginTop:2}}>{userManager.getUserType()}</Text>
+                    <Text style={{alignSelf:"center",color:"#CCFFE5",fontSize:scale(18),marginTop:scale(10)}}>{`${firstname} ${lastname}`}</Text>
+                    <Text style={{alignSelf:"center",color:"#CCFFE5",fontSize:scale(18),marginTop:scale(2)}}>{userManager.getUserType()}</Text>
                     <View style={{flex:1}}>
                     <Input
                         value={firstname}
                         placeholder={"First Name"} 
-                        inputStyle={{color:"black",height:42}}
-                        containerStyle={{marginRight:2,marginLeft:2,marginBottom:-10,marginTop:10}}
-                        inputContainerStyle={{paddingLeft:10,borderWidth:1,borderColor:"#BDBDBD",borderRadius:10,backgroundColor:"white"}}
+                        inputStyle={{color:"black",height:scale(42),fontSize:scale(16)}}
+                        containerStyle={{marginRight:scale(2),marginLeft:scale(2),marginBottom:scale(-10),marginTop:scale(10)}}
+                        inputContainerStyle={{paddingLeft:scale(10),borderWidth:scale(1),borderColor:"#BDBDBD",borderRadius:scale(10),backgroundColor:"white"}}
                         onChangeText={(text)=>{
                             setFirstName(text)
                         }}
@@ -151,21 +152,21 @@ function renderItem(dataItem,index ){
                     <Input
                     value={lastname}
                     placeholder={"Last Name"} 
-                    inputStyle={{color:"black",height:42}}
-                    containerStyle={{marginRight:2,marginLeft:2,marginBottom:-10}}
-                    inputContainerStyle={{paddingLeft:10,borderWidth:1,borderColor:"#BDBDBD",borderRadius:10,backgroundColor:"white"}}
+                    inputStyle={{color:"black",height:scale(42),fontSize:scale(16)}}
+                    containerStyle={{marginRight:scale(2),marginLeft:scale(2),marginBottom:scale(-10)}}
+                    inputContainerStyle={{paddingLeft:scale(10),borderWidth:scale(1),borderColor:"#BDBDBD",borderRadius:scale(10),backgroundColor:"white"}}
                     onChangeText={(text)=>{
                         setLastName(text)
                     }}
                     />
                   <View style={{flexDirection:"row",justifyContent:"flex-start"}}>
-                     <Text style={{fontSize:18,color:"white",padding:10,paddingRight:2}}>Area of Service</Text>
+                     <Text style={{fontSize:scale(18),color:"white",padding:scale(10),paddingRight:scale(2)}}>Area of Service</Text>
                      
                         <Icon
                         solid
                         name='add'
                         type='Ionicons'
-                        size={20}
+                        size={scale(20)}
                         color='#8DC9AA'
                         onPress={() => {
                             if(zipcodeRegex.test(zipCode) === true && zipCode.length > 0 && country.length >  0 ){
@@ -186,14 +187,14 @@ function renderItem(dataItem,index ){
                    <Input
                         value = {zipCode}
                         placeholder={"Zip Code"} 
-                        inputStyle={{color:"black",height:42}}
-                        containerStyle={{marginRight:2,marginLeft:2,marginBottom:-10}}
-                        inputContainerStyle={{paddingLeft:10,borderWidth:1,borderColor:"#BDBDBD",borderRadius:10,backgroundColor:"white"}}
+                        inputStyle={{color:"black",height:scale(42),fontSize:scale(16)}}
+                        containerStyle={{marginRight:scale(2),marginLeft:scale(2),marginBottom:scale(-10)}}
+                        inputContainerStyle={{paddingLeft:scale(10),borderWidth:scale(1),borderColor:"#BDBDBD",borderRadius:scale(10),backgroundColor:"white"}}
                         onChangeText={(text)=>{
                                 setZipCode(text)
                         }}
                         errorMessage={zipcodeRegex.test(zipCode) === true || zipCode.length === 0?'':"Invalid zip code"}
-                        errorStyle={{fontSize:16,marginBottom:20}}
+                        errorStyle={{fontSize:scale(12),marginBottom:scale(30)}}
                     />
                   <Dropdown
                     label="Country"
@@ -208,7 +209,7 @@ function renderItem(dataItem,index ){
                     rippleColor="#595959"
                     elevation={2}
                     showLoader={false}
-                    textInputStyle={{height:42,paddingTop:1,paddingBottom:1,backgroundColor:"white",marginLeft:10,marginRight:10,borderRadius:7,marginTop:-20}}
+                    textInputStyle={{height:scale(42),paddingTop:scale(1),paddingBottom:scale(1),backgroundColor:"white",marginLeft:scale(10),marginRight:scale(10),borderRadius:scale(7),marginTop:scale(-20),fontSize:scale(16)}}
                 />
                      
                     </View>
@@ -218,14 +219,14 @@ function renderItem(dataItem,index ){
 
             </ScrollView>
             </View>
-           <View style={{flex:1,marginTop:7}}>
+           <View style={{flex:1,marginTop:scale(7)}}>
                 <Button 
                         TouchableComponent={TouchableOpacity}
-                        buttonStyle={{backgroundColor:"#8DC9AA",width:311, height:52,borderRadius:100,elevation:200,alignItems:"center",justifyContent:'center',
-                        shadowColor:"#000",shadowOffset:{width:0,height:2},
-                        shadowOpacity:0.1,shadowRadius:2 ,elevation:2,alignSelf:"center"}}
+                        buttonStyle={{backgroundColor:"#8DC9AA",width:scale(300), height:scale(52),borderRadius:scale(100),elevation:scale(200),alignItems:"center",justifyContent:'center',
+                        shadowColor:"#000",shadowOffset:{width:scale(0),height:scale(2)},
+                        shadowOpacity:0.1,shadowRadius:scale(2) ,elevation:scale(2),alignSelf:"center"}}
                         title="Save"
-                        titleStyle={{color:"black"}}
+                        titleStyle={{color:"black",fontSize:scale(16)}}
                         loading={isLoading}
                         onPress={()=>{
                                 if(zipCode !== undefined && zipCode !== null &&
@@ -257,11 +258,11 @@ function renderItem(dataItem,index ){
                         }}/>
                     <Button 
                         TouchableComponent={TouchableOpacity}
-                        buttonStyle={{backgroundColor:"#E5E1E6",width:311, height:52,borderRadius:100,elevation:200,alignItems:"center",justifyContent:'center',
-                        shadowColor:"#000",shadowOffset:{width:0,height:2},
-                        shadowOpacity:0.1,shadowRadius:2 ,elevation:2,alignSelf:"center",marginTop:10}}
+                        buttonStyle={{backgroundColor:"#E5E1E6",width:scale(300), height:scale(52),borderRadius:scale(100),elevation:scale(200),alignItems:"center",justifyContent:'center',
+                        shadowColor:"#000",shadowOffset:{width:scale(0),height:scale(2)},
+                        shadowOpacity:0.1,shadowRadius:scale(2) ,elevation:scale(2),alignSelf:"center",marginTop:scale(10)}}
                         title="Reset Password"
-                        titleStyle={{color:"black"}}
+                        titleStyle={{color:"black",fontSize:scale(16)}}
                         onPress={()=>props.navigation.navigate("ForgotPasswordScreen")}/>
                   
                     

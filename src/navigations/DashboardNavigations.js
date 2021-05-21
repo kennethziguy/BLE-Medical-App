@@ -25,7 +25,7 @@ function CustomButtonTab({ state, descriptors, navigation,connectedDevice,isPati
     }
   
     return (
-      <View style={{ flexDirection: 'row' }}>
+      <View style={{ flexDirection: 'row', }}>
         {state.routes.map((route, index) => {
           const { options } = descriptors[route.key];
           const label =
@@ -91,21 +91,21 @@ function CustomButtonTab({ state, descriptors, navigation,connectedDevice,isPati
               testID={options.tabBarTestID}
               onPress={onPress}
               onLongPress={onLongPress}
-              style={{ flex: 1,backgroundColor:"#000000" }}
+              style={{ flex: 1,backgroundColor:"#000000",paddingBottom:scale(9) }}
               key={index}
               activeOpacity={1}
               >
                 {label === "ECG"?
-                <Heartbottomnavigation width={scale(53)} height={scale(53)} fill={"white"} alignSelf="center"/>:
-                label === "Dashboard"?<CompanyIcon width={scale(53)} height={scale(53)} fill={isFocused ? '#8DC9AA' : 'white'} alignSelf="center"/>:
+                <Heartbottomnavigation width={scale(43)} height={scale(43)} fill={"white"} alignSelf="center"/>:
+                label === "Dashboard"?<CompanyIcon width={scale(43)} height={scale(43)} fill={isFocused ? '#8DC9AA' : 'white'} alignSelf="center"/>:
                 <Icon
                   name='timeline'
                   type='MaterialIcons'
                   color={isFocused ? '#8DC9AA' : 'white'}
-                  size={scale(53)}
+                  size={scale(43)}
                 />}
                   <Divider style={{height:2,marginLeft:scale(30),marginRight:scale(30),marginTop:scale(10),backgroundColor: isFocused ? '#8DC9AA' : 'white'}}/>
-                  <Text style={{ color: isFocused ? '#8DC9AA' : 'white' ,fontSize:scale(18),textAlign:"center"}}>
+                  <Text style={{ color: isFocused ? '#8DC9AA' : 'white' ,fontSize:scale(16),textAlign:"center"}}>
                     {label}
                   </Text>
                 

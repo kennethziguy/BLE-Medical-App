@@ -171,30 +171,28 @@ const handleDiscoverPeripheral = (peripheral) => {
       //Components
       
     return (
-        <View style={{flex:1,backgroundColor:"black"}} 
-        onStartShouldSetResponderCapture={() =>setScrollViewEnabled(true)}>
-           <ScrollView scrollEnabled={scrollViewEnabled}
-           showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} contentContainerStyle={{height:height}} nestedScrollEnabled={true}> 
-           <View style={{flex:2}}>
+        <View style={{flex:1,backgroundColor:"black"}} onStartShouldSetResponderCapture={()=>setScrollViewEnabled(true)}>
+            <ScrollView>
+            <View >
                     <CentreAI />
                     <Toast ref={(ref) => Toast.setRef(ref)} />
-                    <Image  source={require("../../assets/icons/device.png")} resizeMode='contain' style={{alignSelf:"center",width:110,height:90}}/>
+                    <Image  source={require("../../assets/icons/device.png")} resizeMode='contain' style={{alignSelf:"center",width:scale(90),height:scale(80)}}/>
 
                     <Button 
-                  TouchableComponent={TouchableOpacity}
-                  buttonStyle={{backgroundColor:"#8DC9AA",width:311, height:52,borderRadius:100,elevation:200,alignSelf:"center",
-                  shadowColor:"#000",shadowOffset:{width:0,height:2},
-                  shadowOpacity:0.1,shadowRadius:2 ,elevation:2,marginTop:scale(20)}}
-                  title="Discover"
-                  titleStyle={{color:"black"}}
-                  onPress={()=>{
-                   discoverDevices();
-                  }}
+                      TouchableComponent={TouchableOpacity}
+                      buttonStyle={{backgroundColor:"#8DC9AA",width:scale(311), height:scale(42),borderRadius:scale(100),elevation:scale(200),alignSelf:"center",
+                      shadowColor:"#000",shadowOffset:{width:0,height:scale(2)},
+                      shadowOpacity:0.1,shadowRadius:scale(2) ,elevation:scale(2),marginTop:scale(10)}}
+                      title="Discover"
+                      titleStyle={{color:"black"}}
+                      onPress={()=>{
+                      discoverDevices();
+                      }}
                   />
-                  {props.deviceIsConnected === true?<Text style={{color:"white",textAlign:"center",paddingTop:scale(10),fontSize:16}}>firmware:{props.deviceInformation.firmware}, hardware:{props.deviceInformation.hardware}</Text>:<></>}
+                  {props.deviceIsConnected === true?<Text style={{color:"white",textAlign:"center",paddingTop:scale(10),fontSize:scale(16)}}>firmware:{props.deviceInformation.firmware}, hardware:{props.deviceInformation.hardware}</Text>:<></>}
               </View>
               
-           <View style={{flex:3,backgroundColor:"#C4C4C4",margin:scale(20),marginTop:scale(110)}}
+           <View style={{flex:2,backgroundColor:"#C4C4C4",margin:scale(10)}}
            
            onStartShouldSetResponderCapture={(e) => {
                   setScrollViewEnabled(false)
@@ -206,13 +204,13 @@ const handleDiscoverPeripheral = (peripheral) => {
               
            </View> 
 
-            <View style={{flex:1}}>
+            <View >
               {props.deviceIsConnected === false?
                 <Button 
                     TouchableComponent={TouchableOpacity}
-                    buttonStyle={{backgroundColor:"#8DC9AA",width:311, height:52,borderRadius:100,elevation:200,alignSelf:"center",
-                    shadowColor:"#000",shadowOffset:{width:0,height:2},
-                    shadowOpacity:0.1,shadowRadius:2 ,elevation:2,marginTop:20}}
+                    buttonStyle={{backgroundColor:"#8DC9AA",width:scale(311), height:scale(48),borderRadius:scale(100),elevation:scale(200),alignSelf:"center",
+                    shadowColor:"#000",shadowOffset:{width:0,height:scale(2)},
+                    shadowOpacity:0.1,shadowRadius:scale(2) ,elevation:scale(2),marginTop:scale(5),marginBottom:scale(30)}}
                     title="Pair"
                     titleStyle={{color:"black"}}
                     onPress={()=>{
@@ -265,9 +263,9 @@ const handleDiscoverPeripheral = (peripheral) => {
                     />:
                      <Button 
                     TouchableComponent={TouchableOpacity}
-                    buttonStyle={{backgroundColor:"#8DC9AA",width:311, height:52,borderRadius:100,elevation:200,alignSelf:"center",
-                    shadowColor:"#000",shadowOffset:{width:0,height:2},
-                    shadowOpacity:0.1,shadowRadius:2 ,elevation:2,marginTop:20}}
+                    buttonStyle={{backgroundColor:"#8DC9AA",width:scale(311), height:scale(52),borderRadius:scale(100),elevation:scale(200),alignSelf:"center",
+                    shadowColor:"#000",shadowOffset:{width:0,height:scale(2)},
+                    shadowOpacity:0.1,shadowRadius:scale(2) ,elevation:scale(2),marginTop:scale(20)}}
                     title="Disconnect"
                     titleStyle={{color:"black"}}
                     onPress={()=>{
@@ -311,8 +309,8 @@ const handleDiscoverPeripheral = (peripheral) => {
                     }}
                     />}
             </View>
+            </ScrollView>
                
-           </ScrollView>
            <NoInternetModal visible={props.hasInternet}/> 
 
         </View>

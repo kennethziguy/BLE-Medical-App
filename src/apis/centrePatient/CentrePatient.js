@@ -100,14 +100,10 @@ export function search_for_providers_aos(session_token= "",country_id = "",zip_c
  }
  export function update_selected_provider(session_token= "",country_id = "",zip_code = "",aos_id = ""){
   
-  if(session_token.length ){
+  if(session_token.length > 0 && country_id.length > 0 && zip_code.length > 0 && aos_id.length > 0){
 
  
  
-  console.log("update_selected_provider!!!!!!!!!!!!!!!!!!!!!!!!!!!!! session_token",session_token)
-  console.log("update_selected_provider!!!!!!!!!!!!!!!!!!!!!!!!!!!!! country_id",country_id)
-  console.log("update_selected_provider!!!!!!!!!!!!!!!!!!!!!!!!!!!!! zip_code",zip_code)
-  console.log("update_selected_provider!!!!!!!!!!!!!!!!!!!!!!!!!!!!! aos_id",aos_id)
  
   return  get_user_notifications(session_token).then(()=>{
         return search_for_providers_aos(session_token,country_id,zip_code)
@@ -115,6 +111,7 @@ export function search_for_providers_aos(session_token= "",country_id = "",zip_c
         if(providers !== null){
           return download_profile_img_from_aos(session_token,country_id,aos_id).then((img)=>{
             let found = providers.find(element => element.aos_id === aos_id);
+            console.log("@@@@@@@@@@@@@@@@@@@@@@@@@found provider@@@@@@@@@@@@@@@@@@@@",found)
             if(found !== null || found !== undefined){
               set_selected_provider(found)
               set_selected_provider_img(img)
@@ -180,7 +177,7 @@ export function get_patient_provider_profile(session_token= ""){
         return response.json()
       }).then((json) => {
            console.log("get_patient_provider_profile API response",json)
-        if(json.response_status === 'ok'){
+        if(typeof json.provider_profile === "object"){
           return json.provider_profile;
         }else{
          

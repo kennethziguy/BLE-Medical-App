@@ -2,6 +2,7 @@ import React,{useState} from 'react'
 import { View, Text,Modal,StyleSheet } from 'react-native'
 import { update_internet_state } from '../redux/actions/AppState/actions';
 import { connect } from 'react-redux';
+import {scale} from 'react-native-size-matters'
 
  function NoInternetModal(props) {
 
@@ -28,15 +29,15 @@ const styles = StyleSheet.create({
     },
     modalContainer: {
       backgroundColor: '#D90416',
-      paddingHorizontal: 16,
-      paddingTop: 10,
-      paddingBottom: 10,
+      paddingHorizontal: scale(16),
+      paddingTop: scale(10),
+      paddingBottom: scale(10),
       alignItems: 'center',
-      borderRadius:6
+      borderRadius:scale(6)
 
     },
     modalTitle: {
-      fontSize: 22,
+      fontSize: scale(22),
       fontWeight: '600',
       color:"white"
     },

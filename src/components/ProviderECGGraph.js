@@ -16,6 +16,7 @@ import NextSequenceIcon from './NextSequenceIcon'
 import PrevSequenceIcon from './PrevSequenceIcon'
 import moment from 'moment';
 import { PinchGestureHandler, State } from 'react-native-gesture-handler'
+import { scale } from 'react-native-size-matters';
 
 
 
@@ -24,7 +25,7 @@ function ProviderECGGraph(props){
     const totalSequenceParts = props.biometricParts.length;
     const DEFAULT = "Raw Signal";
     const HIGHPASS = "Baseline";
-    const SMOOTHING = "Smooth Filter";
+    const SMOOTHING = "Smoothing";
     const BASELINE_SMOOTHING = "Baseline & Smoothing"
    //Screen States
    const  [reversedData,setReversedData] =  useState(props.biometricParts);
@@ -124,15 +125,15 @@ function ProviderECGGraph(props){
 
     return(
         <View style={{flex:1}}>
-            <View style={{flexDirection:"row",justifyContent:"center",marginBottom:8}}>
-                <Text style={{color:"white",alignSelf:"center",marginLeft:10,marginRight:10,fontSize:16,fontWeight:"bold",backgroundColor:"#FF9E15",padding:5,borderRadius:10}}>Start Time: {moment(sequencePart.start_time).format("hh:mm:ss")}</Text>
-                <Text style={{color:"white",alignSelf:"center",marginLeft:10,marginRight:10,fontSize:16,fontWeight:"bold",backgroundColor:"#FF9E15",padding:5,borderRadius:10}}>End Time: {moment(sequencePart.end_time).format("hh:mm:ss")}</Text>
-                <Text style={{color:"white",alignSelf:"center",marginLeft:10,marginRight:10,fontSize:16,fontWeight:"bold",backgroundColor:"#404CCC",padding:5,borderRadius:10}}>Part: {graphDataSectionN+ 1}/{graphDataSections.length}</Text>
+            <View style={{flexDirection:"row",justifyContent:"center",marginBottom:scale(8)}}>
+                <Text style={{color:"white",alignSelf:"center",marginLeft:scale(10),marginRight:scale(10),fontSize:scale(12),fontWeight:"bold",backgroundColor:"#FF9E15",padding:scale(5),borderRadius:scale(10)}}>Start Time: {moment(sequencePart.start_time).format("hh:mm:ss")}</Text>
+                <Text style={{color:"white",alignSelf:"center",marginLeft:scale(10),marginRight:scale(10),fontSize:scale(12),fontWeight:"bold",backgroundColor:"#FF9E15",padding:scale(5),borderRadius:scale(10)}}>End Time: {moment(sequencePart.end_time).format("hh:mm:ss")}</Text>
+                <Text style={{color:"white",alignSelf:"center",marginLeft:scale(10),marginRight:scale(10),fontSize:scale(12),fontWeight:"bold",backgroundColor:"#404CCC",padding:scale(5),borderRadius:scale(10)}}>Part: {graphDataSectionN+ 1}/{graphDataSections.length}</Text>
             </View>
             <View style={{flex:2}}>
                <View style={{flexDirection:"row",flex:1}}>
                 <Text style={[
-                    {color:"white",textAlign:"center",justifyContent:"center",height:20,marginTop:"10%"},
+                    {color:"white",textAlign:"center",justifyContent:"center",height:scale(20),marginTop:"10%"},
                     {transform: [{ rotate: '-90deg'}]}
                    
                 ]}>mVolts</Text>
@@ -166,7 +167,7 @@ function ProviderECGGraph(props){
                     }}
                     >
                     <LineChart
-                            style={{ alignSelf:"center",width:graphDataSections.length > 0 ?graphDataSections[graphDataSectionN].length * 3:200,borderLeftWidth:2,borderBottomWidth:2,borderColor:"white"}}
+                            style={{ alignSelf:"center",width:graphDataSections.length > 0 ?scale(graphDataSections[graphDataSectionN].length * 3):scale(200),borderLeftWidth:scale(2),borderBottomWidth:scale(2),borderColor:"white"}}
                             data={graphDataSections.length > 0 ?processSignal(graphDataSections[graphDataSectionN]):[]}
                             svg={{ 
                                 stroke: '#8DC9AA' ,
@@ -178,8 +179,8 @@ function ProviderECGGraph(props){
                 </Animated.ScrollView>
                 </PinchGestureHandler>  
                </View>
-               <Text style={{color:"white",textAlign:"center",marginRight:30,justifyContent:"flex-end"}}>Time(ms)</Text>
-                <View style={{flexDirection:"row",alignSelf:"center",marginTop:10,marginRight:30}} >
+               <Text style={{color:"white",textAlign:"center",marginRight:scale(30),justifyContent:"flex-end"}}>Time(ms)</Text>
+                <View style={{flexDirection:"row",alignSelf:"center",marginTop:scale(10),marginRight:scale(30)}} >
                 
                 <TouchableOpacity onPress={()=>{
                    const bioPart = biometricNPart - 1;
@@ -189,9 +190,9 @@ function ProviderECGGraph(props){
                     setGraphDataSectionN(0)
                    }
                    
-               }} style={{width:30,height:30}}
+               }} style={{width:scale(30),height:scale(30)}}
                disabled={biometricNPart === 0?true:false}>
-                   <PrevSequenceIcon height={20} style={{alignSelf:"center"}} fill={biometricNPart === 0?"grey":"#8DC9AA"}/>
+                   <PrevSequenceIcon height={scale(20)} style={{alignSelf:"center"}} fill={biometricNPart === 0?"grey":"#8DC9AA"}/>
                    
                </TouchableOpacity>
                <TouchableOpacity onPress={()=>{
@@ -205,9 +206,9 @@ function ProviderECGGraph(props){
                    
                    }
                    
-               }} style={{width:30,height:30,marginLeft:30}}
+               }} style={{width:scale(30),height:scale(30),marginLeft:scale(30)}}
                disabled={graphDataSectionN  === 0?true:false}>
-                   <PrevPartIcon height={20} style={{alignSelf:"center"}} fill={graphDataSectionN  === 0?"grey":"white"}/>
+                   <PrevPartIcon height={scale(20)} style={{alignSelf:"center"}} fill={graphDataSectionN  === 0?"grey":"white"}/>
                    
                </TouchableOpacity>
                <TouchableOpacity onPress={()=>{
@@ -221,9 +222,9 @@ function ProviderECGGraph(props){
                    
                    }
                    
-               }} style={{width:30,height:30,marginLeft:10}}
+               }} style={{width:scale(30),height:scale(30),marginLeft:scale(10)}}
                 disabled={graphDataSectionN + 1 === graphDataSections.length?true:false}>
-                   <NextPartIcon height={20} style={{alignSelf:"center"}} fill={graphDataSectionN + 1 === graphDataSections.length?"grey":"white"}/>
+                   <NextPartIcon height={scale(20)} style={{alignSelf:"center"}} fill={graphDataSectionN + 1 === graphDataSections.length?"grey":"white"}/>
                    
                </TouchableOpacity>
                <TouchableOpacity onPress={()=>{
@@ -238,9 +239,9 @@ function ProviderECGGraph(props){
                    
                }}
                disabled={biometricNPart + 1 === totalSequenceParts?true:false}
-             style={{width:30,height:30,marginLeft:30}}
+             style={{width:scale(30),height:scale(30),marginLeft:scale(30)}}
                >
-                   <NextSequenceIcon height={20} style={{alignSelf:"center"}} fill={biometricNPart + 1 === totalSequenceParts?"grey":"#8DC9AA"}/>
+                   <NextSequenceIcon height={scale(20)} style={{alignSelf:"center"}} fill={biometricNPart + 1 === totalSequenceParts?"grey":"#8DC9AA"}/>
                    
                </TouchableOpacity>
                 </View>

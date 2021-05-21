@@ -70,9 +70,9 @@ export default function RegisterPatientProfile(props) {
             <BaseToast
               {...rest}
               style={{ backgroundColor: 'red' }}
-              contentContainerStyle={{ paddingHorizontal: 15,backgroundColor:"blue" }}
+              contentContainerStyle={{ paddingHorizontal: scale(15),backgroundColor:"blue" }}
               text1Style={{
-                fontSize: 15,
+                fontSize: scale(15),
                 fontWeight: '400'
               }}
             //   text1={text1}
@@ -92,8 +92,8 @@ export default function RegisterPatientProfile(props) {
 
                  <KeyboardAvoidingView style={{flex:1}} behavior="height" enabled={true} contentContainerStyle={{marginBottom:scale(1000)}}>
                 <ScrollView >
-                <Text h3 style={{color:"white",marginBottom:scale(20),marginTop:scale(20),alignSelf:"center"}}>Complete your profile information </Text>
-                    <Text style={{color:"white",fontSize:scale(12),alignSelf:"center"}}>Your profile information makes it easy for providers to identify you</Text>
+                <Text h4 style={{color:"white",marginBottom:scale(20),marginTop:scale(50),alignSelf:"center"}}>Complete your profile information </Text>
+                    <Text style={{color:"white",fontSize:scale(12),alignSelf:"center",margin:scale(20)}}>Your profile information makes it easy for providers to identify you</Text>
                     <Toast ref={(ref) => Toast.setRef(ref)} style={{backgroundColor:"black"}} />
                     <Avatar
                                     rounded
@@ -113,7 +113,7 @@ export default function RegisterPatientProfile(props) {
                                         setZipCode(text)
                                 }}
                                 errorMessage={zipcodeRegex.test(zipCode) === true || zipCode.length === 0?'':"Invalid zip code"}
-                                errorStyle={{fontSize:scale(16),marginBottom:scale(0)}}
+                                errorStyle={{fontSize:scale(12),marginBottom:scale(0)}}
                             />    
                             <Dropdown
                                 label="Country"
@@ -144,69 +144,69 @@ export default function RegisterPatientProfile(props) {
                                         selectedTextStyle={{color:"black"}}
                                         />
                             </View>
-                            <View style={{flexDirection:"row",marginTop:5}}>
-                                    <Text style={{color:"#8DC9AA",margin:5,marginLeft:19,marginTop:12,paddingRight:30}}>Age</Text>
+                            <View style={{flexDirection:"row",marginTop:scale(5)}}>
+                                    <Text style={{color:"#8DC9AA",margin:scale(5),marginLeft:scale(19),marginTop:scale(12),paddingRight:scale(30)}}>Age</Text>
                                     <Input
                                         value={age}
                                         placeholder={"45"}
-                                        inputStyle={{color:"black",height:42}}
+                                        inputStyle={{color:"black",height:scale(42)}}
                                         onChangeText={(text)=>{
                                             if(!isNaN(text))
                                                 setAge(text)
                                         }}
-                                        containerStyle={{alignSelf:"flex-start",width:79,height:29,marginBottom:20}}
-                                        inputContainerStyle={{paddingLeft:10,borderWidth:1,borderColor:"#BDBDBD",backgroundColor:"white"}} 
+                                        containerStyle={{alignSelf:"flex-start",width:scale(79),height:scale(29),marginBottom:scale(20)}}
+                                        inputContainerStyle={{paddingLeft:scale(10),borderWidth:scale(1),borderColor:"#BDBDBD",backgroundColor:"white"}} 
                                         />
                                 </View>
-                                <View style={{flexDirection:"row",marginTop:5}}>
-                                    <Text style={{color:"#8DC9AA",margin:5,marginLeft:18,marginTop:12,paddingRight:15}}>Weight</Text>
+                                <View style={{flexDirection:"row",marginTop:scale(5)}}>
+                                    <Text style={{color:"#8DC9AA",margin:scale(5),marginLeft:scale(18),marginTop:scale(12),paddingRight:scale(15)}}>Weight</Text>
                                     <Input
                                         value={weight}
                                         placeholder={"195"}
-                                        inputStyle={{color:"black",height:42}}
+                                        inputStyle={{color:"black",height:scale(42)}}
                                         onChangeText={(text)=>{
                                             if(!isNaN(text) )
                                                 setWeight(text)
                                         }}
-                                        containerStyle={{alignSelf:"flex-start",width:79,height:29,marginBottom:20}}
-                                        inputContainerStyle={{paddingLeft:10,borderWidth:1,borderColor:"#BDBDBD",backgroundColor:"white"}}/>
+                                        containerStyle={{alignSelf:"flex-start",width:scale(79),height:scale(29),marginBottom:scale(20)}}
+                                        inputContainerStyle={{paddingLeft:scale(10),borderWidth:scale(1),borderColor:"#BDBDBD",backgroundColor:"white"}}/>
 
-                                    <Text style={{color:"white",margin:5,marginTop:12,fontSize:16}}>Pounds</Text>
+                                    <Text style={{color:"white",margin:scale(5),marginTop:scale(12),fontSize:scale(16)}}>Pounds</Text>
 
                                 </View>
-                            <View style={{flexDirection:"row",marginTop:5}}>
-                                    <Text style={{color:"#8DC9AA",margin:5,marginTop:12,marginLeft:18,paddingRight:16}}>Height</Text>
+                            <View style={{flexDirection:"row",marginTop:scale(5)}}>
+                                    <Text style={{color:"#8DC9AA",margin:scale(5),marginTop:scale(12),marginLeft:scale(18),paddingRight:scale(16)}}>Height</Text>
                                     <Input
                                         value={heightinFeet}
                                         placeholder={"5"}
-                                        inputStyle={{color:"black",height:42}}
+                                        inputStyle={{color:"black",height:scale(42)}}
                                         onChangeText={(text)=>{
                                         
                                             if(!isNaN(text) )
                                                 setHeightinFeet(text)
                                         }}
-                                        containerStyle={{alignSelf:"flex-start",width:79,height:29}}
-                                        inputContainerStyle={{paddingLeft:10,borderWidth:1,borderColor:"#BDBDBD",backgroundColor:"white"}}
+                                        containerStyle={{alignSelf:"flex-start",width:scale(79),height:scale(29)}}
+                                        inputContainerStyle={{paddingLeft:scale(10),borderWidth:scale(1),borderColor:"#BDBDBD",backgroundColor:"white"}}
                                         />
-                                        <Text style={{color:"white",margin:5,marginTop:12,fontSize:16}}>Feet</Text>
+                                        <Text style={{color:"white",margin:scale(5),marginTop:scale(12),fontSize:scale(16)}}>Feet</Text>
                                         <Input
                                             value={heightinInches}
                                             placeholder={ "11"}
-                                            inputStyle={{color:"black",height:42}}
+                                            inputStyle={{color:"black",height:scale(42)}}
                                             onChangeText={(text)=>{
                                                 if(!isNaN(text))
                                                     setHeightinInches(text)
                                             }}
-                                            containerStyle={{alignSelf:"flex-start",width:79,height:29}}
-                                            inputContainerStyle={{paddingLeft:10,borderWidth:1,borderColor:"#BDBDBD",backgroundColor:"white"}}
+                                            containerStyle={{alignSelf:"flex-start",width:scale(79),height:scale(29)}}
+                                            inputContainerStyle={{paddingLeft:scale(10),borderWidth:scale(1),borderColor:"#BDBDBD",backgroundColor:"white"}}
                                         />
-                                        <Text style={{color:"white",margin:5,marginTop:12,fontSize:16}}>Inches</Text>
+                                        <Text style={{color:"white",margin:scale(5),marginTop:scale(12),fontSize:scale(16)}}>Inches</Text>
                                 </View>
                                 <Button 
                                 TouchableComponent={TouchableOpacity}
                                 buttonStyle={{backgroundColor:registrationError === false?"#8DC9AA":"#EA2F11",width:scale(300), height:scale(52),borderRadius:scale(100),elevation:scale(200),alignItems:"center",justifyContent:'center',
-                                    shadowColor:"#000",shadowOffset:{width:0,height:2},
-                                        shadowOpacity:0.1,shadowRadius:2 ,elevation:2,alignSelf:"center",marginTop:scale(30)}}
+                                    shadowColor:"#000",shadowOffset:{width:scale(0),height:scale(2)},
+                                        shadowOpacity:0.1,shadowRadius:scale(2) ,elevation:scale(2),alignSelf:"center",marginTop:scale(30)}}
                                 title="Register"
                                 titleStyle={{color:"black"}}
                                 titleStyle={{color:registrationError === false?"black":"white"}}

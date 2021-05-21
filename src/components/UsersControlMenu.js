@@ -9,6 +9,7 @@ import {store_user_information,store_profile_picture, set_selected_provider,set_
 import {MainUserManagement} from "../model/UserManagement/MainUserManagement"
 import { update_auth_state } from '../redux/actions/AuthActions/authActions'
 import { update_selected_provider } from '../apis/centrePatient/CentrePatient'
+import { scale } from 'react-native-size-matters'
 
 function UsersControlMenu(props) {
     const [userManager,setUserManager] = useState(new MainUserManagement(props.userProfile))
@@ -29,41 +30,41 @@ function UsersControlMenu(props) {
     
     
     return (
-        <View style={{flexDirection:"row",width:"100%",justifyContent:"space-between",flex:1,marginTop:30}}>
+        <View style={{flexDirection:"row",width:"100%",justifyContent:"space-between",flex:1,marginTop:scale(30)}}>
               <NavigationOverlayMenu visible={visible} setVisible={setVisible} navigation={props.navigation} setHelpMessageVisible={props.setHelpMessageVisible}/>  
-        <TouchableOpacity style={{alignSelf:"center",marginLeft:20}} onPress={()=>setVisible(!visible)}>
-            <Image style={{width:31,height:21}} resizeMode="contain"
+        <TouchableOpacity style={{alignSelf:"center",marginLeft:scale(20)}} onPress={()=>setVisible(!visible)}>
+            <Image style={{width:scale(36),height:scale(36)}} resizeMode="contain"
                 source={require("../assets/icons/hamburger.png")}/>
         </TouchableOpacity>
        
-       <View style={{alignSelf:"center",marginTop:-10}}>
+       <View style={{alignSelf:"center",marginTop:scale(-10)}}>
             
             {userManager.getUserType() === "Patient"?
             <View style={{flexDirection:"row",justifyContent:"center"}} >
                     <Avatar
                         rounded
                         source={typeof profilePicture === "string" && profilePicture.length > 0?{uri:"data:image/png;base64," + profilePicture}:require("../assets/icons/dummy_profile_pic.png")}
-                        containerStyle={{position:"relative",left:15}}
-                        size={50}
+                        containerStyle={{position:"relative",left:scale(15)}}
+                        size={scale(50)}
                     />
                     <Avatar
                         rounded
                         source={ selectedProviderImg === undefined || selectedProviderImg === null || selectedProviderImg === "" || selectedProviderImg.length === 0? require("../assets/icons/doctor.png"):{uri:"data:image/png;base64," + selectedProviderImg}}
-                        size={50}
+                        size={scale(50)}
                     />
            
             </View>:remoteUserManager.hasRemoteUser() === true?
             <Avatar
                 rounded
                 source={remoteUserManager.getRemoteUser_profile_picture()}
-                containerStyle={{marginBottom:20,alignSelf:"center",marginRight:35}}
-                size={50}
+                containerStyle={{marginBottom:scale(20),alignSelf:"center",marginRight:scale(35)}}
+                size={scale(50)}
                 />:
                  <Avatar
                 rounded
                 source={typeof profilePicture === "string" && profilePicture.length > 0?{uri:"data:image/png;base64," + profilePicture}:require("../assets/icons/doctor.png")}
-                containerStyle={{marginBottom:20,alignSelf:"center",marginRight:35}}
-                size={50}
+                containerStyle={{marginBottom:scale(20),alignSelf:"center",marginRight:scale(35)}}
+                size={scale(50)}
                 />
             
             }
@@ -73,11 +74,11 @@ function UsersControlMenu(props) {
        </View>
        {
            userManager.getUserType() === "Patient"?
-           <TouchableOpacity style={{alignSelf:"center",marginRight:20}} onPress={()=>props.navigation.navigate("DevicesScreen")}>
-           <Image style={{width:42,height:36}}
+           <TouchableOpacity style={{alignSelf:"center",marginRight:scale(20)}} onPress={()=>props.navigation.navigate("DevicesScreen")}>
+           <Image style={{width:scale(36),height:scale(36)}}
            source={require("../assets/icons/device.png")} resizeMode="contain"/>
        </TouchableOpacity>:
-        <View style={{alignSelf:"center",marginRight:20,marginTop:20}} />
+        <View style={{alignSelf:"center",marginRight:scale(20),marginTop:scale(20)}} />
         }
        
        

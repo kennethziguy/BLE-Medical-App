@@ -18,15 +18,14 @@ import RNBackgroundFetch from "react-native-background-fetch";
  function Index(props) {
     const [userManager,setUserManager] = useState(new MainUserManagement(props.userProfile))
     
-     
     useEffect(()=>{
 
         // console.log("props.session_token",props.session_token)
         //Check notifications
         // get_user_notifications(props.session_token)
         if(userManager.getUserType() === "Patient" && Object.keys(props.selectedProvider).length > 0){
-            console.log("Navigation token:::::::::::::::::::::::::::::",props.selectedProvider.profile)
-            update_selected_provider(props.session_token,props.selectedProvider.profile.country,props.selectedProvider.profile.zip_code,props.selectedProvider.aos_id)
+            console.log("Navigation token:::::::::::::::::::::::::::::",props.selectedProvider)
+            update_selected_provider(props.session_token,props.selectedProvider.country,props.selectedProvider.zip_code,props.selectedProvider.aos_id)
         }
         if(props.auth_state === false){
             RNBackgroundFetch.stop("com.transistorsoft.notificationfetch")

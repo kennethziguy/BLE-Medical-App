@@ -9,6 +9,7 @@ import { setConnectedDevice} from '../redux/actions/DeviceActions/actions';
 import { LineChart } from 'react-native-svg-charts'
 import { BLELongBackgroundTask } from '../model/BLEUtils/BLELongBackgroundReading';
 import Animated from 'react-native-reanimated';
+import { scale } from 'react-native-size-matters';
 const bleSignalBridge = new BLESignalProcessingBridge();
 
 
@@ -18,7 +19,7 @@ function ECGGraph(props){
   //Signal constants and variables
   const DEFAULT = "Raw Signal";
   const HIGHPASS = "Baseline";
-  const SMOOTHING = "Smooth Filter";
+  const SMOOTHING = "Smoothing";
   const BASELINE_SMOOTHING = "Baseline & Smoothing"
    // States
    const [graphData,setGraphData] = useState([]);
@@ -127,12 +128,12 @@ function ECGGraph(props){
                 }}
                 >
                 <Text style={[
-                    {color:"white",textAlign:"center",justifyContent:"center",height:20,marginTop:"10%"},
+                    {color:"white",textAlign:"center",justifyContent:"center",height:scale(20),marginTop:"10%"},
                     {transform: [{ rotate: '-90deg'}]}
                 ]}>mVolts</Text>
                     <LineChart
 
-                        style={{ flex:5,height: "100%",alignSelf:"center", backgroundColor: 'black',borderLeftWidth:2,borderBottomWidth:2,borderColor:"grey"}}
+                        style={{ flex:5,height: "100%",alignSelf:"center", backgroundColor: 'black',borderLeftWidth:scale(2),borderBottomWidth:scale(2),borderColor:"grey"}}
                         data={graphData}
                         svg={{ 
                             stroke: '#8DC9AA' ,
@@ -140,12 +141,12 @@ function ECGGraph(props){
                             
                         }}
                         
-                        contentInset={{ top: 20, bottom: 20 }} />
+                        contentInset={{ top: scale(20), bottom: scale(20) }} />
                 
                    
                 </Animated.View>
                </PinchGestureHandler>
-               <Text style={{color:"white",textAlign:"right",marginRight:30,alignSelf:"center"}}>Time(ms)</Text>
+               <Text style={{color:"white",textAlign:"right",marginRight:scale(30),alignSelf:"center"}}>Time(ms)</Text>
             </View>
              
            

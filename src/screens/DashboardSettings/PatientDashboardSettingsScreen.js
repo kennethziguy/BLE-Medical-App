@@ -26,11 +26,11 @@ import { scale } from 'react-native-size-matters';
     return (
         <View style={{flex:1,backgroundColor:"#000000"}}>
             
-               <CentreAI style={{marginTop:scale(-10)}}/>
+               <CentreAI />
                  <View style={{backgroundColor:"#000000",height:"65%",margin:scale(10)}}>
                  <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} > 
-                    <Text style={{color:"white",textAlign:"center",marginTop:scale(-5),marginBottom:scale(4),fontSize:scale(18),}}>Dashboard Settings</Text>
-                    <View style={{height:"30%",flexWrap:"wrap",flexDirection:"row",justifyContent:"center",borderWidth:scale(3),paddingTop:scale(3),borderColor:"white",margin:scale(7),padding:scale(2),paddingBottom:0,marginBottom:-5}}>
+                    <Text style={{color:"white",textAlign:"center",marginTop:scale(8),marginBottom:scale(4),fontSize:scale(18),}}>Dashboard Settings</Text>
+                    <View style={{height:"30%",flexWrap:"wrap",flexDirection:"row",justifyContent:"center",borderWidth:scale(3),paddingTop:scale(3),borderColor:"white",margin:scale(7),padding:scale(2),paddingBottom:0,marginBottom:scale(-5)}}>
                         {
                             newSettingsList.map((setting,index)=>{
                                 return(
@@ -38,8 +38,8 @@ import { scale } from 'react-native-size-matters';
                                     newSettingsList[index].selected = !newSettingsList[index].selected;
                                     //    updateUserSettings(userSettingsList)
                                        setUpdatedSettings(!updatedSettings)
-                                   }} style={{backgroundColor:setting.selected?setting.color:setting.defaultColor,padding:5,
-                                   borderRadius:2,borderWidth:scale(3),borderColor:"white",margin:scale(2),width:"23.5%",height:"43%",justifyContent:"center"}}>
+                                   }} style={{backgroundColor:setting.selected?setting.color:setting.defaultColor,padding:scale(5),
+                                   borderRadius:2,borderWidth:scale(3),borderColor:"white",margin:scale(1.2),width:"24%",height:"43%",justifyContent:"center"}}>
                                         <Text style={{textAlign:"center",color:"white",fontSize:scale(12)}} adjustsFontSizeToFit={true} allowFontScaling={true} numberOfLines={2}>{setting.type}</Text>
                                    </TouchableOpacity>
                                 )
@@ -74,9 +74,9 @@ import { scale } from 'react-native-size-matters';
                 
                 <Button 
                     TouchableComponent={TouchableOpacity}
-                    buttonStyle={{backgroundColor:"#8DC9AA",width:311, height:52,borderRadius:100,elevation:200,alignItems:"center",justifyContent:'center',
-                    shadowColor:"#000",shadowOffset:{width:0,height:2},
-                    shadowOpacity:0.1,shadowRadius:2 ,elevation:2,alignSelf:"center"}}
+                    buttonStyle={{backgroundColor:"#8DC9AA",width:scale(311), height:scale(52),borderRadius:scale(100),elevation:scale(200),alignItems:"center",justifyContent:'center',
+                    shadowColor:"#000",shadowOffset:{width:0,height:scale(2)},
+                    shadowOpacity:0.1,shadowRadius:scale(2) ,elevation:scale(2),alignSelf:"center"}}
                     title="Save"
                     titleStyle={{color:"black"}}
                     onPress={()=>{

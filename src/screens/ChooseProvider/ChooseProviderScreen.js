@@ -9,6 +9,7 @@ import { AreaOfService } from '../../model/Utils/AreaOfService'
 import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import {Icon} from "react-native-elements"
+import { scale } from 'react-native-size-matters'
 const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient)
 const FacebookContent = ({ isReversed, shimmerColors, hasData, hasBorder, randomWidth }) => {
   // Handle visible
@@ -36,23 +37,23 @@ const FacebookContent = ({ isReversed, shimmerColors, hasData, hasBorder, random
   }, [])
 
   return (
-    <View style={{margin:10}}>
+    <View style={{margin:scale(10)}}>
       <View style={{ flexDirection: "row" }}>
         <ShimmerPlaceholder
-          width={40} height={40}
-          style={{ marginRight: 5,borderRadius:20 }}
+          width={scale(40)} height={scale(40)}
+          style={{ marginRight:scale(5),borderRadius:scale(20) }}
           ref={avatarRef}
           isReversed={isReversed}
           shimmerColors={shimmerColors}
-          shimmerStyle={[hasBorder && { borderRadius: 40 }]}
+          shimmerStyle={[hasBorder && { borderRadius: scale(40) }]}
           stopAutoRun
           visible={avatarVisible}
         />
          
         <View style={{ justifyContent: "space-between" }}>
           <ShimmerPlaceholder
-            width={300}
-            style={{marginBottom:5}}
+            width={scale(300)}
+            style={{marginBottom:scale(5)}}
             ref={firstLineRef}
             isReversed={isReversed}
             shimmerColors={shimmerColors}
@@ -61,17 +62,17 @@ const FacebookContent = ({ isReversed, shimmerColors, hasData, hasBorder, random
             visible={visible}
           /> 
           <ShimmerPlaceholder
-            width={300}
+            width={scale(300)}
             ref={secondLineRef}
             isReversed={isReversed}
             shimmerColors={shimmerColors}
             shimmerStyle={[hasBorder]}
             stopAutoRun
             visible={visible}
-            style={{marginBottom:5}}
+            style={{marginBottom:scale(5)}}
           />
           <ShimmerPlaceholder
-            width={300}
+            width={scale(300)}
             ref={thirdLineRef}
             isReversed={isReversed}
             shimmerColors={shimmerColors}
@@ -104,7 +105,7 @@ function ShowShimmers(){
 function NoAssociatedPatientComponent(){
   return(
     <View style={{flex:1,alignItems:"center",justifyContent:"center",alignSelf:"center",marginTop:"40%"}}>
-        <Text style={{color:"grey",fontSize:24,textAlign:"center",alignSelf:"center",marginBottom:10}}>No doctor at that location</Text>
+        <Text style={{color:"grey",fontSize:scale(18),textAlign:"center",alignSelf:"center",marginBottom:scale(10)}}>No doctor at that location</Text>
        
     </View>
   )
@@ -160,7 +161,7 @@ function ChooseProviderScreen(props) {
             <ListItem.Title>{dataItem.item.profile.first_name} {dataItem.item.profile.last_name}</ListItem.Title>
             <ListItem.Subtitle>{dataItem.item.profile.zip_code},{AreaOfService[dataItem.item.profile.country]}</ListItem.Subtitle>
             {(dataItem.item.associated === true && dataItem.item.request_pending === false) || (dataItem.item.associated === true && dataItem.item.request_pending === true)?
-                <TouchableOpacity style={{padding:15,borderRadius:10,backgroundColor:"#BB2020",position:"absolute",left:"75%"}}
+                <TouchableOpacity style={{padding:scale(15),borderRadius:scale(10),backgroundColor:"#BB2020",position:"absolute",left:"75%"}}
                 onPress={()=>{
                     request_provider_service(props.token,countryId,dataItem.item.aos_id).then((requestResponse)=>{
                         setProviderList([])
@@ -170,10 +171,10 @@ function ChooseProviderScreen(props) {
                 <Text style={{color:"white"}}>Request</Text>
             </TouchableOpacity>:
             dataItem.item.request_pending === true && dataItem.item.associated === false?
-            <TouchableOpacity style={{padding:15,borderRadius:10,backgroundColor:"grey",position:"absolute",left:"75%"}}>
+            <TouchableOpacity style={{padding:scale(15),borderRadius:scale(10),backgroundColor:"grey",position:"absolute",left:"75%"}}>
                 <Text style={{color:"white"}}>Pending</Text>
             </TouchableOpacity>
-            :<TouchableOpacity style={{padding:15,borderRadius:10,backgroundColor:"#BB2020",position:"absolute",left:"75%"}}
+            :<TouchableOpacity style={{padding:scale(15),borderRadius:scale(10),backgroundColor:"#BB2020",position:"absolute",left:"75%"}}
                 onPress={()=>{
                     request_provider_service(props.token,countryId,dataItem.item.aos_id).then((requestResponse)=>{
                         setProviderList([])
@@ -194,12 +195,12 @@ function ChooseProviderScreen(props) {
     return (
         <View style={{flex:1,backgroundColor:"black"}}>
             <CentreAI style={{}}/>
-            <Text style={{fontSize:24,color:"white",alignSelf:"center"}}>Choose a provider</Text>
+            <Text style={{fontSize:scale(24),color:"white",alignSelf:"center"}}>Choose a provider</Text>
             <FlatList
                 keyExtractor={(item,index)=>keyExtractor(item,index)}
                 data={providerList}
                 renderItem={(item)=>renderItem(item)}
-                style={{flex:1,margin:10}}
+                style={{flex:1,margin:scale(10)}}
                 ListEmptyComponent={loadingData === true? <ShowShimmers/>:<NoAssociatedPatientComponent/>}
                 />
         </View>

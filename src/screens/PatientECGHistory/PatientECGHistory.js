@@ -21,7 +21,7 @@ import { set_selected_provider_img } from '../../redux/actions/UserDataStorageAc
  function PatientECGHistory(props) {
     const DEFAULT = "Raw Signal";
     const HIGHPASS = "Baseline";
-    const SMOOTHING = "Smooth Filter";
+    const SMOOTHING = "Smoothing";
     const BASELINE_SMOOTHING = "Baseline & Smoothing"
 
     const totalSequenceParts = props.route.params.bioparts.length;
@@ -117,7 +117,7 @@ import { set_selected_provider_img } from '../../redux/actions/UserDataStorageAc
 
   const renderItem = ({ item,index }) => (
    
-     <ListItem bottomDivider containerStyle={{backgroundColor:index === selectedFilter?"#8DC9AA":"white",borderRadius:10,margin:1}} onPress={()=>{
+     <ListItem bottomDivider containerStyle={{backgroundColor:index === selectedFilter?"#8DC9AA":"white",borderRadius:scale(10),margin:scale(1)}} onPress={()=>{
        console.log("renderItem selected",index)
       //  filterPos = index;
        setSelectedFilter(index)
@@ -145,12 +145,12 @@ import { set_selected_provider_img } from '../../redux/actions/UserDataStorageAc
     return (
          <View style={{flex:1,backgroundColor:"black"}}>
              <View style={{flexDirection:"row",alignItems:"center"}}>
-              <TouchableOpacity style={{alignSelf:"center",marginLeft:20}} onPress={()=>props.navigation.goBack()}>
-                  <Image style={{width:40,height:32}} source={require("../../assets/icons/left-arrow.png")}/>
+              <TouchableOpacity style={{alignSelf:"center",padding:scale(50),paddingRight:scale(10)}} onPress={()=>props.navigation.goBack()}>
+                  <Image style={{width:scale(30),height:scale(32)}} source={require("../../assets/icons/left-arrow.png")}/>
               </TouchableOpacity>
-              <View style={[{flex:1,marginBottom:20,marginLeft:-20}]}>
-                <Image  source={require("../../assets/icons/company.png")} resizeMode='contain' style={{alignSelf:"center",height:77,width:224,}}/>
-                <Divider style={{height:2,marginRight:45,marginLeft:45}}/>
+              <View style={[{flex:1,marginBottom:scale(20),marginLeft:scale(3)}]}>
+                <Image  source={require("../../assets/icons/company.png")} resizeMode='contain' style={{alignSelf:"center",height:scale(77),width:scale(224)}}/>
+                <Divider style={{height:scale(2),marginRight:scale(20),marginLeft:scale(20)}}/>
             </View>
 
             <FlatList
@@ -163,7 +163,7 @@ import { set_selected_provider_img } from '../../redux/actions/UserDataStorageAc
               ]}
             horizontal= {true}
             renderItem={renderItem}
-          style={{flex:1,marginTop:5,padding:10}}
+          style={{flex:scale(5),marginTop:scale(5),paddingRight:scale(100),paddingLeft:scale(20)}}
           />
             <View style={{flexDirection:"row",justifyContent:"flex-end",flex:1}}>
                  {
@@ -171,22 +171,22 @@ import { set_selected_provider_img } from '../../redux/actions/UserDataStorageAc
                    <Avatar
                    rounded
                    source={remoteUserManager.getRemoteUser_profile_picture()}
-                   containerStyle={{marginTop:20,marginStart:-20}}
-                   size='medium'
+                   containerStyle={{marginTop:scale(20),marginStart:scale(-20)}}
+                   size={scale(50)}
                    />
                   :
                    <>
                      <Avatar
                       rounded
                       source={typeof profilePicture === "string" && profilePicture.length > 0?{uri:"data:image/png;base64," + profilePicture}:require("../../assets/icons/dummy_profile_pic.png")}
-                      containerStyle={{marginTop:20}}
-                      size='medium'
+                      containerStyle={{marginTop:scale(20)}}
+                      size={scale(50)}
                           />
                     <Avatar 
                         rounded
                         source={typeof providerImg === "string" && providerImg.length > 0?{uri:"data:image/png;base64," + providerImg}:require("../../assets/icons/doctor.png")}
-                        containerStyle={{marginTop:20,marginStart:-20}}
-                        size='medium'
+                        containerStyle={{marginTop:scale(20),marginStart:scale(-20)}}
+                        size={scale(50)}
                         />
                    </>
                  }
@@ -194,15 +194,15 @@ import { set_selected_provider_img } from '../../redux/actions/UserDataStorageAc
             
           </View>
 
-            <View style={{flexDirection:"row",justifyContent:"center",marginBottom:8}}>
-                <Text style={{color:"white",alignSelf:"center",marginLeft:10,marginRight:10,fontSize:16,fontWeight:"bold",backgroundColor:"#FF9E15",padding:5,borderRadius:10}}>Start Time: {moment(sequencePart.start_time).format("hh:mm:ss")}</Text>
-                <Text style={{color:"white",alignSelf:"center",marginLeft:10,marginRight:10,fontSize:16,fontWeight:"bold",backgroundColor:"#FF9E15",padding:5,borderRadius:10}}>End Time: {moment(sequencePart.end_time).format("hh:mm:ss")}</Text>
-                <Text style={{color:"white",alignSelf:"center",marginLeft:10,marginRight:10,fontSize:16,fontWeight:"bold",backgroundColor:"#404CCC",padding:5,borderRadius:10}}>Part: {graphDataSectionN+ 1}/{graphDataSections.length}</Text>
+            <View style={{flexDirection:"row",justifyContent:"center",marginBottom:scale(8)}}>
+                <Text style={{color:"white",alignSelf:"center",marginLeft:scale(10),marginRight:scale(10),fontSize:scale(12),fontWeight:"bold",backgroundColor:"#FF9E15",padding:scale(5),borderRadius:scale(10)}}>Start Time: {moment(sequencePart.start_time).format("hh:mm:ss")}</Text>
+                <Text style={{color:"white",alignSelf:"center",marginLeft:scale(10),marginRight:scale(10),fontSize:scale(12),fontWeight:"bold",backgroundColor:"#FF9E15",padding:scale(5),borderRadius:scale(10)}}>End Time: {moment(sequencePart.end_time).format("hh:mm:ss")}</Text>
+                <Text style={{color:"white",alignSelf:"center",marginLeft:scale(10),marginRight:scale(10),fontSize:scale(12),fontWeight:"bold",backgroundColor:"#404CCC",padding:scale(5),borderRadius:scale(10)}}>Part: {graphDataSectionN+ 1}/{graphDataSections.length}</Text>
             </View>
             <View style={{flex:2}}>
                <View style={{flexDirection:"row",flex:1}}>
                 <Text style={[
-                    {color:"white",textAlign:"center",justifyContent:"center",height:20,marginTop:"10%"},
+                    {color:"white",textAlign:"center",justifyContent:"center",height:scale(30),marginTop:scale(80)},
                     {transform: [{ rotate: '-90deg'}]}
                    
                 ]}>mVolts</Text>
@@ -237,10 +237,10 @@ import { set_selected_provider_img } from '../../redux/actions/UserDataStorageAc
                     }}
                    >
                    <LineChart
-                              style={{ alignSelf:"center",width:graphDataSections.length > 0 ?graphDataSections[graphDataSectionN].length * 3:200,borderLeftWidth:2,borderBottomWidth:2,borderColor:"white"}}
+                              style={{ alignSelf:"center",width:graphDataSections.length > 0 ?scale(graphDataSections[graphDataSectionN].length * 3):scale(200),borderLeftWidth:scale(2),borderBottomWidth:scale(2),borderColor:"white"}}
                               data={graphDataSections.length > 0 ?processSignal(graphDataSections[graphDataSectionN]):[]}
                               svg={{ 
-                                  stroke: '#8DC9AA' ,
+                                  stroke: '#8DC9AA',
                                   scale:0,
                                   
                               }}
@@ -250,8 +250,8 @@ import { set_selected_provider_img } from '../../redux/actions/UserDataStorageAc
                    </Animated.ScrollView>
                    </PinchGestureHandler>
                </View>
-               <Text style={{color:"white",textAlign:"center",marginRight:30,justifyContent:"flex-end"}}>Time(ms)</Text>
-                <View style={{flexDirection:"row",alignSelf:"center",marginTop:10,marginRight:30}} >
+               <Text style={{color:"white",textAlign:"center",marginRight:scale(30),justifyContent:"flex-end"}}>Time(ms)</Text>
+                <View style={{flexDirection:"row",alignSelf:"center",marginTop:scale(10),marginRight:scale(30)}} >
                 
                 <TouchableOpacity onPress={()=>{
                    const bioPart = biometricNPart - 1;
@@ -261,9 +261,9 @@ import { set_selected_provider_img } from '../../redux/actions/UserDataStorageAc
                     setGraphDataSectionN(0)
                    }
                    
-               }} style={{width:30,height:30}}
+               }} style={{width:scale(30),height:scale(30)}}
                disabled={biometricNPart === 0?true:false}>
-                   <PrevSequenceIcon height={20} style={{alignSelf:"center"}} fill={biometricNPart === 0?"grey":"#8DC9AA"}/>
+                   <PrevSequenceIcon height={scale(20)} style={{alignSelf:"center"}} fill={biometricNPart === 0?"grey":"#8DC9AA"}/>
                    
                </TouchableOpacity>
                <TouchableOpacity onPress={()=>{
@@ -277,9 +277,9 @@ import { set_selected_provider_img } from '../../redux/actions/UserDataStorageAc
                    
                    }
                    
-               }} style={{width:30,height:30,marginLeft:30}}
+               }} style={{width:scale(30),height:scale(30),marginLeft:scale(30)}}
                disabled={graphDataSectionN  === 0?true:false}>
-                   <PrevPartIcon height={20} style={{alignSelf:"center"}} fill={graphDataSectionN  === 0?"grey":"white"}/>
+                   <PrevPartIcon height={scale(20)} style={{alignSelf:"center"}} fill={graphDataSectionN  === 0?"grey":"white"}/>
                    
                </TouchableOpacity>
                <TouchableOpacity onPress={()=>{
@@ -293,9 +293,9 @@ import { set_selected_provider_img } from '../../redux/actions/UserDataStorageAc
                    
                    }
                    
-               }} style={{width:30,height:30,marginLeft:10}}
+               }} style={{width:scale(30),height:scale(30),marginLeft:scale(10)}}
                 disabled={graphDataSectionN + 1 === graphDataSections.length?true:false}>
-                   <NextPartIcon height={20} style={{alignSelf:"center"}} fill={graphDataSectionN + 1 === graphDataSections.length?"grey":"white"}/>
+                   <NextPartIcon height={scale(20)} style={{alignSelf:"center"}} fill={graphDataSectionN + 1 === graphDataSections.length?"grey":"white"}/>
                    
                </TouchableOpacity>
                <TouchableOpacity onPress={()=>{
@@ -310,9 +310,9 @@ import { set_selected_provider_img } from '../../redux/actions/UserDataStorageAc
                    
                }}
                disabled={biometricNPart + 1 === totalSequenceParts?true:false}
-             style={{width:30,height:30,marginLeft:30}}
+             style={{width:scale(30),height:scale(30),marginLeft:scale(30)}}
                >
-                   <NextSequenceIcon height={20} style={{alignSelf:"center"}} fill={biometricNPart + 1 === totalSequenceParts?"grey":"#8DC9AA"}/>
+                   <NextSequenceIcon height={scale(20)} style={{alignSelf:"center"}} fill={biometricNPart + 1 === totalSequenceParts?"grey":"#8DC9AA"}/>
                    
                </TouchableOpacity>
                 </View>
