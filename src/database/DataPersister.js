@@ -1,7 +1,6 @@
 import BackgroundTimer from 'react-native-background-timer';
 import {TempLocalDatabase} from './TempLocalDatabase';
 import RemoteDatabase from './RemoteDatabase';
-import Pako from 'pako'
 
 
 export class DataPersister {
@@ -74,12 +73,8 @@ export class DataPersister {
                         imu:{bio_key:"imu_0",data:imu_data_to_save,format:"batch_kv_csv_float"},
                         sop:{bio_key:"plsox_0",data:sop_data_to_save,format:"batch_kv_csv_float"}
                     }
-                    this.localDb.add_raw_ecg_batch(this.token,current_batch_start_time ,current_batch_end_time,dataPackage,this.deviceID).then((dataSavedLocally)=>{
-                        console.log("api call",dataSavedLocally)
-
-                        return Pako.gzip(JSON.stringify(dataSavedLocally))
-                     }).then((compressedSignal)=>{
-                        return RemoteDatabase.save_batch(this.token,compressedSignal)
+                    this.localDb.add_raw_ecg_batch(this.token,current_batch_start_time ,current_batch_end_time,dataPackage,this.deviceID).then((signal)=>{
+                        return RemoteDatabase.save_batch(this.token,signal)
                      }).catch((err)=>{
                          console.log("saving data locally failed",err)
                      })

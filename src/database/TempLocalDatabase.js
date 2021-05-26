@@ -96,7 +96,7 @@ export class TempLocalDatabase{
             })
           }
 
-          console.log("dataObject",dataObject)
+          // console.log("dataObject",dataObject)
 
               return {
                 session_token: token,

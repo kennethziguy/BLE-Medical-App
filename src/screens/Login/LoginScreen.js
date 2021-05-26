@@ -94,12 +94,12 @@ function Login(props) {
                         return initBackgroundFetch(response.session_token)
                      }).then(()=>{
                        
-                        //  return RNBackgroundFetch.scheduleTask({
-                        //      taskId:"com.transistorsoft.notificationfetch",
-                        //      periodic:true,
+                         return RNBackgroundFetch.scheduleTask({
+                             taskId:"com.transistorsoft.notificationfetch",
+                             periodic:true,
 
-                        //  })
-                        return
+                         })
+                        // return
                      }).then((task)=>{
                          console.log("task was scheduled",task)
                         update_auth_state(true,response.session_token);

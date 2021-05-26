@@ -28,7 +28,6 @@ import { SafeAreaView } from 'react-native';
 const BleManagerModule = NativeModules.BleManager;
 
 const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
-
  function DashboardScreen(props) {
     const [userManager,setUserManager] = useState(new MainUserManagement(props.userProfile))
     const [remoteUserManager,setRemoteUserManager] = useState(new RemoteUserManagement(props.remoteUser))
@@ -46,7 +45,8 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
     const movementRef = useRef(null)
     const hrRef = useRef(null);
     const oxRef = useRef(null)
-   
+
+
     function HelpMessage(){
         return (
             <Overlay isVisible={helpMessageVisible} onBackdropPress={toggleOverlayHelpMessage} overlayStyle={{backgroundColor:"#D9D9D9"}} >
@@ -130,7 +130,7 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
       }
 
       const raw_imu = (emittedData)=>{
-          console.log("emitted imu",emittedData)
+        //   console.log("emitted imu",emittedData)
         // setMovement(emittedData.motion_vectors.ax)
         movementRef.current.setNativeProps({
             text:'' + emittedData.motion_vectors.ax
