@@ -1,5 +1,5 @@
 import React,{useState,useEffect} from 'react'
-import { View, Text,ListItem,ScrollView,TouchableOpacity,FlatList } from 'react-native'
+import { View, Text,ListItem,ScrollView,TouchableOpacity,FlatList,SafeAreaView } from 'react-native'
 import {Divider,Avatar,Input,Button,ButtonGroup,Icon} from 'react-native-elements'
 import CompanySignatureComponent from '../../components/CompanySignatureComponent'
 import {store_user_information,store_profile_picture} from '../../redux/actions/UserDataStorageActions/actions';
@@ -52,6 +52,8 @@ function ProviderProfileScreen(props) {
     
         if (permissionResult.granted === false) {
           console.log("Permission to access camera roll is required!");
+        //   alert("Permission to access camera roll is required!")
+          alert('Reactivate photo library permission in your phone settings to upload a new profile picture')
           return;
         }
     
@@ -123,6 +125,7 @@ function renderItem(dataItem,index ){
     }
     return (
         <View style={{flex:1,backgroundColor:"#000000"}}> 
+            <SafeAreaView style={{flex:1}}>
             <View style={{flex:3}}>
             <CentreAI/>
             <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} > 
@@ -269,6 +272,7 @@ function renderItem(dataItem,index ){
            </View>
          
             <NoInternetModal visible={props.hasInternet}/> 
+            </SafeAreaView>
         </View>
     )
 }

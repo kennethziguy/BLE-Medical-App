@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from 'react'
-import { View, Text,Image,FlatList,Animated } from 'react-native'
+import { View, Text,Image,FlatList,Animated,SafeAreaView } from 'react-native'
 import { download_biometrics_part } from '../../apis/centrePatient/CentrePatient'
 import {  TouchableOpacity } from 'react-native-gesture-handler';
 import { LockOrientationInLandscape,LockOrientationToPortrait } from '../ScreenOrientations'
@@ -144,6 +144,7 @@ import { set_selected_provider_img } from '../../redux/actions/UserDataStorageAc
 
     return (
          <View style={{flex:1,backgroundColor:"black"}}>
+             <SafeAreaView style={{flex:1}}>
              <View style={{flexDirection:"row",alignItems:"center"}}>
               <TouchableOpacity style={{alignSelf:"center",padding:scale(50),paddingRight:scale(10)}} onPress={()=>props.navigation.goBack()}>
                   <Image style={{width:scale(30),height:scale(32)}} source={require("../../assets/icons/left-arrow.png")}/>
@@ -318,6 +319,7 @@ import { set_selected_provider_img } from '../../redux/actions/UserDataStorageAc
                 </View>
             </View>
              
+             </SafeAreaView>
            
         </View>
     )

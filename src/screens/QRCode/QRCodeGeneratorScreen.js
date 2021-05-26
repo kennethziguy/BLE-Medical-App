@@ -1,5 +1,5 @@
 import React,{useState,useEffect} from 'react'
-import { View, Image,TouchableOpacity,Text } from 'react-native'
+import { View, Image,TouchableOpacity,Text,TextInput } from 'react-native'
 import {Divider,Overlay,Button} from 'react-native-elements'
 import RNQRGenerator from 'rn-qr-generator';
 import { get_invite_token } from '../../apis/authentication/authentication';
@@ -9,6 +9,8 @@ import {update_auth_state} from '../../redux/actions/AuthActions/authActions'
 import {connect} from 'react-redux'
 import { scale } from 'react-native-size-matters';
 import { ScrollView } from 'react-native-gesture-handler';
+import { SafeAreaView } from 'react-native';
+import { KeyboardAvoidingView } from 'react-native';
 
  function QRCodeGeneratorScreen(props) {
     const [inviteToken, setInviteToken] = useState(props.route.params.invite_token);
@@ -38,16 +40,22 @@ import { ScrollView } from 'react-native-gesture-handler';
    
     return (
         <View style={{flex:1,backgroundColor:"black"}}>
-           <ScrollView contentContainerStyle={{flex:1}}> 
-           <Text style={{color:"#8DC9AA",fontSize:scale(32),textAlign:"center",alignSelf:"center",marginTop:scale(50)}}>Registration Code</Text>
+           <SafeAreaView style={{flex:1}}>
+                
+                <ScrollView contentContainerStyle={{flex:1}}> 
+                <KeyboardAvoidingView behavior="height" enabled={true} contentContainerStyle={{flex:1}}>
+
+           <Text style={{color:"#8DC9AA",fontSize:scale(32),textAlign:"center",alignSelf:"center",marginTop:scale(10)}}>Registration Code</Text>
             <Text  style={{color:"white",fontSize:scale(18),textAlign:"center",alignSelf:"center"}}>Scan your registration code</Text>
             <Image
-                style={{height:"70%",width:"90%",alignSelf:"center",marginBottom:scale(-50),marginTop:scale(-10)}}
+                style={{height:"60%",width:"90%",alignSelf:"center",marginTop:scale(10),marginBottom:scale(-5)}}
                 source={{
                 uri: qrCode,
+                
                 }}
                resizeMode="contain" 
             />
+            <TextInput  style={{color:"black",padding:scale(10),backgroundColor:"white",fontSize:scale(18),textAlign:"center",alignSelf:"center"}} value={inviteToken} editable={true} selectTextOnFocus={true}/>
                 <Button 
                 TouchableComponent={TouchableOpacity}
                 buttonStyle={{backgroundColor:"#8DC9AA",width:scale(311), height:scale(52),borderRadius:scale(100),elevation:scale(200),alignSelf:"center",
@@ -76,7 +84,10 @@ import { ScrollView } from 'react-native-gesture-handler';
                 titleStyle={{color:"black",fontSize:scale(16)}}
                     onPress={()=>props.navigation.goBack()}
                     />
+                               </KeyboardAvoidingView>
+
            </ScrollView>
+           </SafeAreaView>
         </View>
     )
 }

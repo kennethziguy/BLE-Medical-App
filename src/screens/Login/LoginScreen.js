@@ -14,6 +14,7 @@ import { update_internet_state } from '../../redux/actions/AppState/actions';
 import { scale } from 'react-native-size-matters';
 import RNBackgroundFetch from "react-native-background-fetch";
 import {validateEmail} from '../../model/Utils/validators'
+import { SafeAreaView } from 'react-native';
 
 
 function Login(props) {
@@ -40,9 +41,7 @@ function Login(props) {
         opacity:0.15,
         x:2,
         y:6,
-        style:{marginVertical:scale(5),
-            alignSelf:"center",marginTop:scale(15)}
-
+        style:{marginVertical:scale(5),alignSelf:"center",marginTop:scale(15)}
 
     }
 
@@ -95,12 +94,12 @@ function Login(props) {
                         return initBackgroundFetch(response.session_token)
                      }).then(()=>{
                        
-                         return RNBackgroundFetch.scheduleTask({
-                             taskId:"com.transistorsoft.notificationfetch",
-                             periodic:true,
+                        //  return RNBackgroundFetch.scheduleTask({
+                        //      taskId:"com.transistorsoft.notificationfetch",
+                        //      periodic:true,
 
-                         })
-                        
+                        //  })
+                        return
                      }).then((task)=>{
                          console.log("task was scheduled",task)
                         update_auth_state(true,response.session_token);
@@ -121,7 +120,7 @@ function Login(props) {
       }
     return (
         <View style={{flex:1,backgroundColor:'#000000'}}>
-            
+            <SafeAreaView style={{flex:1}}>
             <ScrollView  showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false}>
             <KeyboardAvoidingView style={{flex:1}} behavior="position" enabled={true} contentContainerStyle={{marginBottom:scale(10)}}>
             <CentreAI style={{height:scale(63)}}/>
@@ -236,7 +235,8 @@ function Login(props) {
                         <Text style={{fontSize:scale(12),textDecorationLine:'underline',color:"white"}}>Need to Register? Click here</Text>
                     </TouchableOpacity>
           </ScrollView>
-           <NoInternetModal visible={props.hasInternet}/>         
+           <NoInternetModal visible={props.hasInternet}/>   
+            </SafeAreaView>      
         </View>
     )
 }

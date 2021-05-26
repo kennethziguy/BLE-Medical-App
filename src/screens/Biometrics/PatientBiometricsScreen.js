@@ -9,6 +9,7 @@ import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder'
 import {ListItem} from 'react-native-elements'
 import moment from 'moment';
 import { scale } from 'react-native-size-matters';
+import { SafeAreaView } from 'react-native';
 
 const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient)
 const FacebookContent = ({ isReversed, shimmerColors, hasData, hasBorder, randomWidth }) => {
@@ -153,15 +154,17 @@ function PatientBiometricsScreen(props) {
 
     return (
         <View style={{flex:1,backgroundColor:"black"}}>
-            <CentreAI/>
-            <Text style={{fontSize:scale(24),color:"white",alignSelf:"center"}}>Recorded data</Text>
-            <FlatList
-                        data={data}
-                        renderItem={renderElement}
-                        showsVerticalScrollIndicator={false}
-                        showsHorizontalScrollIndicator={false}
-                        ListEmptyComponent={loadingData === true?<ShowShimmers/>:<NoBiometricsComponent/>}
-                    />
+            <SafeAreaView style={{flex:1}}>
+              <CentreAI/>
+              <Text style={{fontSize:scale(24),color:"white",alignSelf:"center"}}>Recorded data</Text>
+              <FlatList
+                          data={data}
+                          renderItem={renderElement}
+                          showsVerticalScrollIndicator={false}
+                          showsHorizontalScrollIndicator={false}
+                          ListEmptyComponent={loadingData === true?<ShowShimmers/>:<NoBiometricsComponent/>}
+                      />
+            </SafeAreaView>
         </View>
     )
 }

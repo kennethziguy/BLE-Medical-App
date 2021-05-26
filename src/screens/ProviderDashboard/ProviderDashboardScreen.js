@@ -17,6 +17,7 @@ import {AreaOfService} from "../../model/Utils/AreaOfService"
 import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder'
 import { scale } from 'react-native-size-matters'
+import { SafeAreaView } from 'react-native'
 
 
 const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient)
@@ -220,7 +221,8 @@ function ProviderDashboardScreen(props) {
   
     return (
         <View style={{flex:1,backgroundColor:"#000000"}}> 
-         <CentreAI />
+          <SafeAreaView style={{flex:1}}>
+          <CentreAI />
                 <UsersControlMenu  visible={visible} setVisible={setVisible} navigation={props.navigation} remoteUser={props.remoteUser} setHelpMessageVisible={setHelpMessageVisible}/>
                 <HelpMessage />
         <View style={{flex:6}}>   
@@ -250,8 +252,8 @@ function ProviderDashboardScreen(props) {
                 }}/>
                 
                 <NoInternetModal visible={props.hasInternet}/> 
-     
-    </View>
+          </SafeAreaView>
+      </View>
     )
 }
 

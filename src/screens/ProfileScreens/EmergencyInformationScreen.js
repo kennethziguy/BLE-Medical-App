@@ -15,6 +15,7 @@ import {
   } from 'sharingan-rn-modal-dropdown';
 import { scale } from 'react-native-size-matters';
 import {validateEmail} from '../../model/Utils/validators'
+import { SafeAreaView } from 'react-native';
 
 
 function EmergencyInformationScreen(props) {
@@ -60,6 +61,7 @@ function EmergencyInformationScreen(props) {
  
     return (
         <View style={{flex:1,backgroundColor:"#000000"}}> 
+            <SafeAreaView style={{flex:1}}>
             <View style={{flex:3}}>
             <CentreAI/>
                 <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} > 
@@ -193,6 +195,7 @@ function EmergencyInformationScreen(props) {
             </View>
          
             <NoInternetModal visible={props.hasInternet}/> 
+            </SafeAreaView>
 
         </View>
     )

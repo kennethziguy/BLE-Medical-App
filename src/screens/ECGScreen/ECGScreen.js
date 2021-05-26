@@ -4,7 +4,7 @@ import React, {
   } from 'react';
   import {
     StyleSheet, Text, View,Image,
-    ScrollView,FlatList
+    ScrollView,FlatList,SafeAreaView
   } from 'react-native';
 import {connect} from 'react-redux';
 import { setConnectedDevice } from '../../redux/actions/DeviceActions/actions'
@@ -81,6 +81,7 @@ function HorizontalMetrics(props) {
     return (
       <View style={styles.container}>
       
+        <SafeAreaView style={{flex:1}}>
         <ScrollView contentContainerStyle={{height:"100%"}}>
           <View style={{flexDirection:"row",alignItems:"center"}}>
               <TouchableOpacity style={{alignSelf:"center",marginLeft:scale(20)}} onPress={()=>props.navigation.goBack()}>
@@ -137,6 +138,7 @@ function HorizontalMetrics(props) {
             }
           </View>
           </ScrollView>
+        </SafeAreaView>
          
 
       </View>

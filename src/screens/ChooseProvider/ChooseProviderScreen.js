@@ -10,6 +10,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import {Icon} from "react-native-elements"
 import { scale } from 'react-native-size-matters'
+import { SafeAreaView } from 'react-native'
 const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient)
 const FacebookContent = ({ isReversed, shimmerColors, hasData, hasBorder, randomWidth }) => {
   // Handle visible
@@ -194,6 +195,7 @@ function ChooseProviderScreen(props) {
     }
     return (
         <View style={{flex:1,backgroundColor:"black"}}>
+            <SafeAreaView style={{flex:1}}>
             <CentreAI style={{}}/>
             <Text style={{fontSize:scale(24),color:"white",alignSelf:"center"}}>Choose a provider</Text>
             <FlatList
@@ -203,6 +205,7 @@ function ChooseProviderScreen(props) {
                 style={{flex:1,margin:scale(10)}}
                 ListEmptyComponent={loadingData === true? <ShowShimmers/>:<NoAssociatedPatientComponent/>}
                 />
+            </SafeAreaView>
         </View>
     )
 }

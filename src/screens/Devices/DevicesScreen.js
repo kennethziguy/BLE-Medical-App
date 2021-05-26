@@ -11,11 +11,14 @@ import { BLELongBackgroundTask } from '../../model/BLEUtils/BLELongBackgroundRea
 import CentreAI from '../../components/CentreAI';
 import {  update_internet_state } from '../../redux/actions/AppState/actions';
 import NoInternetModal from '../../components/NoInternetModal';
-import Toast from 'react-native-toast-message';
+import Toast,{BaseToast} from 'react-native-toast-message';
 import BleManager2 from 'react-native-ble-manager';
 import BackgroundService from 'react-native-background-actions';
 import BackgroundTimer from "react-native-background-timer"
 import {scale} from 'react-native-size-matters'
+import { SafeAreaView } from 'react-native';
+import NetInfo from "@react-native-community/netinfo";
+
 const BleManagerModule = NativeModules.BleManager;
 const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
 
@@ -27,56 +30,13 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
     const [device,setDevice] = useState(props.connectedDevice);
     const [pairing,setPairing] = useState(false);
     const [permission, askForPermission ] = Permissions.usePermissions(Permissions.LOCATION, { ask: true });
-    const [height,setHeight] = useState(Dimensions.get("screen").height * 0.9)
     const [scrollViewEnabled,setScrollViewEnabled] = useState(true)
     const [noInternetConnection,setNoInternetConnection] = useState(!props.hasInternet)
     const [reloadMainComponent,setReloadMainComponent] = useState(false)
     const [newDevice,setNewDevice] = useState(props.connectedDevice)
   
 
-
-
-    
-const handleDisconnectedPeripheral = (data) => {
-  if (data.peripheral ) {
-    setConnectedDevice(-1)
-    deviceIsConnected(false)
-    
-  }else{
-    deviceIsConnected(true)
-  }
-  console.log('Disconnected from ' + data.peripheral);
-}
-
-
-
-
-
-const retrieveConnected = () => {
-  BleManager2.getConnectedPeripherals([]).then((results) => {
-    if (results.length == 0) {
-      console.log('No connected peripherals')
-    }
-    console.log(results);
-    for (var i = 0; i < results.length; i++) {
-      var peripheral = results[i];
-      peripheral.connected = true;
-      peripherals.set(peripheral.id, peripheral);
-      setList(Array.from(peripherals.values()));
-    }
-  });
-}
-
-const handleDiscoverPeripheral = (peripheral) => {
-  // alert('handleDiscoverPeripheral')
-  console.log('Got ble peripheral', peripheral);
-  if (peripheral.name === "Centre" || peripheral.name === "Metronome") {
-    addDevice(peripheral)
-  }
- 
-} 
     useEffect(() => {
-
        
         const unsubscribeBlur =  props.navigation.addListener('blur',()=>{
          
@@ -95,70 +55,118 @@ const handleDiscoverPeripheral = (peripheral) => {
       }, [props.navigation]);
       
       
- 
-
+      const toastConfig = {
+   
+        error: ({ text1,text2, props, ...rest }) => (
+          <BaseToast
+            {...rest}
+            style={props.style}
+            contentContainerStyle={{ paddingHorizontal: scale(15) }}
+            text1Style={{
+              fontSize: scale(15),
+              fontWeight: '400'
+            }}
+            text1={text1}
+            text2={text2}
+          />
+        ),
+        success:({ text1,text2, props, ...rest }) => (
+            <BaseToast
+              {...rest}
+              style={props.style}
+              contentContainerStyle={{ paddingHorizontal: scale(15) }}
+              text1Style={{
+                fontSize: scale(15),
+                fontWeight: '400'
+              }}
+              text1={text1}
+              text2={text2}
+            />
+          )
+      
+      };
+// Methods
   function discoverDevices(){
     askForPermission().then(()=>{
-      BleManager2.start({ showAlert:true,restoreIdentifierKey:'metronome'}).then(()=>{
+      return Permissions.getAsync(Permissions.LOCATION)
+    }).then((result)=>{
+      const {granted} = result;
+      if(granted === true){
+        if(Platform.OS === 'ios'){
+          return BleManager2.start({ showAlert:true,restoreIdentifierKey:'metronome'}).then(()=>{
 
-        BleManager2.scan(["3368ffa9-77bf-46b2-a148-1cbeb8ca490c"],5, true).then(()=>{
-        }).catch((err)=>{
-          alert('we are discovering')
-          console.log("Peripherals ", err)
-          Toast.show({
-            text1: 'Scanning devices failed',
-            type:"error"
-          });
-        })
-      })
-    });
+            BleManager2.scan(["3368ffa9-77bf-46b2-a148-1cbeb8ca490c"],5, true).then(()=>{
+            }).catch((err)=>{
+              console.log("Peripherals ", err)
+              displayAlertMessage('Scanning devices failed',"","red","error")
+            })
+          })
+        }else if(Platform.OS === "android"){
+          return BleManager2.enableBluetooth().then(()=>{
+            return BleManager2.start({ showAlert:true,restoreIdentifierKey:'metronome'}).then(()=>{
+
+              BleManager2.scan(["3368ffa9-77bf-46b2-a148-1cbeb8ca490c"],5, true).then(()=>{
+              }).catch((err)=>{
+                console.log("Peripherals ", err)
+                  displayAlertMessage("Scanning devices failed","","red","error")
+              })
+            })
+          })
+        }
+       
+      }else{
+        alert("Reactivate the location permission in your phone settings to be able to find our devices and collect medical data")
+      }
+    })
   }
       
 
-    //   // Methods
-      function pairDevice(){
-        Toast.show({
-          text1: 'Pairing device',
-          type:"info"
-        });
-        
-        
-       
-      }
+  const handleDisconnectedPeripheral = (data) => {
+    if (data.peripheral ) {
+      setConnectedDevice(-1)
+      deviceIsConnected(false)
+      
+    }else{
+      deviceIsConnected(true)
+    }
+    console.log('Disconnected from ' + data.peripheral);
+  }
+  
+  
+  
+  
+  
+  
+  
+  const handleDiscoverPeripheral = (peripheral) => {
+    // alert('handleDiscoverPeripheral')
+    console.log('Got ble peripheral', peripheral);
+    if (peripheral.name === "Centre" || peripheral.name === "Metronome") {
+      addDevice(peripheral)
+    }
+   
+  } 
+
+  function displayAlertMessage(text1 = "",text2 = "",borderLeftColor = "",type = ""){
+    Toast.show({
+      text1: text1,
+      text2:text2,
+      type:type,
+      autoHide:true,
+      props:{
+        style:{
+            position:"absolute",top:scale(40),borderLeftColor:borderLeftColor,borderLeftWidth:scale(20)
+        }
+      },
+      visibilityTime:4000
+    });
+  }
+    
+     
 
      
 
-      function disconnectCurrentDevice(){
-        // console.log("disconnecting",props.route)
-       if(props.BLEManager !== null && props.deviceIsConnected === true){
-        const subs = props.BLEManager._activeSubscriptions;
-        for(const listener in props.BLEManager._activeSubscriptions){
-            subs[listener].remove();
-        }
-        console.log("disconnecting last")
-        props.BLEManager.cancelDeviceConnection(props.connectedDevice.id).then((device)=>{
-          deviceIsConnected(false)
-          console.log("device is disconnected",device)
-          
-        }).catch((err)=>{
-          deviceIsConnected(false)
-          console.log("Err disconnection",JSON.stringify(err))
-        }).finally(()=>{
-          deviceIsConnected(false)
-         return props.BLEManager.cancelTransaction("ECG_Monitoring")
-         
-        })
-        BLELongBackgroundTask.deviceIsConnected = false;
-        
-        setConnectedDevice(-1)
-       }
-       Toast.show({
-        text1: 'Successful disconnection',
-        type:"success"
-      });
-       
-        
-      }
+     
       
       //Component values
       const devicesListValues = {
@@ -172,10 +180,14 @@ const handleDiscoverPeripheral = (peripheral) => {
       
     return (
         <View style={{flex:1,backgroundColor:"black"}} onStartShouldSetResponderCapture={()=>setScrollViewEnabled(true)}>
-            <ScrollView>
+          
+           <SafeAreaView style={{flex:1}}>
+          
+           <ScrollView>
             <View >
                     <CentreAI />
-                    <Toast ref={(ref) => Toast.setRef(ref)} />
+                    <Toast ref={(ref) => Toast.setRef(ref)} style={{backgroundColor:"black",position:"absolute",bottom:scale(-300)}} 
+                    config={toastConfig}/>
                     <Image  source={require("../../assets/icons/device.png")} resizeMode='contain' style={{alignSelf:"center",width:scale(90),height:scale(80)}}/>
 
                     <Button 
@@ -215,15 +227,10 @@ const handleDiscoverPeripheral = (peripheral) => {
                     titleStyle={{color:"black"}}
                     onPress={()=>{
                         if(props.connectedDevice !== null){
-                          Toast.show({
-                            text1: 'Connecting to device ' + props.connectedDevice.id,
-                            type:"info"
-                          });
+                          displayAlertMessage('Connecting to device ' + props.connectedDevice.id,"","orange","error")
+                         
                          const connectionTimeout = setTimeout(()=>{
-                            Toast.show({
-                            text1: `Device ${props.connectedDevice.id} connection failed`,
-                            type:"error"
-                          });
+                           displayAlertMessage(`Device ${props.connectedDevice.id} connection failed`,"","red","error")
                             deviceIsConnected(false)
                             setConnectedDevice(-1)
 
@@ -239,19 +246,13 @@ const handleDiscoverPeripheral = (peripheral) => {
                           }).then(()=>{
                             props.connectedDevice.connected = true;
                             console.log("connected to ",props.connectedDevice)
-                            Toast.show({
-                            text1: `Device ${props.connectedDevice.id} connection succeeded`,
-                            type:"success"
-                          });
+                            displayAlertMessage(`Device ${props.connectedDevice.id} connection succeeded`,"","green","error")
                           clearTimeout(connectionTimeout)
                             deviceIsConnected(true)
                             props.navigation.navigate("DashboardScreens")
                           }).catch((err)=>{
                             console.log("device connection err",err)
-                            Toast.show({
-                            text1: 'Device connection failed',
-                            type:"error"
-                          });
+                            displayAlertMessage('Device connection failed',"","red","error")
                             deviceIsConnected(false)
                             
                           })
@@ -312,6 +313,7 @@ const handleDiscoverPeripheral = (peripheral) => {
             </ScrollView>
                
            <NoInternetModal visible={props.hasInternet}/> 
+           </SafeAreaView>
 
         </View>
     )

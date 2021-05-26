@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from 'react'
-import { View, Text ,FlatList,Animated,TouchableOpacity} from 'react-native'
+import { View, Text ,FlatList,Animated,TouchableOpacity,SafeAreaView} from 'react-native'
 import CentreAI from '../../components/CentreAI'
 import { ListItem, Avatar,Card,Button } from 'react-native-elements'
 
@@ -217,6 +217,7 @@ function NoAssociatedPatientComponent(){
     // console.log("patientRequests",patientRequests)
     return (
         <View style={{backgroundColor:"black",flex:1}}>
+            <SafeAreaView style={{flex:1}}>
             <CentreAI/>
             <Text style={{textAlign:"center",fontSize:scale(24),color:"white"}}>Service Request</Text>
             <FlatList
@@ -226,6 +227,7 @@ function NoAssociatedPatientComponent(){
                 style={{flex:1,margin:scale(10)}}
                 ListEmptyComponent={loadingData === true? <ShowShimmers/>:<NoAssociatedPatientComponent/>}
                 />
+            </SafeAreaView>
         </View>
     )
 }

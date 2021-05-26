@@ -11,6 +11,7 @@ import CentreAI from '../../components/CentreAI';
 import { update_internet_state } from '../../redux/actions/AppState/actions';
 import NoInternetModal from '../../components/NoInternetModal';
 import { scale } from 'react-native-size-matters';
+import { SafeAreaView } from 'react-native';
 
  function DashboardSettingsScreen(props) {
     const [updatedSettings,setUpdatedSettings] = useState(false)
@@ -25,7 +26,8 @@ import { scale } from 'react-native-size-matters';
     
     return (
         <View style={{flex:1,backgroundColor:"#000000"}}>
-            
+            <SafeAreaView style={{flex:1}}> 
+
                <CentreAI />
                  <View style={{backgroundColor:"#000000",height:"65%",margin:scale(10)}}>
                  <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} > 
@@ -88,6 +90,7 @@ import { scale } from 'react-native-size-matters';
 
                     }}/>
                     <NoInternetModal visible={props.hasInternet}/> 
+            </SafeAreaView>
             
         </View>
     )

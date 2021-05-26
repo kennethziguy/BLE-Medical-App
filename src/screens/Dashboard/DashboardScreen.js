@@ -23,6 +23,7 @@ import {Notifications} from '../../model/Notifications/Notifications'
 import PushNotificationIOS from '@react-native-community/push-notification-ios';
 import { Platform } from 'react-native';
 import * as BackgroundFetch from 'expo-background-fetch';
+import { SafeAreaView } from 'react-native';
 
 const BleManagerModule = NativeModules.BleManager;
 
@@ -181,110 +182,111 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
     
     return (
         <View style={{flex:1,backgroundColor:"#000000"}}>
-                    
+            <SafeAreaView style={{flex:1}}>
             <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:scale(30)}}>
 
-            <CentreAI/>
-            <UsersControlMenu  visible={visible} setVisible={setVisible} navigation={props.navigation} remoteUser={props.remoteUser} setHelpMessageVisible={setHelpMessageVisible}/>
-            <HelpMessage />
-            {
-            userManager.getUserType() === "Patient"?< >
-            <Text style={{color:"#CCFFE5",fontSize:scale(12),flex:1,paddingTop:scale(5),justifyContent:"center",alignSelf:"center"}}>CARDIOLOGY MONITORING </Text>
-            <Text style={{color:"#CCFFE5",fontSize:scale(12),flex:1,justifyContent:"center",alignSelf:"center",marginTop:scale(-3)}}>IN PROGRESS</Text>
-            </>:
-                <>
-                <Text style={{color:"#CCFFE5",fontSize:scale(12),flex:1,marginTop:scale(-20),justifyContent:"center",alignSelf:"center"}}>{
-                    `${remoteUserManager.getRemoteUser_firstName()} ${remoteUserManager.getRemoteUser_lastName()}`
-                }</Text>
-                <Text style={{color:"#CCFFE5",fontSize:scale(12),flex:1,justifyContent:"center",alignSelf:"center"}}>{
-                    `${remoteUserManager.getRemoteUser_location()}`
-                }</Text>
-                </>
-           } 
-          
-            <View style={{flexDirection:"row",justifyContent:'space-between',marginTop:scale(10),width:'100%',flex:1}}>
-                {
-                    dates.map((value,index,list)=>{
-                        return(
-                            <View style={{flex:1}} key={value.key}>
-                                <TouchableOpacity onPress={()=>{
-                                    
-                                    const updatedDate = list.map((d,i)=>{
-                                       if(index === i){
-                                        d.selected = !d.selected ;
-                                        return d;
-                                       }else{
-                                        d.selected = false;
-                                        return d;
-                                       }  
-                                    })
-                                    setDates(updatedDate)
-                                }}>
-                                <Text style={{fontSize:scale(18),color:value.selected?"#8DC9AA":"white",textAlign:"center"}}>{value.day}</Text>
-                                <Text style={{fontSize:scale(8),color:value.selected?"#8DC9AA":"white",textAlign:"center"}}>{value.date}</Text>
-                                <Divider style={{height:value.selected?scale(3):scale(0),marginTop:scale(7),marginLeft:scale(20),marginRight:scale(20)}}/>
-                                </TouchableOpacity>
-                            </View>
-                        )
-                    })
-                }
-            </View>
-            <View style={{flexDirection:"row",marginLeft:scale(60),marginRight:scale(60),marginTop:scale(10)}}>
-                <Divider style={{height:scale(2),flex:1,alignSelf:"center"}}/>
-                <Text style={{color:"white",textAlign:"center",flex:1,fontSize:scale(14)}} allowFontScaling={true} adjustsFontSizeToFit={true} numberOfLines={0}>Vital Statistics</Text>
-                <Divider style={{height:scale(2),flex:1,alignSelf:"center"}}/>
-           </View>
-            <View style={{borderColor:"#E5E1E6",borderWidth:scale(2),margin:scale(5),marginLeft:scale(16),marginRight:scale(25),marginTop:scale(5),flexWrap:"wrap",flexDirection:"row",justifyContent:"space-between",padding:scale(5)}}
-                ref={tilesMenuRef} onLayout={({nativeEvent})=>{
-                    console.log("ssssssssssssssssssssss layoutEvent",nativeEvent)
-                }}>
-               <View style={{alignSelf:"center",backgroundColor:'#43464B',
-                        justifyContent:"center",flexBasis:"49.2%",height:scale(115),margin:scale(1)}}>
+<CentreAI/>
+<UsersControlMenu  visible={visible} setVisible={setVisible} navigation={props.navigation} remoteUser={props.remoteUser} setHelpMessageVisible={setHelpMessageVisible}/>
+<HelpMessage />
+{
+userManager.getUserType() === "Patient"?< >
+<Text style={{color:"#CCFFE5",fontSize:scale(12),flex:1,paddingTop:scale(5),justifyContent:"center",alignSelf:"center"}}>CARDIOLOGY MONITORING </Text>
+<Text style={{color:"#CCFFE5",fontSize:scale(12),flex:1,justifyContent:"center",alignSelf:"center",marginTop:scale(-3)}}>IN PROGRESS</Text>
+</>:
+    <>
+    <Text style={{color:"#CCFFE5",fontSize:scale(12),flex:1,marginTop:scale(-20),justifyContent:"center",alignSelf:"center"}}>{
+        `${remoteUserManager.getRemoteUser_firstName()} ${remoteUserManager.getRemoteUser_lastName()}`
+    }</Text>
+    <Text style={{color:"#CCFFE5",fontSize:scale(12),flex:1,justifyContent:"center",alignSelf:"center"}}>{
+        `${remoteUserManager.getRemoteUser_location()}`
+    }</Text>
+    </>
+} 
 
-                   <TextInput ref={hrRef} adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#8DC9AA",textAlign:'center'}} value={`0`} editable={false}/>
-                   <Text  style={{fontSize:scale(13),color:"white",textAlign:"center"}}>Heart Rate</Text>
-                </View> 
-                <View style={{alignSelf:"center",backgroundColor:'#43464B',flexBasis:"49.2%",
-                            justifyContent:"center",height:scale(115),width:scale(167),margin:scale(1)}}>
-                   <Text adjustsFontSizeToFit={true} style={{fontSize:scale(42),color:"#E3A69F",textAlign:"center"}}>{
-                       metrics.heartRateVariability
-                       }</Text>
-                   <Text style={{fontSize:scale(13),color:"white",textAlign:'center'}}>Heart Rate Variability</Text>
-                   <Text style={{fontSize:scale(13),color:"white",alignSelf:'center',position:"absolute",top:scale(97)}}>(HRV)</Text>
-                </View> 
-                <View style={{alignSelf:"center",backgroundColor:'#43464B',flexBasis:"49.2%",
-                            justifyContent:"center",height:scale(115),width:scale(167),margin:scale(1)}}>
+<View style={{flexDirection:"row",justifyContent:'space-between',marginTop:scale(10),width:'100%',flex:1}}>
+    {
+        dates.map((value,index,list)=>{
+            return(
+                <View style={{flex:1}} key={value.key}>
+                    <TouchableOpacity onPress={()=>{
+                        
+                        const updatedDate = list.map((d,i)=>{
+                           if(index === i){
+                            d.selected = !d.selected ;
+                            return d;
+                           }else{
+                            d.selected = false;
+                            return d;
+                           }  
+                        })
+                        setDates(updatedDate)
+                    }}>
+                    <Text style={{fontSize:scale(18),color:value.selected?"#8DC9AA":"white",textAlign:"center"}}>{value.day}</Text>
+                    <Text style={{fontSize:scale(8),color:value.selected?"#8DC9AA":"white",textAlign:"center"}}>{value.date}</Text>
+                    <Divider style={{height:value.selected?scale(3):scale(0),marginTop:scale(7),marginLeft:scale(20),marginRight:scale(20)}}/>
+                    </TouchableOpacity>
+                </View>
+            )
+        })
+    }
+</View>
+<View style={{flexDirection:"row",marginLeft:scale(60),marginRight:scale(60),marginTop:scale(10)}}>
+    <Divider style={{height:scale(2),flex:1,alignSelf:"center"}}/>
+    <Text style={{color:"white",textAlign:"center",flex:1,fontSize:scale(14)}} allowFontScaling={true} adjustsFontSizeToFit={true} numberOfLines={0}>Vital Statistics</Text>
+    <Divider style={{height:scale(2),flex:1,alignSelf:"center"}}/>
+</View>
+<View style={{borderColor:"#E5E1E6",borderWidth:scale(2),margin:scale(5),marginLeft:scale(16),marginRight:scale(25),marginTop:scale(5),flexWrap:"wrap",flexDirection:"row",justifyContent:"space-between",padding:scale(5)}}
+    ref={tilesMenuRef} onLayout={({nativeEvent})=>{
+        console.log("ssssssssssssssssssssss layoutEvent",nativeEvent)
+    }}>
+   <View style={{alignSelf:"center",backgroundColor:'#43464B',
+            justifyContent:"center",flexBasis:"49.2%",height:scale(115),margin:scale(1)}}>
 
-                   <TextInput  ref={movementRef} adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#E3A69F",textAlign:'center'}} value={`0`} editable={false}/>
-                   <Text  style={{fontSize:scale(14),color:"white",textAlign:'center'}}>Movement</Text>
+       <TextInput ref={hrRef} adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#8DC9AA",textAlign:'center'}} value={`0`} editable={false}/>
+       <Text  style={{fontSize:scale(13),color:"white",textAlign:"center"}}>Heart Rate</Text>
+    </View> 
+    <View style={{alignSelf:"center",backgroundColor:'#43464B',flexBasis:"49.2%",
+                justifyContent:"center",height:scale(115),width:scale(167),margin:scale(1)}}>
+       <Text adjustsFontSizeToFit={true} style={{fontSize:scale(42),color:"#E3A69F",textAlign:"center"}}>{
+           metrics.heartRateVariability
+           }</Text>
+       <Text style={{fontSize:scale(13),color:"white",textAlign:'center'}}>Heart Rate Variability</Text>
+       <Text style={{fontSize:scale(13),color:"white",alignSelf:'center',position:"absolute",top:scale(97)}}>(HRV)</Text>
+    </View> 
+    <View style={{alignSelf:"center",backgroundColor:'#43464B',flexBasis:"49.2%",
+                justifyContent:"center",height:scale(115),width:scale(167),margin:scale(1)}}>
 
-                </View> 
-                <View style={{alignSelf:"center",backgroundColor:'#43464B',flexBasis:"49.2%",
-                            justifyContent:"center",height:scale(115),margin:scale(1),}}>
-                    <View style={{flexDirection:"row",justifyContent:"space-around"}}>
-                        {/* <Text adjustsFontSizeToFit={true} style={{fontSize:scale(14),color:"white"}}>Systolic</Text> */}
-                        {/* <Text adjustsFontSizeToFit={true} style={{fontSize:scale(14),color:"white"}}>Diastolic</Text> */}
-                    </View>
-                    <View style={{flexDirection:"row",justifyContent:"space-around"}}>
+       <TextInput  ref={movementRef} adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#E3A69F",textAlign:'center'}} value={`0`} editable={false}/>
+       <Text  style={{fontSize:scale(14),color:"white",textAlign:'center'}}>Movement</Text>
 
-                        <TextInput ref={oxRef} adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#D63031",textAlign:'center'}} editable={false} value={`0`}/>
-                        {/* <Text adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#D63031",textAlign:'center'}}>0</Text> */}
-                    </View>
-                  
-                   <Text style={{fontSize:scale(14),color:"white",textAlign:'center'}}>Sp02</Text>
-                </View> 
-             
-            </View>
-            {
-                   userManager.getUserType() === "Patient"?
-                   <View style={{width:"100%"}}>
-                   <TouchableOpacity style={{marginTop:scale(10),alignSelf:"flex-end",marginRight:scale(26.5)}} onPress={()=>props.navigation.navigate("PatientDashboardSettingsScreen")}>
-                       <Image source={require("../../assets/icons/settings.png")} style={{height:scale(27),width:scale(27),alignSelf:"flex-end"}}/>
-                   </TouchableOpacity>
-               </View>:<></>
-               }
-            </ScrollView>
-            <NoInternetModal visible={props.hasInternet}/> 
+    </View> 
+    <View style={{alignSelf:"center",backgroundColor:'#43464B',flexBasis:"49.2%",
+                justifyContent:"center",height:scale(115),margin:scale(1),}}>
+        <View style={{flexDirection:"row",justifyContent:"space-around"}}>
+            {/* <Text adjustsFontSizeToFit={true} style={{fontSize:scale(14),color:"white"}}>Systolic</Text> */}
+            {/* <Text adjustsFontSizeToFit={true} style={{fontSize:scale(14),color:"white"}}>Diastolic</Text> */}
+        </View>
+        <View style={{flexDirection:"row",justifyContent:"space-around"}}>
+
+            <TextInput ref={oxRef} adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#D63031",textAlign:'center'}} editable={false} value={`0`}/>
+            {/* <Text adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#D63031",textAlign:'center'}}>0</Text> */}
+        </View>
+      
+       <Text style={{fontSize:scale(14),color:"white",textAlign:'center'}}>Sp02</Text>
+    </View> 
+ 
+</View>
+{
+       userManager.getUserType() === "Patient"?
+       <View style={{width:"100%"}}>
+       <TouchableOpacity style={{marginTop:scale(10),alignSelf:"flex-end",marginRight:scale(26.5)}} onPress={()=>props.navigation.navigate("PatientDashboardSettingsScreen")}>
+           <Image source={require("../../assets/icons/settings.png")} style={{height:scale(27),width:scale(27),alignSelf:"flex-end"}}/>
+       </TouchableOpacity>
+   </View>:<></>
+   }
+</ScrollView>
+<NoInternetModal visible={props.hasInternet}/> 
+            </SafeAreaView>
         </View>
     )
 }

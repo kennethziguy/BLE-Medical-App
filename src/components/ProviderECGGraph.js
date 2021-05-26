@@ -1,7 +1,7 @@
 import React,{useEffect,useState} from 'react';
 // import { Chart, VerticalAxis, HorizontalAxis, Line } from 'react-native-responsive-linechart'
 import {BLESignalProcessingBridge} from '../model/SignalComputation/BLESignalProcessingBridge'
-import {View,Text,FlatList,Animated} from 'react-native';
+import {View,Text,FlatList,Animated,SafeAreaView} from 'react-native';
 import { ScrollView, TouchableOpacity } from 'react-native-gesture-handler';
 import {connect} from 'react-redux';
 import { setConnectedDevice} from '../redux/actions/DeviceActions/actions';
@@ -125,7 +125,8 @@ function ProviderECGGraph(props){
 
     return(
         <View style={{flex:1}}>
-            <View style={{flexDirection:"row",justifyContent:"center",marginBottom:scale(8)}}>
+           <SafeAreaView style={{flex:1}}>
+           <View style={{flexDirection:"row",justifyContent:"center",marginBottom:scale(8)}}>
                 <Text style={{color:"white",alignSelf:"center",marginLeft:scale(10),marginRight:scale(10),fontSize:scale(12),fontWeight:"bold",backgroundColor:"#FF9E15",padding:scale(5),borderRadius:scale(10)}}>Start Time: {moment(sequencePart.start_time).format("hh:mm:ss")}</Text>
                 <Text style={{color:"white",alignSelf:"center",marginLeft:scale(10),marginRight:scale(10),fontSize:scale(12),fontWeight:"bold",backgroundColor:"#FF9E15",padding:scale(5),borderRadius:scale(10)}}>End Time: {moment(sequencePart.end_time).format("hh:mm:ss")}</Text>
                 <Text style={{color:"white",alignSelf:"center",marginLeft:scale(10),marginRight:scale(10),fontSize:scale(12),fontWeight:"bold",backgroundColor:"#404CCC",padding:scale(5),borderRadius:scale(10)}}>Part: {graphDataSectionN+ 1}/{graphDataSections.length}</Text>
@@ -247,6 +248,7 @@ function ProviderECGGraph(props){
                 </View>
             </View>
              
+           </SafeAreaView>
            
         </View>
        

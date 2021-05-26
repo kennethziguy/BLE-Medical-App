@@ -1,5 +1,5 @@
 import React,{useState,useEffect} from 'react'
-import { View, Text,FlatList,Animated } from 'react-native'
+import { View, Text,FlatList,Animated,SafeAreaView } from 'react-native'
 import CentreAI from '../../components/CentreAI'
 import {Avatar,ListItem} from 'react-native-elements'
 import { get_patient_biometrics, list_user_biometrics_parts } from '../../apis/centreProvider/CentreProvider'
@@ -148,6 +148,7 @@ function ShowShimmers(){
       }
     return (
         <View style={{flex:1,backgroundColor:"#000000"}}>
+            <SafeAreaView style={{flex:1}}>
             <CentreAI />
             <Text style={{color:"white",fontSize:scale(24),textAlign:"center",alignSelf:"center"}}>{remoteUserManager.getRemoteUser_firstName} {remoteUserManager.getRemoteUser_lastName()} Biometrics</Text>
             <FlatList
@@ -158,6 +159,7 @@ function ShowShimmers(){
                         style={{margin:scale(10),height:"80%"}}
                         ListEmptyComponent={loadingData === true?<ShowShimmers/>:<NoBiometricsComponent/>}
                     />
+            </SafeAreaView>
         </View>
     )
 }

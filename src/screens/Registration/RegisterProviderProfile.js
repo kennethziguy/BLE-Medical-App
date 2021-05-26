@@ -1,4 +1,4 @@
-import React,{useState} from 'react'
+import React,{useState,useEffect} from 'react'
 import { View,Dimensions,KeyboardAvoidingView } from 'react-native'
 import {  Text, Input,Button,Avatar,ButtonGroup } from 'react-native-elements'
 import { ScrollView,TouchableOpacity } from 'react-native-gesture-handler'
@@ -9,11 +9,12 @@ import {
     Dropdown,
   } from 'sharingan-rn-modal-dropdown';
   import * as ImagePicker from 'expo-image-picker';
-  import Toast from 'react-native-toast-message';
+  import Toast,{BaseToast} from 'react-native-toast-message';
 import { has_updated_profile_a_registration } from '../../redux/actions/AuthActions/authActions'
 import {USER_IS_PATIENT,USER_IS_PROVIDER} from '../../redux/actions/UserDataStorageActions/type'
 import { store_profile_picture, store_user_information } from '../../redux/actions/UserDataStorageActions/actions'
 import * as AuthAPI from '../../apis/authentication/authentication'
+import { SafeAreaView } from 'react-native'
 
 export default function RegisterPatientProfile(props) {
 
@@ -24,7 +25,7 @@ export default function RegisterPatientProfile(props) {
     const [registrationError,setRegistionError] = useState(false)
     const [isLoading,setIsLoading] = useState(false)
 
-
+  
     //Variables
     const {width,height} = Dimensions.get("window");
     const zipcodeRegex = /^[a-z0-9][a-z0-9\- ]{0,10}[a-z0-9]$/i;
@@ -50,6 +51,7 @@ export default function RegisterPatientProfile(props) {
     
         if (permissionResult.granted === false) {
           console.log("Permission to access camera roll is required!");
+          alert('Reactivate photo library permission in your phone settings to upload a profile picture')
           return;
         }
     
@@ -60,39 +62,45 @@ export default function RegisterPatientProfile(props) {
     
 
       const toastConfig = {
-        /* 
-          overwrite 'success' type, 
-          modifying the existing `BaseToast` component
-        */
-        
-        onerror:({ text1, props, ...rest }) => (
+   
+        error: ({ text1,text2, props, ...rest }) => (
+          <BaseToast
+            {...rest}
+            style={props.style}
+            contentContainerStyle={{ paddingHorizontal: scale(15) }}
+            text1Style={{
+              fontSize: scale(15),
+              fontWeight: '400'
+            }}
+            text1={text1}
+            text2={text2}
+          />
+        ),
+        success:({ text1,text2, props, ...rest }) => (
             <BaseToast
               {...rest}
-              style={{ backgroundColor: 'red' }}
-              contentContainerStyle={{ paddingHorizontal: scale(15),backgroundColor:"blue" }}
+              style={props.style}
+              contentContainerStyle={{ paddingHorizontal: scale(15) }}
               text1Style={{
                 fontSize: scale(15),
                 fontWeight: '400'
               }}
-            //   text1={text1}
-            //   text2={props.uuid}
+              text1={text1}
+              text2={text2}
             />
-          ),
-        
-        /* 
-          or create a completely new type - `my_custom_type`,
-          building the layout from scratch
-        */
-
+          )
+      
       };
     return (
         <View style={{flex:1,backgroundColor:"black"}}>
-            
-         <KeyboardAvoidingView style={{flex:1}} behavior="height" enabled={true}>
+            <SafeAreaView style={{flex:1}}>
+
+            <KeyboardAvoidingView style={{flex:1}} behavior="height" enabled={true}>
+            <Toast ref={(ref) => Toast.setRef(ref)} style={{position:"absolute",bottom:scale(500)}}  config={toastConfig}/>
+
            <ScrollView >
                 <Text h4 style={{color:"white",marginBottom:scale(20),marginTop:scale(50),alignSelf:"center"}}>Complete your profile information </Text>
             <Text style={{color:"white",fontSize:scale(12),alignSelf:"center"}}>Add an area of service for patients to find you</Text>
-            <Toast ref={(ref) => Toast.setRef(ref)} style={{backgroundColor:"black"}} config={toastConfig}/>
             <Avatar
                             rounded
                             source={profilePicture === undefined || profilePicture.length === 0 ?require("../../assets/icons/doctor.png"):{uri:"data:image/png;base64," + profilePicture}}
@@ -176,6 +184,9 @@ export default function RegisterPatientProfile(props) {
                                                                     position:"top",
                                                                     visibilityTime: 4000,
                                                                     type:"error",
+                                                                    style:{
+                                                                      position:"absolute",top:scale(40),borderLeftColor:'red'
+                                                                      }
                                                                 
                                                                     });
                                                                     setRegistionError(true);
@@ -191,7 +202,10 @@ export default function RegisterPatientProfile(props) {
                                     position:"top",
                                     visibilityTime: 4000,
                                     type:"error",
-                                   
+                                     autoHide:true,
+                                     style:{
+                                      position:"absolute",top:scale(40),borderLeftColor:'red'
+                                      }
                                     });
 
                                     
@@ -201,6 +215,7 @@ export default function RegisterPatientProfile(props) {
                         />
                 </ScrollView>
                 </KeyboardAvoidingView> 
+            </SafeAreaView>
         </View>
     )
 }

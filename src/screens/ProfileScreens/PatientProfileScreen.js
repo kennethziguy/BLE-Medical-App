@@ -1,5 +1,5 @@
 import React,{useState} from 'react'
-import { View, Text,Image,ScrollView,TouchableOpacity,KeyboardAvoidingView } from 'react-native'
+import { View, Text,Image,ScrollView,TouchableOpacity,KeyboardAvoidingView,SafeAreaView } from 'react-native'
 import {Divider,Avatar,Input,Button,ButtonGroup} from 'react-native-elements'
 import CompanySignatureComponent from '../../components/CompanySignatureComponent'
 import {set_selected_provider, set_selected_provider_img, store_profile_picture, store_user_information} from '../../redux/actions/UserDataStorageActions/actions'
@@ -47,6 +47,7 @@ function PatientProfileScreen(props) {
     
         if (permissionResult.granted === false) {
           console.log("Permission to access camera roll is required!");
+          alert('Reactivate photo library permission in your phone settings to upload a new profile picture')
           return;
         }
     
@@ -71,6 +72,7 @@ function PatientProfileScreen(props) {
     //   || (selectedProviderImg !== null && selectedProviderImg!== undefined && selectedProviderImg.length > 0)
     return (
         <View style={{flex:1,backgroundColor:"#000000"}}> 
+            <SafeAreaView style={{flex:1}}>
             <CentreAI style={{flex:1,marginBottom:scale(-20)}}/>
             <View style={{flex:3}}>
             
@@ -315,6 +317,7 @@ function PatientProfileScreen(props) {
  
            </View>
            <NoInternetModal visible={props.hasInternet}/> 
+            </SafeAreaView>
         </View>
     )
 }
