@@ -11,6 +11,9 @@ import Toast,{BaseToast} from 'react-native-toast-message';
 import {validateEmail} from '../../model/Utils/validators'
 import { scale } from 'react-native-size-matters';
 import { SafeAreaView } from 'react-native';
+import CentreAIBack from '../../components/CentreAIBack';
+import { Pressable } from 'react-native';
+import { Image } from 'react-native';
 
 function ForgotPasswordScreen(props) {
     
@@ -130,10 +133,14 @@ function ForgotPasswordScreen(props) {
         <View style={{flex:1,backgroundColor:'#000000'}}>
             <SafeAreaView style={{flex:1}}>
             <KeyboardAvoidingView behavior="height" enabled={true}>
-            
-            <ScrollView style={{marginTop:scale(50),padding:scale(5)}}>
-            
-                <Text style={{color:"#8DC9AA",alignSelf:"center",fontSize:scale(32)}}>PASSWORD RESET</Text>
+            <ScrollView style={{marginTop:scale(5),padding:scale(5)}}>
+                <View style={{flexDirection:'row'}}>
+                <Pressable style={{alignSelf:"center",marginLeft:scale(20),marginTop:scale(2),width:scale(50),height:scale(50),zIndex:1}}  onPressOut={()=>props.navigation.goBack()}>
+            <Image style={{width:'60%',height:'60%',alignSelf:"center",marginTop:'10%'}} source={require("../../assets/icons/left-arrow.png")}/>
+        </Pressable>
+                <Text style={{color:"#8DC9AA",alignSelf:"flex-start",marginTop:scale(5),fontSize:scale(28)}}>PASSWORD RESET</Text>
+
+                </View>
                 
             <Input
                     placeholder="Email" 

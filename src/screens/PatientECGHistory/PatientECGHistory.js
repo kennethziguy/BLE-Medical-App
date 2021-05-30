@@ -17,6 +17,7 @@ import { PinchGestureHandler, State } from 'react-native-gesture-handler'
 import {connect} from 'react-redux'
 import { get_profile_img } from '../../apis/userprofile/Profile';
 import { set_selected_provider_img } from '../../redux/actions/UserDataStorageActions/actions';
+import { Pressable } from 'react-native';
 
  function PatientECGHistory(props) {
     const DEFAULT = "Raw Signal";
@@ -146,9 +147,9 @@ import { set_selected_provider_img } from '../../redux/actions/UserDataStorageAc
          <View style={{flex:1,backgroundColor:"black"}}>
              <SafeAreaView style={{flex:1}}>
              <View style={{flexDirection:"row",alignItems:"center"}}>
-              <TouchableOpacity style={{alignSelf:"center",padding:scale(50),paddingRight:scale(10)}} onPress={()=>props.navigation.goBack()}>
+              <Pressable style={{alignSelf:"center",padding:scale(50),paddingRight:scale(10),zIndex:1}} onPressOut={()=>props.navigation.goBack()}>
                   <Image style={{width:scale(30),height:scale(32)}} source={require("../../assets/icons/left-arrow.png")}/>
-              </TouchableOpacity>
+              </Pressable>
               <View style={[{flex:1,marginBottom:scale(20),marginLeft:scale(3)}]}>
                 <Image  source={require("../../assets/icons/company.png")} resizeMode='contain' style={{alignSelf:"center",height:scale(77),width:scale(224)}}/>
                 <Divider style={{height:scale(2),marginRight:scale(20),marginLeft:scale(20)}}/>
