@@ -21,7 +21,6 @@ import com.asterinet.react.bgactions.BackgroundActionsPackage;
 import com.bitgo.randombytes.RandomBytesPackage;
 import com.reactnativecommunity.asyncstorage.AsyncStoragePackage;
 import com.reactnativecommunity.checkbox.ReactCheckBoxPackage;
-import io.realm.react.RealmReactPackage;
 import com.reactnativecommunity.webview.RNCWebViewPackage;
 import com.oblador.vectoricons.VectorIconsPackage;
 import com.horcrux.svg.SvgPackage;
@@ -65,11 +64,10 @@ public class MainApplication extends Application implements ReactApplication {
 
     @Override
     protected List<ReactPackage> getPackages() {
-      @SuppressWarnings("UnnecessaryLocalVariable")
-      List<ReactPackage> packages = new PackageList(this).getPackages();
+       List<ReactPackage> packages = new PackageList(this).getPackages();
       packages.add(new ModuleRegistryAdapter(mModuleRegistryProvider));
       packages.add(new NativeAPICallsPackage());
-      //packages.add(new RealmReactPackage());
+      packages.add(new RealmReactPackage());
       return packages;
     }
 
