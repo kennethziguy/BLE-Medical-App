@@ -17,6 +17,7 @@ import {
     Dropdown,
   } from 'sharingan-rn-modal-dropdown';
 import { scale } from 'react-native-size-matters'
+import CentreAIBack from '../../components/CentreAIBack'
 
 function PatientProfileScreen(props) {
     const userManager = new MainUserManagement(props.userProfile);
@@ -73,7 +74,7 @@ function PatientProfileScreen(props) {
     return (
         <View style={{flex:1,backgroundColor:"#000000"}}> 
             <SafeAreaView style={{flex:1}}>
-            <CentreAI style={{flex:1,marginBottom:scale(-20)}}/>
+            <CentreAIBack navigation ={props.navigation}/>
             <View style={{flex:3}}>
             
                 <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} > 

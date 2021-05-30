@@ -12,6 +12,7 @@ import { update_patient_biometric_parts } from '../../redux/actions/BiometricsAc
 import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder'
 import { scale } from 'react-native-size-matters'
+import CentreAIBack from '../../components/CentreAIBack'
 
 
 const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient)
@@ -149,7 +150,7 @@ function ShowShimmers(){
     return (
         <View style={{flex:1,backgroundColor:"#000000"}}>
             <SafeAreaView style={{flex:1}}>
-            <CentreAI />
+            <CentreAIBack navigation ={props.navigation}/>
             <Text style={{color:"white",fontSize:scale(24),textAlign:"center",alignSelf:"center"}}>{remoteUserManager.getRemoteUser_firstName} {remoteUserManager.getRemoteUser_lastName()} Biometrics</Text>
             <FlatList
                         data={biometrics}

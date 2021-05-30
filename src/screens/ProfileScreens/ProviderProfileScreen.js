@@ -18,6 +18,7 @@ import {
 import { add_area_of_service,list_area_of_service, remove_area_of_service } from '../../apis/centreProvider/CentreProvider';
 import { Chip } from 'react-native-paper';
 import { scale } from 'react-native-size-matters';
+import CentreAIBack from '../../components/CentreAIBack';
 
 
 function ProviderProfileScreen(props) {
@@ -127,7 +128,7 @@ function renderItem(dataItem,index ){
         <View style={{flex:1,backgroundColor:"#000000"}}> 
             <SafeAreaView style={{flex:1}}>
             <View style={{flex:3}}>
-            <CentreAI/>
+            <CentreAIBack navigation ={props.navigation}/>
             <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} > 
                 <View style={{backgroundColor:"#43464B",margin:scale(20)}}>
                    

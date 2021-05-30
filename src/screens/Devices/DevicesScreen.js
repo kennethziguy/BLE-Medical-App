@@ -18,6 +18,7 @@ import BackgroundTimer from "react-native-background-timer"
 import {scale} from 'react-native-size-matters'
 import { SafeAreaView } from 'react-native';
 import NetInfo from "@react-native-community/netinfo";
+import CentreAIBack from '../../components/CentreAIBack';
 
 const BleManagerModule = NativeModules.BleManager;
 const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
@@ -185,7 +186,7 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
           
            <ScrollView>
             <View >
-                    <CentreAI />
+                    <CentreAIBack navigation ={props.navigation}/>
                     <Toast ref={(ref) => Toast.setRef(ref)} style={{backgroundColor:"black",position:"absolute",bottom:scale(-300)}} 
                     config={toastConfig}/>
                     <Image  source={require("../../assets/icons/device.png")} resizeMode='contain' style={{alignSelf:"center",width:scale(90),height:scale(80)}}/>

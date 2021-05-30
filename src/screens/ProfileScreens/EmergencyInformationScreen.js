@@ -16,6 +16,7 @@ import {
 import { scale } from 'react-native-size-matters';
 import {validateEmail} from '../../model/Utils/validators'
 import { SafeAreaView } from 'react-native';
+import CentreAIBack from '../../components/CentreAIBack';
 
 
 function EmergencyInformationScreen(props) {
@@ -63,7 +64,7 @@ function EmergencyInformationScreen(props) {
         <View style={{flex:1,backgroundColor:"#000000"}}> 
             <SafeAreaView style={{flex:1}}>
             <View style={{flex:3}}>
-            <CentreAI/>
+            <CentreAIBack navigation ={props.navigation}/>
                 <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} > 
                 <KeyboardAvoidingView enabled={true} behavior="position">
 

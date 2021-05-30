@@ -10,6 +10,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder'
 import { AreaOfService } from '../../model/Utils/AreaOfService'
 import { scale } from 'react-native-size-matters'
+import CentreAIBack from '../../components/CentreAIBack'
 const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient)
 const FacebookContent = ({ isReversed, shimmerColors, hasData, hasBorder, randomWidth }) => {
   // Handle visible
@@ -218,7 +219,8 @@ function NoAssociatedPatientComponent(){
     return (
         <View style={{backgroundColor:"black",flex:1}}>
             <SafeAreaView style={{flex:1}}>
-            <CentreAI/>
+            <CentreAIBack navigation ={props.navigation}/>
+
             <Text style={{textAlign:"center",fontSize:scale(24),color:"white"}}>Service Request</Text>
             <FlatList
                 keyExtractor={(item,index)=>keyExtractor(item,index)}

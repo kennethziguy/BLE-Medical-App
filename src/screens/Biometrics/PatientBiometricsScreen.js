@@ -10,6 +10,7 @@ import {ListItem} from 'react-native-elements'
 import moment from 'moment';
 import { scale } from 'react-native-size-matters';
 import { SafeAreaView } from 'react-native';
+import CentreAIBack from '../../components/CentreAIBack';
 
 const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient)
 const FacebookContent = ({ isReversed, shimmerColors, hasData, hasBorder, randomWidth }) => {
@@ -155,7 +156,7 @@ function PatientBiometricsScreen(props) {
     return (
         <View style={{flex:1,backgroundColor:"black"}}>
             <SafeAreaView style={{flex:1}}>
-              <CentreAI/>
+            <CentreAIBack navigation ={props.navigation}/>
               <Text style={{fontSize:scale(24),color:"white",alignSelf:"center"}}>Recorded data</Text>
               <FlatList
                           data={data}

@@ -11,6 +11,7 @@ import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import {Icon} from "react-native-elements"
 import { scale } from 'react-native-size-matters'
 import { SafeAreaView } from 'react-native'
+import CentreAIBack from '../../components/CentreAIBack'
 const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient)
 const FacebookContent = ({ isReversed, shimmerColors, hasData, hasBorder, randomWidth }) => {
   // Handle visible
@@ -196,7 +197,7 @@ function ChooseProviderScreen(props) {
     return (
         <View style={{flex:1,backgroundColor:"black"}}>
             <SafeAreaView style={{flex:1}}>
-            <CentreAI style={{}}/>
+            <CentreAIBack navigation ={props.navigation}/>
             <Text style={{fontSize:scale(24),color:"white",alignSelf:"center"}}>Choose a provider</Text>
             <FlatList
                 keyExtractor={(item,index)=>keyExtractor(item,index)}

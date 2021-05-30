@@ -280,7 +280,7 @@ userManager.getUserType() === "Patient"?< >
        userManager.getUserType() === "Patient"?
        <View style={{width:"100%"}}>
        <TouchableOpacity style={{marginTop:scale(10),alignSelf:"flex-end",marginRight:scale(26.5)}} onPress={()=>props.navigation.navigate("PatientDashboardSettingsScreen")}>
-           <Image source={require("../../assets/icons/settings.png")} style={{height:scale(27),width:scale(27),alignSelf:"flex-end"}}/>
+           <Image source={require("../../assets/icons/settings.png")} style={{height:scale(25),width:scale(25),alignSelf:"flex-end"}}/>
        </TouchableOpacity>
    </View>:<></>
    }

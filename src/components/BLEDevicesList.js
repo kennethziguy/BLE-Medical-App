@@ -58,7 +58,7 @@ function BLEDevicesList(props){
               data={props.devicesList}
               renderItem={renderItem}
               keyExtractor={item => item === null || item === undefined?null:item.id}
-              style={{minHeight:scale(height * (1/2.5))}}
+              style={{minHeight:scale(height * (1/3.3))}}
               ref={ListRef}
             />
         )

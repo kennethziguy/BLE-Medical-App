@@ -21,6 +21,7 @@ import { Linking } from 'react-native';
 import Toast,{BaseToast} from 'react-native-toast-message';
 import {validateEmail} from '../../model/Utils/validators'
 import { SafeAreaView } from 'react-native';
+import CentreAIBack from '../../components/CentreAIBack';
 
 function RegistrationScreen(props) {
     const [firstname,setFirstName] = useState('');
@@ -373,7 +374,7 @@ function RegistrationScreen(props) {
             <KeyboardAvoidingView style={{flex:1}} behavior="padding" enabled={true} >
             <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} >
 
-                   <CentreAI/>
+                <CentreAIBack navigation ={props.navigation}/>
                    <Toast ref={(ref) => Toast.setRef(ref)} 
                    style={{backgroundColor:"black",position:"absolute",bottom:scale(100)}} 
                     config={toastConfig}

@@ -12,6 +12,7 @@ import { update_internet_state } from '../../redux/actions/AppState/actions';
 import NoInternetModal from '../../components/NoInternetModal';
 import { scale } from 'react-native-size-matters';
 import { SafeAreaView } from 'react-native';
+import CentreAIBack from '../../components/CentreAIBack';
 
  function DashboardSettingsScreen(props) {
     const [updatedSettings,setUpdatedSettings] = useState(false)
@@ -27,8 +28,7 @@ import { SafeAreaView } from 'react-native';
     return (
         <View style={{flex:1,backgroundColor:"#000000"}}>
             <SafeAreaView style={{flex:1}}> 
-
-               <CentreAI />
+            <CentreAIBack navigation ={props.navigation}/>
                  <View style={{backgroundColor:"#000000",height:"65%",margin:scale(10)}}>
                  <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} > 
                     <Text style={{color:"white",textAlign:"center",marginTop:scale(8),marginBottom:scale(4),fontSize:scale(18),}}>Dashboard Settings</Text>
@@ -49,7 +49,7 @@ import { SafeAreaView } from 'react-native';
                         }
                     </View>
                     <Text style={{color:"white",textAlign:"center",marginTop:scale(12),marginBottom:scale(2),fontSize:scale(18)}}>Centre AI</Text>
-                    <View style={{height:"50%",borderWidth:scale(3),borderColor:"white",margin:scale(10)}}>
+                    <View style={{height:"45%",borderWidth:scale(3),borderColor:"white",margin:scale(10)}}>
                         <View style={{flexDirection:"row",alignItems:"center",alignContent:"center"}}>
                             <Text style={{color:"#8DC9AA",flex:3,fontSize:scale(14),padding:scale(10),marginLeft:scale(10),textAlign:"left"}}>App version:</Text>
                             <Text style={{color:"white",flex:3,fontSize:scale(14)}}>{props.appVersion}</Text>
