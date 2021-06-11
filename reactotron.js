@@ -5,7 +5,7 @@ import { reactotronRedux } from 'reactotron-redux'
 
 
   
-    const host = '10.0.0.5';
+    const host = 'localhost';
     const reactotron = Reactotron
 .setAsyncStorageHandler(AsyncStorage) // AsyncStorage would either come from `react-native` or `@react-native-community/async-storage` depending on where you get it from
 .configure({ host: host}) // controls connection & communication settings
