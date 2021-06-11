@@ -2,7 +2,7 @@
 
 <h3>Version 0.1.0-alpha03</h3>
 <ul>
-<li>Bug: Android - Device does not automatically disconnect after session expiration</li>
+<li>Bug: Android - device does not automatically disconnect after session expiration</li>
 <li>Bug: iOS - provider login anomalies</li>
 <li>Bug: add notification permission on provider dashboard screen</li>
 <li>Bug: Fix device selection function</li>
