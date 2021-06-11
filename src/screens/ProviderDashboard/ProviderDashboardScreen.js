@@ -1,10 +1,10 @@
 import React,{useState,useEffect} from 'react'
-import { View, Text,ScrollView,Image,TouchableOpacity,FlatList,BackHandler,Animated } from 'react-native'
+import { View, Text,ScrollView,Image,TouchableOpacity,FlatList,Platform,Animated } from 'react-native'
 import {Button,Avatar,ListItem,Icon,Overlay} from 'react-native-elements'
 import {MainUserManagement} from "../../model/UserManagement/MainUserManagement"
 import CompanySignatureComponent from '../../components/CompanySignatureComponent'
 import {connect} from 'react-redux';
-import {store_user_information} from '../../redux/actions/UserDataStorageActions/actions'
+import { store_user_information} from '../../redux/actions/UserDataStorageActions/actions'
 import {logout} from '../../apis/authentication/authentication'
 import {update_auth_state} from '../../redux/actions/AuthActions/authActions'
 import {get_remote_user_data} from '../../redux/actions/RemoteUserData/actions'
@@ -18,6 +18,10 @@ import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder'
 import { scale } from 'react-native-size-matters'
 import { SafeAreaView } from 'react-native'
+import PushNotificationIOS from '@react-native-community/push-notification-ios';
+import { StackActions } from '@react-navigation/native';
+import Reactotron from 'reactotron-react-native'
+import {acceptPatientRequestEvent,ACCEPT_REQUEST_EVENT} from '../../model/Utils/ProviderEvents'
 
 
 const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient)
@@ -130,30 +134,50 @@ function NoAssociatedPatientComponent({navigation}){
 }
 function ProviderDashboardScreen(props) {
     
-    const [userManager,setUserManager] = useState(new MainUserManagement(props.userProfile))
+    const userManager= new MainUserManagement(props.userProfile)
     const [visible, setVisible] = useState(false);
     const [noInternetConnection,setNoInternetConnection] = useState(!props.hasInternet)
     const [Patients,setPatients] = useState([])
     const [loadingData,setLoadingData] = useState(true)
     const [helpMessageVisible,setHelpMessageVisible] = useState(false)
+    const [acceptationEvent,setAcceptationEvent] = useState(acceptPatientRequestEvent)
+
     const toggleOverlay = () => {
       setVisible(!visible);
     };
-   
 
+    
+
+
+
+    
     useEffect(()=>{
+
+      getProviderPatient()
+
+      if(Platform.OS === "ios"){
+        PushNotificationIOS.requestPermissions().then().catch()
+        
+      }
+      const providerAcceptsRequest = ()=>{
+        getProviderPatient()
+      }
+      acceptationEvent.on(ACCEPT_REQUEST_EVENT,providerAcceptsRequest)
+
+      return ()=>{acceptationEvent.removeListener(ACCEPT_REQUEST_EVENT,providerAcceptsRequest)}
+    },[props.navigation])
+
+    function getProviderPatient(){
       list_patients_for_provider(props.token).then((patients)=>{
         const imgPromises = [];
 
         for(let i = 0; i < patients.length; i++){
           imgPromises.push(new Promise((resolve)=>{
             return get_patient_img_from_assId(props.token,patients[i].ass_id).then((img)=>{
-       
-                resolve(img)
-              
+                resolve(img)  
             })
           }))
-        }
+         }
       
        return Promise.all(imgPromises).then((patientsImg)=>{
 
@@ -161,6 +185,7 @@ function ProviderDashboardScreen(props) {
             patients[i]["profile_picture"] = patientsImg[i];
           } 
           setPatients(patients)
+          setLoadingData(true)
         })
          
        
@@ -172,8 +197,9 @@ function ProviderDashboardScreen(props) {
         if(Patients.length === 0){
           setLoadingData(false)
         }
+
       },3000)
-    },[props.navigation])
+    }
 
     const toggleOverlayHelpMessage = () => {
       setHelpMessageVisible(false);
@@ -260,9 +286,12 @@ function ProviderDashboardScreen(props) {
 const mapStateToProps = state=>({
     userProfile:state.userDataStorageObject.userProfile,
     token: state.authRespObject.token,
+    auth_state: state.authRespObject.auth_state,
     hasInternet: state.appStateObject.hasInternet,
     profilePicture:state.userDataStorageObject.profilePicture,
+    acceptRequestEvent:state.userDataStorageObject.acceptRequestEvent
 })
+
 export default connect(mapStateToProps,{
   store_user_information,
   update_internet_state,

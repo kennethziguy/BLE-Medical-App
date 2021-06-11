@@ -1,7 +1,6 @@
 import * as deviceActions from "../actions/DeviceActions/types";
 import {addMetronomeDevice} from "../../model/BLEUtils/BLEDeviceFilter";
-
-
+import * as DeviceUtils from '../../model/Utils/DeviceUtils'
 
 const stateObject = {
     devices:[],
@@ -34,8 +33,9 @@ export const deviceReducer = (state = stateObject,action)=>{
             break;
         case deviceActions.GET_DEVICE_AT_INDEX:
             if( action.index !== -1){
+                console.log("state.connectedDevice ",state.connectedDevice )
                 // Make sure we do not create multiple instance of the same metronome device
-                if(state.connectedDevice === null ){ 
+                if(state.isDeviceConnected === false ){ 
                     state.connectedDevice = state.devices[action.index];
                     state.selectedIndex = 0;
                     state.devices = swapPositions(state.devices,0,action.index);

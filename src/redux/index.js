@@ -1,15 +1,15 @@
 
-import {applyMiddleware, createStore} from 'redux';
+import {applyMiddleware, compose, createStore} from 'redux';
 import {combinedReducers} from './reducers';
 
 //Used to persist states
 import thunk from 'redux-thunk';
 import { persistStore, persistReducer } from 'redux-persist';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import Reactotron from '../../reactotron'
 
 
-
-const middleware = [thunk];
+const middleware = [thunk,Reactotron.createEnhancer()];
 // persisit store 
 const persistConfig = {
     key: 'root',
@@ -21,7 +21,7 @@ const persistConfig = {
 const persistedReducer = persistReducer(persistConfig, combinedReducers)
 
 
-export const store = createStore(persistedReducer,applyMiddleware(...middleware));
+export const store = createStore(persistedReducer,compose(Reactotron.createEnhancer()));
 
 
 export const persistor = persistStore(store)

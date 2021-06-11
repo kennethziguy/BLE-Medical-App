@@ -15,24 +15,24 @@ import { KeyboardAvoidingView } from 'react-native';
  function QRCodeGeneratorScreen(props) {
     const [inviteToken, setInviteToken] = useState(props.route.params.invite_token);
     const [qrCode,setQRCode] = useState('')
-    const [userManager,setUserManager] = useState(new MainUserManagement(props.userProfile))
+    const userManager = new MainUserManagement(props.userProfile)
 
 
     useEffect(()=>{
        
             RNQRGenerator.generate({
-                value: props.route.params.invite_token,
+                value: inviteToken,
                 height: scale(1000),
                 width: scale(1000),
                 })
                 .then(response => {
                     const { uri, width, height, base64 } = response;
                     console.log("invite token response",response)
-                    setQRCode(uri);
+                    setTimeout(()=>setQRCode(uri),1000)
                 })
                 .catch(error => {
                     console.log('Cannot create QR code', error);
-                    setQRCode(false)
+                    setQRCode('')
                 });
         
     },[props.navigation,inviteToken])

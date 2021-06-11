@@ -22,7 +22,8 @@ import CentreAIBack from '../../components/CentreAIBack';
 
 
 function ProviderProfileScreen(props) {
-    const [userManager,setUserManager] = useState(new MainUserManagement(props.userProfile))
+    const userManager = new MainUserManagement(props.userProfile)
+
     const [firstname,setFirstName] = useState(userManager.getSignedUser_firstName());
     const [lastname,setLastName] = useState(userManager.getSignedUser_last_name());
     const [zipCode,setZipCode] = useState(userManager.getSignedUser_zip_code());

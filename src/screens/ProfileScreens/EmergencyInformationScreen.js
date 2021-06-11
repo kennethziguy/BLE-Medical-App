@@ -20,7 +20,9 @@ import CentreAIBack from '../../components/CentreAIBack';
 
 
 function EmergencyInformationScreen(props) {
-    const [userManager,setUserManager] = useState(new MainUserManagement(props.userProfile))
+    
+    const userManager = new MainUserManagement(props.userProfile)
+
     const [name,setName] = useState(userManager.getEmgergencyName());
     const [email,setEmail] = useState(userManager.getEmergencyEmail());
     const [phone,setPhoneNumber] = useState(userManager.getEmergencyPhoneNumber());

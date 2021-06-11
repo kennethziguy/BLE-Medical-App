@@ -5,10 +5,7 @@ import Pako from 'pako';
 
 export default class RemoteDatabase{
 
-
-    static save_batch(token = "",batch = {}){
-
-      
+    static save_batch(token = "",batch = {}){ 
       if(Platform.OS === "android"){
         const {NativeApiModule} = NativeModules;
           const endpoint = Endpoints.BASE_URL + Endpoints.BATCH_ENDPOINT;
@@ -21,7 +18,6 @@ export default class RemoteDatabase{
       }else if(Platform.OS === "ios"){
         return get_user_notifications(token).then(()=>{
           let ajax=new XMLHttpRequest();
-          
            ajax.open("POST",Endpoints.BASE_URL + Endpoints.BATCH_ENDPOINT,true)
            ajax.setRequestHeader('Content-Encoding','gzip');
            ajax.setRequestHeader('Accept-Encoding','gzip')
@@ -46,9 +42,6 @@ export default class RemoteDatabase{
              console.log("notification error for injest",err)
            })
       }
-
-  
-   
 
     }
   }

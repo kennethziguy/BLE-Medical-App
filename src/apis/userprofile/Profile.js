@@ -6,7 +6,8 @@ import { RemoteNotifications } from '../../model/Notifications/RemoteNotificatio
 import base64js from 'base64-js'
 import { update_auth_state } from '../../redux/actions/AuthActions/authActions';
 import RNFetchBlob from 'rn-fetch-blob';
-
+import * as DeviceUtils from '../../model/Utils/DeviceUtils'
+import Reactotron from "reactotron-react-native"
  export function get_user_profile(session_token= ""){
     if(session_token.length > 0){
       return get_user_notifications(session_token).then(()=>{
@@ -166,7 +167,7 @@ export function update_user_config(appConfig = {},session_token= ""){
 
 
 //Notifications
-export function get_user_notifications(session_token= ""){
+export function get_user_notifications(session_token,profile = {}){
     if(session_token.length > 0){
       const resultEndpoint = {
         "only_unchecked": true,  //# This will limit the notifications to only those not already retrieved from this API in the past. Defaults to false if not provided.
@@ -189,15 +190,11 @@ export function get_user_notifications(session_token= ""){
       if(json.response_status === 'ok' && json.notifications.length > 0 ){
       
           //trigger local notifications
+        
           triggerNotifications(session_token,json.notifications)
-          update_auth_state(true,session_token)
-      }else{
-        console.log("get_user_notifications failed ???????????????? auth_state false")
-        // update_auth_state(false,"")
       }
     }).catch((err) => {
       console.log("get_user_notifications failed ????????????????  auth_state false")
-
       update_auth_state(false,"")
         console.log(err);
       });
@@ -244,7 +241,7 @@ function triggerNotifications(session_token= "",notificationsObjectList = []){
             const remoteNotifications = new RemoteNotifications();
             const notificationInterval = setInterval(()=>{
               if(notificationsObjectList.length > 0){
-                remoteNotifications.triggerRemoteNotifications(notificationsObjectList.shift())
+                setTimeout(()=>remoteNotifications.triggerRemoteNotifications(notificationsObjectList.shift()),2000)
               }else{
                 clearInterval(notificationInterval)
               }

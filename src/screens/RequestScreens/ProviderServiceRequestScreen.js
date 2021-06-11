@@ -2,6 +2,7 @@ import React,{useEffect,useState} from 'react'
 import { View, Text ,FlatList,Animated,TouchableOpacity,SafeAreaView} from 'react-native'
 import CentreAI from '../../components/CentreAI'
 import { ListItem, Avatar,Card,Button } from 'react-native-elements'
+import {EventEmitter} from 'events'
 
 import {connect} from 'react-redux'
 import { update_auth_state } from '../../redux/actions/AuthActions/authActions'
@@ -11,6 +12,8 @@ import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder'
 import { AreaOfService } from '../../model/Utils/AreaOfService'
 import { scale } from 'react-native-size-matters'
 import CentreAIBack from '../../components/CentreAIBack'
+import { acceptPatientRequestEvent,ACCEPT_REQUEST_EVENT } from '../../model/Utils/ProviderEvents'
+
 const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient)
 const FacebookContent = ({ isReversed, shimmerColors, hasData, hasBorder, randomWidth }) => {
   // Handle visible
@@ -116,6 +119,8 @@ function NoAssociatedPatientComponent(){
  function ProviderServiceRequestScreen(props) {
      const [patientRequests,setPatientsRequests] = useState([])
      const [loadingData,setLoadingData] = useState(true)
+     const [reloadData,setReloadData] = useState(false)
+     const [acceptationEvent,setAcceptationEvent] = useState(acceptPatientRequestEvent)
 
     
     useEffect(()=>{
@@ -143,7 +148,7 @@ function NoAssociatedPatientComponent(){
             }
           },3000)
        
-    },[props.navigation])
+    },[props.navigation,reloadData])
     // <ListItem.Title style={{alignSelf:"center",margin:5}}>{dataItem.item.profile.first_name} {dataItem.item.profile.last_name}</ListItem.Title>
     // <ListItem.Subtitle style={{alignSelf:"center",margin:5}}>{dataItem.item.profile.zip_code},{AreaOfService[dataItem.item.profile.country]}</ListItem.Subtitle>
     
@@ -155,7 +160,7 @@ function NoAssociatedPatientComponent(){
             
                         <Card.Image 
                         resizeMode="contain"
-                        source={{uri: dataItem.item.profile_image.length === 0? require("../../assets/icons/dummy_profile_pic.png"):`data:image/png;base64,${dataItem.item.profile_image}`}} 
+                        source={dataItem.item.profile_image.length === 0? require("../../assets/icons/dummy_profile_pic.png"):{uri: `data:image/png;base64,${dataItem.item.profile_image}`}} 
                             style={{width:scale(120),borderRadius:scale(20)}}
                         />
                     <Card bottomDivider containerStyle={{margin:scale(2),flex:scale(3),borderRadius:scale(10)}}>
@@ -180,6 +185,8 @@ function NoAssociatedPatientComponent(){
                                                 const newRequest = [...patientRequests];
                                                 newRequest.splice(index,1)
                                                 setPatientsRequests(newRequest)
+                                                setLoadingData(true)
+                                                setReloadData(!reloadData)
                                             }
                                         })
                                     }}
@@ -198,8 +205,13 @@ function NoAssociatedPatientComponent(){
                                                 const newRequest = [...patientRequests];
                                                 newRequest.splice(index,1)
                                                 setPatientsRequests(newRequest)
+                                                setLoadingData(true)
+                                                setReloadData(!reloadData)
+                                                acceptationEvent.emit(ACCEPT_REQUEST_EVENT,{hasAccepted:true})
+
                                             }
                                         })
+
                                     }}
                                     title="Accept"
                                     titleStyle={{color:"black"}}

@@ -18,19 +18,19 @@ import {update_patient_biometric_parts} from '../../redux/actions/BiometricsActi
 import { scale, verticalScale, moderateScale } from 'react-native-size-matters';
 import moment from 'moment';
 import BleManager from 'react-native-ble-manager';
-import { convertBinaryToInt } from '../../model/BLEUtils/BinaryToInt';
-import {Notifications} from '../../model/Notifications/Notifications'
+import { StackActions } from '@react-navigation/native';
+import Reactotron from 'reactotron-react-native'
 import PushNotificationIOS from '@react-native-community/push-notification-ios';
 import { Platform } from 'react-native';
-import * as BackgroundFetch from 'expo-background-fetch';
 import { SafeAreaView } from 'react-native';
+import { BLESignalProcessingBridge } from '../../model/SignalComputation/BLESignalProcessingBridge';
 
 const BleManagerModule = NativeModules.BleManager;
 
 const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
  function DashboardScreen(props) {
-    const [userManager,setUserManager] = useState(new MainUserManagement(props.userProfile))
-    const [remoteUserManager,setRemoteUserManager] = useState(new RemoteUserManagement(props.remoteUser))
+    const userManager = new MainUserManagement(props.userProfile)
+    const remoteUserManager= new RemoteUserManagement(props.remoteUser)
     const [visible, setVisible] = useState(false);
     const [ECGToolBox,setECGToolBox] = useState(new ECGToolBoxCalculator());
     const [connectedDevice,setConnectedDevice] = useState(props.connectedDevice)
@@ -39,6 +39,8 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
     const [sop,setSop] = useState({hr:0,ox:0})
     const [HR,setHR] = useState(null)
     const [OX,setOX] = useState(null)
+    const [hasReplacedCurrentScreen,setHasReplaced] = useState(false)
+
     const [noInternetConnection,setNoInternetConnection] = useState(!props.hasInternet)
     const [helpMessageVisible,setHelpMessageVisible] = useState(false)
     const tilesMenuRef = useRef(null);
@@ -109,7 +111,9 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
                 bleManagerEmitter.removeAllListeners("BleManagerDidUpdateValueForCharacteristic");
                 bleManagerEmitter.removeAllListeners("BleManagerDisconnectPeripheral");
                 bleManagerEmitter.removeAllListeners("BleManagerDiscoverPeripheral"); 
-                console.log("Dashboard: bleManagerEmitter after",bleManagerEmitter)           
+                console.log("Dashboard: bleManagerEmitter after",bleManagerEmitter) 
+                BLESignalProcessingBridge.BLESignalProcessingEvent.emit(BLESignalProcessingBridge.RESET_STREAMING)
+         
             }
        }
        )()
@@ -130,7 +134,7 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
       }
 
       const raw_imu = (emittedData)=>{
-        //   console.log("emitted imu",emittedData)
+          console.log("emitted imu",emittedData.motion_vectors.ax)
         // setMovement(emittedData.motion_vectors.ax)
         movementRef.current.setNativeProps({
             text:'' + emittedData.motion_vectors.ax
@@ -166,18 +170,10 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
          }
     }, [props.navigation]);
    
-    function updateUI(raw_signal){
-            
-        //Display Data
-        ECGToolBox.collectRawSignal(raw_signal);
+  
 
-        setMetrics({
-            heartRate:ECGToolBox.getHeartRate(),
-            heartRateVariability:ECGToolBox.getHeartRateVariability()
-        })
-           
-             
-       }
+    
+       
     
     
     return (
@@ -294,13 +290,13 @@ userManager.getUserType() === "Patient"?< >
 const mapStateToProps = state=>({
     userProfile:state.userDataStorageObject.userProfile,
     token: state.authRespObject.token,
+    auth_state:state.authRespObject.auth_state,
     remoteUser: state.remoteUserObject.currentRemoteUser,
     connectedDevice: state.devicesObject.connectedDevice,
     hasInternet: state.appStateObject.hasInternet,
     biometricParts: state.biometricParts.biometricParts,
     servicesList:state.devicesObject.servicesList,
     connectedToDevice:state.devicesObject.isDeviceConnected,
-    BLEManager:state.appStateObject.BLEManager,
     deviceInformation:state.userDataStorageObject.deviceInformation,
     appVersion:state.userDataStorageObject.appVersion,
 })

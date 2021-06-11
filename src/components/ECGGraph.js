@@ -10,8 +10,22 @@ import { LineChart } from 'react-native-svg-charts'
 import { BLELongBackgroundTask } from '../model/BLEUtils/BLELongBackgroundReading';
 import Animated from 'react-native-reanimated';
 import { scale } from 'react-native-size-matters';
+import Reactotron from 'reactotron-react-native'
 const bleSignalBridge = new BLESignalProcessingBridge();
+  //reset the streaming buffer
+  const ecgStreamingBufferEvent = ()=>{
+    bleSignalBridge.resetStreamedECGSignal()
+    Reactotron.log("Empty buffer:" + bleSignalBridge.getStreamedECGSignal().length)
 
+    console.tron.display({
+      name:"Empty Streaming Buffer",
+      important:true,
+      preview:'bleSignalBridge',
+      value:JSON.stringify(bleSignalBridge.getStreamedECGSignal())
+      
+    })
+  }
+   BLESignalProcessingBridge.BLESignalProcessingEvent.on(BLESignalProcessingBridge.RESET_STREAMING,ecgStreamingBufferEvent)
 
 var filterPos = 0; 
 
@@ -39,11 +53,10 @@ function ECGGraph(props){
         
         const raw_signal_callback = (emittedData)=>{
             updateUI(emittedData.raw_signal)
-            // console.log("Data", emittedData)
         }
         
        
-        // Add your events here
+       
         const subscribeFocus = props.navigation.addListener("focus",()=>{
             raw_signal_Listener.on(BLELongBackgroundTask.ECG_MONITORING,raw_signal_callback)
 
@@ -52,7 +65,20 @@ function ECGGraph(props){
             raw_signal_Listener.removeListener(BLELongBackgroundTask.ECG_MONITORING,raw_signal_callback)
          })
     
-     
+         
+         //reset the streaming buffer
+         const ecgStreamingBufferEvent = ()=>{
+          bleSignalBridge.resetStreamedECGSignal()
+          console.tron.display({
+            name:"Empty Streaming Buffer",
+            important:true,
+            preview:'bleSignalBridge',
+            value:JSON.stringify(bleSignalBridge.getStreamedECGSignal())
+            
+          })
+          Reactotron.log("Empty buffer:" + bleSignalBridge.getStreamedECGSignal())
+        }
+         BLESignalProcessingBridge.BLESignalProcessingEvent.on(BLESignalProcessingBridge.RESET_STREAMING,ecgStreamingBufferEvent)
       
     
         return ()=>{

@@ -10,7 +10,6 @@ import {
   } from 'sharingan-rn-modal-dropdown';
   import * as ImagePicker from 'expo-image-picker';
   import Toast,{BaseToast} from 'react-native-toast-message';
-import { has_updated_profile_a_registration} from '../../redux/actions/AuthActions/authActions'
 import * as AuthAPI from '../../apis/authentication/authentication'
 import { USER_IS_PATIENT } from '../../redux/actions/UserDataStorageActions/type'
 import { store_profile_picture, store_user_information } from '../../redux/actions/UserDataStorageActions/actions'
@@ -251,7 +250,6 @@ export default function RegisterPatientProfile(props) {
                                                        if(result === true){
                                                            store_user_information(userProfile);
                                                            store_profile_picture(profilePicture)
-                                                           has_updated_profile_a_registration(false)
                                                            Toast.show({
                                                            text1: 'Registration successful',
                                                            position:"top",

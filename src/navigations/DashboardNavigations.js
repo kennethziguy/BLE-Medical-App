@@ -122,7 +122,7 @@ function CustomButtonTab({ state, descriptors, navigation,connectedDevice,isPati
 const Tab = createBottomTabNavigator();
 
 function DashboardNavigations(prop) {
-  const [userManager,setUserManager] = useState(new MainUserManagement(prop.userProfile))
+  const userManager = new MainUserManagement(prop.userProfile)
 
   console.log("DashboardNavigations: prop.deviceIsConnected",prop.isDeviceConnected)
     return (
@@ -136,7 +136,7 @@ function DashboardNavigations(prop) {
       return <CustomButtonTab {...props}/>}
     }>
       <Tab.Screen name="ECG" component={ECGScreen} />
-        <Tab.Screen name="Dashboard" component={DashboardScreen} initialParams={prop.connectedDevice}/>
+        <Tab.Screen name="Dashboard" component={DashboardScreen} />
         <Tab.Screen name="Trends" component={TrendsScreen} />
     </Tab.Navigator>
     )

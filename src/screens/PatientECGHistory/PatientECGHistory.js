@@ -24,6 +24,7 @@ import { Pressable } from 'react-native';
     const HIGHPASS = "Baseline";
     const SMOOTHING = "Smoothing";
     const BASELINE_SMOOTHING = "Baseline & Smoothing"
+    const userManager = new MainUserManagement(props.userProfile)
 
     const totalSequenceParts = props.route.params.bioparts.length;
     const [biometricParts,setBioMetricsParts] = useState(props.route.params.bioparts)
@@ -33,7 +34,7 @@ import { Pressable } from 'react-native';
     const [graphDataSectionN,setGraphDataSectionN] = useState(0)
     const [biometricNPart,setBiometricNPart] = useState(0)
     const [sequencePart,setSequencePart] = useState(biometricParts[biometricNPart])
-    const [userManager,setUserManager] = useState(new MainUserManagement(props.userProfile))
+   
     const [selectedFilter,setSelectedFilter] = useState(0)
     const [profilePicture,setProfilePicture] = useState(props.profilePicture)
     const [providerImg,setProviderImg] = useState(props.providerImg)

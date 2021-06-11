@@ -57,39 +57,6 @@ export const login = (loginInput = {username:"",password:""}) => {
   };
 
 
-  // /**
-  //  * 
-  //  * @param {*} session_token 
-  //  * @returns true if the session token is still valid and false otherwise
-  //  */
-  // export const check_token_session = (session_token={session_token:""}) => {
-  //   console.log("Previous Token",session_token)
-  //    // don't forget to use dispatch here!
-  //     return fetch(BASE_URL + AuthEndpoints.SESSION_CHECK_ENDPOINT, {
-  //       method: 'POST',
-  //       headers: {  // these could be different for your API call
-  //         Accept: 'application/json',
-  //         'Content-Type': 'application/json',
-  //       },
-  //       body: JSON.stringify(session_token),
-  //     })
-  //       .then((response) => response.json())
-  //       .then((json) => {
-  //         console.log("check_token_session response",json)
-  //           if (json.response_status === "error" || json.response_status === "unknown session") { // response success checking logic could differ
-              
-  //               return false; // Session token  invalid
-  //             }else{
-  //               return true
-  //             }
-  //       })
-  //       .catch((err) => {
-  //         // console.log.console.log('Login Failed', 'Some error occured, please retry');
-  //         console.log(err);
-  //         return true;
-  //       });
-    
-  // };
 
   export const logout = (logoutInput={session_token:""}) => {
     if(logoutInput.session_token.length > 0){
@@ -120,9 +87,7 @@ export const login = (loginInput = {username:"",password:""}) => {
           update_auth_state(false,"")
             return {logout_succeeded:false,previous_token:logoutInput.session_token}
         });
-    }
-     
-    
+    }  
   };
 
   export const register = (backendData = {username:"",
@@ -161,7 +126,6 @@ export const login = (loginInput = {username:"",password:""}) => {
               }
         })
         .catch((err) => {
-          // console.log.console.log('Login Failed', 'Some error occured, please retry');
           console.log(err);
           return false;
         });

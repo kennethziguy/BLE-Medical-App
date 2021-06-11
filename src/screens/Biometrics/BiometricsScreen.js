@@ -102,7 +102,8 @@ function ShowShimmers(){
 
 
  function BiometricsScreen(props) {
-    const [remoteUserManager,setRemoteUserManager] = useState(new RemoteUserManagement(props.remoteUser))
+    const remoteUserManager= new RemoteUserManagement(props.remoteUser)
+    
     const [biometrics,setBiometrics] = useState([])
     const [loadingData,setLoadingData] = useState(true)
 

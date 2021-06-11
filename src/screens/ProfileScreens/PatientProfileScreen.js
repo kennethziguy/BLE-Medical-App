@@ -21,6 +21,7 @@ import CentreAIBack from '../../components/CentreAIBack'
 
 function PatientProfileScreen(props) {
     const userManager = new MainUserManagement(props.userProfile);
+    
     const [weight,setWeight] = useState(userManager.getSignedUser_weight());
     const [heightinFeet,setHeightinFeet] = useState(userManager.getSignedUser_height_in_feet());
     const [heightinInches,setHeightinInches] = useState(userManager.getSignedUser_height_in_inches());

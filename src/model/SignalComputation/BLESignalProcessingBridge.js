@@ -1,9 +1,8 @@
 import {min,max} from 'mathjs';
 import {RunningNormer} from '../BLEUtils/RunningNormer';
-import {dft,fft,util,fftInPlace} from 'fft-js'
-import BLESampleRate from '../BLEUtils/BLESampleRate'
+import {EventEmitter} from 'events'
 import { apply_highpass_butterworth_filter, apply_SG_Smoothing } from '../ECGUtils/ECGFilters';
-
+import Reactotron from 'reactotron-react-native'
 // This constant makes sure that values fall within the range 
 //of values of the graph
 
@@ -15,8 +14,13 @@ const TimerBegan = 0;
 const TimerEnded = 1;
 
 export class BLESignalProcessingBridge{
-    
+    //Event names
+    static RESET_STREAMING = "Streaming reset";
+
+    //variables
+    static BLESignalProcessingEvent = new EventEmitter();
     #data3seconds
+
     constructor(){
         this.time = 0;
         this.#data3seconds = [];
@@ -44,12 +48,13 @@ export class BLESignalProcessingBridge{
             // this.maxX = this.determineMaxX();
             //This allows the ecg arrays to collect enough data to display
             //before moving the array
-            setTimeout(()=>this.data3secondsTimerState = TimerEnded,3000)
+            setTimeout(()=>this.data3secondsTimerState = TimerEnded,5000)
         }
 
         if(this.data3secondsTimerState === TimerEnded){
             this.#data3seconds.splice(0,data.length)
             this.#data3seconds.push(...data);
+            Reactotron.logImportant("total streaming data:" +  this.#data3seconds.length)
         }else{
             this.#data3seconds.push(...data);
         }      
@@ -59,6 +64,10 @@ export class BLESignalProcessingBridge{
     //returns the 3 seconds of raw ecg signal
     getStreamedECGSignal(){
         return this.#data3seconds;
+    }
+    resetStreamedECGSignal(){
+        this.#data3seconds = []
+        this.data3secondsTimerState = NoTimerSet;
     }
 
     

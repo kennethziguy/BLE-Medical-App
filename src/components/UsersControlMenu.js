@@ -12,21 +12,15 @@ import { update_selected_provider } from '../apis/centrePatient/CentrePatient'
 import { scale } from 'react-native-size-matters'
 
 function UsersControlMenu(props) {
-    const [userManager,setUserManager] = useState(new MainUserManagement(props.userProfile))
-    const [remoteUserManager,setRemoteUserManager] = useState(new RemoteUserManagement(props.remoteUser))
     const [visible, setVisible] = useState(false);
+
+    const userManager = new MainUserManagement(props.userProfile)
+    const remoteUserManager = new RemoteUserManagement(props.remoteUser)
     const profilePicture = props.profilePicture;
     const selectedProvider = props.selectedProvider;
     const selectedProviderImg = props.selectedProviderImg;
     
-    // console.log("selectedProvider",selectedProvider)
-    // useEffect(()=>{
-    //     if(Object.keys(selectedProvider).length > 0 ){
-    //         update_selected_provider(props.token,selectedProvider.profile.country,selectedProvider.profile.zip_code,selectedProvider.aos_id)
-
-    //     }
-          
-    // },[props.navigation])
+   
     
     
     return (

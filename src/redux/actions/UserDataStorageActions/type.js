@@ -4,6 +4,7 @@ export const PROFILE_PICTURE = "user profile picture";
 export const SET_DEVICE_INFORMATION = "DEVICE_INFORMATION";
 export const SET_SELECTED_PROVIDER = "SET_SELECTED_PROVIDER";
 export const SET_SELECTED_PROVIDER_IMG = "SET_SELECTED_PROVIDER_IMG";
+export const ACCEPTS_PATIENT_REQUEST = "PROVIDER_ACCEPTS_PATIENT_REQUEST";
 //User types
 export const USER_IS_PROVIDER = "provider";
 export const USER_IS_PATIENT = "patient";

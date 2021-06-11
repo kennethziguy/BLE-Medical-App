@@ -9,6 +9,11 @@ import SplashScreen from 'react-native-splash-screen'
 import * as Updates from 'expo-updates';
 
 
+
+if(__DEV__) {
+  import('./reactotron').then(() => console.log('Reactotron Configured'))
+}
+
 export default function App(props) {
     
   useEffect(()=>{

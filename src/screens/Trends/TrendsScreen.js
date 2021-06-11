@@ -1,4 +1,4 @@
-import React,{useEffect,useState} from 'react';
+import React,{useState} from 'react';
 import { View, Text, Image,ScrollView,Dimensions,TouchableOpacity } from 'react-native';
 import { Divider,Overlay,Button } from 'react-native-elements';
 import {MainUserManagement} from "../../model/UserManagement/MainUserManagement"
@@ -10,18 +10,18 @@ import NoInternetModal from '../../components/NoInternetModal';
 import { LineChart, XAxis, YAxis } from 'react-native-svg-charts'
 import {connect} from 'react-redux'
 import {updateUserSettings} from '../../redux/actions/UserDataStorageActions/actions'
-import NavigationOverlayMenu from '../../components/NavigationOverlayMenu'
 import UsersControlMenu from '../../components/UsersControlMenu';
 import CentreAI from '../../components/CentreAI';
 import { scale } from 'react-native-size-matters';
 import { SafeAreaView } from 'react-native';
 
 function TrendsScreen(props)   {
-    
+
+    const userManager= new MainUserManagement(props.userProfile)
+    const remoteUserManager= new RemoteUserManagement(props.remoteUser)
+
     const [dashboardSettingsList,setDashboardSettings] = useState(props.userSettings)
     const [visible, setVisible] = useState(false);
-    const [userManager,setUserManager] = useState(new MainUserManagement(props.userProfile))
-    const [remoteUserManager,setRemoteUserManager] = useState(new RemoteUserManagement(props.remoteUser))
     const [noInternetConnection,setNoInternetConnection] = useState(!props.hasInternet)
     const [helpMessageVisible,setHelpMessageVisible] = useState(false)
 

@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from 'react';
-import { View,Image,Platform,ScrollView,Dimensions ,Text,TouchableOpacity,NativeEventEmitter,NativeModules } from 'react-native';
+import { View,Image,Platform,ScrollView ,Text,TouchableOpacity,NativeEventEmitter,NativeModules } from 'react-native';
 import {Button } from 'react-native-elements';
 import {update_auth_state} from "../../redux/actions/AuthActions/authActions"
 import {connect} from 'react-redux';
@@ -19,6 +19,8 @@ import {scale} from 'react-native-size-matters'
 import { SafeAreaView } from 'react-native';
 import NetInfo from "@react-native-community/netinfo";
 import CentreAIBack from '../../components/CentreAIBack';
+import { diconnectFromDevice } from '../../model/Utils/DeviceUtils';
+import { BLESignalProcessingBridge } from '../../model/SignalComputation/BLESignalProcessingBridge';
 
 const BleManagerModule = NativeModules.BleManager;
 const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
@@ -271,43 +273,8 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
                     title="Disconnect"
                     titleStyle={{color:"black"}}
                     onPress={()=>{
-                      if(props.connectedDevice !== null){
-                        if(Platform.OS === 'android'){
-                          BleManager2.refreshCache(props.connectedDevice.id).then((peripheralInfo)=>{
-                            console.log("refreshCache Peripheral info:", peripheralInfo);
-                           return BleManager2.disconnect(props.connectedDevice.id).then(()=>{
-                          props.connectedDevice.connected = false;
-                          bleManagerEmitter.removeAllListeners("BleManagerDidUpdateValueForCharacteristic");
-                          bleManagerEmitter.removeAllListeners("BleManagerDisconnectPeripheral");
-                          bleManagerEmitter.removeAllListeners("BleManagerDiscoverPeripheral");
-                          BackgroundTimer.stopBackgroundTimer()
-                         return BackgroundService.stop()
-                        }).catch((err)=>{
-                          console.log("Disconnecting the device error",err)
-                          deviceIsConnected(true)
-                        })
-                          }).catch((err)=>{
-                            console.log("refresh cache errr",err)
-                            deviceIsConnected(true)
-                          })
-                        }else if(Platform.OS === "ios"){
-                          BleManager2.disconnect(props.connectedDevice.id).then(()=>{
-                            props.connectedDevice.connected = false;
-                            bleManagerEmitter.removeAllListeners("BleManagerDidUpdateValueForCharacteristic");
-                            bleManagerEmitter.removeAllListeners("BleManagerDisconnectPeripheral");
-                            bleManagerEmitter.removeAllListeners("BleManagerDiscoverPeripheral");
-                            BackgroundTimer.stopBackgroundTimer()
-                            return BackgroundService.stop()
-                          }).then(()=>{
-                            setConnectedDevice(-1)
-                            deviceIsConnected(false)
-                          }).catch((err)=>{
-                            console.log("Disconnecting the device error",err)
-                            deviceIsConnected(true)
-                          })
-                          
-                        }
-                      }
+                      diconnectFromDevice(props.connectedDevice.id)
+                        
                     }}
                     />}
             </View>

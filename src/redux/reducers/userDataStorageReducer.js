@@ -1,4 +1,5 @@
 import * as type from '../actions/UserDataStorageActions/type'
+import {EventEmitter} from 'events'
 
 const stateObject = {
    userProfile:{
@@ -20,7 +21,7 @@ const stateObject = {
         hardware:"unknown",
         manufacturer:"NUMBERONE AI"
     },
-    appVersion:"0.1.0-alpha02",
+    appVersion:"0.1.0-alpha03",
     selectedProvider:{},
 }
 
@@ -108,14 +109,17 @@ export  const userDataReducer = (state = stateObject,action)=>{
 }
 
 const providerObject = {
-    selectedProviderImg:""
+    selectedProviderImg:"",
+    acceptRequestEvent: new EventEmitter()
+
 } 
 export const providerReducer = (state = providerObject,action)=>{
 
     switch(action.type){
         case type.SET_SELECTED_PROVIDER_IMG:
                     const selectedProviderState = {
-                        selectedProviderImg:action.providerIMG
+                        selectedProviderImg:action.providerIMG,
+                        acceptRequestEvent:state.acceptRequestEvent
                     }
                      
 

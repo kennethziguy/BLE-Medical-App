@@ -30,10 +30,12 @@ function HorizontalMetrics(props) {
   const SMOOTHING = "Smoothing";
   const BASELINE_SMOOTHING = "Baseline & Smoothing"
 
+  const userManager = new MainUserManagement(props.userProfile)
+  const remoteUserManager = new RemoteUserManagement(props.remoteUser)
+
+
   const [runningState,setRunningState] = useState(false);
   const [visible, setVisible] = useState(false);
-  const [userManager,setUserManager] = useState(new MainUserManagement(props.userProfile))
-  const [remoteUserManager,setRemoteUserManager] = useState(new RemoteUserManagement(props.remoteUser))
   const [secondaryProfilePicture,setSecondaryProfilePicture] = useState('')
   const [profilePicture,setProfilePicture] = useState(props.profilePicture)
   const [providerImg,setProviderImg] = useState(props.selectedProviderImg)

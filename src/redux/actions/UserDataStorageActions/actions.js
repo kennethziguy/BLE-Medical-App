@@ -48,4 +48,13 @@ export const set_selected_provider_img = (providerImg = "")=>{
     })
 }
 
+export const has_accepted_p_request = (hasAccepted) => {
+  
+    store.dispatch({
+        type: actions.ACCEPTS_PATIENT_REQUEST,
+        hasPatient:hasAccepted
+    })
+
+
+}
 

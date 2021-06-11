@@ -162,29 +162,31 @@ function ChooseProviderScreen(props) {
             <ListItem.Content>
             <ListItem.Title>{dataItem.item.profile.first_name} {dataItem.item.profile.last_name}</ListItem.Title>
             <ListItem.Subtitle>{dataItem.item.profile.zip_code},{AreaOfService[dataItem.item.profile.country]}</ListItem.Subtitle>
-            {(dataItem.item.associated === true && dataItem.item.request_pending === false) || (dataItem.item.associated === true && dataItem.item.request_pending === true)?
+            {dataItem.item.associated === true && dataItem.item.request_pending === false ?
+             <TouchableOpacity style={{padding:15,borderRadius:10,backgroundColor:"#8DC9AA",position:"absolute",left:"75%"}}
+             onPress={()=>{
+                 const object = Object.assign({}, dataItem.item); 
+                 const pic = object.profile_image;
+                 delete object["profile_image"]
+                 props.navigation.navigate("PatientProfileScreen",{selectedProvider:object,selectedProviderImg: pic})
+                 }}>
+         <Text style={{color:"white"}}>Choose</Text>
+         </TouchableOpacity>
+            :dataItem.item.associated === false && dataItem.item.request_pending === false?
                 <TouchableOpacity style={{padding:scale(15),borderRadius:scale(10),backgroundColor:"#BB2020",position:"absolute",left:"75%"}}
                 onPress={()=>{
                     request_provider_service(props.token,countryId,dataItem.item.aos_id).then((requestResponse)=>{
                         setProviderList([])
+                        setLoadingData(true)
                         setReloadData(!reloadData)
                     }).catch((err)=>{})
                 }}>
                 <Text style={{color:"white"}}>Request</Text>
             </TouchableOpacity>:
-            dataItem.item.request_pending === true && dataItem.item.associated === false?
             <TouchableOpacity style={{padding:scale(15),borderRadius:scale(10),backgroundColor:"grey",position:"absolute",left:"75%"}}>
                 <Text style={{color:"white"}}>Pending</Text>
             </TouchableOpacity>
-            :<TouchableOpacity style={{padding:scale(15),borderRadius:scale(10),backgroundColor:"#BB2020",position:"absolute",left:"75%"}}
-                onPress={()=>{
-                    request_provider_service(props.token,countryId,dataItem.item.aos_id).then((requestResponse)=>{
-                        setProviderList([])
-                        setReloadData(!reloadData)
-                    }).catch((err)=>{})
-                }}>
-                <Text style={{color:"white"}}>Request</Text>
-            </TouchableOpacity>
+            
             }
             </ListItem.Content>
         </ListItem>

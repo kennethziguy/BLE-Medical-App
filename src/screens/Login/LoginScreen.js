@@ -54,7 +54,6 @@ function Login(props) {
            get_user_notifications(session_token).then().catch().finally(()=>{
             return RNBackgroundFetch.finish(taskId);
            })
-          // IMPORTANT:  You must signal to the OS that your task is complete.
           
         }
     
@@ -100,10 +99,9 @@ function Login(props) {
 
                          })
                         // return
-                     }).then((task)=>{
-                         console.log("task was scheduled",task)
-                        update_auth_state(true,response.session_token);
                      }).catch().finally(()=>{
+                        update_auth_state(true,response.session_token);
+
                         setIsLoading(false);
                      })
                      

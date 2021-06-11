@@ -7,25 +7,23 @@ import {store_user_information} from '../redux/actions/UserDataStorageActions/ac
 import {update_auth_state} from '../redux/actions/AuthActions/authActions'
 import {MainUserManagement} from "../model/UserManagement/MainUserManagement"
 import {deviceIsConnected, setConnectedDevice} from '../redux/actions/DeviceActions/actions';
-import BleManager from 'react-native-ble-manager';
-import BackgroundService from 'react-native-background-actions';
-import BackgroundTimer from "react-native-background-timer"
-import * as BackgroundFetch from 'expo-background-fetch';
-import * as TaskManager from 'expo-task-manager';
 import RNBackgroundFetch from "react-native-background-fetch";
 import { scale } from 'react-native-size-matters';
+import { diconnectFromDevice } from '../model/Utils/DeviceUtils';
 
 const BleManagerModule = NativeModules.BleManager;
 const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
 
  function NavigationOverlayMenu(props) {
-    const [userManager,setUserManager] = useState(new MainUserManagement(props.userProfile))
     const [navigation,setNavigation] = useState(props.navigation)
     const [inviteToken,setInviteToken] = useState('')
     
     const toggleOverlay = () => {
       props.setVisible(!props.visible);
     };
+
+
+    const userManager = new MainUserManagement(props.userProfile)
 
 
     
@@ -145,24 +143,16 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
     <TouchableOpacity onPress={()=>{
         
         logout({session_token:props.token}).then((response)=>{
+            console.log("logout response ///////////////",response)
             if(userManager.getUserType() === "Patient"){
-               return  BleManager.refreshCache(props.connectedDevice.id).then((peripheralInfo)=>{
-                         return BleManager.disconnect(props.connectedDevice.id).then(()=>{
-                        bleManagerEmitter.removeAllListeners("BleManagerDidUpdateValueForCharacteristic");
-                        bleManagerEmitter.removeAllListeners("BleManagerDisconnectPeripheral");
-                        bleManagerEmitter.removeAllListeners("BleManagerDiscoverPeripheral");
-                        BackgroundTimer.stopBackgroundTimer()
-                       return BackgroundService.stop()
-                      }).then(()=>{
-                          return RNBackgroundFetch.stop("com.transistorsoft.notificationfetch")
-                      }).catch((err)=>{
-                        console.log("Disconnecting the device error",err)
-                        deviceIsConnected(true)
-                      })
-                        }).catch((err)=>{
-                          console.log("refresh cache errr",err)
-                          deviceIsConnected(true)
-                        })
+              diconnectFromDevice(props.connectedDevice.id).then(()=>{
+                return RNBackgroundFetch.stop("com.transistorsoft.notificationfetch")
+
+              }).then((result)=>{
+                  console.log("background value",result)
+              }).catch((err)=>{
+                  console.log("stop background err",err)
+              })
                       
             }
         }).finally(()=>{

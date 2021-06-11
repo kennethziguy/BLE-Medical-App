@@ -14,29 +14,30 @@ import ProviderProfileScreen from "../screens/ProfileScreens/ProviderProfileScre
 import {MainUserManagement} from '../model/UserManagement/MainUserManagement'
 import {updateUserSettings} from '../redux/actions/UserDataStorageActions/actions'
 import {setConnectedDevice} from '../redux/actions/DeviceActions/actions';
-import { LockOrientationInPortrait, LockOrientationToPortrait } from '../screens/ScreenOrientations';
+import { LockOrientationToPortrait } from '../screens/ScreenOrientations';
 import QRCodeGeneratorScreen from '../screens/QRCode/QRCodeGeneratorScreen';
 import BiometricsScreen from '../screens/Biometrics/BiometricsScreen';
 import PatientBiometricsScreen from '../screens/Biometrics/PatientBiometricsScreen';
 import ChooseProviderScreen from '../screens/ChooseProvider/ChooseProviderScreen';
 import ProviderServiceRequestScreen from '../screens/RequestScreens/ProviderServiceRequestScreen';
 import PatientHistoryScreen from '../screens/PatientECGHistory/PatientECGHistory'
-import { has_updated_profile_a_registration, update_auth_state } from '../redux/actions/AuthActions/authActions';
-import {  upload_profile_img } from '../apis/userprofile/Profile';
-import { add_area_of_service } from '../apis/centreProvider/CentreProvider';
+import {  update_auth_state } from '../redux/actions/AuthActions/authActions';
 import { download_patient_provider_profile_img, get_patient_provider_profile } from '../apis/centrePatient/CentrePatient';
 import EmergencyInformationScreen from "../screens/ProfileScreens/EmergencyInformationScreen";
 
 const Stack = createStackNavigator();
 
  function MainNavigation(props) {
-  const [userManager,setUserManager] = useState(new MainUserManagement(props.userProfile))
-  const [isProvider,setIsProvider] = useState(userManager.getUserType() === "Provider" ? true:false)
-  const [isPatient,setIsPatient] = useState(userManager.getUserType() === "Patient" ? true:false)
 
+  const userManager = new MainUserManagement(props.userProfile)
+  const userType = userManager.getUserType();
+ 
+
+ 
 
   useEffect(() => {
     LockOrientationToPortrait();
+
     
     if(userManager.getUserType() === "Patient"){
      get_patient_provider_profile(props.token).then((provider)=>{
@@ -47,41 +48,36 @@ const Stack = createStackNavigator();
       })
      })
     }
-    
 
-    if(props.hasUpdatedUserCloudProfile === false && isPatient === true){
-      console.log("has_updated_profile_a_registration")
-      upload_profile_img(props.token,props.profilePicture).then().catch()
-      has_updated_profile_a_registration(true)
-    
-    }else if(props.hasUpdatedUserCloudProfile === false && isProvider === true){
-      add_area_of_service(props.token,userManager.getSignedUser_country(),userManager.getSignedUser_zip_code()).then(()=>{
-       return upload_profile_img(props.token,props.profilePicture)
-      }).then(()=>{
-        has_updated_profile_a_registration(true)
-      })
-      console.log("has_updated_profile_a_registration")
-    }
-  }, [props.navigation]);
+  }, []);
 
-  
+  function ProviderScreens(){
+    useEffect(()=>{
+      LockOrientationToPortrait();
+
+    },[])
     return (
-       <Stack.Navigator headerMode='none' >
-         
-           {
-             isProvider === true?
-             <>
-              <Stack.Screen name="ProviderDashboardScreen"  component={ProviderDashboardScreen} />
-              <Stack.Screen name="ProviderProfileScreen" component={ProviderProfileScreen} />
-              <Stack.Screen name="DashboardScreens" component={DashboardNavigations} />  
-              <Stack.Screen name="ForgotPasswordScreen" component={ForgotPasswordScreen} />
-              <Stack.Screen name="ECGScreen" component={ECGScreen} />  
-              <Stack.Screen name="QRCodeGeneratorScreen" component={QRCodeGeneratorScreen} />  
-              <Stack.Screen name="BiometricsScreen" component={BiometricsScreen} />   
-              <Stack.Screen name="ProviderServiceRequestScreen" component={ProviderServiceRequestScreen} />   
-             </>
-             :<>
-             <Stack.Screen name="DashboardScreens" component={DashboardNavigations} initialParams={props.connectedDevice}/>
+      <Stack.Navigator headerMode="none" initialRouteName="ProviderDashboardScreen">
+          <Stack.Screen name="ProviderDashboardScreen"  component={ProviderDashboardScreen} />
+          <Stack.Screen name="ProviderProfileScreen" component={ProviderProfileScreen} />
+          <Stack.Screen name="DashboardScreens" component={DashboardNavigations} />  
+          <Stack.Screen name="ForgotPasswordScreen" component={ForgotPasswordScreen} />
+          <Stack.Screen name="ECGScreen" component={ECGScreen} />  
+          <Stack.Screen name="QRCodeGeneratorScreen" component={QRCodeGeneratorScreen} />  
+          <Stack.Screen name="BiometricsScreen" component={BiometricsScreen} />   
+          <Stack.Screen name="ProviderServiceRequestScreen" component={ProviderServiceRequestScreen} />   
+      </Stack.Navigator>
+    )
+  }
+
+  function PatientScreens(){
+    useEffect(()=>{
+      LockOrientationToPortrait();
+
+    },[])
+    return(
+        <Stack.Navigator headerMode="none" initialRouteName="DashboardScreens" >
+             <Stack.Screen name="DashboardScreens" component={DashboardNavigations}/>
              <Stack.Screen name="DevicesScreen" component={DevicesScreen} />
              <Stack.Screen name="PatientProfileScreen" component={PatientProfileScreen} />                  
              <Stack.Screen name="PatientDashboardSettingsScreen" component={PatientDashboardSettingsScreen} />
@@ -91,17 +87,20 @@ const Stack = createStackNavigator();
              <Stack.Screen name="PatientBiometricsScreen" component={PatientBiometricsScreen} /> 
              <Stack.Screen name="PatientHistoryScreen" component={PatientHistoryScreen} /> 
              <Stack.Screen name="EmergencyInformationScreen" component={EmergencyInformationScreen} />           
-            </>
-           }
-      </Stack.Navigator>
+        </Stack.Navigator>
     )
+  }
+
+  
+    return userType === "Provider"?<ProviderScreens/>:<PatientScreens/>
+    
+    
 }
 
 const mapStateToProps  = state =>({
   userProfile:state.userDataStorageObject.userProfile,
   userSettings :state.userDataStorageObject.userSettings,
   connectedDevice: state.devicesObject.connectedDevice,
-  hasUpdatedUserCloudProfile:state.authRespObject.hasUpdatedUserCloudProfile,
   token: state.authRespObject.token,
 
 })
@@ -109,6 +108,5 @@ export default connect(mapStateToProps,{
   store_user_information,
   updateUserSettings,
   setConnectedDevice,
-  has_updated_profile_a_registration,
   update_auth_state
 })(MainNavigation)
