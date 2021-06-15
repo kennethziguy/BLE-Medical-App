@@ -54,6 +54,14 @@ export const has_accepted_p_request = (hasAccepted) => {
         type: actions.ACCEPTS_PATIENT_REQUEST,
         hasPatient:hasAccepted
     })
+}
+
+export const has_data_upload_ceased_due_internet = (dataUploadCeased) => {
+  
+    store.dispatch({
+        type: actions.DATA_UPLOAD_CEASED_DUE_INTERNET,
+        hasDataUploadCeased:dataUploadCeased
+    })
 
 
 }

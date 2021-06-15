@@ -48,13 +48,18 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
           
          
         })
+
+          const unsubscribeFocus =  props.navigation.addListener('focus',()=>{
+            discoverDevices().then(()=>{
+             bleManagerEmitter.addListener('BleManagerDiscoverPeripheral', handleDiscoverPeripheral);
+   
+            })
+          })
+        
         // Success code
-        bleManagerEmitter.addListener('BleManagerDisconnectPeripheral',handleDisconnectedPeripheral);
-        bleManagerEmitter.addListener('BleManagerDiscoverPeripheral', handleDiscoverPeripheral);
       
-        discoverDevices()
         // Return the function to unsubscribe from the event so it gets removed on unmount
-        return ()=>{ unsubscribeBlur};
+        return ()=>{ unsubscribeBlur,unsubscribeFocus};
       }, [props.navigation]);
       
       
@@ -90,7 +95,7 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
       };
 // Methods
   function discoverDevices(){
-    askForPermission().then(()=>{
+    return askForPermission().then(()=>{
       return Permissions.getAsync(Permissions.LOCATION)
     }).then((result)=>{
       const {granted} = result;
@@ -124,22 +129,9 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
   }
       
 
-  const handleDisconnectedPeripheral = (data) => {
-    if (data.peripheral ) {
-      setConnectedDevice(-1)
-      deviceIsConnected(false)
-      
-    }else{
-      deviceIsConnected(true)
-    }
-    console.log('Disconnected from ' + data.peripheral);
-  }
+ 
   
-  
-  
-  
-  
-  
+    
   
   const handleDiscoverPeripheral = (peripheral) => {
     // alert('handleDiscoverPeripheral')
@@ -239,7 +231,7 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
 
                           },4000)
                             return BleManager2.connect(props.connectedDevice.id).then(()=>{
-                             
+                              bleManagerEmitter.removeAllListeners("BleManagerDidUpdateValueForCharacteristic");
                               if(Platform.OS === "android"){
                                 return BleManager2.requestMTU(props.connectedDevice.id,287)
                               }else{
@@ -274,7 +266,6 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
                     titleStyle={{color:"black"}}
                     onPress={()=>{
                       diconnectFromDevice(props.connectedDevice.id)
-                        
                     }}
                     />}
             </View>

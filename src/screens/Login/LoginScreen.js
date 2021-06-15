@@ -65,7 +65,11 @@ function Login(props) {
         }
     
         // Initialize BackgroundFetch only once when component mounts.
-        let status = await RNBackgroundFetch.configure({minimumFetchInterval: 15}, onEvent, onTimeout);
+        let status = await RNBackgroundFetch.configure({minimumFetchInterval: 15,
+             stopOnTerminate:false,
+            enableHeadless:true,
+            requiredNetworkType:RNBackgroundFetch.NETWORK_TYPE_ANY
+        }, onEvent, onTimeout);
     
         console.log('[BackgroundFetch] configure status: ', status);
         return status;

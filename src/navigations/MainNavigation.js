@@ -7,7 +7,7 @@ import PatientDashboardSettingsScreen from '../screens/DashboardSettings/Patient
 import PatientProfileScreen from "../screens/ProfileScreens/PatientProfileScreen"
 import ForgotPasswordScreen from '../screens/ForgotPassword/ForgotPasswordScreen'
 import ECGScreen from "../screens/ECGScreen/ECGScreen"
-import {set_selected_provider, set_selected_provider_img, store_user_information} from '../redux/actions/UserDataStorageActions/actions'
+import {has_data_upload_ceased_due_internet, set_selected_provider, set_selected_provider_img, store_user_information} from '../redux/actions/UserDataStorageActions/actions'
 import {connect} from 'react-redux'
 import ProviderDashboardScreen from "../screens/ProviderDashboard/ProviderDashboardScreen"
 import ProviderProfileScreen from "../screens/ProfileScreens/ProviderProfileScreen"
@@ -24,6 +24,7 @@ import PatientHistoryScreen from '../screens/PatientECGHistory/PatientECGHistory
 import {  update_auth_state } from '../redux/actions/AuthActions/authActions';
 import { download_patient_provider_profile_img, get_patient_provider_profile } from '../apis/centrePatient/CentrePatient';
 import EmergencyInformationScreen from "../screens/ProfileScreens/EmergencyInformationScreen";
+import FailedDataUploadScreen from '../screens/FailedDataUploadScreen/FailedDataUploadScreen';
 
 const Stack = createStackNavigator();
 
@@ -50,7 +51,6 @@ const Stack = createStackNavigator();
     }
 
   }, []);
-
   function ProviderScreens(){
     useEffect(()=>{
       LockOrientationToPortrait();
@@ -76,8 +76,8 @@ const Stack = createStackNavigator();
 
     },[])
     return(
-        <Stack.Navigator headerMode="none" initialRouteName="DashboardScreens" >
-             <Stack.Screen name="DashboardScreens" component={DashboardNavigations}/>
+        <Stack.Navigator headerMode="none"  >
+            {props.dataUploadCeased === true?<Stack.Screen name="FailedDataUploadScreen" component={FailedDataUploadScreen}/>:<Stack.Screen name="DashboardScreens" component={DashboardNavigations}/>}
              <Stack.Screen name="DevicesScreen" component={DevicesScreen} />
              <Stack.Screen name="PatientProfileScreen" component={PatientProfileScreen} />                  
              <Stack.Screen name="PatientDashboardSettingsScreen" component={PatientDashboardSettingsScreen} />
@@ -102,11 +102,13 @@ const mapStateToProps  = state =>({
   userSettings :state.userDataStorageObject.userSettings,
   connectedDevice: state.devicesObject.connectedDevice,
   token: state.authRespObject.token,
+  dataUploadCeased:state.userDataStorageObject.dataUploadCeased
 
 })
 export default connect(mapStateToProps,{
   store_user_information,
   updateUserSettings,
   setConnectedDevice,
-  update_auth_state
+  update_auth_state,
+  has_data_upload_ceased_due_internet
 })(MainNavigation)

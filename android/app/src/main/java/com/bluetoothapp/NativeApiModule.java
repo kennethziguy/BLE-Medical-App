@@ -1,5 +1,15 @@
 package com.bluetoothapp;
 
+import android.app.Notification;
+import android.app.PendingIntent;
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Toast;
+
+import androidx.core.content.ContextCompat;
+
+import com.facebook.react.bridge.Callback;
 import com.facebook.react.bridge.Promise;
 import com.facebook.react.bridge.ReactApplicationContext;
 import com.facebook.react.bridge.ReactContextBaseJavaModule;
@@ -22,6 +32,7 @@ import okhttp3.RequestBody;
 import okhttp3.Response;
 
 public class NativeApiModule extends ReactContextBaseJavaModule {
+    public static Callback callback = null;
     NativeApiModule(ReactApplicationContext context) {
        super(context);
    }
@@ -86,5 +97,17 @@ public void ingestMedicalData(String url, String token, String data, Promise res
                 bos.close();
         }
         return val;
+    }
+    @ReactMethod
+    public void startService(Callback method) {
+        Intent serviceIntent = new Intent(getReactApplicationContext(), DataUploadService.class);
+        callback = method;
+        //serviceIntent.putExtras((Intent) method);
+        ContextCompat.startForegroundService(getReactApplicationContext(), serviceIntent);
+    }
+    @ReactMethod
+    public void stopService() {
+        Intent serviceIntent = new Intent(getReactApplicationContext(), DataUploadService.class);
+        getReactApplicationContext().stopService(serviceIntent);
     }
 }

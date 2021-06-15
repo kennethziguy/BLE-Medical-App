@@ -23,6 +23,7 @@ const stateObject = {
     },
     appVersion:"0.1.0-alpha03",
     selectedProvider:{},
+    dataUploadCeased:false
 }
 
 export  const userDataReducer = (state = stateObject,action)=>{
@@ -36,6 +37,7 @@ export  const userDataReducer = (state = stateObject,action)=>{
                 deviceInformation:state.deviceInformation,
                 appVersion:state.appVersion,
                 selectedProvider:state.selectedProvider,
+                dataUploadCeased:state.dataUploadCeased
             }
             state = currentState;
             break;
@@ -49,6 +51,7 @@ export  const userDataReducer = (state = stateObject,action)=>{
                     deviceInformation:state.deviceInformation,
                     appVersion:state.appVersion,
                     selectedProvider:state.selectedProvider,
+                    dataUploadCeased:state.dataUploadCeased
                 }
             }else{
                 newState = {
@@ -58,6 +61,7 @@ export  const userDataReducer = (state = stateObject,action)=>{
                     deviceInformation:state.deviceInformation,
                     appVersion:state.appVersion,
                     selectedProvider:state.selectedProvider,
+                    dataUploadCeased:state.dataUploadCeased
                 }  
             }
             
@@ -70,7 +74,8 @@ export  const userDataReducer = (state = stateObject,action)=>{
                 profilePicture:action.picture,
                 deviceInformation:state.deviceInformation,
                 appVersion:state.appVersion,
-                selectedProvider:state.selectedProvider, 
+                selectedProvider:state.selectedProvider,
+                dataUploadCeased:state.dataUploadCeased 
             }
            
             state = pictureState;
@@ -83,6 +88,7 @@ export  const userDataReducer = (state = stateObject,action)=>{
                     deviceInformation:action.deviceInformation,
                     appVersion:state.appVersion,
                     selectedProvider:state.selectedProvider,
+                    dataUploadCeased:state.dataUploadCeased
                 }
                
                 state = deviceInfoState;
@@ -95,11 +101,25 @@ export  const userDataReducer = (state = stateObject,action)=>{
                         deviceInformation:state.deviceInformation,
                         appVersion:state.appVersion,
                         selectedProvider:action.provider,
+                        dataUploadCeased:state.dataUploadCeased
                     }
                    
                     state = providerInfoState;
                     break;
-        
+                case type.DATA_UPLOAD_CEASED_DUE_INTERNET:
+                        const data_upload_ceased_due_internet = {
+                            userProfile: state.userProfile,
+                            userSettings:state.userSettings,
+                            profilePicture:state.profilePicture,
+                            deviceInformation:state.deviceInformation,
+                            appVersion:state.appVersion,
+                            selectedProvider:state.selectedProvider,
+                            dataUploadCeased:action.hasDataUploadCeased
+                        }
+                       
+                        state = data_upload_ceased_due_internet;
+                        break;
+            
        
         default:
             return state;

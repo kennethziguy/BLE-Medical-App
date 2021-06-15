@@ -76,14 +76,6 @@ function CustomButtonTab({ state, descriptors, navigation,connectedDevice,isPati
             });
           };
   
-           function getLogo(){ 
-            if(label === "ECG")
-              return require("../assets/icons/heartbottomnavigation.png")
-            else if(label === "Dashboard")
-               return require("../assets/icons/dashboardbottomnavigation.png")
-             else if(label === "Trends") 
-               return require("../assets/icons/trendsbottomnavigation.png")
-            }
           return (
             <TouchableOpacity
               accessibilityState={isFocused ? { selected: true } : {}}

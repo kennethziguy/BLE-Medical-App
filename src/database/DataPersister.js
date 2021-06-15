@@ -1,6 +1,6 @@
 import BackgroundTimer from 'react-native-background-timer';
 import {TempLocalDatabase} from './TempLocalDatabase';
-import RemoteDatabase from './RemoteDatabase';
+import {save_batch} from './RemoteDatabase';
 import Reactotron from 'reactotron-react-native'
 
 
@@ -76,7 +76,7 @@ export class DataPersister {
                         sop:{bio_key:"plsox_0",data:sop_data_to_save,format:"batch_kv_csv_float"}
                     }
                     this.localDb.add_raw_ecg_batch(this.token,current_batch_start_time ,current_batch_end_time,dataPackage,this.deviceID).then((signal)=>{
-                        return RemoteDatabase.save_batch(this.token,signal)
+                        return save_batch(this.token,signal)
                      }).catch((err)=>{
                          console.log("saving data locally failed",err)
                      })

@@ -13,6 +13,8 @@ import NetInfo from "@react-native-community/netinfo";
 import { update_internet_state } from '../redux/actions/AppState/actions';
 import { update_selected_provider } from '../apis/centrePatient/CentrePatient';
 import RNBackgroundFetch from "react-native-background-fetch";
+import { AppRegistry } from 'react-native';
+import { Platform } from 'react-native';
 
  function Index(props) {
     const userManager = new MainUserManagement(props.userProfile);
@@ -35,10 +37,7 @@ import RNBackgroundFetch from "react-native-background-fetch";
           });
         //Check Internet state
         const unsuscribe =  NetInfo.addEventListener(networkState => {
-            console.log("Connection type - ",networkState.type);
-            console.log("Is connected? - ", networkState.isConnected);
-            update_internet_state(networkState.isConnected)
-            
+            update_internet_state(networkState.isConnected) 
           });
         
         return ()=>{
@@ -49,6 +48,7 @@ import RNBackgroundFetch from "react-native-background-fetch";
     useEffect(()=>{
         if(userManager.getUserType() === "Patient" && props.auth_state === false && props.isDeviceConnected === true){
             DeviceUtils.diconnectFromDevice(props.connectedDevice.id)
+            if(Platform.OS === "android")AppRegistry.cancelHeadlessTask(0,"batch_upload")
 
         }
     },[props.auth_state])

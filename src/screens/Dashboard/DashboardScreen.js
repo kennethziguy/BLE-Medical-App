@@ -2,7 +2,7 @@ import React,{useState,useEffect,useRef,useLayoutEffect} from 'react'
 import { View, Text,Image,ScrollView,NativeModules, NativeEventEmitter,TouchableOpacity,TextInput } from 'react-native'
 import {Divider,Avatar,Overlay,Button} from 'react-native-elements'
 import {connect} from 'react-redux';
-import { store_user_information, update_device_information} from '../../redux/actions/UserDataStorageActions/actions'
+import { has_data_upload_ceased_due_internet, store_user_information, update_device_information} from '../../redux/actions/UserDataStorageActions/actions'
 import {update_auth_state} from '../../redux/actions/AuthActions/authActions'
 import {get_remote_user_data} from '../../redux/actions/RemoteUserData/actions'
 import {MainUserManagement} from "../../model/UserManagement/MainUserManagement"
@@ -24,6 +24,8 @@ import PushNotificationIOS from '@react-native-community/push-notification-ios';
 import { Platform } from 'react-native';
 import { SafeAreaView } from 'react-native';
 import { BLESignalProcessingBridge } from '../../model/SignalComputation/BLESignalProcessingBridge';
+import { addDeviceDisconnectionListener, addInternetDisconnectionListener, diconnectFromDevice } from '../../model/Utils/DeviceUtils';
+import NetInfo from "@react-native-community/netinfo";
 
 const BleManagerModule = NativeModules.BleManager;
 
@@ -122,8 +124,25 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
 
     useEffect(()=>{
         if(userManager.getUserType() === "Patient" && props.connectedToDevice === true){
-            
-              BLELongBackgroundTask.readECGSignalInBackground(props.token,props.deviceInformation,props.appVersion,props.connectedDevice.id).then().catch()
+            const internetListener = NetInfo.addEventListener(networkState => {
+                if(networkState.isConnected === false){
+                    has_data_upload_ceased_due_internet(true)
+                  diconnectFromDevice(props.connectedDevice.id)
+                  update_internet_state(networkState.isConnected);
+                  internetListener()
+                }    
+              });
+           if(Platform.OS === "android"){
+                const {NativeApiModule} = NativeModules;
+                NativeApiModule.startService(()=>{
+                    addDeviceDisconnectionListener(internetListener)
+                    return BLELongBackgroundTask.readECGSignalInBackground(props.token,props.deviceInformation,props.appVersion,props.connectedDevice.id).then().catch()
+                })
+           }else if(Platform.OS === "ios"){
+            addDeviceDisconnectionListener(internetListener)
+            BLELongBackgroundTask.readECGSignalInBackground(props.token,props.deviceInformation,props.appVersion,props.connectedDevice.id).then().catch()
+           }
+          
         }
     },[props.deviceInformation])
   
@@ -307,5 +326,6 @@ export default  connect(mapStateToProps,{
     setConnectedDevice,
     update_internet_state,
     update_patient_biometric_parts,
-    update_device_information
+    update_device_information,
+    has_data_upload_ceased_due_internet
 })(DashboardScreen)
