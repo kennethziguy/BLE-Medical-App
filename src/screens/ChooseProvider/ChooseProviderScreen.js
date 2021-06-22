@@ -12,6 +12,7 @@ import {Icon} from "react-native-elements"
 import { scale } from 'react-native-size-matters'
 import { SafeAreaView } from 'react-native'
 import CentreAIBack from '../../components/CentreAIBack'
+import Reactotron from 'reactotron-react-native'
 const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient)
 const FacebookContent = ({ isReversed, shimmerColors, hasData, hasBorder, randomWidth }) => {
   // Handle visible
@@ -166,7 +167,9 @@ function ChooseProviderScreen(props) {
              <TouchableOpacity style={{padding:15,borderRadius:10,backgroundColor:"#8DC9AA",position:"absolute",left:"75%"}}
              onPress={()=>{
                  const object = Object.assign({}, dataItem.item); 
+                 Reactotron.logImportant('Selected Provider data: ' + JSON.stringify(object))
                  const pic = object.profile_image;
+
                  delete object["profile_image"]
                  props.navigation.navigate("PatientProfileScreen",{selectedProvider:object,selectedProviderImg: pic})
                  }}>

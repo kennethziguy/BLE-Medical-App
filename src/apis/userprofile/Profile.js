@@ -7,7 +7,6 @@ import base64js from 'base64-js'
 import { update_auth_state } from '../../redux/actions/AuthActions/authActions';
 import RNFetchBlob from 'rn-fetch-blob';
 import * as DeviceUtils from '../../model/Utils/DeviceUtils'
-import Reactotron from "reactotron-react-native"
  export function get_user_profile(session_token= ""){
     if(session_token.length > 0){
       return get_user_notifications(session_token).then(()=>{

@@ -19,7 +19,6 @@ import { scale, verticalScale, moderateScale } from 'react-native-size-matters';
 import moment from 'moment';
 import BleManager from 'react-native-ble-manager';
 import { StackActions } from '@react-navigation/native';
-import Reactotron from 'reactotron-react-native'
 import PushNotificationIOS from '@react-native-community/push-notification-ios';
 import { Platform } from 'react-native';
 import { SafeAreaView } from 'react-native';

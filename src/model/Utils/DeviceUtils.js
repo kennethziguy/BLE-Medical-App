@@ -1,7 +1,6 @@
 import { Platform,NativeEventEmitter,NativeModules } from "react-native";
 import BleManager from 'react-native-ble-manager';
 import BackgroundService from 'react-native-background-actions';
-import Reactotron from 'reactotron-react-native';
 import BackgroundTimer from "react-native-background-timer"
 import {deviceIsConnected,setConnectedDevice} from '../../redux/actions/DeviceActions/actions';
 import NetInfo from "@react-native-community/netinfo";
@@ -61,18 +60,14 @@ export function addDeviceDisconnectionListener(unsubscribeInternetListener){
   
   bleManagerEmitter.addListener('BleManagerDisconnectPeripheral',(data) => {
     if (data.peripheral ) { 
-      Reactotron.logImportant("We have noticed a peripheral disconnected " + data.peripheral)   
       unsubscribeInternetListener()
          BackgroundService.stop().then(()=>{
-          Reactotron.logImportant("We have just stopped BackgroundService")
             BackgroundTimer.stopBackgroundTimer()
           return
          }).then(()=>{
-          Reactotron.logImportant("We have just stopped BackgroundTimer")
           if(Platform.OS === "android"){
               const {NativeApiModule} = NativeModules;
               NativeApiModule.stopService()
-              Reactotron.logImportant("Stopped the device service addDeviceDisconnectionListeners on android")
          
            
           }

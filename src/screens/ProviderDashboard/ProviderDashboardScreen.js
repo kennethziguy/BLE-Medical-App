@@ -20,7 +20,6 @@ import { scale } from 'react-native-size-matters'
 import { SafeAreaView } from 'react-native'
 import PushNotificationIOS from '@react-native-community/push-notification-ios';
 import { StackActions } from '@react-navigation/native';
-import Reactotron from 'reactotron-react-native'
 import {acceptPatientRequestEvent,ACCEPT_REQUEST_EVENT} from '../../model/Utils/ProviderEvents'
 
 

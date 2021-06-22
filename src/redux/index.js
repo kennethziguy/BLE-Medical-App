@@ -9,7 +9,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import Reactotron from '../../reactotron'
 
 
-const middleware = [thunk,Reactotron.createEnhancer()];
 // persisit store 
 const persistConfig = {
     key: 'root',
