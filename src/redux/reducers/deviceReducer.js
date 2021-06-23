@@ -7,7 +7,7 @@ const stateObject = {
     connectedDevice:null,
     selectedIndex: -1,
     isDeviceConnected:false,
-   
+    isCollectingData:false
 }
 
 export const deviceReducer = (state = stateObject,action)=>{
@@ -20,7 +20,7 @@ export const deviceReducer = (state = stateObject,action)=>{
                 connectedDevice:state.connectedDevice,
                 selectedIndex: state.selectedIndex,
                 isDeviceConnected:state.isDeviceConnected,
-                
+                isCollectingData:state.isCollectingData
             }
             // console.log("currentState",currentState)
             state.devices.forEach((device)=>currentState.devices.push(device));
@@ -40,6 +40,7 @@ export const deviceReducer = (state = stateObject,action)=>{
                     state.selectedIndex = 0;
                     state.devices = swapPositions(state.devices,0,action.index);
                     state.isDeviceConnected = false;
+                    state.isCollectingData = false;
                 }
                 
             }else{
@@ -47,9 +48,8 @@ export const deviceReducer = (state = stateObject,action)=>{
                 state.selectedIndex = -1;
                 state.devices = state.devices;
                 state.isDeviceConnected = false;
-                
+                state.isCollectingData = false;
                       
-                
             }
 
             
@@ -61,11 +61,20 @@ export const deviceReducer = (state = stateObject,action)=>{
                         connectedDevice:state.connectedDevice,
                         selectedIndex:state.selectedIndex,
                         isDeviceConnected:action.deviceConnected,
-                        
+                        isCollectingData:state.isCollectingData
                     }
-                    connectingDeviceWithApp = action.deviceConnected;
                     state = hasDeviceConnectedState;
                     break;
+            case deviceActions.IS_COLLECTING_DATA:
+                        const isCollectingDeviceData = {
+                            devices: state.devices,
+                            connectedDevice:state.connectedDevice,
+                            selectedIndex:state.selectedIndex,
+                            isDeviceConnected:state.isDeviceConnected,
+                            isCollectingData:action.isCollectingData
+                        }
+                        state = isCollectingDeviceData;
+                        break;
              
                 
         default:

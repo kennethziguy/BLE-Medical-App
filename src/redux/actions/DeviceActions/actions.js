@@ -17,12 +17,18 @@ export const setConnectedDevice = (index)=>{
     })
 }
 
+export const isCollectingDeviceData = (isCollecting)=>{
+    store.dispatch({
+        type:actions.IS_COLLECTING_DATA,
+        isCollectingData:isCollecting
+    })
+}
+
 
 
 
 export const deviceIsConnected = (isDeviceConnected)=>{
 
-    console.log("deviceIsConnected reducer method",isDeviceConnected)
     store.dispatch({
         type:actions.SET_IS_DEVICE_CONNECTED,
         deviceConnected:isDeviceConnected

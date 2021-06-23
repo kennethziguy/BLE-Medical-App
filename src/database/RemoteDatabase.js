@@ -6,6 +6,7 @@ import Reactotron from 'reactotron-react-native';
 import { AppState,AppRegistry } from 'react-native';
 import BackgroundFetch from "react-native-background-fetch";
 import NetInfo from "@react-native-community/netinfo";
+import { isCollectingDeviceData } from '../redux/actions/DeviceActions/actions';
 
 
 const {NativeApiModule} = NativeModules;
@@ -20,11 +21,11 @@ const endpoint = Endpoints.BASE_URL + Endpoints.BATCH_ENDPOINT;
       }else if(Platform.OS === "ios"){
         uploadDataFromIOS(token,batch)
       }
-
+      isCollectingDeviceData(true)
     }
 
 function uploadDataFromAndroid(token = "",batch = {}){
-   
+  
     return get_user_notifications(token).then(()=>{
       return NativeApiModule.ingestMedicalData(endpoint,token,JSON.stringify(batch)).then((result)=>{
         console.log("Native api call response",result)

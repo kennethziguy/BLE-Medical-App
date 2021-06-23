@@ -4,7 +4,7 @@ import {Button } from 'react-native-elements';
 import {update_auth_state} from "../../redux/actions/AuthActions/authActions"
 import {connect} from 'react-redux';
 import {  update_device_information} from '../../redux/actions/UserDataStorageActions/actions'
-import {addDevice,deviceIsConnected,setConnectedDevice} from '../../redux/actions/DeviceActions/actions';
+import {addDevice,deviceIsConnected,isCollectingDeviceData,setConnectedDevice} from '../../redux/actions/DeviceActions/actions';
 import  * as Permissions from 'expo-permissions';
 import BLEDevicesListComponent from '../../components/BLEDevicesList';
 import { BLELongBackgroundTask } from '../../model/BLEUtils/BLELongBackgroundReading';
@@ -106,7 +106,7 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
             BleManager2.scan(["3368ffa9-77bf-46b2-a148-1cbeb8ca490c"],5, true).then(()=>{
             }).catch((err)=>{
               console.log("Peripherals ", err)
-              displayAlertMessage('Scanning devices failed',"","red","error")
+              // displayAlertMessage('Scanning devices failed',"","red","error")
             })
           })
         }else if(Platform.OS === "android"){
@@ -116,7 +116,7 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
               BleManager2.scan(["3368ffa9-77bf-46b2-a148-1cbeb8ca490c"],5, true).then(()=>{
               }).catch((err)=>{
                 console.log("Peripherals ", err)
-                  displayAlertMessage("Scanning devices failed","","red","error")
+                  // displayAlertMessage("Scanning devices failed","","red","error")
               })
             })
           })
@@ -181,8 +181,8 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
            <ScrollView>
             <View >
                     <CentreAIBack navigation ={props.navigation}/>
-                    <Toast ref={(ref) => Toast.setRef(ref)} style={{backgroundColor:"black",position:"absolute",bottom:scale(-300)}} 
-                    config={toastConfig}/>
+                    {/* <Toast ref={(ref) => Toast.setRef(ref)} style={{backgroundColor:"black",position:"absolute",bottom:scale(-300)}} 
+                    config={toastConfig}/> */}
                     <Image  source={require("../../assets/icons/device.png")} resizeMode='contain' style={{alignSelf:"center",width:scale(90),height:scale(80)}}/>
 
                     <Button 
@@ -222,10 +222,10 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
                     titleStyle={{color:"black"}}
                     onPress={()=>{
                         if(props.connectedDevice !== null){
-                          displayAlertMessage('Connecting to device ' + props.connectedDevice.id,"","orange","error")
+                          // displayAlertMessage('Connecting to device ' + props.connectedDevice.id,"","orange","error")
                          
                          const connectionTimeout = setTimeout(()=>{
-                           displayAlertMessage(`Device ${props.connectedDevice.id} connection failed`,"","red","error")
+                          //  displayAlertMessage(`Device ${props.connectedDevice.id} connection failed`,"","red","error")
                             deviceIsConnected(false)
                             setConnectedDevice(-1)
 
@@ -241,13 +241,13 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
                           }).then(()=>{
                             props.connectedDevice.connected = true;
                             console.log("connected to ",props.connectedDevice)
-                            displayAlertMessage(`Device ${props.connectedDevice.id} connection succeeded`,"","green","error")
+                            // displayAlertMessage(`Device ${props.connectedDevice.id} connection succeeded`,"","green","error")
                           clearTimeout(connectionTimeout)
                             deviceIsConnected(true)
                             props.navigation.navigate("DashboardScreens")
                           }).catch((err)=>{
                             console.log("device connection err",err)
-                            displayAlertMessage('Device connection failed',"","red","error")
+                            // displayAlertMessage('Device connection failed',"","red","error")
                             deviceIsConnected(false)
                             
                           })

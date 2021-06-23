@@ -2,8 +2,9 @@ import { Platform,NativeEventEmitter,NativeModules } from "react-native";
 import BleManager from 'react-native-ble-manager';
 import BackgroundService from 'react-native-background-actions';
 import BackgroundTimer from "react-native-background-timer"
-import {deviceIsConnected,setConnectedDevice} from '../../redux/actions/DeviceActions/actions';
+import {deviceIsConnected,isCollectingDeviceData,setConnectedDevice} from '../../redux/actions/DeviceActions/actions';
 import NetInfo from "@react-native-community/netinfo";
+import Reactotron from "reactotron-react-native";
 
 const BleManagerModule = NativeModules.BleManager;
 
@@ -20,14 +21,16 @@ export const diconnectFromDevice = (deviceID)=>{
         bleManagerEmitter.removeAllListeners("BleManagerDidUpdateValueForCharacteristic");
         bleManagerEmitter.removeAllListeners("BleManagerDisconnectPeripheral");
         bleManagerEmitter.removeAllListeners("BleManagerDiscoverPeripheral");
-        BackgroundTimer.stopBackgroundTimer()
        return BackgroundService.stop()
+      }).then(()=>{
+        return BackgroundTimer.stopBackgroundTimer()
       }).then(()=>{
          NativeApiModule.stopService();
          return
       }).then(()=>{
         setConnectedDevice(-1)
         deviceIsConnected(false)
+        isCollectingDeviceData(false)
       }).catch((err)=>{
         console.log("Disconnecting the device error",err)
         deviceIsConnected(true)
@@ -41,11 +44,14 @@ export const diconnectFromDevice = (deviceID)=>{
           bleManagerEmitter.removeAllListeners("BleManagerDidUpdateValueForCharacteristic");
           bleManagerEmitter.removeAllListeners("BleManagerDisconnectPeripheral");
           bleManagerEmitter.removeAllListeners("BleManagerDiscoverPeripheral");
-          BackgroundTimer.stopBackgroundTimer()
           return BackgroundService.stop()
+        }).then(()=>{
+          return BackgroundTimer.stopBackgroundTimer()
+
         }).then(()=>{
           setConnectedDevice(-1)
           deviceIsConnected(false)
+          isCollectingDeviceData(false)
         }).catch((err)=>{
           console.log("Disconnecting the device error",err)
           deviceIsConnected(true)
@@ -80,6 +86,8 @@ export function addDeviceDisconnectionListener(unsubscribeInternetListener){
           bleManagerEmitter.removeAllListeners("BleManagerDiscoverPeripheral");
           setConnectedDevice(-1)
           deviceIsConnected(false)
+          isCollectingDeviceData(false)
+          Reactotron.logImportant("addDeviceDisconnectionListener!!!!!!!! removeAllListeners")
          })
          
        

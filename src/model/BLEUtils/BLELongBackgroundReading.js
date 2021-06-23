@@ -42,6 +42,8 @@ export class BLELongBackgroundTask {
                     
                      this.#isReadingECGData = true;
                      this.deviceIsConnected = true;
+                     this.#bleManagerEmitter.removeAllListeners("BleManagerDidUpdateValueForCharacteristic");
+
                       
                     BleManager.startNotification(deviceID,"3368ffa9-77bf-46b2-a148-1cbeb8ca490c","2c40e8d3-c84f-4528-9261-81a40fdcc8b7")
                       .then(()=>{

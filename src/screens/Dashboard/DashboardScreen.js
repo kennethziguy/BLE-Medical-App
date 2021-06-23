@@ -1,13 +1,13 @@
-import React,{useState,useEffect,useRef,useLayoutEffect} from 'react'
+import React,{useState,useEffect,useRef} from 'react'
 import { View, Text,Image,ScrollView,NativeModules, NativeEventEmitter,TouchableOpacity,TextInput } from 'react-native'
-import {Divider,Avatar,Overlay,Button} from 'react-native-elements'
+import {Divider,Overlay,Button} from 'react-native-elements'
 import {connect} from 'react-redux';
 import { has_data_upload_ceased_due_internet, store_user_information, update_device_information} from '../../redux/actions/UserDataStorageActions/actions'
 import {update_auth_state} from '../../redux/actions/AuthActions/authActions'
 import {get_remote_user_data} from '../../redux/actions/RemoteUserData/actions'
 import {MainUserManagement} from "../../model/UserManagement/MainUserManagement"
 import {RemoteUserManagement} from "../../model/UserManagement/RemoteUserManagement"
-import { deviceIsConnected, setConnectedDevice} from '../../redux/actions/DeviceActions/actions';
+import {  isCollectingDeviceData, setConnectedDevice} from '../../redux/actions/DeviceActions/actions';
 import { ECGToolBoxCalculator } from '../../model/ECGUtils/ECGToolBoxCalculator';
 import { BLELongBackgroundTask } from '../../model/BLEUtils/BLELongBackgroundReading';
 import UsersControlMenu from '../../components/UsersControlMenu';
@@ -15,10 +15,9 @@ import CentreAI from '../../components/CentreAI';
 import {  update_internet_state } from '../../redux/actions/AppState/actions';
 import NoInternetModal from '../../components/NoInternetModal';
 import {update_patient_biometric_parts} from '../../redux/actions/BiometricsActions/actions'
-import { scale, verticalScale, moderateScale } from 'react-native-size-matters';
+import { scale } from 'react-native-size-matters';
 import moment from 'moment';
 import BleManager from 'react-native-ble-manager';
-import { StackActions } from '@react-navigation/native';
 import PushNotificationIOS from '@react-native-community/push-notification-ios';
 import { Platform } from 'react-native';
 import { SafeAreaView } from 'react-native';
@@ -91,7 +90,7 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
   
     useEffect(()=> {
        ( async ()=>{
-        if(userManager.getUserType() === "Patient" && props.connectedToDevice === true){
+        if(userManager.getUserType() === "Patient" && props.connectedToDevice === true && props.isCollectingData === false){
             const deviceInfo = {}
             await BleManager.retrieveServices(props.connectedDevice.id);
             const ManuFacturer =  await BleManager.read(props.connectedDevice.id,"3f12245a-791c-40f5-afdd-77379846069f","a879794f-9bca-4890-aadf-cfd168adf9ff");
@@ -105,7 +104,6 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
            deviceInfo[Buffer.from(Fmware,'base64').toString().split(":")[0]] =  Buffer.from(Fmware,'base64').toString().split(":")[1]
            deviceInfo[Buffer.from(Sample_Rate,'base64').toString().split(":")[0]] =  Buffer.from(Sample_Rate,'base64').toString().split(":")[1]
     
-            console.log("deviceInfo",deviceInfo)
             update_device_information(deviceInfo)
             }else if(userManager.getUserType() === "Patient" && props.connectedToDevice === false){
                 console.log("Dashboard: bleManagerEmitter before",bleManagerEmitter)
@@ -122,7 +120,7 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
     },[props.connectedToDevice])
 
     useEffect(()=>{
-        if(userManager.getUserType() === "Patient" && props.connectedToDevice === true){
+        if(userManager.getUserType() === "Patient" && props.connectedToDevice === true && props.isCollectingData === false){
             const internetListener = NetInfo.addEventListener(networkState => {
                 if(networkState.isConnected === false){
                     has_data_upload_ceased_due_internet(true)
@@ -141,7 +139,7 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
             addDeviceDisconnectionListener(internetListener)
             BLELongBackgroundTask.readECGSignalInBackground(props.token,props.deviceInformation,props.appVersion,props.connectedDevice.id).then().catch()
            }
-          
+          isCollectingDeviceData(true)
         }
     },[props.deviceInformation])
   
@@ -311,6 +309,7 @@ const mapStateToProps = state=>({
     auth_state:state.authRespObject.auth_state,
     remoteUser: state.remoteUserObject.currentRemoteUser,
     connectedDevice: state.devicesObject.connectedDevice,
+    isCollectingData:state.devicesObject.isCollectingData,
     hasInternet: state.appStateObject.hasInternet,
     biometricParts: state.biometricParts.biometricParts,
     servicesList:state.devicesObject.servicesList,
@@ -326,5 +325,6 @@ export default  connect(mapStateToProps,{
     update_internet_state,
     update_patient_biometric_parts,
     update_device_information,
-    has_data_upload_ceased_due_internet
+    has_data_upload_ceased_due_internet,
+    isCollectingDeviceData
 })(DashboardScreen)
