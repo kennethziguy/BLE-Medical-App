@@ -24,6 +24,8 @@ import { SafeAreaView } from 'react-native';
 import { BLESignalProcessingBridge } from '../../model/SignalComputation/BLESignalProcessingBridge';
 import { addDeviceDisconnectionListener, addInternetDisconnectionListener, diconnectFromDevice } from '../../model/Utils/DeviceUtils';
 import NetInfo from "@react-native-community/netinfo";
+import BluetoothStateManager from 'react-native-bluetooth-state-manager';
+import reactotron from 'reactotron-react-native';
 
 const BleManagerModule = NativeModules.BleManager;
 
@@ -35,18 +37,14 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
     const [ECGToolBox,setECGToolBox] = useState(new ECGToolBoxCalculator());
     const [connectedDevice,setConnectedDevice] = useState(props.connectedDevice)
     const [raw_signal_Listener,setSignalListener] = useState(BLELongBackgroundTask.BLEemitter);
-    const [movement,setMovement] = useState(null)
-    const [sop,setSop] = useState({hr:0,ox:0})
-    const [HR,setHR] = useState(null)
-    const [OX,setOX] = useState(null)
-    const [hasReplacedCurrentScreen,setHasReplaced] = useState(false)
-
     const [noInternetConnection,setNoInternetConnection] = useState(!props.hasInternet)
     const [helpMessageVisible,setHelpMessageVisible] = useState(false)
+    const [state,setState] = useState(false);
     const tilesMenuRef = useRef(null);
     const movementRef = useRef(null)
     const hrRef = useRef(null);
     const oxRef = useRef(null)
+    const hrvRef = useRef(null)
 
 
     function HelpMessage(){
@@ -112,6 +110,7 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
                 bleManagerEmitter.removeAllListeners("BleManagerDiscoverPeripheral"); 
                 console.log("Dashboard: bleManagerEmitter after",bleManagerEmitter) 
                 BLESignalProcessingBridge.BLESignalProcessingEvent.emit(BLESignalProcessingBridge.RESET_STREAMING)
+              
          
             }
        }
@@ -120,7 +119,33 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
     },[props.connectedToDevice])
 
     useEffect(()=>{
+        if(userManager.getUserType() === "Patient" && props.connectedToDevice === false){
+            const unsubscribe = props.navigation.addListener("focus",()=>{
+                movementRef.current.setNativeProps({
+                    text:'0'
+                })
+                hrRef.current.setNativeProps({
+                    text: '0' 
+                })
+        
+                oxRef.current.setNativeProps({
+                    text:'0'
+                })
+                hrvRef.current.setNativeProps({
+                    text:'0'
+                })
+                setState(!state)
+
+            })
+            return ()=>unsubscribe
+        }
+    
+       
+    },[props.connectedToDevice])
+
+    useEffect(()=>{
         if(userManager.getUserType() === "Patient" && props.connectedToDevice === true && props.isCollectingData === false){
+            //Listen for internet state
             const internetListener = NetInfo.addEventListener(networkState => {
                 if(networkState.isConnected === false){
                     has_data_upload_ceased_due_internet(true)
@@ -129,14 +154,22 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
                   internetListener()
                 }    
               });
+
+            const subscription = BluetoothStateManager.onStateChange((bluetoothState)=>{
+                if(bluetoothState !== "PoweredOn"){
+                    has_data_upload_ceased_due_internet(true);
+                    diconnectFromDevice(props.connectedDevice.id);
+                    subscription.remove()
+                }
+            })
            if(Platform.OS === "android"){
                 const {NativeApiModule} = NativeModules;
                 NativeApiModule.startService(()=>{
-                    addDeviceDisconnectionListener(internetListener)
+                    addDeviceDisconnectionListener(internetListener,subscription)
                     return BLELongBackgroundTask.readECGSignalInBackground(props.token,props.deviceInformation,props.appVersion,props.connectedDevice.id).then().catch()
                 })
            }else if(Platform.OS === "ios"){
-            addDeviceDisconnectionListener(internetListener)
+            addDeviceDisconnectionListener(internetListener,subscription)
             BLELongBackgroundTask.readECGSignalInBackground(props.token,props.deviceInformation,props.appVersion,props.connectedDevice.id).then().catch()
            }
           isCollectingDeviceData(true)
@@ -144,22 +177,17 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
     },[props.deviceInformation])
   
     useEffect(() => {
-        // list_user_biometrics_parts(props.token,remoteUserManager.getAssociationId,remoteUserManager.getAssociationId())
       const raw_signal_callback = (emittedData)=>{
         //   updateUI(emittedData.raw_signal)
       }
 
       const raw_imu = (emittedData)=>{
-          console.log("emitted imu",emittedData.motion_vectors.ax)
-        // setMovement(emittedData.motion_vectors.ax)
         movementRef.current.setNativeProps({
             text:'' + emittedData.motion_vectors.ax
         })
       }
 
       const raw_sop = (emittedData)=>{
-        //   console.log("emitted sop",emittedData)
-        // setSop({hr:emittedData.sop_vectors.HR,ox:emittedData.sop_vectors.OX} )
         hrRef.current.setNativeProps({
             text: '' + emittedData.sop_vectors.HR
         })
@@ -189,7 +217,52 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
   
 
     
-       
+     function TilesComponents(){
+         return(
+             <>
+                <View style={{flexDirection:"row",flexWrap:"nowrap"}}>
+                            <View style={{alignSelf:"center",backgroundColor:'#43464B',
+                        justifyContent:"center",flexBasis:"49.2%",height:scale(115),margin:scale(1)}}>
+
+                        <TextInput ref={hrRef} adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#8DC9AA",textAlign:'center'}} value={`0`} editable={false}/>
+                        <Text  style={{fontSize:scale(13),color:"white",textAlign:"center"}}>Heart Rate</Text>
+                        </View> 
+                        <View style={{alignSelf:"center",backgroundColor:'#43464B',flexBasis:"49.2%",
+                                    justifyContent:"center",height:scale(115),margin:scale(1)}}>
+                                     <View style={{flexDirection:"row",justifyContent:"space-around"}}>
+                                     <TextInput  ref={hrvRef} adjustsFontSizeToFit={true} style={{fontSize:scale(42),color:"#E3A69F",textAlign:"center"}} value={"0"}/>
+                                    </View>
+                                    <View style={{flexDirection:"column",justifyContent:"space-around"}}>
+                                        <Text  adjustsFontSizeToFit={true} style={{fontSize:scale(13),color:"white",textAlign:'center'}}>Heart Rate Variability</Text>
+                                        <Text   adjustsFontSizeToFit={true} style={{fontSize:scale(13),color:"white",alignSelf:'center',position:"absolute",top:scale(15)}}>(HRV)</Text>
+                                    </View>
+                                               
+                    </View>
+                </View> 
+                <View style={{flexDirection:"row",flexWrap:"nowrap"}}>
+                    <View style={{alignSelf:"center",backgroundColor:'#43464B',flexBasis:"49.2%",
+                        justifyContent:"center",height:scale(115),width:scale(167),margin:scale(1)}}>
+
+                        <TextInput  ref={movementRef} adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#E3A69F",textAlign:'center'}} value={`0`} editable={false}/>
+                        <Text  style={{fontSize:scale(14),color:"white",textAlign:'center'}}>Movement</Text>
+
+                    </View> 
+                        <View style={{alignSelf:"center",backgroundColor:'#43464B',flexBasis:"49.2%",
+                                    justifyContent:"center",height:scale(115),margin:scale(1),}}>
+                           
+                            <View style={{flexDirection:"row",justifyContent:"space-around"}}>
+
+                                <TextInput ref={oxRef} adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#D63031",textAlign:'center'}} editable={false} value={`0`}/>
+                                {/* <Text adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#D63031",textAlign:'center'}}>0</Text> */}
+                            </View>
+                        
+                            <Text style={{fontSize:scale(14),color:"white",textAlign:'center'}}>Sp02</Text>
+                    </View> 
+                </View>
+  
+             </>
+         )
+     }  
     
     
     return (
@@ -247,45 +320,10 @@ userManager.getUserType() === "Patient"?< >
     <Text style={{color:"white",textAlign:"center",flex:1,fontSize:scale(14)}} allowFontScaling={true} adjustsFontSizeToFit={true} numberOfLines={0}>Vital Statistics</Text>
     <Divider style={{height:scale(2),flex:1,alignSelf:"center"}}/>
 </View>
-<View style={{borderColor:"#E5E1E6",borderWidth:scale(2),margin:scale(5),marginLeft:scale(16),marginRight:scale(25),marginTop:scale(5),flexWrap:"wrap",flexDirection:"row",justifyContent:"space-between",padding:scale(5)}}
+<View style={{borderColor:"#E5E1E6",borderWidth:scale(2),margin:scale(5),marginLeft:scale(16),marginRight:scale(25),marginTop:scale(5),flexDirection:"column",justifyContent:"space-between",padding:scale(5)}}
     ref={tilesMenuRef} onLayout={({nativeEvent})=>{
-        console.log("ssssssssssssssssssssss layoutEvent",nativeEvent)
     }}>
-   <View style={{alignSelf:"center",backgroundColor:'#43464B',
-            justifyContent:"center",flexBasis:"49.2%",height:scale(115),margin:scale(1)}}>
-
-       <TextInput ref={hrRef} adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#8DC9AA",textAlign:'center'}} value={`0`} editable={false}/>
-       <Text  style={{fontSize:scale(13),color:"white",textAlign:"center"}}>Heart Rate</Text>
-    </View> 
-    <View style={{alignSelf:"center",backgroundColor:'#43464B',flexBasis:"49.2%",
-                justifyContent:"center",height:scale(115),width:scale(167),margin:scale(1)}}>
-       <Text adjustsFontSizeToFit={true} style={{fontSize:scale(42),color:"#E3A69F",textAlign:"center"}}>{
-           metrics.heartRateVariability
-           }</Text>
-       <Text style={{fontSize:scale(13),color:"white",textAlign:'center'}}>Heart Rate Variability</Text>
-       <Text style={{fontSize:scale(13),color:"white",alignSelf:'center',position:"absolute",top:scale(97)}}>(HRV)</Text>
-    </View> 
-    <View style={{alignSelf:"center",backgroundColor:'#43464B',flexBasis:"49.2%",
-                justifyContent:"center",height:scale(115),width:scale(167),margin:scale(1)}}>
-
-       <TextInput  ref={movementRef} adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#E3A69F",textAlign:'center'}} value={`0`} editable={false}/>
-       <Text  style={{fontSize:scale(14),color:"white",textAlign:'center'}}>Movement</Text>
-
-    </View> 
-    <View style={{alignSelf:"center",backgroundColor:'#43464B',flexBasis:"49.2%",
-                justifyContent:"center",height:scale(115),margin:scale(1),}}>
-        <View style={{flexDirection:"row",justifyContent:"space-around"}}>
-            {/* <Text adjustsFontSizeToFit={true} style={{fontSize:scale(14),color:"white"}}>Systolic</Text> */}
-            {/* <Text adjustsFontSizeToFit={true} style={{fontSize:scale(14),color:"white"}}>Diastolic</Text> */}
-        </View>
-        <View style={{flexDirection:"row",justifyContent:"space-around"}}>
-
-            <TextInput ref={oxRef} adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#D63031",textAlign:'center'}} editable={false} value={`0`}/>
-            {/* <Text adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#D63031",textAlign:'center'}}>0</Text> */}
-        </View>
-      
-       <Text style={{fontSize:scale(14),color:"white",textAlign:'center'}}>Sp02</Text>
-    </View> 
+   <TilesComponents/>
  
 </View>
 {

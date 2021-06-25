@@ -75,7 +75,7 @@ export function get_patient_biometrics(session_token = "",association_id= ""){
 
  export function get_patient_img_from_assId(session_token= "",association_id= ""){
 
-  if(association_id.length > 0 && association_id.length > 0 ){
+  if(session_token.length > 0 && association_id.length > 0 ){
     
    return get_user_notifications(session_token).then(()=>{
     const resultEndpoint = {
@@ -107,7 +107,6 @@ export function get_patient_biometrics(session_token = "",association_id= ""){
 
  export function add_area_of_service(session_token = "",countrId = "",zipCode= ""){
 
-  console.log("zipCode",zipCode)
   if(countrId.length > 0 && zipCode.length > 0 && session_token.length > 0){
    return get_user_notifications(session_token).then(()=>{
      const resultEndpoint = {
@@ -179,7 +178,7 @@ export function get_patient_biometrics(session_token = "",association_id= ""){
 
  export function remove_area_of_service(session_token = "",countrId = "",zip_code = ""){
 
-  if(countrId.length > 0  && session_token.length > 0){
+  if(countrId.length > 0  && session_token.length > 0 && zip_code.length > 0){
    return get_user_notifications(session_token).then(()=>{
      const resultEndpoint = {
       country_id: countrId,
@@ -251,7 +250,6 @@ export function get_patient_biometrics(session_token = "",association_id= ""){
  }
 
  export function download_biometrics_part(session_token = "",sequence_Id = "",sequence_part_id = "",association_id= ""){
-  console.log("download_biometrics_part, sequence_part_id",sequence_part_id)
   if(session_token.length > 0 && sequence_Id.length > 0 && association_id.length > 0 && sequence_part_id.length > 0){
    return get_user_notifications(session_token).then(()=>{
      const resultEndpoint = {
@@ -274,11 +272,7 @@ export function get_patient_biometrics(session_token = "",association_id= ""){
      return response.json()
    }).then((json) => {
         console.log("Centre Provider API:download_biometrics_part response",json)
-    //  if(json.response_status === 'ok'){
-    //      return json.bio_parts;
-    //  }else{
-    //    return [];
-    //  }
+ 
     return json.raw_bio_part;
    }).catch((err) => {
        // console.log.console.log('Login Failed', 'Some error occured, please retry');
@@ -326,7 +320,7 @@ export function get_patient_biometrics(session_token = "",association_id= ""){
 
  export function download_patient_img_from_request(servreq_id= "",token = ""){
 
-  if(servreq_id.length > 0  ){
+  if(servreq_id.length > 0 && token.length > 0 ){
     
   
     const resultEndpoint = {

@@ -34,7 +34,6 @@ export class BLESignalProcessingBridge{
         this.maxY = 2500;
 
         this.data3secondsTimerState = NoTimerSet;
-        this.runningNormer = new RunningNormer()
 
     }
   

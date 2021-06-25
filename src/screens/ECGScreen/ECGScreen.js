@@ -19,6 +19,7 @@ import {MainUserManagement} from "../../model/UserManagement/MainUserManagement"
 import {RemoteUserManagement} from "../../model/UserManagement/RemoteUserManagement"
 import { LockOrientationInLandscape, LockOrientationToPortrait } from '../ScreenOrientations';
 import {scale} from 'react-native-size-matters'
+import {useToast} from 'native-base'
 
 
 
@@ -40,7 +41,7 @@ function HorizontalMetrics(props) {
   const [profilePicture,setProfilePicture] = useState(props.profilePicture)
   const [providerImg,setProviderImg] = useState(props.selectedProviderImg)
   const [selectedFilter,setSelectedFilter] = useState(0)
-  
+  const toast = useToast()
   
 
   const toggleOverlay = () => {
@@ -64,6 +65,26 @@ function HorizontalMetrics(props) {
     return ()=>{subscribe,unsubscribe};
   }, [props.navigation]);
 
+  // useEffect(()=>{
+  //   if(userManager.getUserType() === "Patient" && props.connectedToDevice === false ){
+  //       displayAlertMessage("The device was suddenly disconnected","Make sure it is on and fully charged!","info")
+  //   }
+  // },[props.connectedToDevice])
+
+
+  // function displayAlertMessage(text1 = "",text2 = "",type = ""){
+  //   toast.show({
+  //     title: text1,
+  //     description:text2,
+  //     id:Date.now(),
+  //     placement:"top",
+  //     status:type,
+  //     style:{
+  //       width:"100%",
+  //       alignSelf:"center"
+  //     }
+  //   })
+  // }
   const keyExtractor = (item, index) => index.toString()
 
   const renderItem = ({ item,index }) => (

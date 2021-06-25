@@ -6,7 +6,8 @@ import { get_user_notifications } from '../userprofile/Profile';
 
 export function generate_sequence_id(session_token= ""){
  
-
+if(session_token.length > 0){
+  
   const resultEndpoint = {
     session_token: session_token
 }
@@ -33,13 +34,14 @@ return fetch(BASE_URL + CentreEndpoints.GENERATE_SEQUENCE_ID_ENDPOINT, {
     console.log(err);
     return null;
   });
+}
  
  
 }
 
 export function search_for_providers_aos(session_token= "",country_id = "",zip_code = ""){
  
-  if(session_token.length > 0){
+  if(session_token.length > 0 && country_id.length > 0 && zip_code.length > 0 ){
    const requestBody = {
      session_token: session_token,
      country_id:country_id,
@@ -74,7 +76,7 @@ export function search_for_providers_aos(session_token= "",country_id = "",zip_c
  
  export function download_profile_img_from_aos(session_token= "",country_id = "",aos_id = ""){
  
-  if(session_token.length > 0){
+  if(session_token.length > 0 && country_id.length > 0 && aos_id.length > 0 ){
     const requestBody = {
       country_id:country_id,
       aos_id:aos_id
@@ -125,7 +127,7 @@ export function search_for_providers_aos(session_token= "",country_id = "",zip_c
  
 export function request_provider_service(session_token= "",country_id = "",aos_id = ""){
   
-  if(session_token.length ){
+  if(session_token.length > 0 && country_id.length > 0 && aos_id.length > 0 ){
  
     return  get_user_notifications(session_token).then(()=>{
       return fetch(BASE_URL + CentreEndpoints.REQUEST_SERVICE_FROM_PROVIDER, {
@@ -162,7 +164,7 @@ export function request_provider_service(session_token= "",country_id = "",aos_i
 
 export function get_patient_provider_profile(session_token= ""){
   
-  if(session_token.length ){
+  if(session_token.length > 0 ){
  
     return  get_user_notifications(session_token).then(()=>{
       return fetch(BASE_URL + CentreEndpoints.GET_PATIENT_PROVIDER_INFORMATION, {
@@ -289,7 +291,6 @@ export function list_user_biometrics_parts(session_token = "",sequenceId = ""){
  }
 
  export function download_biometrics_part(session_token = "",sequence_Id = "",sequence_part_id = ""){
-  console.log("download_biometrics_part, sequence_part_id",sequence_part_id)
   if(session_token.length > 0 && sequence_Id.length > 0 && sequence_part_id.length > 0){
    return get_user_notifications(session_token).then(()=>{
      const resultEndpoint = {

@@ -5,6 +5,7 @@ import BackgroundTimer from "react-native-background-timer"
 import {deviceIsConnected,isCollectingDeviceData,setConnectedDevice} from '../../redux/actions/DeviceActions/actions';
 import NetInfo from "@react-native-community/netinfo";
 import Reactotron from "reactotron-react-native";
+import BluetoothStateManager from 'react-native-bluetooth-state-manager';
 
 const BleManagerModule = NativeModules.BleManager;
 
@@ -62,11 +63,12 @@ export const diconnectFromDevice = (deviceID)=>{
 
 }
 
-export function addDeviceDisconnectionListener(unsubscribeInternetListener){
+export function addDeviceDisconnectionListener(unsubscribeInternetListener,unsubscribeBluetoothListener){
   
   bleManagerEmitter.addListener('BleManagerDisconnectPeripheral',(data) => {
     if (data.peripheral ) { 
       unsubscribeInternetListener()
+      unsubscribeBluetoothListener.remove()
          BackgroundService.stop().then(()=>{
             BackgroundTimer.stopBackgroundTimer()
           return
@@ -110,4 +112,11 @@ export function addInternetDisconnectionListener(deviceID){
     }    
   });
 }
+
+export async function isBluetoothOn(){
+ const state = await BluetoothStateManager.getState();
+ return state === "PoweredOn";
+}
+
+
 

@@ -7,14 +7,13 @@ import * as AuthAPI from '../../apis/authentication/authentication'
 import { update_internet_state } from '../../redux/actions/AppState/actions';
 import NoInternetModal from '../../components/NoInternetModal';
 import {connect} from 'react-redux'
-import Toast,{BaseToast} from 'react-native-toast-message';
 import {validateEmail} from '../../model/Utils/validators'
 import { scale } from 'react-native-size-matters';
 import { SafeAreaView } from 'react-native';
 import CentreAIBack from '../../components/CentreAIBack';
 import { Pressable } from 'react-native';
 import { Image } from 'react-native';
-
+import {useToast} from 'native-base'
 function ForgotPasswordScreen(props) {
     
     const [email,setEmail] = useState('')
@@ -28,6 +27,7 @@ function ForgotPasswordScreen(props) {
     const [noInternetConnection,setNoInternetConnection] = useState(!props.hasInternet)
     const [emailFocus,setEmailFocus] = useState(true);
 
+    const toast = useToast();
 
    
 
@@ -49,36 +49,19 @@ function ForgotPasswordScreen(props) {
 
 
     }
-    const toastConfig = {
-   
-        error: ({ text1,text2, props, ...rest }) => (
-          <BaseToast
-            {...rest}
-            style={props.style}
-            contentContainerStyle={{ paddingHorizontal: scale(15) }}
-            text1Style={{
-              fontSize: scale(15),
-              fontWeight: '400'
-            }}
-            text1={text1}
-            text2={text2}
-          />
-        ),
-        success:({ text1,text2, props, ...rest }) => (
-            <BaseToast
-              {...rest}
-              style={props.style}
-              contentContainerStyle={{ paddingHorizontal: scale(15) }}
-              text1Style={{
-                fontSize: scale(15),
-                fontWeight: '400'
-              }}
-              text1={text1}
-              text2={text2}
-            />
-          )
-      
-      };
+    function displayAlertMessage(text1 = "",text2 = "",type = ""){
+        toast.show({
+          title: text1,
+          description:text2,
+          id:1,
+          placement:"top",
+          status:type,
+          style:{
+            width:"100%",
+            alignSelf:"center"
+          }
+        })
+      }
     
       function setUserPassword(){
         if(validateEmail(email) === true && currentPassword.length >= 6 
@@ -88,41 +71,15 @@ function ForgotPasswordScreen(props) {
         AuthAPI.changePassword({username:email,password:currentPassword,new_password:newPassword}).then((response)=>{
             
             if(response === true){
-                Toast.show({
-                    type:"success",
-                    text1:"Password reset was successful",
-                    autoHide:true,
-                    props:{
-                        style:{
-                            position:"absolute",top:scale(40),borderLeftColor:'green'
-                        }
-                    }
-                })
+                displayAlertMessage("Password reset was successful","","success")
+               
             }else{
-                Toast.show({
-                    type:"error",
-                    text1:"Password reset failed",
-                    autoHide:true,
-                    props:{
-                        style:{
-                            position:"absolute",top:scale(40),borderLeftColor:'red'
-                        }
-                    }
-                })
+                displayAlertMessage("Password reset failed","","error")
             }
             setIsLoading(false);
             
         }).catch((err)=>{
-            Toast.show({
-                type:"error",
-                text1:"Password reset failed",
-                autoHide:true,
-                props:{
-                    style:{
-                        position:"absolute",top:scale(40),borderLeftColor:'red'
-                    }
-                }
-            })
+            displayAlertMessage("Password reset failed","","error")
             setIsLoading(false)
         })
         setIsLoading(true);
@@ -253,8 +210,7 @@ function ForgotPasswordScreen(props) {
             </ScrollView>
             </KeyboardAvoidingView>
             <NoInternetModal visible={props.hasInternet}/> 
-            <Toast ref={(ref) => Toast.setRef(ref)} style={{backgroundColor:"black",position:"absolute",bottom:scale(500)}} 
-                    config={toastConfig}/>
+           
             </SafeAreaView>
         </View>
     )

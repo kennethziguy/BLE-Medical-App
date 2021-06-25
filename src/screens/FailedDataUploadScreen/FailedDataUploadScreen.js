@@ -11,8 +11,8 @@ export default function FailedDataUploadScreen(props) {
                 <View style={{flex:1.5}}></View>
                 <View style={{flex:1}}>
                     <Text style={{textAlign:"center",fontSize:scale(20),color:"white",paddingBottom:scale(30),fontWeight:"bold"}}>Data upload failure</Text>
-                    <Text style={{color:"white",fontSize:scale(16),textAlign:"center"}}>We have stopped uploading your medical data to your physician due to a sudden lost of internet connection</Text>
-                    <Text style={{marginTop:scale(20),color:"white",fontSize:scale(16),textAlign:"center"}}>Turn your internet connection on and continue sending your medical data</Text>
+                    <Text style={{color:"white",fontSize:scale(16),textAlign:"center"}}>We have stopped uploading your medical data to your physician due to a sudden lost of Internet or Bluetooth connection</Text>
+                    <Text style={{marginTop:scale(20),color:"white",fontSize:scale(16),textAlign:"center"}}>Turn your Internet and Bluetooth connection back on and continue sending your medical data</Text>
                     <Button 
                         TouchableComponent={TouchableOpacity}
                         buttonStyle={{backgroundColor:"#8DC9AA",width:scale(255), height:scale(52),borderRadius:scale(100),elevation:scale(200),alignItems:"center",justifyContent:'center',

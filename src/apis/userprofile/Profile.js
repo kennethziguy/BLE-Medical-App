@@ -6,7 +6,7 @@ import { RemoteNotifications } from '../../model/Notifications/RemoteNotificatio
 import base64js from 'base64-js'
 import { update_auth_state } from '../../redux/actions/AuthActions/authActions';
 import RNFetchBlob from 'rn-fetch-blob';
-import * as DeviceUtils from '../../model/Utils/DeviceUtils'
+
  export function get_user_profile(session_token= ""){
     if(session_token.length > 0){
       return get_user_notifications(session_token).then(()=>{
@@ -166,7 +166,7 @@ export function update_user_config(appConfig = {},session_token= ""){
 
 
 //Notifications
-export function get_user_notifications(session_token,profile = {}){
+export function get_user_notifications(session_token = ""){
     if(session_token.length > 0){
       const resultEndpoint = {
         "only_unchecked": true,  //# This will limit the notifications to only those not already retrieved from this API in the past. Defaults to false if not provided.
