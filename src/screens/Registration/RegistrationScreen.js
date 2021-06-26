@@ -18,10 +18,10 @@ import {connect} from 'react-redux'
 import { scale } from 'react-native-size-matters';
 import Hyperlink from 'react-native-hyperlink'
 import { Linking } from 'react-native';
-import Toast,{BaseToast} from 'react-native-toast-message';
 import {validateEmail} from '../../model/Utils/validators'
 import { SafeAreaView } from 'react-native';
 import CentreAIBack from '../../components/CentreAIBack';
+ import {useToast} from 'native-base';
 
 function RegistrationScreen(props) {
     const [firstname,setFirstName] = useState('');
@@ -41,6 +41,7 @@ function RegistrationScreen(props) {
     const [registrationError,setRegistionError] = useState(false)
     const [consentScreenVisible, setConsentScreenVisible] = useState(false);
     const [hasUserConsent,setHasUserConsent] = useState(false)
+    const toast = useToast()
     const shadowOpt = {
         width:scale(304),
         height:scale(47),
@@ -84,36 +85,19 @@ function RegistrationScreen(props) {
      
 
 
-      const toastConfig = {
-   
-        error: ({ text1,text2, props, ...rest }) => (
-          <BaseToast
-            {...rest}
-            style={props.style}
-            contentContainerStyle={{ paddingHorizontal: scale(15) }}
-            text1Style={{
-              fontSize: scale(15),
-              fontWeight: '400'
-            }}
-            text1={text1}
-            text2={text2}
-          />
-        ),
-        success:({ text1,text2, props, ...rest }) => (
-            <BaseToast
-              {...rest}
-              style={props.style}
-              contentContainerStyle={{ paddingHorizontal: scale(15) }}
-              text1Style={{
-                fontSize: scale(15),
-                fontWeight: '400'
-              }}
-              text1={text1}
-              text2={text2}
-            />
-          )
-      
-      };
+      function displayAlertMessage(text1 = "",text2 = "",type = ""){
+        toast.show({
+          title: text1,
+          description:text2,
+          id:1,
+          placement:"top",
+          status:type,
+          style:{
+            width:"100%",
+            alignSelf:"center"
+          }
+        })
+      }
       // Components
       function ScanScreen(props)  {
           const [visible, setVisible] = useState(isScanning === true?true:false);
@@ -375,11 +359,6 @@ function RegistrationScreen(props) {
             <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} >
 
                 <CentreAIBack navigation ={props.navigation}/>
-                   <Toast ref={(ref) => Toast.setRef(ref)} 
-                   style={{backgroundColor:"black",position:"absolute",bottom:scale(100)}} 
-                    config={toastConfig}
-                   />
-
                     <Text style={{color:"white",fontSize:scale(21),textAlign:"center",marginTop:scale(-10)}}>Registration</Text>
           
               <Text style={{fontSize:scale(18),color:"white",padding:scale(10)}}>I am a:</Text>
@@ -556,19 +535,9 @@ function RegistrationScreen(props) {
                                                                     }
                                                                                         
                                                 }else{
-                                                    Toast.show({
-                                                        text1: 'Complete all fields',
-                                                        text2:"All fields must be completed to continue",
-                                                        position:"top",
-                                                        visibilityTime: 4000,
-                                                        type:"error",
-                                                        autoHide:true,
-                                                        props:{
-                                                            style:{
-                                                                position:"absolute",top:scale(40),borderLeftColor:'red'
-                                                            }
-                                                        }
-                                                        });
+                                                    displayAlertMessage("Complete all fields","All fields must be completed to continue","error")
+                                                    
+                                                  
                                                 }
                                                      
                                             }}

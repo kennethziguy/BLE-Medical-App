@@ -10,20 +10,11 @@ import { LineChart } from 'react-native-svg-charts'
 import { BLELongBackgroundTask } from '../model/BLEUtils/BLELongBackgroundReading';
 import Animated from 'react-native-reanimated';
 import { scale } from 'react-native-size-matters';
-import Reactotron from 'reactotron-react-native'
+import { LockOrientationInLandscape } from '../screens/ScreenOrientations';
 const bleSignalBridge = new BLESignalProcessingBridge();
   //reset the streaming buffer
   const ecgStreamingBufferEvent = ()=>{
     bleSignalBridge.resetStreamedECGSignal()
-    Reactotron.log("Empty buffer:" + bleSignalBridge.getStreamedECGSignal().length)
-
-    console.tron.display({
-      name:"Empty Streaming Buffer",
-      important:true,
-      preview:'bleSignalBridge',
-      value:JSON.stringify(bleSignalBridge.getStreamedECGSignal())
-      
-    })
   }
    BLESignalProcessingBridge.BLESignalProcessingEvent.on(BLESignalProcessingBridge.RESET_STREAMING,ecgStreamingBufferEvent)
 
@@ -37,7 +28,7 @@ function ECGGraph(props){
   const BASELINE_SMOOTHING = "Baseline & Smoothing"
    // States
    const [graphData,setGraphData] = useState([]);
-   const [connectedDevice,setDevice] = useState(props.connectedDevice);
+  //  const [connectedDevice,setDevice] = useState(props.connectedDevice);
    const [raw_signal_Listener,setSignalListener] = useState(BLELongBackgroundTask.BLEemitter);
    const [filters,setFilters] = useState([
     DEFAULT,
@@ -47,38 +38,30 @@ function ECGGraph(props){
    ])
    const [scaleGraph,setScaleGraph] = useState(new Animated.Value(1))
    
- 
     //Hooks
       useEffect(() => {
         
         const raw_signal_callback = (emittedData)=>{
+        
             updateUI(emittedData.raw_signal)
+          
         }
         
        
-       
+        
         const subscribeFocus = props.navigation.addListener("focus",()=>{
+          //Listen for ECG data
             raw_signal_Listener.on(BLELongBackgroundTask.ECG_MONITORING,raw_signal_callback)
 
          })
         const unsubscribeBlur = props.navigation.addListener("blur",()=>{
+          //Stop listening for ecg data
             raw_signal_Listener.removeListener(BLELongBackgroundTask.ECG_MONITORING,raw_signal_callback)
          })
     
          
          //reset the streaming buffer
-         const ecgStreamingBufferEvent = ()=>{
-          bleSignalBridge.resetStreamedECGSignal()
-          console.tron.display({
-            name:"Empty Streaming Buffer",
-            important:true,
-            preview:'bleSignalBridge',
-            value:JSON.stringify(bleSignalBridge.getStreamedECGSignal())
-            
-          })
-          Reactotron.log("Empty buffer:" + bleSignalBridge.getStreamedECGSignal())
-        }
-         BLESignalProcessingBridge.BLESignalProcessingEvent.on(BLESignalProcessingBridge.RESET_STREAMING,ecgStreamingBufferEvent)
+       
       
     
         return ()=>{
@@ -93,38 +76,39 @@ function ECGGraph(props){
      
       
       filterPos = props.selectedFilter;
-     
+
         function updateUI(raw_signal){
           
-         
-                const tempData = [];  
-                 
-                bleSignalBridge.streamThreeSecondsOfECGSignal(raw_signal);
-          // console.log("filters[selectedFilter].name",filters[selectedFilter].name)
-                if(filters[filterPos] === DEFAULT){
-                  // console.log("raw",selectedFilter)
-                  bleSignalBridge.getStreamedECGSignal().forEach(ele=>{
-                    tempData.push(ele);
-                  })
-                }else if (filters[filterPos] === HIGHPASS){
-                  // console.log("highpass")
-                  bleSignalBridge.get_streamed_butterworth_highpass_filtered_ecg_signal().forEach(ele=>{
-                    tempData.push(ele);
-                  })
-                }else if(filters[filterPos] === SMOOTHING){
-                  bleSignalBridge.get_streamed_SG_smoothed_ecg_signal().forEach(ele=>{
-                    tempData.push(ele);
-                  })
-                }
-               
-                setGraphData(tempData);
+          
             
-                
+            const tempData = [];  
+                 
+            bleSignalBridge.streamThreeSecondsOfECGSignal(raw_signal);
+      // console.log("filters[selectedFilter].name",filters[selectedFilter].name)
+            if(filters[filterPos] === DEFAULT){
+              // console.log("raw",selectedFilter)
+              bleSignalBridge.getStreamedECGSignal().forEach(ele=>{
+                tempData.push(ele);
+              })
+            }else if (filters[filterPos] === HIGHPASS){
+              // console.log("highpass")
+              bleSignalBridge.get_streamed_butterworth_highpass_filtered_ecg_signal().forEach(ele=>{
+                tempData.push(ele);
+              })
+            }else if(filters[filterPos] === SMOOTHING){
+              bleSignalBridge.get_streamed_SG_smoothed_ecg_signal().forEach(ele=>{
+                tempData.push(ele);
+              })
+            }
+
+              setGraphData(tempData);
+            
+          
            }
 
       
 
-          
+
       
     return(
         <View style={{flex:1}}>
@@ -183,6 +167,5 @@ function ECGGraph(props){
 
 }
 const mapStateToProps = state =>({
-    connectedDevice: state.devicesObject.connectedDevice,
   })
-export default connect(mapStateToProps,{setConnectedDevice})(ECGGraph);
+export default connect(mapStateToProps,{})(ECGGraph);

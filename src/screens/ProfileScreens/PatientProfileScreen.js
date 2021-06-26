@@ -1,4 +1,4 @@
-import React,{useState} from 'react'
+import React,{useState,useEffect} from 'react'
 import { View, Text,Image,ScrollView,TouchableOpacity,KeyboardAvoidingView,SafeAreaView } from 'react-native'
 import {Divider,Avatar,Input,Button,ButtonGroup} from 'react-native-elements'
 import CompanySignatureComponent from '../../components/CompanySignatureComponent'
@@ -20,6 +20,7 @@ import { scale } from 'react-native-size-matters'
 import CentreAIBack from '../../components/CentreAIBack'
 
 function PatientProfileScreen(props) {
+
     const userManager = new MainUserManagement(props.userProfile);
     
     const [weight,setWeight] = useState(userManager.getSignedUser_weight());
@@ -35,11 +36,16 @@ function PatientProfileScreen(props) {
     const [isLoading,setIsLoading] = useState(false)
     const [dropdownData,setDropdownData] = useState(getDropdownData())
 
-    const selectedProvider = props.route.params === null || props.route.params === undefined? props.selectedProvider === null ||  props.selectedProvider === undefined?{}: props.selectedProvider:props.route.params.selectedProvider;
-    const selectedProviderImg = props.route.params === null || props.route.params === undefined? props.selectedProviderImg === null || props.selectedProviderImg === undefined || props.selectedProviderImg === ""?"":props.selectedProviderImg :props.route.params.selectedProviderImg
-    console.log("PatientProfileScreen: selectedProvider",props.selectedProvider)
-    // console.log("PatientProfileScreen: selecntedProviderImg",selectedProviderImg)
-    //Variables
+    const selectedProvider = getSelectProviderObj();
+    console.log("selectedProvider Img",selectedProvider)
+    const selectedProviderImg = getSelectedProviderImg();
+  
+    // useEffect(()=>{
+
+    // },[props.route.params.selectedProvider])
+    
+
+    
     const genderButtons = ['Male', 'Female', 'Other'];
     const zipcodeRegex = /^[a-z0-9][a-z0-9\- ]{0,10}[a-z0-9]$/i;
 
@@ -71,7 +77,16 @@ function PatientProfileScreen(props) {
           return result
       }
 
-    //   || (selectedProviderImg !== null && selectedProviderImg!== undefined && selectedProviderImg.length > 0)
+      function getSelectProviderObj(){
+          try{
+            return props.route.params.selectedProvider.profile;
+          }catch(err){
+            return props.selectedProvider;
+          }
+      }
+    function getSelectedProviderImg(){
+       return props.route.params === null || props.route.params === undefined? props.selectedProviderImg === null || props.selectedProviderImg === undefined || props.selectedProviderImg === ""?"":props.selectedProviderImg :props.route.params.selectedProviderImg
+    }
     return (
         <View style={{flex:1,backgroundColor:"#000000"}}> 
             <SafeAreaView style={{flex:1}}>
@@ -296,7 +311,7 @@ function PatientProfileScreen(props) {
                                 store_user_information(updatedUserProfile)
                             store_profile_picture(profilePicture)
                            
-
+ 
                             set_selected_provider(selectedProvider)
                             set_selected_provider_img(selectedProviderImg)
                             }).finally(()=>{

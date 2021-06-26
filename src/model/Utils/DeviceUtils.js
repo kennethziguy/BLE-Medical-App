@@ -1,10 +1,11 @@
 import { Platform,NativeEventEmitter,NativeModules } from "react-native";
 import BleManager from 'react-native-ble-manager';
 import BackgroundService from 'react-native-background-actions';
-import Reactotron from 'reactotron-react-native';
 import BackgroundTimer from "react-native-background-timer"
-import {deviceIsConnected,setConnectedDevice} from '../../redux/actions/DeviceActions/actions';
+import {deviceIsConnected,isCollectingDeviceData,setConnectedDevice} from '../../redux/actions/DeviceActions/actions';
 import NetInfo from "@react-native-community/netinfo";
+import Reactotron from "reactotron-react-native";
+import BluetoothStateManager from 'react-native-bluetooth-state-manager';
 
 const BleManagerModule = NativeModules.BleManager;
 
@@ -21,14 +22,16 @@ export const diconnectFromDevice = (deviceID)=>{
         bleManagerEmitter.removeAllListeners("BleManagerDidUpdateValueForCharacteristic");
         bleManagerEmitter.removeAllListeners("BleManagerDisconnectPeripheral");
         bleManagerEmitter.removeAllListeners("BleManagerDiscoverPeripheral");
-        BackgroundTimer.stopBackgroundTimer()
        return BackgroundService.stop()
+      }).then(()=>{
+        return BackgroundTimer.stopBackgroundTimer()
       }).then(()=>{
          NativeApiModule.stopService();
          return
       }).then(()=>{
         setConnectedDevice(-1)
         deviceIsConnected(false)
+        isCollectingDeviceData(false)
       }).catch((err)=>{
         console.log("Disconnecting the device error",err)
         deviceIsConnected(true)
@@ -42,11 +45,14 @@ export const diconnectFromDevice = (deviceID)=>{
           bleManagerEmitter.removeAllListeners("BleManagerDidUpdateValueForCharacteristic");
           bleManagerEmitter.removeAllListeners("BleManagerDisconnectPeripheral");
           bleManagerEmitter.removeAllListeners("BleManagerDiscoverPeripheral");
-          BackgroundTimer.stopBackgroundTimer()
           return BackgroundService.stop()
+        }).then(()=>{
+          return BackgroundTimer.stopBackgroundTimer()
+
         }).then(()=>{
           setConnectedDevice(-1)
           deviceIsConnected(false)
+          isCollectingDeviceData(false)
         }).catch((err)=>{
           console.log("Disconnecting the device error",err)
           deviceIsConnected(true)
@@ -57,22 +63,19 @@ export const diconnectFromDevice = (deviceID)=>{
 
 }
 
-export function addDeviceDisconnectionListener(unsubscribeInternetListener){
+export function addDeviceDisconnectionListener(unsubscribeInternetListener,unsubscribeBluetoothListener){
   
   bleManagerEmitter.addListener('BleManagerDisconnectPeripheral',(data) => {
     if (data.peripheral ) { 
-      Reactotron.logImportant("We have noticed a peripheral disconnected " + data.peripheral)   
       unsubscribeInternetListener()
+      unsubscribeBluetoothListener.remove()
          BackgroundService.stop().then(()=>{
-          Reactotron.logImportant("We have just stopped BackgroundService")
             BackgroundTimer.stopBackgroundTimer()
           return
          }).then(()=>{
-          Reactotron.logImportant("We have just stopped BackgroundTimer")
           if(Platform.OS === "android"){
               const {NativeApiModule} = NativeModules;
               NativeApiModule.stopService()
-              Reactotron.logImportant("Stopped the device service addDeviceDisconnectionListeners on android")
          
            
           }
@@ -85,6 +88,8 @@ export function addDeviceDisconnectionListener(unsubscribeInternetListener){
           bleManagerEmitter.removeAllListeners("BleManagerDiscoverPeripheral");
           setConnectedDevice(-1)
           deviceIsConnected(false)
+          isCollectingDeviceData(false)
+          Reactotron.logImportant("addDeviceDisconnectionListener!!!!!!!! removeAllListeners")
          })
          
        
@@ -107,4 +112,11 @@ export function addInternetDisconnectionListener(deviceID){
     }    
   });
 }
+
+export async function isBluetoothOn(){
+ const state = await BluetoothStateManager.getState();
+ return state === "PoweredOn";
+}
+
+
 

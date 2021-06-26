@@ -7,6 +7,7 @@ import {store,persistor} from "./src/redux/index";
 import { PersistGate } from 'redux-persist/integration/react'
 import SplashScreen from 'react-native-splash-screen'
 import * as Updates from 'expo-updates';
+import { extendTheme, NativeBaseProvider } from "native-base";
 
 
 
@@ -19,16 +20,11 @@ export default function App(props) {
   useEffect(()=>{
     SplashScreen.hide();
 
-    Updates.fetchUpdateAsync().then((data)=>{
-
-      alert("New phone update")
-      console.log("New update")
-    }).catch((err)=>{
-      console.log("update err",err)
-    })
+   
   },[])
 
     return (
+      <NativeBaseProvider >
             <Provider store={store} >
                 <PersistGate loading={null} persistor={persistor}>
                     <View style={{flex:1,backgroundColor:"black"}}>
@@ -37,6 +33,8 @@ export default function App(props) {
                 </PersistGate>
                
             </Provider>
+        </NativeBaseProvider>
+           
     )
 }
 

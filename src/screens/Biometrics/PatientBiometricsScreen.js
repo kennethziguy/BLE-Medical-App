@@ -113,7 +113,7 @@ function PatientBiometricsScreen(props) {
      
         get_user_biometrics(props.token).then((result)=>{
             console.log("PatientBiometricsScreen: result",result)
-            setData(result)
+            setData(result.sort((a, b) => b.start_time - a.start_time))
         })
         setTimeout(()=>{
             if(data.length === 0){

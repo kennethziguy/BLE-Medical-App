@@ -9,11 +9,10 @@ import {
     Dropdown,
   } from 'sharingan-rn-modal-dropdown';
   import * as ImagePicker from 'expo-image-picker';
-  import Toast,{BaseToast} from 'react-native-toast-message';
 import * as AuthAPI from '../../apis/authentication/authentication'
 import { USER_IS_PATIENT } from '../../redux/actions/UserDataStorageActions/type'
 import { store_profile_picture, store_user_information } from '../../redux/actions/UserDataStorageActions/actions'
-
+ import {useToast} from 'native-base'
 export default function RegisterPatientProfile(props) {
     const [country,setCountry] = useState("US");
     const [dropdownData,setDropdownData] = useState(getDropdownData())
@@ -26,8 +25,7 @@ export default function RegisterPatientProfile(props) {
     const [heightinInches,setHeightinInches] = useState('');
     const [registrationError,setRegistionError] = useState(false)
     const [isLoading,setIsLoading] = useState(false)
-
-   
+    const toast = useToast()
 
     //Variables
     const zipcodeRegex = /^[a-z0-9][a-z0-9\- ]{0,10}[a-z0-9]$/i;
@@ -61,43 +59,25 @@ export default function RegisterPatientProfile(props) {
             setProfilePicture(pickerResult.base64)
       }
     
-      const toastConfig = {
-   
-        error: ({ text1,text2, props, ...rest }) => (
-          <BaseToast
-            {...rest}
-            style={props.style}
-            contentContainerStyle={{ paddingHorizontal: scale(15) }}
-            text1Style={{
-              fontSize: scale(15),
-              fontWeight: '400'
-            }}
-            text1={text1}
-            text2={text2}
-          />
-        ),
-        success:({ text1,text2, props, ...rest }) => (
-            <BaseToast
-              {...rest}
-              style={props.style}
-              contentContainerStyle={{ paddingHorizontal: scale(15) }}
-              text1Style={{
-                fontSize: scale(15),
-                fontWeight: '400'
-              }}
-              text1={text1}
-              text2={text2}
-            />
-          )
-      
-      };
+      function displayAlertMessage(text1 = "",text2 = "",type = ""){
+        toast.show({
+          title: text1,
+          description:text2,
+          id:1,
+          placement:"top",
+          status:type,
+          style:{
+            width:"100%",
+            alignSelf:"center"
+          }
+        })
+      }
     return (
         <View style={{flex:1,backgroundColor:"black"}}>
 
             <SafeAreaView style={{flex:1}}>
 
 <KeyboardAvoidingView style={{flex:1}} behavior="height" enabled={true} contentContainerStyle={{marginBottom:scale(1000)}}>
-<Toast ref={(ref) => Toast.setRef(ref)} style={{backgroundColor:"black",position:"absolute",bottom:scale(500)}}  config={toastConfig}/>
 
 <ScrollView >
 <Text h4 style={{color:"white",marginBottom:scale(20),marginTop:scale(50),alignSelf:"center"}}>Complete your profile information </Text>
@@ -250,36 +230,15 @@ export default function RegisterPatientProfile(props) {
                                                        if(result === true){
                                                            store_user_information(userProfile);
                                                            store_profile_picture(profilePicture)
-                                                           Toast.show({
-                                                           text1: 'Registration successful',
-                                                           position:"top",
-                                                           visibilityTime: 4000,
-                                                           type:"success",
-                                                           autoHide:true,
-                                                           props:{
-                                                            style:{
-                                                                position:"absolute",top:scale(40),borderLeftColor:'green'
-                                                                }
-                                                            }
-                                                           });
+                                                           displayAlertMessage('Registration successful','You can now sign in',"success")
+                                                           
                                                            props.navigation.navigate("LoginScreen")
                                                        }else{
                                                            setTimeout(()=>{
                                                                setRegistionError(false);  
                                                            },1000)
-                                                           Toast.show({
-                                                           text1: 'Registration failed',
-                                                           position:"top",
-                                                           visibilityTime: 4000,
-                                                           type:"error",
-                                                           autoHide:true,
-                                                           props:{
-                                                            style:{
-                                                                position:"absolute",top:scale(40),borderLeftColor:'red'
-                                                            }
-                                                        }
-                                                       
-                                                           });
+                                                           displayAlertMessage('Registration failed',"","error")
+                                                         
                                                            setRegistionError(true);
                                                            setIsLoading(false)
                                                        }
@@ -287,20 +246,8 @@ export default function RegisterPatientProfile(props) {
                                                    setIsLoading(true)
 
                        }else{
-                           Toast.show({
-                           text1: 'Required step',
-                           text2: 'Complete all fields to register',
-                           position:"top",
-                           visibilityTime: 4000,
-                           type:"error",
-                           autoHide:true,
-                           props:{
-                            style:{
-                                position:"absolute",top:scale(40),borderLeftColor:'red'
-                            }
-                        }
-                       
-                           });
+                           displayAlertMessage('Required step','Complete all fields to register',"info")
+                           
 
                            
                        }

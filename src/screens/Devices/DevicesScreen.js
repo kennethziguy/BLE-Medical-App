@@ -4,23 +4,19 @@ import {Button } from 'react-native-elements';
 import {update_auth_state} from "../../redux/actions/AuthActions/authActions"
 import {connect} from 'react-redux';
 import {  update_device_information} from '../../redux/actions/UserDataStorageActions/actions'
-import {addDevice,deviceIsConnected,setConnectedDevice} from '../../redux/actions/DeviceActions/actions';
+import {addDevice,deviceIsConnected,isCollectingDeviceData,setConnectedDevice} from '../../redux/actions/DeviceActions/actions';
 import  * as Permissions from 'expo-permissions';
 import BLEDevicesListComponent from '../../components/BLEDevicesList';
 import { BLELongBackgroundTask } from '../../model/BLEUtils/BLELongBackgroundReading';
 import CentreAI from '../../components/CentreAI';
 import {  update_internet_state } from '../../redux/actions/AppState/actions';
 import NoInternetModal from '../../components/NoInternetModal';
-import Toast,{BaseToast} from 'react-native-toast-message';
 import BleManager2 from 'react-native-ble-manager';
-import BackgroundService from 'react-native-background-actions';
-import BackgroundTimer from "react-native-background-timer"
+import {useToast} from 'native-base'
 import {scale} from 'react-native-size-matters'
 import { SafeAreaView } from 'react-native';
-import NetInfo from "@react-native-community/netinfo";
 import CentreAIBack from '../../components/CentreAIBack';
-import { diconnectFromDevice } from '../../model/Utils/DeviceUtils';
-import { BLESignalProcessingBridge } from '../../model/SignalComputation/BLESignalProcessingBridge';
+import { diconnectFromDevice, isBluetoothOn } from '../../model/Utils/DeviceUtils';
 
 const BleManagerModule = NativeModules.BleManager;
 const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
@@ -37,8 +33,10 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
     const [noInternetConnection,setNoInternetConnection] = useState(!props.hasInternet)
     const [reloadMainComponent,setReloadMainComponent] = useState(false)
     const [newDevice,setNewDevice] = useState(props.connectedDevice)
-  
+    const toast = useToast();
 
+    
+    // alert("we are in devices screnn")
     useEffect(() => {
        
         const unsubscribeBlur =  props.navigation.addListener('blur',()=>{
@@ -62,75 +60,54 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
         return ()=>{ unsubscribeBlur,unsubscribeFocus};
       }, [props.navigation]);
       
-      
-      const toastConfig = {
-   
-        error: ({ text1,text2, props, ...rest }) => (
-          <BaseToast
-            {...rest}
-            style={props.style}
-            contentContainerStyle={{ paddingHorizontal: scale(15) }}
-            text1Style={{
-              fontSize: scale(15),
-              fontWeight: '400'
-            }}
-            text1={text1}
-            text2={text2}
-          />
-        ),
-        success:({ text1,text2, props, ...rest }) => (
-            <BaseToast
-              {...rest}
-              style={props.style}
-              contentContainerStyle={{ paddingHorizontal: scale(15) }}
-              text1Style={{
-                fontSize: scale(15),
-                fontWeight: '400'
-              }}
-              text1={text1}
-              text2={text2}
-            />
-          )
-      
-      };
+
 // Methods
   function discoverDevices(){
     return askForPermission().then(()=>{
       return Permissions.getAsync(Permissions.LOCATION)
     }).then((result)=>{
-      const {granted} = result;
-      if(granted === true){
-        if(Platform.OS === 'ios'){
-          return BleManager2.start({ showAlert:true,restoreIdentifierKey:'metronome'}).then(()=>{
 
-            BleManager2.scan(["3368ffa9-77bf-46b2-a148-1cbeb8ca490c"],5, true).then(()=>{
-            }).catch((err)=>{
-              console.log("Peripherals ", err)
-              displayAlertMessage('Scanning devices failed',"","red","error")
-            })
-          })
-        }else if(Platform.OS === "android"){
-          return BleManager2.enableBluetooth().then(()=>{
-            return BleManager2.start({ showAlert:true,restoreIdentifierKey:'metronome'}).then(()=>{
-
-              BleManager2.scan(["3368ffa9-77bf-46b2-a148-1cbeb8ca490c"],5, true).then(()=>{
-              }).catch((err)=>{
-                console.log("Peripherals ", err)
-                  displayAlertMessage("Scanning devices failed","","red","error")
-              })
-            })
-          })
+      return isBluetoothOn().then((hasBluetooth)=>{
+        if(hasBluetooth === true){
+          const {granted} = result;
+          triggerBLEToDiscover(granted)
+        }else{
+          displayAlertMessage("Turn your bluetooth on","Bluetooth is required to connect to our devices","infor")
         }
-       
-      }else{
-        alert("Reactivate the location permission in your phone settings to be able to find our devices and collect medical data")
-      }
+      })
+     
     })
   }
       
+function triggerBLEToDiscover(granted){
+  if(granted === true){
+    if(Platform.OS === 'ios'){
+      return BleManager2.start({ showAlert:true,restoreIdentifierKey:'metronome'}).then(()=>{
 
+        BleManager2.scan(["3368ffa9-77bf-46b2-a148-1cbeb8ca490c"],5, true).then(()=>{
+        }).catch((err)=>{
+          console.log("Peripherals ", err)
+          displayAlertMessage('Scanning devices failed',"","error")
+        })
+      })
+    }else if(Platform.OS === "android"){
+      return BleManager2.enableBluetooth().then(()=>{
+        return BleManager2.start({ showAlert:true,restoreIdentifierKey:'metronome'}).then(()=>{
+
+          BleManager2.scan(["3368ffa9-77bf-46b2-a148-1cbeb8ca490c"],5, true).then(()=>{
+          }).catch((err)=>{
+            console.log("Peripherals ", err)
+              displayAlertMessage("Scanning devices failed","","error")
+          })
+        })
+      })
+    }
+   
+  }else{
+    displayAlertMessage("Reactivate the location permission to find our devices","","info")
+  }
+}
  
-  
     
   
   const handleDiscoverPeripheral = (peripheral) => {
@@ -142,19 +119,18 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
    
   } 
 
-  function displayAlertMessage(text1 = "",text2 = "",borderLeftColor = "",type = ""){
-    Toast.show({
-      text1: text1,
-      text2:text2,
-      type:type,
-      autoHide:true,
-      props:{
-        style:{
-            position:"absolute",top:scale(40),borderLeftColor:borderLeftColor,borderLeftWidth:scale(20)
-        }
-      },
-      visibilityTime:4000
-    });
+  function displayAlertMessage(text1 = "",text2 = "",type = ""){
+    toast.show({
+      title: text1,
+      description:text2,
+      id:Date.now(),
+      placement:"top",
+      status:type,
+      style:{
+        width:"100%",
+        alignSelf:"center"
+      }
+    })
   }
     
      
@@ -168,10 +144,6 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
         setDevice: setDevice
       }
 
-      // console.log("props.deviceIsConnected",props.deviceIsConnected)
-
-
-      //Components
       
     return (
         <View style={{flex:1,backgroundColor:"black"}} onStartShouldSetResponderCapture={()=>setScrollViewEnabled(true)}>
@@ -181,8 +153,7 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
            <ScrollView>
             <View >
                     <CentreAIBack navigation ={props.navigation}/>
-                    <Toast ref={(ref) => Toast.setRef(ref)} style={{backgroundColor:"black",position:"absolute",bottom:scale(-300)}} 
-                    config={toastConfig}/>
+                  
                     <Image  source={require("../../assets/icons/device.png")} resizeMode='contain' style={{alignSelf:"center",width:scale(90),height:scale(80)}}/>
 
                     <Button 
@@ -222,10 +193,10 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
                     titleStyle={{color:"black"}}
                     onPress={()=>{
                         if(props.connectedDevice !== null){
-                          displayAlertMessage('Connecting to device ' + props.connectedDevice.id,"","orange","error")
+                          displayAlertMessage("Connecting to device " + props.connectedDevice.id,"","info")
                          
                          const connectionTimeout = setTimeout(()=>{
-                           displayAlertMessage(`Device ${props.connectedDevice.id} connection failed`,"","red","error")
+                           displayAlertMessage(`Device ${props.connectedDevice.id} connection failed`,"","error")
                             deviceIsConnected(false)
                             setConnectedDevice(-1)
 
@@ -241,13 +212,13 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
                           }).then(()=>{
                             props.connectedDevice.connected = true;
                             console.log("connected to ",props.connectedDevice)
-                            displayAlertMessage(`Device ${props.connectedDevice.id} connection succeeded`,"","green","error")
+                            displayAlertMessage(`Device ${props.connectedDevice.id} connection succeeded`,"","success")
                           clearTimeout(connectionTimeout)
                             deviceIsConnected(true)
                             props.navigation.navigate("DashboardScreens")
                           }).catch((err)=>{
                             console.log("device connection err",err)
-                            displayAlertMessage('Device connection failed',"","red","error")
+                            displayAlertMessage('Device connection failed',"","error")
                             deviceIsConnected(false)
                             
                           })

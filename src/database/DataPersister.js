@@ -1,7 +1,6 @@
 import BackgroundTimer from 'react-native-background-timer';
 import {TempLocalDatabase} from './TempLocalDatabase';
 import {save_batch} from './RemoteDatabase';
-import Reactotron from 'reactotron-react-native'
 
 
 export class DataPersister {
@@ -39,7 +38,6 @@ export class DataPersister {
      persist_current_batch(){
         BackgroundTimer.runBackgroundTimer(()=>{
             console.log('persist_current_batch')
-            Reactotron.logImportant("persist_current_batch is running for BackgroundTimer")
             if(this.raw_ecg_list.length > 0 && this.localDb instanceof TempLocalDatabase){
                 console.log("we are saving the data into the database");
                 var ecg_data_to_save = "";

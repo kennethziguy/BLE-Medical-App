@@ -109,8 +109,8 @@ function ShowShimmers(){
 
     useEffect(()=>{
         get_patient_biometrics(props.token,remoteUserManager.getAssociationId()).then((bios)=>{
-            setBiometrics(Object.values(bios))
-            // console.log('Object.values(bios)',Object.values(bios))
+          
+            setBiometrics(Object.values(bios).sort((a, b) => b.start_time - a.start_time))
         })
         setTimeout(()=>{
             if(biometrics.length === 0){

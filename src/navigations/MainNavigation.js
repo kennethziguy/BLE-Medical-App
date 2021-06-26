@@ -100,7 +100,6 @@ const Stack = createStackNavigator();
 const mapStateToProps  = state =>({
   userProfile:state.userDataStorageObject.userProfile,
   userSettings :state.userDataStorageObject.userSettings,
-  connectedDevice: state.devicesObject.connectedDevice,
   token: state.authRespObject.token,
   dataUploadCeased:state.userDataStorageObject.dataUploadCeased
 

@@ -132,7 +132,6 @@ function TrendsScreen(props)   {
              <View style={{flexWrap:"wrap",flexDirection:"row",justifyContent:"center"}}>
                       {
                           dashboardSettingsList.map((setting,index,userSettingsList)=>{
-                              console.log("Updated User settings",dashboardSettingsList)
                               return(
                                 
                                      <View key={index} style={{

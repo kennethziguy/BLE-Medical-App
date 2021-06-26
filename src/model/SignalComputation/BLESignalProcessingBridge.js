@@ -2,7 +2,6 @@ import {min,max} from 'mathjs';
 import {RunningNormer} from '../BLEUtils/RunningNormer';
 import {EventEmitter} from 'events'
 import { apply_highpass_butterworth_filter, apply_SG_Smoothing } from '../ECGUtils/ECGFilters';
-import Reactotron from 'reactotron-react-native'
 // This constant makes sure that values fall within the range 
 //of values of the graph
 
@@ -35,7 +34,6 @@ export class BLESignalProcessingBridge{
         this.maxY = 2500;
 
         this.data3secondsTimerState = NoTimerSet;
-        this.runningNormer = new RunningNormer()
 
     }
   
@@ -54,7 +52,6 @@ export class BLESignalProcessingBridge{
         if(this.data3secondsTimerState === TimerEnded){
             this.#data3seconds.splice(0,data.length)
             this.#data3seconds.push(...data);
-            Reactotron.logImportant("total streaming data:" +  this.#data3seconds.length)
         }else{
             this.#data3seconds.push(...data);
         }      
