@@ -1,5 +1,5 @@
 import React,{useState} from 'react'
-import { View, Text,Modal,StyleSheet } from 'react-native'
+import { View, Text,Modal,StyleSheet,SafeAreaView } from 'react-native'
 import { update_internet_state } from '../redux/actions/AppState/actions';
 import { connect } from 'react-redux';
 import {scale} from 'react-native-size-matters'
@@ -8,7 +8,8 @@ import {scale} from 'react-native-size-matters'
 
 
        return( 
-       <Modal visible={!props.visible} style={styles.modal} 
+      <SafeAreaView style={{flex:1,}} >
+         <Modal visible={!props.visible} style={styles.modal} 
        animationInTiming={1200} animationType="fade" transparent={true}
        presentationStyle="overFullScreen" statusBarTranslucent={false}
        >
@@ -17,6 +18,7 @@ import {scale} from 'react-native-size-matters'
            
           </View>
         </Modal>
+      </SafeAreaView>
       )
 }
 
@@ -39,7 +41,8 @@ const styles = StyleSheet.create({
     modalTitle: {
       fontSize: scale(22),
       fontWeight: '600',
-      color:"white"
+      color:"white",
+      paddingTop:scale(10)
     },
     
    
