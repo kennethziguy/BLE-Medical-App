@@ -185,11 +185,8 @@ export function get_user_notifications(session_token = ""){
     
       return response.json()
     }).then((json) => {
-         console.log("get_user_notifications response",json)
       if(json.response_status === 'ok' && json.notifications.length > 0 ){
-      
-          //trigger local notifications
-        
+              
           triggerNotifications(session_token,json.notifications)
       }
     }).catch((err) => {
@@ -229,7 +226,7 @@ export function mark_notification_read(session_token= "",notificationIDs = []){
 }
 
 function triggerNotifications(session_token= "",notificationsObjectList = []){
-    console.log("notifications object",notificationsObjectList)
+   if(session_token.length > 0 && notificationsObjectList.length > 0){
     const notificationIDs = [];
     notificationsObjectList.forEach((notificationObject)=>{
         notificationIDs.push(notificationObject.notification_id)
@@ -251,6 +248,7 @@ function triggerNotifications(session_token= "",notificationsObjectList = []){
         console.log("Notification errors",err)
     })
     
+   }
 
 
 }
