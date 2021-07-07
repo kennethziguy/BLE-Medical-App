@@ -17,7 +17,9 @@ import { PinchGestureHandler, State } from 'react-native-gesture-handler'
 import {connect} from 'react-redux'
 import { get_profile_img } from '../../apis/userprofile/Profile';
 import { set_selected_provider_img } from '../../redux/actions/UserDataStorageActions/actions';
-import { Pressable } from 'react-native';
+import { Pressable,Dimensions } from 'react-native';
+import {ECGUtils} from "../../model/SignalComputation/utils"
+const {height} = Dimensions.get('screen');
 
  function PatientECGHistory(props) {
     const DEFAULT = "Raw Signal";
@@ -61,7 +63,6 @@ import { Pressable } from 'react-native';
     
         
         download_biometrics_part(token,sequencePart.sequence_id,sequencePart.seq_part_id).then((result)=>{
-            // console.log("PatientECGHistory:sequence_id ",result)
             setSequencePart(result)
         })
        
@@ -71,8 +72,7 @@ import { Pressable } from 'react-native';
       useEffect(()=>{
         try{
          let signal = sequencePart.bios.ecg_0.signals.split("|");
-         // console.log("sequencePart",sequencePart)
-         // console.log("individual batches",signal.length)
+         
  
          const result = [];
          if(Array.isArray(signal)){
@@ -92,7 +92,6 @@ import { Pressable } from 'react-native';
          const finalData = result.filter(data => !isNaN(data));
          
          
-          console.log("Final data to update",finalData)
          setGraphData(finalData)
      }catch(err){}
     
@@ -105,8 +104,9 @@ import { Pressable } from 'react-native';
     },[graphData])
 
     function splitInto3secondsOfData(wholeSignal = []){
+      
         const sixSecondsBatches = [];
-        const totalNumberOfValuesIn3Seconds = 990; // With 333HZ sample rate
+        const totalNumberOfValuesIn3Seconds = ECGUtils.get_values_collected_at_time_x_in_string_batch(sequencePart.bios.ecg_0.signals.split("|")); // With 333HZ sample rate
        while(wholeSignal.length !== 0){
            sixSecondsBatches.push(wholeSignal.splice(0,totalNumberOfValuesIn3Seconds))
 
@@ -221,12 +221,7 @@ import { Pressable } from 'react-native';
                       }
                     )}
                 onHandlerStateChange={(event)=>{
-                  if (event.nativeEvent.oldState === State.ACTIVE) {
-                      Animated.spring(scaleGraph, {
-                        toValue: 1,
-                        useNativeDriver: true
-                      }).start()
-                    }
+                 
                 }}
                 >
                    <Animated.ScrollView 
@@ -240,15 +235,14 @@ import { Pressable } from 'react-native';
                     }}
                    >
                    <LineChart
-                              style={{ alignSelf:"center",width:graphDataSections.length > 0 ?scale(graphDataSections[graphDataSectionN].length * 3):scale(200),borderLeftWidth:scale(2),borderBottomWidth:scale(2),borderColor:"white"}}
+                              style={{ alignSelf:"center",width:height * 2,borderLeftWidth:scale(2),borderBottomWidth:scale(2),borderColor:"white"}}
                               data={graphDataSections.length > 0 ?processSignal(graphDataSections[graphDataSectionN]):[]}
                               svg={{ 
                                   stroke: '#8DC9AA',
                                   scale:0,
                                   
                               }}
-                            
-                                      />
+                            />
                                
                    </Animated.ScrollView>
                    </PinchGestureHandler>

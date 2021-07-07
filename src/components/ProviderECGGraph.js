@@ -1,7 +1,7 @@
 import React,{useEffect,useState} from 'react';
 // import { Chart, VerticalAxis, HorizontalAxis, Line } from 'react-native-responsive-linechart'
 import {BLESignalProcessingBridge} from '../model/SignalComputation/BLESignalProcessingBridge'
-import {View,Text,FlatList,Animated,SafeAreaView} from 'react-native';
+import {View,Text,Dimensions,Animated,SafeAreaView} from 'react-native';
 import { ScrollView, TouchableOpacity } from 'react-native-gesture-handler';
 import {connect} from 'react-redux';
 import { setConnectedDevice} from '../redux/actions/DeviceActions/actions';
@@ -17,8 +17,10 @@ import PrevSequenceIcon from './PrevSequenceIcon'
 import moment from 'moment';
 import { PinchGestureHandler, State } from 'react-native-gesture-handler'
 import { scale } from 'react-native-size-matters';
+import { ECGUtils } from '../model/SignalComputation/utils';
 
 
+const {height} = Dimensions.get("screen");
 
 function ProviderECGGraph(props){
 
@@ -46,23 +48,15 @@ function ProviderECGGraph(props){
    useEffect(()=>{
     // console.log("biometricNPart",biometricNPart)
        download_biometrics_part(props.token,sequencePart.sequence_id,sequencePart.seq_part_id,sequencePart.ass_id).then((result)=>{
-           console.log("ProviderECGGraph:sequence_id ",result.seq_part_id)
            setSequencePart(result)
        })
    },[props.navigation,biometricNPart])
 
    useEffect(()=>{
        try{
-        //    list_user_biometrics_parts(props.token,sequencePart.sequence_id,sequencePart.ass_id).then((data)=>{
-        //     console.log("ProviderECGGraph: list_user_biometrics_parts",data)
-        //    }).catch((err)=>{
-        //        console.log("List sequence id failed",err)
-        //    })
-        // console.log("ProviderECGGraph: list_user_biometrics_parts",props.biometricParts)
-
+       
         let signal = sequencePart.bios.ecg_0.signals.split("|");
-        // console.log("sequencePart",sequencePart)
-        // console.log("individual batches",signal.length)
+        
 
         const result = [];
         if(Array.isArray(signal)){
@@ -82,7 +76,6 @@ function ProviderECGGraph(props){
         const finalData = result.filter(data => !isNaN(data));
         
         
-        //  console.log("Final data to update",finalData)
         setGraphData(finalData)
     }catch(err){}
    
@@ -97,20 +90,17 @@ function ProviderECGGraph(props){
     //    console.log("graphData total number",graphData.length)
        function splitInto3secondsOfData(wholeSignal = []){
            const sixSecondsBatches = [];
-           const totalNumberOfValuesIn3Seconds = 990; // With 333HZ sample rate
+           const totalNumberOfValuesIn3Seconds = ECGUtils.get_values_collected_at_time_x_in_string_batch(sequencePart.bios.ecg_0.signals.split("|")); // With 333HZ sample rate
           while(wholeSignal.length !== 0){
               sixSecondsBatches.push(wholeSignal.splice(0,totalNumberOfValuesIn3Seconds))
 
           } 
           setGraphDataSections(sixSecondsBatches)
-        //   console.log("3 seconds of data batches",sixSecondsBatches)
-        //   console.log("sixSecondsBatches length",sixSecondsBatches.length)
        }
 
 
 
        function processSignal(signal = []){
-           console.log("props.selectedFilter",props.selectedFilter)
         const bleSignalBridge =  new BLESignalProcessingBridge()
         if(filters[props.selectedFilter] === DEFAULT){
           // console.log("raw",selectedFilter)
@@ -151,10 +141,7 @@ function ProviderECGGraph(props){
                     )}
                 onHandlerStateChange={(event)=>{
                   if (event.nativeEvent.oldState === State.ACTIVE) {
-                      Animated.spring(scaleGraph, {
-                        toValue: 1,
-                        useNativeDriver: true
-                      }).start()
+                      
                     }
                 }}
                 >
@@ -168,7 +155,7 @@ function ProviderECGGraph(props){
                     }}
                     >
                     <LineChart
-                            style={{ alignSelf:"center",width:graphDataSections.length > 0 ?scale(graphDataSections[graphDataSectionN].length * 3):scale(200),borderLeftWidth:scale(2),borderBottomWidth:scale(2),borderColor:"white"}}
+                            style={{ alignSelf:"center",width:height,borderLeftWidth:scale(2),borderBottomWidth:scale(2),borderColor:"white"}}
                             data={graphDataSections.length > 0 ?processSignal(graphDataSections[graphDataSectionN]):[]}
                             svg={{ 
                                 stroke: '#8DC9AA' ,
@@ -198,9 +185,6 @@ function ProviderECGGraph(props){
                </TouchableOpacity>
                <TouchableOpacity onPress={()=>{
                    const part = graphDataSectionN - 1;
-                //    console.log(" current graphDataSections",part)
-                //    console.log("Total secttions",graphDataSections.length)
-
                    if(part > -1){
                     setGraphDataSectionN(part)
                   
@@ -214,9 +198,6 @@ function ProviderECGGraph(props){
                </TouchableOpacity>
                <TouchableOpacity onPress={()=>{
                    const part = graphDataSectionN + 1;
-                //    console.log(" current graphDataSections",part)
-                //    console.log("Total secttions",graphDataSections.length)
-
                    if(part < graphDataSections.length){
                     setGraphDataSectionN(part)
                   
