@@ -70,7 +70,6 @@ function ECGGraph(props){
         };
       }, [props.navigation]);
      
-    
 
 
      

@@ -252,6 +252,8 @@ PODS:
     - React-Core
   - react-native-ble-manager (7.4.2):
     - React
+  - react-native-blur (0.8.0):
+    - React
   - react-native-camera (3.43.1):
     - React-Core
     - react-native-camera/RCT (= 3.43.1)
@@ -421,6 +423,7 @@ DEPENDENCIES:
   - react-native-background-actions (from `../node_modules/react-native-background-actions`)
   - react-native-background-timer (from `../node_modules/react-native-background-timer`)
   - react-native-ble-manager (from `../node_modules/react-native-ble-manager`)
+  - "react-native-blur (from `../node_modules/@react-native-community/blur`)"
   - react-native-camera (from `../node_modules/react-native-camera`)
   - "react-native-netinfo (from `../node_modules/@react-native-community/netinfo`)"
   - react-native-randombytes (from `../node_modules/react-native-randombytes`)
@@ -549,6 +552,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native-background-timer"
   react-native-ble-manager:
     :path: "../node_modules/react-native-ble-manager"
+  react-native-blur:
+    :path: "../node_modules/@react-native-community/blur"
   react-native-camera:
     :path: "../node_modules/react-native-camera"
   react-native-netinfo:
@@ -681,6 +686,7 @@ SPEC CHECKSUMS:
   react-native-background-actions: 38b3f9e94c92349acf27873c952793e09a92cbb1
   react-native-background-timer: 17ea5e06803401a379ebf1f20505b793ac44d0fe
   react-native-ble-manager: dfac830e02b29de0147b103a4ed21ad2c618ee71
+  react-native-blur: cad4d93b364f91e7b7931b3fa935455487e5c33c
   react-native-camera: 7aeaef71f5c13a4940fe4767b9814664f02de986
   react-native-netinfo: e849fc21ca2f4128a5726c801a82fc6f4a6db50d
   react-native-randombytes: b6677f7d495c27e9ee0dbd77ebc97b3c59173729

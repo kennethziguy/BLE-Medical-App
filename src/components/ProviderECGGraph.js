@@ -83,12 +83,11 @@ function ProviderECGGraph(props){
       
    useEffect(()=>{
        try{
-        splitInto3secondsOfData([...graphData])
+        splitInto5secondsOfData([...graphData])
        }catch(err){}
    },[graphData])
 
-    //    console.log("graphData total number",graphData.length)
-       function splitInto3secondsOfData(wholeSignal = []){
+       function splitInto5secondsOfData(wholeSignal = []){
            const sixSecondsBatches = [];
            const totalNumberOfValuesIn3Seconds = ECGUtils.get_values_collected_at_time_x_in_string_batch(sequencePart.bios.ecg_0.signals.split("|")); // With 333HZ sample rate
           while(wholeSignal.length !== 0){

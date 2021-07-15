@@ -3,7 +3,8 @@ import {EventEmitter} from 'events'
 
 const stateObject = {
    userProfile:{
-       emergencyInformation:{}
+       emergencyInformation:{},
+       areaOfServices:[]
    },
    userSettings:[
     {type:"Heart Rate",selected:true,color:"#8DC9AA",defaultColor:"#43464B"},
@@ -21,7 +22,7 @@ const stateObject = {
         hardware:"unknown",
         manufacturer:"NUMBERONE AI"
     },
-    appVersion:"0.1.0-alpha04",
+    appVersion:"0.1.0-alpha05",
     selectedProvider:{},
     dataUploadCeased:false
 }

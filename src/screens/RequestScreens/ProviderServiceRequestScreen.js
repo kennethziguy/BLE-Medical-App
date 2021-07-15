@@ -136,17 +136,14 @@ function NoAssociatedPatientComponent(){
                 })
 
                 setPatientsRequests(requests)
+                setLoadingData(false)
             })
             
         }).catch((err)=>{
             console.log("err",err) 
         })
        
-        setTimeout(()=>{
-            if(patientRequests.length === 0){
-              setLoadingData(false)
-            }
-          },3000)
+       
        
     },[props.navigation,reloadData])
     // <ListItem.Title style={{alignSelf:"center",margin:5}}>{dataItem.item.profile.first_name} {dataItem.item.profile.last_name}</ListItem.Title>

@@ -73,19 +73,20 @@ export default function RegisterPatientProfile(props) {
         })
       }
     return (
+        <KeyboardAvoidingView style={{flex:1,backgroundColor:"black"}} behavior="height" enabled={true}>
+
         <View style={{flex:1,backgroundColor:"black"}}>
 
             <SafeAreaView style={{flex:1}}>
 
-<KeyboardAvoidingView style={{flex:1}} behavior="height" enabled={true} contentContainerStyle={{marginBottom:scale(1000)}}>
 
 <ScrollView >
 <Text h4 style={{color:"white",marginBottom:scale(20),marginTop:scale(50),alignSelf:"center"}}>Complete your profile information </Text>
-   <Text style={{color:"white",fontSize:scale(12),alignSelf:"center",margin:scale(20)}}>Your profile information makes it easy for providers to identify you</Text>
+   <Text style={{color:"white",fontSize:scale(12),alignSelf:"center",margin:scale(20),marginBottom:scale(0)}}>Your profile information makes it easy for providers to identify you</Text>
    <Avatar
                    rounded
                    source={profilePicture === undefined || profilePicture.length === 0 ?require("../../assets/icons/dummy_profile_pic.png"):{uri:"data:image/png;base64," + profilePicture}}
-                   containerStyle={{alignSelf:"center",marginTop:scale(40)}}
+                   containerStyle={{alignSelf:"center",marginTop:scale(5)}}
                    size='large'
                    onPress={()=>openImagePickerAsync()}
                    />
@@ -255,8 +256,9 @@ export default function RegisterPatientProfile(props) {
                
                />
        </ScrollView>
-</KeyboardAvoidingView> 
             </SafeAreaView>
         </View>
+        </KeyboardAvoidingView> 
+
     )
 }

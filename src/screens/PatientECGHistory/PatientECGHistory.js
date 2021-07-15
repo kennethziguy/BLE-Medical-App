@@ -9,7 +9,7 @@ import NextSequenceIcon from '../../components/NextSequenceIcon'
 import PrevSequenceIcon from '../../components/PrevSequenceIcon'
 import moment from 'moment';
 import { LineChart } from 'react-native-svg-charts'
-import {Divider,Avatar,ListItem} from 'react-native-elements'
+import {Divider,Avatar,ListItem,Card} from 'react-native-elements'
 import {MainUserManagement} from "../../model/UserManagement/MainUserManagement"
 import {scale} from 'react-native-size-matters'
 import { BLESignalProcessingBridge } from '../../model/SignalComputation/BLESignalProcessingBridge';
@@ -99,11 +99,11 @@ const {height} = Dimensions.get('screen');
 
     useEffect(()=>{
         try{
-         splitInto3secondsOfData([...graphData])
+          splitInto5secondsOfData([...graphData])
         }catch(err){}
     },[graphData])
 
-    function splitInto3secondsOfData(wholeSignal = []){
+    function splitInto5secondsOfData(wholeSignal = []){
       
         const sixSecondsBatches = [];
         const totalNumberOfValuesIn3Seconds = ECGUtils.get_values_collected_at_time_x_in_string_batch(sequencePart.bios.ecg_0.signals.split("|")); // With 333HZ sample rate
@@ -202,7 +202,7 @@ const {height} = Dimensions.get('screen');
                 <Text style={{color:"white",alignSelf:"center",marginLeft:scale(10),marginRight:scale(10),fontSize:scale(12),fontWeight:"bold",backgroundColor:"#FF9E15",padding:scale(5),borderRadius:scale(10)}}>End Time: {moment(sequencePart.end_time).format("hh:mm:ss")}</Text>
                 <Text style={{color:"white",alignSelf:"center",marginLeft:scale(10),marginRight:scale(10),fontSize:scale(12),fontWeight:"bold",backgroundColor:"#404CCC",padding:scale(5),borderRadius:scale(10)}}>Part: {graphDataSectionN+ 1}/{graphDataSections.length}</Text>
             </View>
-            <View style={{flex:2}}>
+            <View style={{flex:2,}}>
                <View style={{flexDirection:"row",flex:1}}>
                 <Text style={[
                     {color:"white",textAlign:"center",justifyContent:"center",height:scale(30),marginTop:scale(80)},

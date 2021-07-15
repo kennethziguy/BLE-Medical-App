@@ -8,7 +8,6 @@ import {update_auth_state} from "../../redux/actions/AuthActions/authActions"
 import {connect} from 'react-redux';
 import {MainUserManagement} from "../../model/UserManagement/MainUserManagement"
 import {update_user_profile, upload_profile_img} from '../../apis/userprofile/Profile'
-import CentreAI from '../../components/CentreAI';
 import { update_internet_state } from '../../redux/actions/AppState/actions';
 import NoInternetModal from '../../components/NoInternetModal';
 import * as ImagePicker from 'expo-image-picker';

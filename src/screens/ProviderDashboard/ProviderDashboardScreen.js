@@ -184,7 +184,7 @@ function ProviderDashboardScreen(props) {
             patients[i]["profile_picture"] = patientsImg[i];
           } 
           setPatients(patients)
-          setLoadingData(true)
+          setLoadingData(false)
         })
          
        
@@ -192,12 +192,7 @@ function ProviderDashboardScreen(props) {
         console.log("No patients available")
       })
 
-      setTimeout(()=>{
-        if(Patients.length === 0){
-          setLoadingData(false)
-        }
-
-      },3000)
+      
     }
 
     const toggleOverlayHelpMessage = () => {

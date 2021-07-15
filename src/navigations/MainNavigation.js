@@ -25,6 +25,7 @@ import {  update_auth_state } from '../redux/actions/AuthActions/authActions';
 import { download_patient_provider_profile_img, get_patient_provider_profile } from '../apis/centrePatient/CentrePatient';
 import EmergencyInformationScreen from "../screens/ProfileScreens/EmergencyInformationScreen";
 import FailedDataUploadScreen from '../screens/FailedDataUploadScreen/FailedDataUploadScreen';
+import AddAreaOfService from '../screens/AddAreaOfService';
 
 const Stack = createStackNavigator();
 
@@ -65,7 +66,8 @@ const Stack = createStackNavigator();
           <Stack.Screen name="ECGScreen" component={ECGScreen} />  
           <Stack.Screen name="QRCodeGeneratorScreen" component={QRCodeGeneratorScreen} />  
           <Stack.Screen name="BiometricsScreen" component={BiometricsScreen} />   
-          <Stack.Screen name="ProviderServiceRequestScreen" component={ProviderServiceRequestScreen} />   
+          <Stack.Screen name="ProviderServiceRequestScreen" component={ProviderServiceRequestScreen} />  
+          <Stack.Screen name="AddAreaOfServiceScreen" component={AddAreaOfService} options={{title:'',headerRight:true,headerStyle:{backgroundColor:"rgba(0,0,0,0)"}}}/>           
       </Stack.Navigator>
     )
   }
@@ -86,7 +88,7 @@ const Stack = createStackNavigator();
              <Stack.Screen name="ChooseProviderScreen" component={ChooseProviderScreen} />
              <Stack.Screen name="PatientBiometricsScreen" component={PatientBiometricsScreen} /> 
              <Stack.Screen name="PatientHistoryScreen" component={PatientHistoryScreen} /> 
-             <Stack.Screen name="EmergencyInformationScreen" component={EmergencyInformationScreen} />           
+             <Stack.Screen name="EmergencyInformationScreen" component={EmergencyInformationScreen} />  
         </Stack.Navigator>
     )
   }

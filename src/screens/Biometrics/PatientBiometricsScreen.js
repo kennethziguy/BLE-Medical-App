@@ -11,133 +11,51 @@ import moment from 'moment';
 import { scale } from 'react-native-size-matters';
 import { SafeAreaView } from 'react-native';
 import CentreAIBack from '../../components/CentreAIBack';
-
-const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient)
-const FacebookContent = ({ isReversed, shimmerColors, hasData, hasBorder, randomWidth }) => {
-  // Handle visible
-  const [visible, setVisible] = React.useState(false)
-  const [avatarVisible, setAvatarVisible] = React.useState(false)
-  React.useEffect(() => {
-    setTimeout(() => {
-      hasData && setVisible(true)
-    }, 2000)
-  }, [])
-
-  // Handle animation
-  const avatarRef = React.createRef()
-  const firstLineRef = React.createRef()
-  const secondLineRef = React.createRef()
-  const thirdLineRef = React.createRef()
-
-  React.useEffect(() => {
-    const facebookAnimated = Animated.stagger(400, [ Animated.parallel([
-      firstLineRef.current.getAnimated(),
-      secondLineRef.current.getAnimated(),
-      thirdLineRef.current.getAnimated()
-    ])])
-    Animated.loop(facebookAnimated).start();
-  }, [])
-
-  return (
-    <View style={{margin:scale(10)}}>
-      <View style={{ flexDirection: "row" }}>
-        {/* <ShimmerPlaceholder
-          width={40} height={40}
-          style={{ marginRight: 5,borderRadius:20 }}
-          ref={avatarRef}
-          isReversed={isReversed}
-          shimmerColors={shimmerColors}
-          shimmerStyle={[hasBorder && { borderRadius: 40 }]}
-          stopAutoRun
-          visible={avatarVisible}
-        />
-          */}
-        <View style={{ justifyContent: "space-between" }}>
-          <ShimmerPlaceholder
-            width={scale(500)}
-            style={{marginBottom:scale(5)}}
-            ref={firstLineRef}
-            isReversed={isReversed}
-            shimmerColors={shimmerColors}
-            shimmerStyle={[hasBorder]}
-            stopAutoRun
-            visible={visible}
-          /> 
-          <ShimmerPlaceholder
-            width={scale(500)}
-            ref={secondLineRef}
-            isReversed={isReversed}
-            shimmerColors={shimmerColors}
-            shimmerStyle={[hasBorder]}
-            stopAutoRun
-            visible={visible}
-            style={{marginBottom:scale(5)}}
-          />
-          <ShimmerPlaceholder
-            width={scale(500)}
-            ref={thirdLineRef}
-            isReversed={isReversed}
-            shimmerColors={shimmerColors}
-            shimmerStyle={[hasBorder]}
-            stopAutoRun
-            visible={visible}
-          />
-        </View>
-      </View>
-    </View>
-  )
-}
-
-function ShowShimmers(){
- const component = [];
-
- for(let i = 0; i < 10; i++){
-   component.push(i)
- }
-
- return(
-   <>
-    {component.map((value,index)=>{
-      return(
-        <FacebookContent/>
-      )
-    })}
-   </>
- )
-}
+import { convertTimestampsToDays, convertTimestampsToHours, convertTimestampsToMinutes, convertTimestampsToSeconds } from '../../model/Utils/Tools';
+import LoadingShimmer from '../../components/LoadingShimmer';
 
 function PatientBiometricsScreen(props) {
     const [data,setData] = useState([])
     const [loadingData,setLoadingData] = useState(true)
+    const [refreshingData,setIsrefreshing] = useState(false)
+
     useEffect(()=>{
      
         get_user_biometrics(props.token).then((result)=>{
             console.log("PatientBiometricsScreen: result",result)
             setData(result.sort((a, b) => b.start_time - a.start_time))
-        })
-        setTimeout(()=>{
-            if(data.length === 0){
-              setLoadingData(false)
+            setLoadingData(false)
+            if(refreshingData === true){
+              setIsrefreshing(false)
             }
-          },3000)
-    },[props.navigation])
+        })
+       
+    },[props.navigation,refreshingData])
 
     function renderElement({item,i}){
+      
+      const days = parseInt((item.end_time - item.start_time)/(1000 * 60 * 60 * 24))
+      const hours = parseInt(Math.abs(item.end_time - item.start_time)/(1000 * 60 * 60) % 24)
+      const minutes = parseInt(Math.abs(item.end_time - item.start_time) / (1000 * 60) % 60)
+      const seconds = parseInt(Math.abs(item.end_time - item.start_time)/1000 % 60)
         return(
                  <ListItem  key={i} bottomDivider containerStyle={{margin:scale(5),backgroundColor:"#DBE2E9",borderRadius:scale(10)}}
                  onPress={()=>{
                    
                      
                     list_user_biometrics_parts(props.token,item.sequence_id,).then((bio_parts)=>{
-                        console.log("bio_parts",bio_parts)
+                        // console.log("bio_parts",bio_parts)
                         // update_patient_biometric_parts(Object.values(bio_parts))
                         props.navigation.navigate("PatientHistoryScreen",{bioparts: bio_parts,token:props.token})
                     })
- 
+  
                  }}> 
                      <ListItem.Content >
-                     <ListItem.Title style={{fontSize:scale(20)}}>{moment(item.start_time).format('dddd Do YYYY')}</ListItem.Title>
-                     <ListItem.Subtitle style={{fontSize:scale(16)}}>{moment(item.start_time).format('MMMM Do YYYY, h:mm:ss a')}</ListItem.Subtitle>
+                     <ListItem.Title style={{fontSize:scale(20),fontWeight:'900'}}>{moment(item.start_time).format('dddd Do YYYY')}</ListItem.Title>
+                     <ListItem.Subtitle style={{fontSize:scale(16)}}>Start Time: {moment(item.start_time).format('MMMM Do YYYY, h:mm:ss a')}</ListItem.Subtitle>
+                     <ListItem.Subtitle style={{fontSize:scale(16)}}>End Time: {moment(item.end_time).format('MMMM Do YYYY, h:mm:ss a')}</ListItem.Subtitle>
+                     <ListItem.Subtitle style={{fontSize:scale(12)}}>recording length: {convertTimestampsToDays(item.start_time,item.end_time) + " days," + 
+                     convertTimestampsToHours(item.start_time,item.end_time) + " hours," + convertTimestampsToMinutes(item.start_time,item.end_time) + " minutes," + convertTimestampsToSeconds(item.start_time,item.end_time) + " seconds"}</ListItem.Subtitle>
                      </ListItem.Content>
                  </ListItem>
         )
@@ -160,10 +78,14 @@ function PatientBiometricsScreen(props) {
               <Text style={{fontSize:scale(24),color:"white",alignSelf:"center"}}>Recorded data</Text>
               <FlatList
                           data={data}
+                          refreshing={refreshingData}
+                          onRefresh={()=>{
+                            setIsrefreshing(true)
+                          }}
                           renderItem={renderElement}
                           showsVerticalScrollIndicator={false}
                           showsHorizontalScrollIndicator={false}
-                          ListEmptyComponent={loadingData === true?<ShowShimmers/>:<NoBiometricsComponent/>}
+                          ListEmptyComponent={loadingData === true?<LoadingShimmer/>:<NoBiometricsComponent/>}
                       />
             </SafeAreaView>
         </View>

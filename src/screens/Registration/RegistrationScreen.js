@@ -351,11 +351,13 @@ function RegistrationScreen(props) {
         )
       }
     return (
+        <KeyboardAvoidingView style={{flex:1,backgroundColor:'#000000'}} behavior="padding" enabled={true} >
+
         <View style={{flex:1,backgroundColor:'#000000'}}>
+
           <SafeAreaView style={{flex:1}}>
           {isScanning === true ? <ScanScreen setIsScanning={setIsScanning} navigation = {props.navigation}/>: <></>}
                 <ConsentComponent/>
-            <KeyboardAvoidingView style={{flex:1}} behavior="padding" enabled={true} >
             <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} >
 
                 <CentreAIBack navigation ={props.navigation}/>
@@ -549,10 +551,13 @@ function RegistrationScreen(props) {
                         
                     </BoxShadow>}
           </ScrollView> 
-            </KeyboardAvoidingView>
             <NoInternetModal visible={props.hasInternet}/> 
+
           </SafeAreaView>
+
         </View>
+        </KeyboardAvoidingView>
+
     )
 }
 const mapStateToProps = state =>({

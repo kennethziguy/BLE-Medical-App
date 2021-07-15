@@ -1,4 +1,4 @@
-import React,{useState,useEffect,useRef} from 'react'
+import React,{useState,useEffect,useRef,memo} from 'react'
 import { View, Text,Image,ScrollView,NativeModules, NativeEventEmitter,TouchableOpacity,TextInput } from 'react-native'
 import {Divider,Overlay,Button} from 'react-native-elements'
 import {connect} from 'react-redux';
@@ -264,6 +264,7 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
          )
      }  
     
+     const TilesComponentMemo = memo(TilesComponents)
     
     return (
         <View style={{flex:1,backgroundColor:"#000000"}}>
@@ -323,7 +324,7 @@ userManager.getUserType() === "Patient"?< >
 <View style={{borderColor:"#E5E1E6",borderWidth:scale(2),margin:scale(5),marginLeft:scale(16),marginRight:scale(25),marginTop:scale(5),flexDirection:"column",justifyContent:"space-between",padding:scale(5)}}
     ref={tilesMenuRef} onLayout={({nativeEvent})=>{
     }}>
-   <TilesComponents/>
+   <TilesComponentMemo/>
  
 </View>
 {

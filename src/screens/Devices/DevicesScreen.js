@@ -84,7 +84,7 @@ function triggerBLEToDiscover(granted){
     if(Platform.OS === 'ios'){
       return BleManager2.start({ showAlert:true,restoreIdentifierKey:'metronome'}).then(()=>{
 
-        BleManager2.scan(["3368ffa9-77bf-46b2-a148-1cbeb8ca490c"],5, true).then(()=>{
+        BleManager2.scan(["3368ffa9-77bf-46b2-a148-1cbeb8ca490c"],10, true).then(()=>{
         }).catch((err)=>{
           console.log("Peripherals ", err)
           displayAlertMessage('Scanning devices failed',"","error")
@@ -94,7 +94,7 @@ function triggerBLEToDiscover(granted){
       return BleManager2.enableBluetooth().then(()=>{
         return BleManager2.start({ showAlert:true,restoreIdentifierKey:'metronome'}).then(()=>{
 
-          BleManager2.scan(["3368ffa9-77bf-46b2-a148-1cbeb8ca490c"],5, true).then(()=>{
+          BleManager2.scan(["3368ffa9-77bf-46b2-a148-1cbeb8ca490c"],10, true).then(()=>{
           }).catch((err)=>{
             console.log("Peripherals ", err)
               displayAlertMessage("Scanning devices failed","","error")
@@ -113,7 +113,7 @@ function triggerBLEToDiscover(granted){
   const handleDiscoverPeripheral = (peripheral) => {
     // alert('handleDiscoverPeripheral')
     console.log('Got ble peripheral', peripheral);
-    if (peripheral.name === "Centre" || peripheral.name === "Metronome") {
+    if (peripheral.name.toLowerCase() === "centre" || peripheral.name.toLowerCase() === "metronome") {
       addDevice(peripheral)
     }
    
@@ -194,13 +194,6 @@ function triggerBLEToDiscover(granted){
                     onPress={()=>{
                         if(props.connectedDevice !== null){
                           displayAlertMessage("Connecting to device " + props.connectedDevice.id,"","info")
-                         
-                         const connectionTimeout = setTimeout(()=>{
-                           displayAlertMessage(`Device ${props.connectedDevice.id} connection failed`,"","error")
-                            deviceIsConnected(false)
-                            setConnectedDevice(-1)
-
-                          },4000)
                             return BleManager2.connect(props.connectedDevice.id).then(()=>{
                               bleManagerEmitter.removeAllListeners("BleManagerDidUpdateValueForCharacteristic");
                               if(Platform.OS === "android"){
@@ -213,13 +206,13 @@ function triggerBLEToDiscover(granted){
                             props.connectedDevice.connected = true;
                             console.log("connected to ",props.connectedDevice)
                             displayAlertMessage(`Device ${props.connectedDevice.id} connection succeeded`,"","success")
-                          clearTimeout(connectionTimeout)
                             deviceIsConnected(true)
                             props.navigation.navigate("DashboardScreens")
                           }).catch((err)=>{
                             console.log("device connection err",err)
                             displayAlertMessage('Device connection failed',"","error")
                             deviceIsConnected(false)
+                            setConnectedDevice(-1)
                             
                           })
                       

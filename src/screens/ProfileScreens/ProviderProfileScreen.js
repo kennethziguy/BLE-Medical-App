@@ -7,7 +7,6 @@ import {update_auth_state} from "../../redux/actions/AuthActions/authActions"
 import {connect} from 'react-redux'
 import {MainUserManagement} from "../../model/UserManagement/MainUserManagement"
 import {update_user_profile, upload_profile_img} from '../../apis/userprofile/Profile'
-import CentreAI from '../../components/CentreAI';
 import * as ImagePicker from 'expo-image-picker';
 import { update_internet_state } from '../../redux/actions/AppState/actions';
 import NoInternetModal from '../../components/NoInternetModal';
@@ -19,6 +18,10 @@ import { add_area_of_service,list_area_of_service, remove_area_of_service } from
 import { Chip } from 'react-native-paper';
 import { scale } from 'react-native-size-matters';
 import CentreAIBack from '../../components/CentreAIBack';
+import {  Fab } from 'native-base';
+import { LinearGradient } from 'expo-linear-gradient';
+import { ProviderAreaOfService } from '../AddAreaOfService/containers/addAreaOfService';
+import { store } from '../../redux';
 
 
 function ProviderProfileScreen(props) {
@@ -26,29 +29,40 @@ function ProviderProfileScreen(props) {
 
     const [firstname,setFirstName] = useState(userManager.getSignedUser_firstName());
     const [lastname,setLastName] = useState(userManager.getSignedUser_last_name());
-    const [zipCode,setZipCode] = useState(userManager.getSignedUser_zip_code());
-    const [country,setCountry] = useState(userManager.getSignedUser_country());
+    const [country,setCountry] = useState(getAreaOfServiceCountry());
     const [profilePicture,setProfilePicture] = useState(props.profilePicture)
     const [isLoading,setIsLoading] = useState(false)
     const [navigation,setNavigation] = useState(props.navigation)
     const [noInternetConnection,setNoInternetConnection] = useState(!props.hasInternet)
-    const [dropdownData,setDropdownData] = useState(getDropdownData())
-    const [servicesList,setServicesList] = useState([])
-    useEffect(()=>{
-        if(country !== null && country !== undefined && country.length > 0 ){
-
-       list_area_of_service(props.token,country).then((result)=>{
-           setServicesList(result)
-       })
-        }
-     },[props.navigation,country])
-
+   
     
     //Variable
-    const zipcodeRegex = /^[a-z0-9][a-z0-9\- ]{0,10}[a-z0-9]$/i;
-    
+    useEffect(()=>{
+        const countryName = ()=>{
+            const recentCountry = store.getState().userDataStorageObject.userProfile.areaOfServices;
+            const value = typeof recentCountry[0] === 'string'? AreaOfService[recentCountry[0]]:''
+            setCountry(value)
 
+        }
+       const unsubscribeListener =  store.subscribe(countryName)
+        const value = getAreaOfServiceCountry();
+        setCountry(value)
+
+        return ()=>unsubscribeListener()
+    },[props.userProfile])    
+
+   
     //Methods
+    function getAreaOfServiceCountry(){
+        const value = ProviderAreaOfService.providerHasAreaOfServices() === true?ProviderAreaOfService.getAreaOfServicesByValues()[0]:'';
+       
+        if(value.length === 0){
+            ProviderAreaOfService.addFirstAreaOfService(userManager.getSignedUser_country(),userManager.getSignedUser_zip_code(),props.token)
+
+        }
+        return value
+    }
+
     let openImagePickerAsync = async () => {
         let permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
     
@@ -67,64 +81,11 @@ function ProviderProfileScreen(props) {
 
       
     
-      function getDropdownData(){
-        const countries = Object.values(AreaOfService);
-        const countryCodes = Object.keys(AreaOfService);
-          const result = [];
-        for(let i = 0; i < countries.length; i++){
-          result.push({
-          value:countryCodes[i],
-          label:countries[i]
-          })
-        }
-        return result
-    }
-
-    function removeService(index,aos){
-        console.log('aos',aos)
-        console.log("aos.country_id",aos.country_id)
-        console.log('aos.zipCode',aos.zipCode)
-        remove_area_of_service(props.token,aos.country_id,aos.zip_code).then((response)=>{
-            if(response === true){
-                const newList = [...servicesList];
-                newList.splice(index,1);
-                setServicesList(newList)
-            }
-        })
-    }
-
-    //Component
-    function AreaOfServicesComponent(props){
      
 
-       function keyExtractor (item, index){
-           return index.toString()
-       }
+    
 
-function renderItem(dataItem,index ){
-   return(
-    <View style={{}}>
-        <Chip mode="outlined" 
-        onClose={()=>{
-           removeService(dataItem.index,dataItem.item)
-        }}
-        textStyle={{color:"white"}}
-        style={{height:scale(36),marginTop:scale(8),backgroundColor:"#506AD4"}} onPress={() => console.log('Pressed')}>{dataItem.item.country_name},{dataItem.item.zip_code}</Chip>
-    </View>
-   )
-} 
-        return(
-            (
-                <FlatList
-                  keyExtractor={keyExtractor}
-                  data={servicesList}
-                  horizontal={true}
-                  renderItem={(item,index)=>renderItem(item,index)}
-                  style={{margin:scale(5)}}
-                />
-              )
-        )
-    }
+
     return (
         <View style={{flex:1,backgroundColor:"#000000"}}> 
             <SafeAreaView style={{flex:1}}>
@@ -165,60 +126,30 @@ function renderItem(dataItem,index ){
                     }}
                     />
                   <View style={{flexDirection:"row",justifyContent:"flex-start"}}>
-                     <Text style={{fontSize:scale(18),color:"white",padding:scale(10),paddingRight:scale(2)}}>Area of Service</Text>
-                     
-                        <Icon
-                        solid
-                        name='add'
-                        type='Ionicons'
-                        size={scale(20)}
-                        color='#8DC9AA'
-                        onPress={() => {
-                            if(zipcodeRegex.test(zipCode) === true && zipCode.length > 0 && country.length >  0 ){
-                                console.log("adding area of services ")
-                                add_area_of_service(props.token,country,zipCode).then((result)=>{
-                                    if(result === true){
-                                        const newAOS = [...servicesList];
-                                        newAOS.unshift({country_id:country,country_name:AreaOfService[country],zip_code:zipCode})
-                                        console.log("newAOS",newAOS)
-                                        setServicesList(newAOS)
-                                    }
-                                })
-                            }
-                           
-                        }} />
+                     <Text style={{fontSize:scale(16),color:"white",padding:scale(10),paddingRight:scale(2)}}>Area Of Service</Text>
+                        
                   </View>
                    
-                   <Input
+                  <Input
+                        value = {country}
+                        placeholder={"Country"} 
+                        inputStyle={{color:"black",height:scale(42),fontSize:scale(16)}}
+                        containerStyle={{marginRight:scale(2),marginLeft:scale(2),marginBottom:scale(5)}}
+                        inputContainerStyle={{paddingLeft:scale(10),borderWidth:scale(1),borderColor:"#BDBDBD",borderRadius:scale(10),backgroundColor:"white"}}
+                        editable={false}
+                        
+                    />
+                   {/* <Input
                         value = {zipCode}
                         placeholder={"Zip Code"} 
                         inputStyle={{color:"black",height:scale(42),fontSize:scale(16)}}
                         containerStyle={{marginRight:scale(2),marginLeft:scale(2),marginBottom:scale(-10)}}
                         inputContainerStyle={{paddingLeft:scale(10),borderWidth:scale(1),borderColor:"#BDBDBD",borderRadius:scale(10),backgroundColor:"white"}}
-                        onChangeText={(text)=>{
-                                setZipCode(text)
-                        }}
-                        errorMessage={zipcodeRegex.test(zipCode) === true || zipCode.length === 0?'':"Invalid zip code"}
-                        errorStyle={{fontSize:scale(12),marginBottom:scale(30)}}
-                    />
-                  <Dropdown
-                    label="Country"
-                    data={dropdownData}
-                    enableSearch
-                    value={country}
-                    onChange={(e)=>{
-                        console.log("country selected",e)
-                        setCountry(e)
-                    }}
-                    floating
-                    rippleColor="#595959"
-                    elevation={2}
-                    showLoader={false}
-                    textInputStyle={{height:scale(42),paddingTop:scale(1),paddingBottom:scale(1),backgroundColor:"white",marginLeft:scale(10),marginRight:scale(10),borderRadius:scale(7),marginTop:scale(-20),fontSize:scale(16)}}
-                />
+                        editable={false}
+                    /> */}
+                  
                      
                     </View>
-                    <AreaOfServicesComponent/> 
                 </View>
 
 
@@ -234,18 +165,13 @@ function renderItem(dataItem,index ){
                         titleStyle={{color:"black",fontSize:scale(16)}}
                         loading={isLoading}
                         onPress={()=>{
-                                if(zipCode !== undefined && zipCode !== null &&
-                                    country !== undefined && country !== null &&
-                                    firstname !== null && firstname !== undefined &&
+                                if(firstname !== null && firstname !== undefined &&
                                     lastname !== null && lastname !== undefined
-                                && firstname.length > 0 && lastname.length > 0 &&
-                                 zipCode.length > 0 && country.length > 0)
+                                && firstname.length > 0 && lastname.length > 0 )
                                  {
                                     const updatedUserProfile = props.userProfile;
                         updatedUserProfile['first_name'] = firstname;
                         updatedUserProfile['last_name'] = lastname;
-                        updatedUserProfile['zip_code'] = zipCode;
-                        updatedUserProfile['country'] = country;
                     
                             update_user_profile(updatedUserProfile,props.token).then(()=>{
                             return  upload_profile_img(props.token,profilePicture)
@@ -274,6 +200,15 @@ function renderItem(dataItem,index ){
            </View>
          
             <NoInternetModal visible={props.hasInternet}/> 
+            <Fab
+                placement="bottom-right"
+                colorScheme="black"
+                size="lg"
+                backgroundColor="#FF5D5C"
+                icon={<Icon name="add-location" type="MaterialIcons" solid={true} size={scale(30)} color="white"/>}
+                onPress={()=>props.navigation.navigate("AddAreaOfServiceScreen")}
+                />
+
             </SafeAreaView>
         </View>
     )
