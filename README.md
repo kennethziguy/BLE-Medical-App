@@ -12,4 +12,29 @@
 <li>Bug android: fixed background data upload</li>
 <li>Added a screen that notifies patients that data collection process has ended due to lost of internet connection</li>
   <li>Now data collection and upload stops in the app if the device goes off or suddenly disconnects</li> 
+</ul>
+  
+<h3>Version 0.1.0-alpha04</h3>
 <ul>
+<li>Bug: Locally Save Device BLE device to remove data duplication on android after app is killed</li>
+<li>Feat: Sort uploaded data from the newest to the oldest batch</li>
+<li>Display 5s of recorded data instead of 1seconds</li>
+<li>Changed the toast message library for better control from nativebase</li>
+<li>Bug: on previous versions, if the app was previously collecting data and the device is suddenly turned off it would cause the ecg screen to be vertical and have a distorted UI</li>
+<li>Notify users to turn their bluetooth on for app and device connection</li>
+<li>Display a screen to notify users that the data collection has been suspended due to either lost of connection to the device or lost of internet connection</li>
+</ul>
+
+
+<h3>Version 0.1.0-alpha05</h3>
+<ul>
+<li>Feat: Update the area of service UI to make it more intuitive.</li>
+<li>Feat: Add the area of service saved at registration as the primary location for the physician</li>
+<li>Feat: Added the start, end time of the recorded data as well as the recording length</li>
+<li>Added a pull to refresh feature on the recorded screens ( Patient and Provider) to get the newly updated data as patients are uploading their data</li>
+<li>Save and list all countries of services for a provider for easy access and modification. That also includes, adding and removing a postal code from the list of Area of Services. In the event of removing all postal codes in a country, check if the country also gets deleted. The only exception is the primary postal code which cannot be deleted</li>
+<li>Updated the fontsize of the data upload failure screen to make it easy to see the continue button</li>
+<li>Display a screen to notify users that the data collection has been suspended due to either lost of connection to the device or lost of internet connection</li>
+</ul>
+
+
