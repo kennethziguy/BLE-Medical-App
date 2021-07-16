@@ -52,10 +52,10 @@ import LoadingShimmer from '../../components/LoadingShimmer'
   
                  }}> 
                      <ListItem.Content >
-                     <ListItem.Title style={{fontSize:scale(20),fontWeight:'900'}}>{moment(item.start_time).format('dddd Do YYYY')}</ListItem.Title>
-                     <ListItem.Subtitle style={{fontSize:scale(16)}}>Start Time: {moment(item.start_time).format('MMMM Do YYYY, h:mm:ss a')}</ListItem.Subtitle>
-                     <ListItem.Subtitle style={{fontSize:scale(16)}}>End Time: {moment(item.end_time).format('MMMM Do YYYY, h:mm:ss a')}</ListItem.Subtitle>
-                     <ListItem.Subtitle style={{fontSize:scale(12)}}>recording length: {convertTimestampsToDays(item.start_time,item.end_time) + " days," + 
+                     <ListItem.Title style={{fontSize:scale(20),fontWeight:'900'}} allowFontScaling={true} adjustsFontSizeToFit={true}>{moment(item.start_time).format('dddd Do YYYY')}</ListItem.Title>
+                  <ListItem.Subtitle style={{fontSize:scale(16)}} allowFontScaling={true} numberOfLines={1} adjustsFontSizeToFit={true}>Start Time: {moment(item.start_time).format('MMMM Do YYYY, h:mm:ss a')}</ListItem.Subtitle>
+                     <ListItem.Subtitle style={{fontSize:scale(16)}} allowFontScaling={true} numberOfLines={1} adjustsFontSizeToFit={true}>End Time: {moment(item.end_time).format('MMMM Do YYYY, h:mm:ss a')}</ListItem.Subtitle>
+                     <ListItem.Subtitle style={{fontSize:scale(12)}} allowFontScaling={true} numberOfLines={1} adjustsFontSizeToFit={true}>recording length: {convertTimestampsToDays(item.start_time,item.end_time) + " days," + 
                      convertTimestampsToHours(item.start_time,item.end_time) + " hours," + convertTimestampsToMinutes(item.start_time,item.end_time) + " minutes," + convertTimestampsToSeconds(item.start_time,item.end_time) + " seconds"}</ListItem.Subtitle>
                      </ListItem.Content>
                  </ListItem>

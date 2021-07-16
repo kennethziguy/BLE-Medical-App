@@ -11,6 +11,8 @@ import { ProviderAreaOfService } from '../containers/addAreaOfService';
 import {useToast,Spinner} from 'native-base';
 import { add_area_of_service } from '../../../apis/centreProvider/CentreProvider';
 import LoadingSpinner from '../../../components/LoadingSpinner';
+import { SafeAreaView } from 'react-native';
+import { Platform } from 'react-native';
 
 const {height} = Dimensions.get("screen")
 
@@ -39,7 +41,8 @@ export function AddPostalCode (props){
         <Slide in={props.showPostalCode} style={{flex:1}}>
           {showLoadingSpinner?<LoadingSpinner/>:<></>}
             <View style={[styles.sliderParent,{flex:1,height:height,width:"100%",alignSelf:"center",justifyContent:"center"}]}>
-            <Text style={[{fontSize:scale(24),fontWeight:"bold",color:"white",marginTop:"10%",padding:scale(10),paddingRight:scale(2)},styles.text_headers]}>Area of Service</Text>
+                <SafeAreaView style={{flex:1,paddingTop:scale(20)}}>
+                <Text style={[{fontSize:scale(24),fontWeight:"bold",color:"white",marginTop:"15%",padding:scale(10),paddingRight:scale(2),},styles.text_headers]}>Area of Service</Text>
             <Text style={[{fontSize:scale(16),fontWeight:"bold",textAlign:"center",color:"white",padding:scale(10),paddingRight:scale(2)},styles.text_headers]}>Add an address for patients in that area to find you!</Text>
           
                 <Dropdown
@@ -52,7 +55,7 @@ export function AddPostalCode (props){
                                 setCountry(e)
                             }}
                             headerContainerStyle={{backgroundColor:"yellow"}}
-                            mainContainerStyle={{marginBottom:scale(300),paddingTop:0}}
+                            mainContainerStyle={[{paddingTop:0}]}
                             floating
                             elevation={2}
                             showLoader={false}
@@ -62,7 +65,7 @@ export function AddPostalCode (props){
                         value = {zipCode}
                         placeholder={"Zip Code"} 
                         inputStyle={{color:"black",height:scale(62),fontSize:scale(16)}}
-                        containerStyle={{marginTop:0}}
+                        containerStyle={[{marginTop:0},Platform.OS === "android"?{}:{}]}
                         inputContainerStyle={{paddingLeft:scale(10),borderWidth:scale(1),borderColor:"#BDBDBD",borderRadius:scale(10),backgroundColor:"white"}}
                         onChangeText={(text)=>{
                                 setZipCode(text)
@@ -106,6 +109,7 @@ export function AddPostalCode (props){
                             })
                           }
                         }}/>
+                </SafeAreaView>
                   
             </View>
 
