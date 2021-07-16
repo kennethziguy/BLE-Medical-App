@@ -115,14 +115,15 @@ const {height} = Dimensions.get("screen")
         const countryID = servicesList[index].country_id;
         const zipcode = servicesList[index].zip_code;
         return(
-              <View style={[{color:'white',margin:scale(20),marginBottom:scale(5),borderRadius:scale(10),elevation:scale(20),flexDirection:'row'},styles.postal_code_item]}>
+              <View style={[{color:'white',margin:scale(20),marginBottom:scale(5),borderRadius:scale(10),elevation:scale(20),flexDirection:'row',justifyContent:'center',alignItems:'center'},styles.postal_code_item]}>
                   <Text style={{flex:5,color:'white',fontWeight:'900',justifyContent:"center",textAlignVertical:"center",padding:scale(20),textAlign:"center",}}>{`${item.country_name},${item.zip_code}`}</Text>
                  {userManager.getSignedUser_zip_code() !== zipcode? <Icon
                     name='delete'
                     type='MaterialIcons'
                     color='rgba(251,41,58,255)'
                     size={scale(25)}
-                    style={{flex:1,margin:scale(5),paddingTop:scale(-30),paddingBottom:scale(-30),color:'white',justifyContent:"center",textAlignVertical:"center",padding:scale(20),textAlign:"center",}}
+                    iconStyle={{padding:scale(5)}}
+                    style={{flex:1,margin:scale(5),color:'white',justifyContent:"center",textAlignVertical:"center",textAlign:"center",}}
                     onPress={()=>{
                       if(userManager.getSignedUser_zip_code() !== zipcode){
                         remove_area_of_service(props.token,countryID,zipcode).then((result)=>{
