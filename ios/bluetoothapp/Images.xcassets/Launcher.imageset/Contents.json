@@ -1,15 +1,17 @@
 {
   "images" : [
     {
-      "filename" : "company2.png",
+      "filename" : "company2@1x.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
+      "filename" : "company2@2x.png",
       "idiom" : "universal",
       "scale" : "2x"
     },
     {
+      "filename" : "company2@3x.png",
       "idiom" : "universal",
       "scale" : "3x"
     }
