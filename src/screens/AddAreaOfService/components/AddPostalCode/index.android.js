@@ -3,20 +3,19 @@ import { View, Text,Dimensions,TouchableOpacity,StyleSheet } from 'react-native'
 import {
     Dropdown,
   } from 'sharingan-rn-modal-dropdown';
-  import {AreaOfService} from '../../../model/Utils/AreaOfService'
+  import {AreaOfService} from '../../../../model/Utils/AreaOfService'
   import {Input,Button} from 'react-native-elements'
   import { Slide } from 'native-base';
 import { scale } from 'react-native-size-matters';
-import { ProviderAreaOfService } from '../containers/addAreaOfService';
+import { ProviderAreaOfService } from '../../containers/addAreaOfService';
 import {useToast,Spinner} from 'native-base';
-import { add_area_of_service } from '../../../apis/centreProvider/CentreProvider';
-import LoadingSpinner from '../../../components/LoadingSpinner';
-import { SafeAreaView } from 'react-native';
-import { Platform } from 'react-native';
+import { add_area_of_service } from '../../../../apis/centreProvider/CentreProvider';
+import LoadingSpinner from '../../../../components/LoadingSpinner';
+import { KeyboardAvoidingView } from 'react-native';
 
-const {height} = Dimensions.get("screen")
+const {height,width} = Dimensions.get("screen")
 
-export function AddPostalCode (props){
+export default function AddPostalCode (props){
     const [country,setCountry] = useState("US");
     const [zipCode,setZipCode] = useState("");
     const [dropdownData,setDropdownData] = useState(getDropdownData())
@@ -40,10 +39,11 @@ export function AddPostalCode (props){
       return(
         <Slide in={props.showPostalCode} style={{flex:1}}>
           {showLoadingSpinner?<LoadingSpinner/>:<></>}
-            <View style={[styles.sliderParent,{flex:1,height:height,width:"100%",alignSelf:"center",justifyContent:"center"}]}>
-                <SafeAreaView style={{flex:1,paddingTop:scale(20)}}>
+          <View style={{flex:1,paddingTop:scale(20)}} >
+          <KeyboardAvoidingView enabled={true} behavior='height' > 
+            <View style={[styles.sliderParent,{flex:1,alignItems:'flex-start',height:height,width:"100%",alignSelf:"center",paddingTop:scale(20),justifyContent:"center"}]}>
                 <Text style={[{fontSize:scale(24),fontWeight:"bold",color:"white",marginTop:"15%",padding:scale(10),paddingRight:scale(2),},styles.text_headers]}>Area of Service</Text>
-            <Text style={[{fontSize:scale(16),fontWeight:"bold",textAlign:"center",color:"white",padding:scale(10),paddingRight:scale(2)},styles.text_headers]}>Add an address for patients in that area to find you!</Text>
+              <Text style={[{fontSize:scale(16),fontWeight:"bold",textAlign:"center",color:"white",padding:scale(10),paddingRight:scale(2)},styles.text_headers]}>Add an address for patients in that area to find you!</Text>
           
                 <Dropdown
                             label="Country"
@@ -54,18 +54,18 @@ export function AddPostalCode (props){
                                 console.log("country selected",e)
                                 setCountry(e)
                             }}
-                            headerContainerStyle={{backgroundColor:"yellow"}}
-                            mainContainerStyle={[{paddingTop:0}]}
+                            mainContainerStyle={[{paddingTop:0,width:(0.98 * width)}]}
                             floating
                             elevation={2}
                             showLoader={false}
-                            textInputStyle={{height:scale(62),paddingTop:scale(1),paddingBottom:scale(1),backgroundColor:"white",marginLeft:scale(10),marginRight:scale(10),borderRadius:scale(7),fontSize:scale(16)}}
+                            textInputStyle={{height:scale(62),width:'95%',paddingTop:scale(1),paddingBottom:scale(1),backgroundColor:"white",marginLeft:scale(10),marginRight:scale(10),borderRadius:scale(7),fontSize:scale(16)}}
                         />
+                <View style={{flex:6}}>  
                 <Input
                         value = {zipCode}
-                        placeholder={"Zip Code"} 
-                        inputStyle={{color:"black",height:scale(62),fontSize:scale(16)}}
-                        containerStyle={[{marginTop:0},Platform.OS === "android"?{}:{}]}
+                        placeholder="Zip Code" 
+                        inputStyle={{color:"black",height:scale(62),fontSize:scale(16),width:'100%'}}
+                        containerStyle={{height:scale(70),width:(0.98 * width),marginBottom:scale(50),padding:0}}
                         inputContainerStyle={{paddingLeft:scale(10),borderWidth:scale(1),borderColor:"#BDBDBD",borderRadius:scale(10),backgroundColor:"white"}}
                         onChangeText={(text)=>{
                                 setZipCode(text)
@@ -75,7 +75,7 @@ export function AddPostalCode (props){
                     />
                     <Button 
                         TouchableComponent={TouchableOpacity}
-                        containerStyle={{marginBottom:"80%"}}
+                        // containerStyle={{marginBottom:"80%",}}
                         buttonStyle={{backgroundColor:"#E5E1E6",width:scale(300), height:scale(52),borderRadius:scale(20),elevation:scale(200),
                         shadowColor:"#000",shadowOffset:{width:scale(0),height:scale(2)},
                         shadowOpacity:0.1,shadowRadius:scale(2) ,elevation:scale(2),alignSelf:"center",}}
@@ -109,10 +109,12 @@ export function AddPostalCode (props){
                             })
                           }
                         }}/>
-                </SafeAreaView>
+                </View>
                   
             </View>
+            </KeyboardAvoidingView>
 
+          </View>
         </Slide>
       )
   }

@@ -22,6 +22,7 @@ import {validateEmail} from '../../model/Utils/validators'
 import { SafeAreaView } from 'react-native';
 import CentreAIBack from '../../components/CentreAIBack';
  import {useToast} from 'native-base';
+import { Platform } from 'react-native';
 
 function RegistrationScreen(props) {
     const [firstname,setFirstName] = useState('');
@@ -351,7 +352,7 @@ function RegistrationScreen(props) {
         )
       }
     return (
-        <KeyboardAvoidingView style={{flex:1,backgroundColor:'#000000'}} behavior="padding" enabled={true} >
+        <KeyboardAvoidingView style={{flex:1,backgroundColor:'#000000'}} behavior={Platform.OS === 'ios'?"padding":'height'} enabled={true} >
 
         <View style={{flex:1,backgroundColor:'#000000'}}>
 
@@ -363,7 +364,7 @@ function RegistrationScreen(props) {
                 <CentreAIBack navigation ={props.navigation}/>
                     <Text style={{color:"white",fontSize:scale(21),textAlign:"center",marginTop:scale(-10)}}>Registration</Text>
           
-              <Text style={{fontSize:scale(18),color:"white",padding:scale(10)}}>I am a:</Text>
+              <Text style={{fontSize:scale(18),color:"white",padding:scale(10),marginTop:scale(-20)}}>I am a:</Text>
             <View style={{flex:1,flexDirection:'row',justifyContent:"center",width:"100%",padding:scale(5)}}>
                 <CheckBox
                 title='Patient'

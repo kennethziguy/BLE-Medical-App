@@ -1,5 +1,4 @@
 import React,{useEffect,useState} from 'react';
-import {convertBinaryToInt} from '../model/BLEUtils/BinaryToInt';
 import { Chart, VerticalAxis, HorizontalAxis, Line } from 'react-native-responsive-linechart'
 import {BLESignalProcessingBridge} from '../model/SignalComputation/BLESignalProcessingBridge'
 import {View,Text,FlatList} from 'react-native';

@@ -8,12 +8,12 @@ import {MainUserManagement} from "../../model/UserManagement/MainUserManagement"
 import { add_area_of_service,list_area_of_service, remove_area_of_service } from '../../apis/centreProvider/CentreProvider';
 import {store_user_information,store_profile_picture} from '../../redux/actions/UserDataStorageActions/actions';
 import {update_auth_state} from "../../redux/actions/AuthActions/authActions"
-import { AddPostalCode } from './components/AddPostalCode';
+import AddPostalCode from './components/AddPostalCode';
 import {AreaOfService} from '../../model/Utils/AreaOfService'
 import CountryAreaOfServiceList from './components/CountryAreaOfServiceList';
 import SelectAreaOfCurrentService from './components/SelectAreaOfCurrentService';
 import { ProviderAreaOfService } from './containers/addAreaOfService';
-
+import CentreAIBack from '../../components/CentreAIBack'
 
 
  function index(props) {
@@ -40,6 +40,7 @@ import { ProviderAreaOfService } from './containers/addAreaOfService';
  
     return (
         <SafeAreaView style={{flex:1,backgroundColor:"black"}}>
+          {showPostalCode === false?<CentreAIBack navigation={props.navigation}/>:<></>}
               <CountryAreaOfServiceList style={{flex:1}} setOpenModal={setOpenModal} openModal={openModal} showPostalCode={showPostalCode} />
                  <AddPostalCode showPostalCode={showPostalCode} token={props.token}/>
                  <SelectAreaOfCurrentService openModal={openModal} setOpenModal={setOpenModal}/>

@@ -4,7 +4,7 @@ import React, {
   } from 'react';
   import {
     StyleSheet, Text, View,Image,
-    ScrollView,FlatList,SafeAreaView
+    ScrollView,FlatList,SafeAreaView,Pressable
   } from 'react-native';
 import {connect} from 'react-redux';
 import { setConnectedDevice } from '../../redux/actions/DeviceActions/actions'
@@ -107,9 +107,9 @@ function HorizontalMetrics(props) {
         <SafeAreaView style={{flex:1}}>
         <ScrollView contentContainerStyle={{height:"100%"}}>
           <View style={{flexDirection:"row",alignItems:"center"}}>
-              <TouchableOpacity style={{alignSelf:"center",marginLeft:scale(20)}} onPress={()=>props.navigation.goBack()}>
-                  <Image style={{width:scale(40),height:scale(32)}} source={require("../../assets/icons/left-arrow.png")}/>
-              </TouchableOpacity>
+            <Pressable style={{alignSelf:"center",padding:scale(50),paddingRight:scale(10),zIndex:1}} onPressOut={()=>props.navigation.goBack()}>
+                  <Image style={{width:scale(30),height:scale(32)}} source={require("../../assets/icons/left-arrow.png")}/>
+              </Pressable>
               <View style={[{flex:1,marginBottom:scale(20),marginLeft:scale(-20)}]}>
                 <Image  source={require("../../assets/icons/company.png")} resizeMode='contain' style={{alignSelf:"center",height:scale(77),width:scale(224),marginLeft:scale(50) }}/>
                 <Divider style={{height:scale(2),marginRight:scale(30),marginLeft:scale(30)}}/>

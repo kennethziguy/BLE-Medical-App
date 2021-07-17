@@ -123,7 +123,7 @@ function ProviderECGGraph(props){
             <View style={{flex:2}}>
                <View style={{flexDirection:"row",flex:1}}>
                 <Text style={[
-                    {color:"white",textAlign:"center",justifyContent:"center",height:scale(20),marginTop:"10%"},
+                    {color:"white",textAlign:"center",justifyContent:"center",height:scale(20),marginTop:"1%"},
                     {transform: [{ rotate: '-90deg'}]}
                    
                 ]}>mVolts</Text>
