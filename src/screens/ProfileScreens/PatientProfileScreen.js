@@ -17,6 +17,7 @@ import {
   } from 'sharingan-rn-modal-dropdown';
 import { scale } from 'react-native-size-matters'
 import CentreAIBack from '../../components/CentreAIBack'
+import { Platform } from 'react-native'
 
 function PatientProfileScreen(props) {
 
@@ -87,7 +88,7 @@ function PatientProfileScreen(props) {
        return props.route.params === null || props.route.params === undefined? props.selectedProviderImg === null || props.selectedProviderImg === undefined || props.selectedProviderImg === ""?"":props.selectedProviderImg :props.route.params.selectedProviderImg
     }
     return (
-        <View style={{flex:1,backgroundColor:"#000000"}}> 
+        <KeyboardAvoidingView behavior={Platform.OS === 'android'?"height":"padding"} contentContainerStyle={{flex:1}} style={{flex:1,backgroundColor:"#000000"}}> 
             <SafeAreaView style={{flex:1}}>
             <CentreAIBack navigation ={props.navigation}/>
             <View style={{flex:3}}>
@@ -334,7 +335,7 @@ function PatientProfileScreen(props) {
            </View>
            <NoInternetModal visible={props.hasInternet}/> 
             </SafeAreaView>
-        </View>
+        </KeyboardAvoidingView>
     )
 }
 

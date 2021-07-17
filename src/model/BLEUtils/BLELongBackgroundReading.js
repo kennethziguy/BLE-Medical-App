@@ -52,7 +52,7 @@ export class BLELongBackgroundTask {
                             ({ value, peripheral, characteristic, service }) => {
                                if(characteristic.toLowerCase() === "2c40e8d3-c84f-4528-9261-81a40fdcc8b7".toLowerCase()){
                                 const raw_signal =  convertBinaryToInt(value);
-                                if(raw_signal.length > 0){
+                                if(Array.isArray(raw_signal) && raw_signal.length > 0){
                                     this.#dataPersister.collect_raw_signal({type:"ECG",data:raw_signal})
                                     if(AppState.currentState === "active"){
                                          this.BLEemitter.emit(this.ECG_MONITORING,{raw_signal:raw_signal}) 

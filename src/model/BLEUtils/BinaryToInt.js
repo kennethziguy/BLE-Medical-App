@@ -7,7 +7,7 @@ import { string } from 'mathjs';
 export const convertBinaryToInt = (base64)=>{
 
   // console.log("convertBinaryToInt",new Buffer.from(base64).toString());
- if(typeof base64 === "string" || typeof base64 === 'object'){
+ if(typeof base64 === 'object'){
   const binaryBuf = Buffer.from(base64,'base64');
 
   const ecgArrayValues = binaryBuf.toString("utf8").split(",");
@@ -18,15 +18,6 @@ export const convertBinaryToInt = (base64)=>{
     }
 
   })
-
-  // console.log("resultRawECGArray",resultRawECGArray)
-  // const height = binaryBuf[1];
-  // const down = binaryBuf[0];
-  // console.log("binaryBuf.readUInt16BE()",.readUInt16BE() )
-//   const intUBE =  binaryBuf.readUInt16BE();
-//  if(intUBE >= 1500 && intUBE <= 2500)return intUBE ;
-//  else;
-  // console.log("binaryBuf", binaryBuf.readUInt16BE(0))
   return resultRawECGArray;
  }
  return undefined;

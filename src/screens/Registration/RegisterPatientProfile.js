@@ -13,6 +13,7 @@ import * as AuthAPI from '../../apis/authentication/authentication'
 import { USER_IS_PATIENT } from '../../redux/actions/UserDataStorageActions/type'
 import { store_profile_picture, store_user_information } from '../../redux/actions/UserDataStorageActions/actions'
  import {useToast} from 'native-base'
+import { Platform } from 'react-native'
 export default function RegisterPatientProfile(props) {
     const [country,setCountry] = useState("US");
     const [dropdownData,setDropdownData] = useState(getDropdownData())
@@ -73,7 +74,7 @@ export default function RegisterPatientProfile(props) {
         })
       }
     return (
-        <KeyboardAvoidingView style={{flex:1,backgroundColor:"black"}} behavior="height" enabled={true}>
+        <KeyboardAvoidingView style={{flex:1,backgroundColor:"black"}} behavior={Platform.OS === "android"?"height":"padding"} enabled={true} contentContainerStyle={{marginBottom:scale(10)}}>
 
         <View style={{flex:1,backgroundColor:"black"}}>
 
@@ -81,8 +82,8 @@ export default function RegisterPatientProfile(props) {
 
 
 <ScrollView >
-<Text h4 style={{color:"white",marginBottom:scale(20),marginTop:scale(50),alignSelf:"center"}}>Complete your profile information </Text>
-   <Text style={{color:"white",fontSize:scale(12),alignSelf:"center",margin:scale(20),marginBottom:scale(0)}}>Your profile information makes it easy for providers to identify you</Text>
+<Text h4 style={{color:"white",marginBottom:scale(5),marginTop:scale(50),alignSelf:"center"}}>Complete your profile information </Text>
+   <Text style={{color:"white",fontSize:scale(12),alignSelf:"center",margin:scale(20),marginTop:scale(5),marginBottom:scale(0)}}>Your profile information makes it easy for providers to identify you</Text>
    <Avatar
                    rounded
                    source={profilePicture === undefined || profilePicture.length === 0 ?require("../../assets/icons/dummy_profile_pic.png"):{uri:"data:image/png;base64," + profilePicture}}

@@ -14,6 +14,7 @@ import UsersControlMenu from '../../components/UsersControlMenu';
 import CentreAI from '../../components/CentreAI';
 import { scale } from 'react-native-size-matters';
 import { SafeAreaView } from 'react-native';
+import CentreAIBack from '../../components/CentreAIBack';
 
 function TrendsScreen(props)   {
 
@@ -105,8 +106,7 @@ function TrendsScreen(props)   {
             <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false}>
           
             
-          <CentreAI/>
-          
+            {userManager.getUserType() === "Patient"?<CentreAI/>:<CentreAIBack navigation={props.navigation}/>}          
           <UsersControlMenu visible={visible} setVisible={setVisible} navigation={props.navigation} remoteUser={props.remoteUser} setHelpMessageVisible={setHelpMessageVisible}/>
           <HelpMessage />
           <View style={{flex:2.5,height:"4%",margin:scale(20)}}>

@@ -26,7 +26,7 @@ import { addDeviceDisconnectionListener, addInternetDisconnectionListener, dicon
 import NetInfo from "@react-native-community/netinfo";
 import BluetoothStateManager from 'react-native-bluetooth-state-manager';
 import reactotron from 'reactotron-react-native';
-
+import CentreAIBack from '../../components/CentreAIBack'
 const BleManagerModule = NativeModules.BleManager;
 
 const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
@@ -271,7 +271,7 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
             <SafeAreaView style={{flex:1}}>
             <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:scale(30)}}>
 
-<CentreAI/>
+    {userManager.getUserType() === "Patient"?<CentreAI/>:<CentreAIBack navigation={props.navigation}/>}
 <UsersControlMenu  visible={visible} setVisible={setVisible} navigation={props.navigation} remoteUser={props.remoteUser} setHelpMessageVisible={setHelpMessageVisible}/>
 <HelpMessage />
 {
