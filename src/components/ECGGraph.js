@@ -142,7 +142,9 @@ function ECGGraph(props){
                     <LineChart
 
                         style={{ flex:5,height: "100%",alignSelf:"center", backgroundColor: 'black',borderLeftWidth:scale(2),borderBottomWidth:scale(2),borderColor:"grey"}}
-                        data={graphData}
+                        data={graphData.filter((value)=>{
+                              return value < 4000
+                          })}
                         svg={{ 
                             stroke: '#8DC9AA' ,
                             scale:0,

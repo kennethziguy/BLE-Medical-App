@@ -103,7 +103,9 @@ function ProviderECGGraph(props){
         const bleSignalBridge =  new BLESignalProcessingBridge()
         if(filters[props.selectedFilter] === DEFAULT){
           // console.log("raw",selectedFilter)
-          return signal
+          return signal.filter((value)=>{
+              return value < 4000
+          })
         }else if (filters[props.selectedFilter] === HIGHPASS){
           // console.log("highpass")
           return bleSignalBridge.get_butterworth_highpass_filtered_ecg_signal(signal);
