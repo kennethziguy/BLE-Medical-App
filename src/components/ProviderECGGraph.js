@@ -1,6 +1,5 @@
 import React,{useEffect,useState} from 'react';
 // import { Chart, VerticalAxis, HorizontalAxis, Line } from 'react-native-responsive-linechart'
-import {BLESignalProcessingBridge} from '../model/SignalComputation/BLESignalProcessingBridge'
 import {View,Text,Dimensions,Animated,SafeAreaView} from 'react-native';
 import { ScrollView, TouchableOpacity } from 'react-native-gesture-handler';
 import {connect} from 'react-redux';
@@ -18,6 +17,8 @@ import moment from 'moment';
 import { PinchGestureHandler, State } from 'react-native-gesture-handler'
 import { scale } from 'react-native-size-matters';
 import { ECGUtils } from '../model/SignalComputation/utils';
+import { BLESignalProcessingBridgeConstants } from '../model/SignalComputation/BLESignalProcessingBridge';
+import { chooseSignalComputation } from '../redux/actions/SignalComputation/actions';
 
 
 const {height} = Dimensions.get("screen");
@@ -25,10 +26,10 @@ const {height} = Dimensions.get("screen");
 function ProviderECGGraph(props){
 
     const totalSequenceParts = props.biometricParts.length;
-    const DEFAULT = "Raw Signal";
-    const HIGHPASS = "Baseline";
-    const SMOOTHING = "Smoothing";
-    const BASELINE_SMOOTHING = "Baseline & Smoothing"
+    const bleSignalBridge = props.bleSignalBridge;
+    const selectedFilter = props.selectedFilter;
+    // const displayedData= props.displayedData
+  
    //Screen States
    const  [reversedData,setReversedData] =  useState(props.biometricParts);
    const [graphData,setGraphData] = useState([]);
@@ -36,18 +37,12 @@ function ProviderECGGraph(props){
    const [graphDataSectionN,setGraphDataSectionN] = useState(0)
    const [biometricNPart,setBiometricNPart] = useState(0)
    const [sequencePart,setSequencePart] = useState(reversedData[biometricNPart])
-   const [selectedFilter,setSelectedFilter] = useState(props.selectedFilter)
-   const [filters,setFilters] = useState([
-    DEFAULT,
-    HIGHPASS,
-    SMOOTHING,
-    BASELINE_SMOOTHING
-   ])
-   const [scaleGraph,setScaleGraph] = useState(new Animated.Value(1))
-    
+   const [scaleGraph,setScaleGraph] = useState(new Animated.Value(1));
+
    useEffect(()=>{
     // console.log("biometricNPart",biometricNPart)
        download_biometrics_part(props.token,sequencePart.sequence_id,sequencePart.seq_part_id,sequencePart.ass_id).then((result)=>{
+        //    console.log("result",result)
            setSequencePart(result)
        })
    },[props.navigation,biometricNPart])
@@ -89,31 +84,32 @@ function ProviderECGGraph(props){
 
        function splitInto5secondsOfData(wholeSignal = []){
            const sixSecondsBatches = [];
-           const totalNumberOfValuesIn3Seconds = ECGUtils.get_values_collected_at_time_x_in_string_batch(sequencePart.bios.ecg_0.signals.split("|")); // With 333HZ sample rate
+           const totalNumberOfValuesIn5Seconds = ECGUtils.get_values_collected_at_time_x_in_string_batch(sequencePart.bios.ecg_0.signals.split("|")); // With 333HZ sample rate
           while(wholeSignal.length !== 0){
-              sixSecondsBatches.push(wholeSignal.splice(0,totalNumberOfValuesIn3Seconds))
+              sixSecondsBatches.push(wholeSignal.splice(0,totalNumberOfValuesIn5Seconds))
 
           } 
           setGraphDataSections(sixSecondsBatches)
        }
 
+    
 
 
-       function processSignal(signal = []){
-        const bleSignalBridge =  new BLESignalProcessingBridge()
-        if(filters[props.selectedFilter] === DEFAULT){
-          // console.log("raw",selectedFilter)
-          return signal.filter((value)=>{
-              return value < 4000
-          })
-        }else if (filters[props.selectedFilter] === HIGHPASS){
-          // console.log("highpass")
-          return bleSignalBridge.get_butterworth_highpass_filtered_ecg_signal(signal);
-        }else if(filters[props.selectedFilter] === SMOOTHING){
-         return bleSignalBridge.get_SG_smoothed_ecg_signal(signal)
+
+
+
+     function processSignal(signal = []){
+        const start = new Date(sequencePart.start_time)
+        start.setSeconds(start.getSeconds() + 5)
+        const ehz = ECGUtils.estimate_hz(sequencePart.start_time,start.getTime(),signal.length)
+        if(BLESignalProcessingBridgeConstants.RAW_SIGNAL === props.signalType){
+          return bleSignalBridge.displayECGData(signal,BLESignalProcessingBridgeConstants.RAW_SIGNAL,ehz)
+        }else if (BLESignalProcessingBridgeConstants.CARTOONY === props.signalType){
+          return bleSignalBridge.displayECGData(signal,BLESignalProcessingBridgeConstants.CARTOONY,ehz);
+        }else if(BLESignalProcessingBridgeConstants.SMOOTHING === props.signalType){
+         return bleSignalBridge.displayECGData(signal,BLESignalProcessingBridgeConstants.SMOOTHING,ehz)
         }
      }
-
     return(
         <View style={{flex:1}}>
            <SafeAreaView style={{flex:1}}>
@@ -242,6 +238,10 @@ const mapStateToProps = state =>({
     connectedDevice: state.devicesObject.connectedDevice,
     biometricParts: state.biometricParts.biometricParts,
     token:state.authRespObject.token,
-    
+    signalType:state.signalCompuationReducer.signalType
   })
-export default connect(mapStateToProps,{setConnectedDevice,update_patient_biometric_parts,update_auth_state})(ProviderECGGraph);
+export default connect(mapStateToProps,{
+    setConnectedDevice,update_patient_biometric_parts,
+    update_auth_state,
+    chooseSignalComputation})
+    (ProviderECGGraph);

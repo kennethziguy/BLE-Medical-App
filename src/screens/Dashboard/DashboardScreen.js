@@ -230,7 +230,7 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
                         <View style={{alignSelf:"center",backgroundColor:'#43464B',flexBasis:"49.2%",
                                     justifyContent:"center",height:scale(115),margin:scale(1)}}>
                                      <View style={{flexDirection:"row",justifyContent:"space-around"}}>
-                                     <TextInput  ref={hrvRef} adjustsFontSizeToFit={true} style={{fontSize:scale(42),color:"#E3A69F",textAlign:"center"}} value={"0"}/>
+                                     <TextInput  ref={hrvRef} adjustsFontSizeToFit={true} style={{fontSize:scale(42),color:"#E3A69F",textAlign:"center"}} value={"0"} editable={false}/>
                                     </View>
                                     <View style={{flexDirection:"column",justifyContent:"space-around"}}>
                                         <Text  adjustsFontSizeToFit={true} style={{fontSize:scale(13),color:"white",textAlign:'center'}}>Heart Rate Variability</Text>

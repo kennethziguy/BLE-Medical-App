@@ -7,9 +7,9 @@ import React, {
     ScrollView,FlatList,SafeAreaView,Pressable
   } from 'react-native';
 import {connect} from 'react-redux';
+import {BLESignalProcessingBridge, BLESignalProcessingBridgeConstants} from '../../model/SignalComputation/BLESignalProcessingBridge'
 import { setConnectedDevice } from '../../redux/actions/DeviceActions/actions'
 import ECGChart from '../../components/ECGGraph';
-import { TouchableOpacity } from 'react-native-gesture-handler';
 import ProviderECGGraph from '../../components/ProviderECGGraph'
 import {Divider,Avatar,ListItem} from 'react-native-elements'
 import {store_user_information,store_profile_picture, set_selected_provider_img} from '../../redux/actions/UserDataStorageActions/actions'
@@ -20,16 +20,15 @@ import {RemoteUserManagement} from "../../model/UserManagement/RemoteUserManagem
 import { LockOrientationInLandscape, LockOrientationToPortrait } from '../ScreenOrientations';
 import {scale} from 'react-native-size-matters'
 import {useToast} from 'native-base'
+import { chooseSignalComputation } from '../../redux/actions/SignalComputation/actions';
 
 
+const bleSignalBridge =  new BLESignalProcessingBridge()
 
 
 
 function HorizontalMetrics(props) {
-  const DEFAULT = "Raw Signal";
-  const HIGHPASS = "Baseline";
-  const SMOOTHING = "Smoothing";
-  const BASELINE_SMOOTHING = "Baseline & Smoothing"
+
 
   const userManager = new MainUserManagement(props.userProfile)
   const remoteUserManager = new RemoteUserManagement(props.remoteUser)
@@ -40,7 +39,9 @@ function HorizontalMetrics(props) {
   const [secondaryProfilePicture,setSecondaryProfilePicture] = useState('')
   const [profilePicture,setProfilePicture] = useState(props.profilePicture)
   const [providerImg,setProviderImg] = useState(props.selectedProviderImg)
-  const [selectedFilter,setSelectedFilter] = useState(0)
+  const [selectedFilter,setSelectedFilter] = useState(BLESignalProcessingBridgeConstants.RAW_SIGNAL)
+
+
   const toast = useToast()
   
 
@@ -89,10 +90,8 @@ function HorizontalMetrics(props) {
 
   const renderItem = ({ item,index }) => (
    
-     <ListItem bottomDivider containerStyle={{backgroundColor:index === selectedFilter?"#8DC9AA":"white",borderRadius:10,margin:1}} onPress={()=>{
-       console.log("renderItem selected",index)
-      //  filterPos = index;
-       setSelectedFilter(index)
+     <ListItem bottomDivider containerStyle={{backgroundColor:index === props.signalType?"#8DC9AA":"white",borderRadius:10,margin:1}} onPress={()=>{
+       chooseSignalComputation(index)
      }}>
        <ListItem.Content>
          <ListItem.Title style={{fontSize:scale(10),textAlign:"center",alignSelf:"center"}}>{item}</ListItem.Title>
@@ -117,10 +116,9 @@ function HorizontalMetrics(props) {
             <FlatList
             keyExtractor={keyExtractor}
             data={[
-                DEFAULT,
-                HIGHPASS,
-                SMOOTHING
-                
+              "Raw",
+              "Cartoony",
+              "Smoothing"
               ]}
             horizontal= {true}
             renderItem={renderItem}
@@ -149,7 +147,7 @@ function HorizontalMetrics(props) {
                         containerStyle={{marginTop:scale(20),marginStart:scale(-20)}}
                         size='medium'
                         />
-                   </>
+                   </> 
                  }
               </View>
           </View>
@@ -157,7 +155,7 @@ function HorizontalMetrics(props) {
           <View style={{flex:10,width:"100%",margin:scale(5)}}>
             {
               userManager.getUserType() === "Provider" || userManager.getUserType() === "Nurse"?
-              <ProviderECGGraph navigation={props.navigation} selectedFilter={selectedFilter}/> :<ECGChart  navigation={props.navigation} token={props.token} selectedFilter={selectedFilter} />
+              <ProviderECGGraph navigation={props.navigation} selectedFilter={selectedFilter} bleSignalBridge={bleSignalBridge} /> :<ECGChart  navigation={props.navigation} token={props.token} selectedFilter={selectedFilter} />
             }
           </View>
           </ScrollView>
@@ -166,6 +164,7 @@ function HorizontalMetrics(props) {
 
       </View>
     );
+    
   }
   
   const styles = StyleSheet.create({
@@ -188,6 +187,7 @@ function HorizontalMetrics(props) {
     token: state.authRespObject.token,
     profilePicture: state.userDataStorageObject.profilePicture,
     selectedProviderImg:state.providerReducer.selectedProviderImg,
+    signalType:state.signalCompuationReducer.signalType
 
   })
   export default connect(mapStateToProps,{
@@ -196,6 +196,7 @@ function HorizontalMetrics(props) {
     get_remote_user_data,
     update_auth_state,
     store_profile_picture,
-    set_selected_provider_img
+    set_selected_provider_img,
+    chooseSignalComputation
   }
     )(HorizontalMetrics);
