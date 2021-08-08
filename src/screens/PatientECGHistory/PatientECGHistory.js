@@ -12,23 +12,23 @@ import { LineChart } from 'react-native-svg-charts'
 import {Divider,Avatar,ListItem,Card} from 'react-native-elements'
 import {MainUserManagement} from "../../model/UserManagement/MainUserManagement"
 import {scale} from 'react-native-size-matters'
-import { BLESignalProcessingBridge } from '../../model/SignalComputation/BLESignalProcessingBridge';
+import { BLESignalProcessingBridge, BLESignalProcessingBridgeConstants } from '../../model/SignalComputation/BLESignalProcessingBridge';
 import { PinchGestureHandler, State } from 'react-native-gesture-handler'
 import {connect} from 'react-redux'
 import { get_profile_img } from '../../apis/userprofile/Profile';
 import { set_selected_provider_img } from '../../redux/actions/UserDataStorageActions/actions';
 import { Pressable,Dimensions } from 'react-native';
-import {ECGUtils} from "../../model/SignalComputation/utils"
+import {ECGUtils} from "../../model/SignalComputation/utils";
+import { chooseSignalComputation } from '../../redux/actions/SignalComputation/actions';
+
 const {height} = Dimensions.get('screen');
+const bleSignalBridge =  new BLESignalProcessingBridge()
 
  function PatientECGHistory(props) {
-    const DEFAULT = "Raw Signal";
-    const HIGHPASS = "Baseline";
-    const SMOOTHING = "Smoothing";
-    const BASELINE_SMOOTHING = "Baseline & Smoothing"
-    const userManager = new MainUserManagement(props.userProfile)
 
+    const userManager = new MainUserManagement(props.userProfile)
     const totalSequenceParts = props.route.params.bioparts.length;
+
     const [biometricParts,setBioMetricsParts] = useState(props.route.params.bioparts)
     const [token,setToken] = useState(props.route.params.token)
     const [graphData,setGraphData] = useState([]);
@@ -36,16 +36,10 @@ const {height} = Dimensions.get('screen');
     const [graphDataSectionN,setGraphDataSectionN] = useState(0)
     const [biometricNPart,setBiometricNPart] = useState(0)
     const [sequencePart,setSequencePart] = useState(biometricParts[biometricNPart])
-   
-    const [selectedFilter,setSelectedFilter] = useState(0)
     const [profilePicture,setProfilePicture] = useState(props.profilePicture)
-    const [providerImg,setProviderImg] = useState(props.providerImg)
-    const [filters,setFilters] = useState([
-        DEFAULT,
-        HIGHPASS,
-        SMOOTHING,
-        BASELINE_SMOOTHING
-       ])
+    const [providerImg,setProviderImg] = useState(props.providerImg);
+    const [displayedData,setDisplayed] = useState(BLESignalProcessingBridgeConstants.RAW_SIGNAL);
+   
     const [scaleGraph,setScaleGraph] = useState(new Animated.Value(1))
 
     useEffect(() => {
@@ -106,9 +100,9 @@ const {height} = Dimensions.get('screen');
     function splitInto5secondsOfData(wholeSignal = []){
       
         const sixSecondsBatches = [];
-        const totalNumberOfValuesIn3Seconds = ECGUtils.get_values_collected_at_time_x_in_string_batch(sequencePart.bios.ecg_0.signals.split("|")); // With 333HZ sample rate
+        const totalNumberOfValuesIn5Seconds = ECGUtils.get_values_collected_at_time_x_in_string_batch(sequencePart.bios.ecg_0.signals.split("|")); // With 333HZ sample rate
        while(wholeSignal.length !== 0){
-           sixSecondsBatches.push(wholeSignal.splice(0,totalNumberOfValuesIn3Seconds))
+           sixSecondsBatches.push(wholeSignal.splice(0,totalNumberOfValuesIn5Seconds))
 
        } 
        setGraphDataSections(sixSecondsBatches)
@@ -119,10 +113,8 @@ const {height} = Dimensions.get('screen');
 
   const renderItem = ({ item,index }) => (
    
-     <ListItem bottomDivider containerStyle={{backgroundColor:index === selectedFilter?"#8DC9AA":"white",borderRadius:scale(10),margin:scale(1)}} onPress={()=>{
-       console.log("renderItem selected",index)
-      //  filterPos = index;
-       setSelectedFilter(index)
+     <ListItem bottomDivider containerStyle={{backgroundColor:index === props.signalType?"#8DC9AA":"white",borderRadius:scale(10),margin:scale(1)}} onPress={()=>{
+      chooseSignalComputation(index)
      }}>
        <ListItem.Content>
          <ListItem.Title style={{fontSize:scale(10),textAlign:"center",alignSelf:"center"}}>{item}</ListItem.Title>
@@ -130,17 +122,15 @@ const {height} = Dimensions.get('screen');
      </ListItem>
    )
    function processSignal(signal = []){
-      const bleSignalBridge =  new BLESignalProcessingBridge()
-      if(filters[selectedFilter] === DEFAULT){
-        // console.log("raw",selectedFilter)
-        return signal.filter((value)=>{
-          return value < 4000
-      })
-      }else if (filters[selectedFilter] === HIGHPASS){
-        // console.log("highpass")
-        return bleSignalBridge.get_butterworth_highpass_filtered_ecg_signal(signal);
-      }else if(filters[selectedFilter] === SMOOTHING){
-       return bleSignalBridge.get_SG_smoothed_ecg_signal(signal)
+    const start = new Date(sequencePart.start_time)
+    start.setSeconds(start.getSeconds() + 5)
+    const ehz = ECGUtils.estimate_hz(sequencePart.start_time,start.getTime(),signal.length)
+      if(BLESignalProcessingBridgeConstants.RAW_SIGNAL === props.signalType){
+        return bleSignalBridge.displayECGData(signal,BLESignalProcessingBridgeConstants.RAW_SIGNAL,ehz)
+      }else if (BLESignalProcessingBridgeConstants.CARTOONY === props.signalType){
+        return bleSignalBridge.displayECGData(signal,BLESignalProcessingBridgeConstants.CARTOONY,ehz);
+      }else if(BLESignalProcessingBridgeConstants.SMOOTHING === props.signalType){
+       return bleSignalBridge.displayECGData(signal,BLESignalProcessingBridgeConstants.SMOOTHING,ehz)
       }
    }
 
@@ -161,9 +151,9 @@ const {height} = Dimensions.get('screen');
             <FlatList
             keyExtractor={keyExtractor}
             data={[
-                DEFAULT,
-                HIGHPASS,
-                SMOOTHING
+                "Raw",
+                "Cartoony",
+                "Smoothing"
                 
               ]}
             horizontal= {true}
@@ -321,9 +311,15 @@ const {height} = Dimensions.get('screen');
            
         </View>
     )
+    
 }
 const mapStateToProps = state=>({
 profilePicture:state.userDataStorageObject.profilePicture,
-providerImg:state.providerReducer.selectedProviderImg
+providerImg:state.providerReducer.selectedProviderImg,
+signalType:state.signalCompuationReducer.signalType
+
 })
-export default connect(mapStateToProps,{get_profile_img,set_selected_provider_img})(PatientECGHistory)
+export default connect(mapStateToProps,{
+  get_profile_img,
+  set_selected_provider_img,
+  chooseSignalComputation})(PatientECGHistory)

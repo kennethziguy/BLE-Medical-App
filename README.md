@@ -35,6 +35,7 @@
 <li>Save and list all countries of services for a provider for easy access and modification. That also includes, adding and removing a postal code from the list of Area of Services. In the event of removing all postal codes in a country, check if the country also gets deleted. The only exception is the primary postal code which cannot be deleted</li>
 <li>Updated the fontsize of the data upload failure screen to make it easy to see the continue button</li>
 <li>Display a screen to notify users that the data collection has been suspended due to either lost of connection to the device or lost of internet connection</li>
+<li>Filter out signals >= 4000 to remove the sudden spikes from the new necklaces</li>
 </ul>
 
 

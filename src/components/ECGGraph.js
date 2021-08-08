@@ -1,6 +1,6 @@
 import React,{useEffect,useState} from 'react';
 import { Chart, VerticalAxis, HorizontalAxis, Line } from 'react-native-responsive-linechart'
-import {BLESignalProcessingBridge} from '../model/SignalComputation/BLESignalProcessingBridge'
+import {BLESignalProcessingBridge, BLESignalProcessingBridgeConstants} from '../model/SignalComputation/BLESignalProcessingBridge'
 import {View,Text,FlatList} from 'react-native';
 import { PinchGestureHandler, TouchableOpacity,State } from 'react-native-gesture-handler';
 import {connect} from 'react-redux';
@@ -10,31 +10,21 @@ import { BLELongBackgroundTask } from '../model/BLEUtils/BLELongBackgroundReadin
 import Animated from 'react-native-reanimated';
 import { scale } from 'react-native-size-matters';
 import { LockOrientationInLandscape } from '../screens/ScreenOrientations';
-const bleSignalBridge = new BLESignalProcessingBridge();
+import { chooseSignalComputation } from '../redux/actions/SignalComputation/actions';
+import { store } from '../redux';
   //reset the streaming buffer
+  const bleSignalBridge = new BLESignalProcessingBridge()
   const ecgStreamingBufferEvent = ()=>{
     bleSignalBridge.resetStreamedECGSignal()
   }
    BLESignalProcessingBridge.BLESignalProcessingEvent.on(BLESignalProcessingBridge.RESET_STREAMING,ecgStreamingBufferEvent)
 
-var filterPos = 0; 
-
 function ECGGraph(props){
-  //Signal constants and variables
-  const DEFAULT = "Raw Signal";
-  const HIGHPASS = "Baseline";
-  const SMOOTHING = "Smoothing";
-  const BASELINE_SMOOTHING = "Baseline & Smoothing"
+
    // States
    const [graphData,setGraphData] = useState([]);
   //  const [connectedDevice,setDevice] = useState(props.connectedDevice);
    const [raw_signal_Listener,setSignalListener] = useState(BLELongBackgroundTask.BLEemitter);
-   const [filters,setFilters] = useState([
-    DEFAULT,
-    HIGHPASS,
-    SMOOTHING,
-    BASELINE_SMOOTHING
-   ])
    const [scaleGraph,setScaleGraph] = useState(new Animated.Value(1))
    
     //Hooks
@@ -69,32 +59,28 @@ function ECGGraph(props){
         };
       }, [props.navigation]);
      
-
+     
 
      
       
-      filterPos = props.selectedFilter;
 
         function updateUI(raw_signal){
-          
-          
-            
+    
+          let signalType = store.getState().signalCompuationReducer.signalType
             const tempData = [];  
-                 
+            
             bleSignalBridge.streamThreeSecondsOfECGSignal(raw_signal);
-      // console.log("filters[selectedFilter].name",filters[selectedFilter].name)
-            if(filters[filterPos] === DEFAULT){
-              // console.log("raw",selectedFilter)
-              bleSignalBridge.getStreamedECGSignal().forEach(ele=>{
+            if(BLESignalProcessingBridgeConstants.RAW_SIGNAL === signalType){
+             
+              bleSignalBridge.displayStreamedECGData(BLESignalProcessingBridgeConstants.RAW_SIGNAL).forEach(ele=>{
                 tempData.push(ele);
               })
-            }else if (filters[filterPos] === HIGHPASS){
-              // console.log("highpass")
-              bleSignalBridge.get_streamed_butterworth_highpass_filtered_ecg_signal().forEach(ele=>{
+            }else if (BLESignalProcessingBridgeConstants.CARTOONY === signalType){
+              bleSignalBridge.displayStreamedECGData(BLESignalProcessingBridgeConstants.CARTOONY).forEach(ele=>{
                 tempData.push(ele);
               })
-            }else if(filters[filterPos] === SMOOTHING){
-              bleSignalBridge.get_streamed_SG_smoothed_ecg_signal().forEach(ele=>{
+            }else if(BLESignalProcessingBridgeConstants.SMOOTHING === signalType){
+              bleSignalBridge.displayStreamedECGData(BLESignalProcessingBridgeConstants.SMOOTHING).forEach(ele=>{
                 tempData.push(ele);
               })
             }
@@ -142,9 +128,7 @@ function ECGGraph(props){
                     <LineChart
 
                         style={{ flex:5,height: "100%",alignSelf:"center", backgroundColor: 'black',borderLeftWidth:scale(2),borderBottomWidth:scale(2),borderColor:"grey"}}
-                        data={graphData.filter((value)=>{
-                              return value < 4000
-                          })}
+                        data={graphData}
                         svg={{ 
                             stroke: '#8DC9AA' ,
                             scale:0,
@@ -167,5 +151,6 @@ function ECGGraph(props){
 
 }
 const mapStateToProps = state =>({
-  })
-export default connect(mapStateToProps,{})(ECGGraph);
+  signalType:state.signalCompuationReducer.signalType
+})
+export default connect(mapStateToProps,{chooseSignalComputation})(ECGGraph);
