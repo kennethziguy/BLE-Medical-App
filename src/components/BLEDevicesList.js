@@ -15,8 +15,12 @@ function BLEDevicesList(props){
   } = props.parentProps;
 
   function getDeviceID(item){
-    const id = item.advertising.localName.split(" ")[1]
+    try{
+      const id = item.advertising.localName.split(" ")[1]
     return id === undefined || id.length === 0?item.id:id
+    }catch(err){
+      return item.id
+    }
   }
 
   function getDeviceName(item){
