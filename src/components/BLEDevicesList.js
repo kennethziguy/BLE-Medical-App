@@ -9,13 +9,13 @@ import  {diconnectFromDevice} from '../model/Utils/DeviceUtils'
 function BLEDevicesList(props){
   const ListRef = useRef(null);
   const {height} = Dimensions.get("screen")
-  // const 
+
   const {
     setDevice,
   } = props.parentProps;
 
   function getDeviceID(item){
-    const id = item.name.split(" ")[1]
+    const id = item.advertising.localName.split(" ")[1]
     return id === undefined || id.length === 0?item.id:id
   }
 
