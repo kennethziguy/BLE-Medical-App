@@ -14,10 +14,20 @@ function BLEDevicesList(props){
     setDevice,
   } = props.parentProps;
 
+  function getDeviceID(item){
+    const id = item.name.split(" ")[1]
+    return id === undefined || id.length === 0?item.id:id
+  }
+
+  function getDeviceName(item){
+    const name = item.name.split(" ")[0]
+    return name === undefined || name.length === 0?item.name:name
+  }
+ 
  
 
     const renderItem = ({ item, index }) => (
-      // {console.log('item',item)}
+
       <TouchableOpacity style={{flex:1,borderBottomColor:"black",
           padding:scale(10),margin:scale(10),backgroundColor:index === props.selectedIndex?"#8DC9AA":"#FFFFFF",borderRadius:scale(10)}}
       onPress={()=>{
@@ -45,8 +55,8 @@ function BLEDevicesList(props){
       
         }} >
         <Text style={{flex:1,fontSize:scale(18),color:"black"}} numberOfLines={1}
-        ellipsizeMode="tail">Device Id: {item === null || item === undefined?"N/A": item.id}</Text>
-        <Text style={{flex:1,fontSize:scale(12)}}>name: {item === null || item === undefined?"Unknown":item.name}</Text>
+        ellipsizeMode="tail">Device Id:{getDeviceID(item)}</Text>
+        <Text style={{flex:1,fontSize:scale(12)}}>name: {getDeviceName(item)}</Text>
       </TouchableOpacity> 
     );
      
