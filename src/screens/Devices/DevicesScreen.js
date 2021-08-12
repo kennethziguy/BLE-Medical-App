@@ -113,7 +113,7 @@ function triggerBLEToDiscover(granted){
   const handleDiscoverPeripheral = (peripheral) => {
     // alert('handleDiscoverPeripheral')
     console.log('Got ble peripheral', peripheral);
-    if (peripheral.name.toLowerCase() === "centre" || peripheral.name.toLowerCase() === "metronome") {
+    if (peripheral.name.toLowerCase().includes("centre")  || peripheral.name.toLowerCase().includes("metronome")) {
       addDevice(peripheral)
     }
    
