@@ -38,6 +38,7 @@ export class BLESignalProcessingBridge{
         this.data1secondsTimerState = NoTimerSet;
         this.cartoony5secondsSignals = []     
         this.cartoony5secondsTimerState = NoTimerSet;
+        this.cartoonyBuffer = [];
 
 
     }
@@ -61,45 +62,70 @@ export class BLESignalProcessingBridge{
      
 
     }
-    streamOneSecondsOfECGSignalForCartoony(data = [],state){
+    streamOneSecondsOfECGSignalForCartoony(data = []){
 
         if(this.data1secondsTimerState === NoTimerSet){
             this.data1secondsTimerState = TimerBegan;
             setTimeout(()=>this.data1secondsTimerState = TimerEnded,1000)
         }
 
+        this.#data1seconds.push(...data);
+
         if(this.data1secondsTimerState === TimerEnded){
-            if(state === TimerEnded){
-                this.#data1seconds.push(...data);
-                const cartoonyData = this.createCartoonECGWithData(this.#data1seconds);
-                this.cartoony5secondsSignals.push(...cartoonyData)
-                console.log("this.data5secondsTimerState",(this.cartoony5secondsSignals.length/cartoonyArray.length) > 5)
-                if((this.cartoony5secondsSignals.length/cartoonyArray.length) > 5)this.cartoony5secondsSignals.splice(0,cartoonyData.length + parseInt(cartoonyData.length/3)) 
+                if(this.data5secondsTimerState === TimerEnded){
+                    const detectedQRS = ECGUtils.detect(this.#data1seconds);
+                    for(var i = 0; i < detectedQRS.length; i++){
+                        if(detectedQRS[i] === 1){
+                            
+                            this.cartoonyBuffer.push(...cartoonyArray)
+                            
+                        }else{
+                            this.cartoonyBuffer.push(1.5984)
+                        }
+                    } 
+                }else{
+                    //TODO
+                    const detectedQRS = ECGUtils.detect(this.#data1seconds);
+                    for(var i = 0; i < detectedQRS.length; i++){
+                        if(detectedQRS[i] === 1){
+                            
+                            this.cartoonyBuffer.push(...cartoonyArray)
+                            
+                        }else{
+                            this.cartoonyBuffer.push(1.5984)
+                        }
+                    }
+                }
 
-           
+                
+                this.data1secondsTimerState = NoTimerSet;
+                this.#data1seconds.length = 0;
+        }
 
-            }else{
-                console.log("this.data5secondsTimerState",this.data5secondsTimerState)
+        //Add signal to the display signal array
+        if(this.cartoonyBuffer.length > 0){
+            const bufferedData = this.cartoonyBuffer.splice(0,data.length * 2);
+            this.cartoony5secondsSignals.push(...bufferedData);
 
-                this.#data1seconds.push(...data);
-            const cartoonyData = this.createCartoonECGWithData(this.#data1seconds);
-            this.cartoony5secondsSignals.push(...cartoonyData)
+            if(this.data5secondsTimerState === TimerEnded){
+                this.cartoony5secondsSignals.splice(0,bufferedData.length)
             }
             
-
-           
-            
-
-            this.#data1seconds.length = 0;
-            this.data1secondsTimerState = NoTimerSet;
-
-          
         }else{
-            this.#data1seconds.push(...data);
-        }  
-        
-       
 
+            for(let i = 0; i < data.length; i++){
+
+                this.cartoony5secondsSignals.push(1.5984)
+                if(this.data5secondsTimerState === TimerEnded){
+                    this.cartoony5secondsSignals.splice(0,1)
+                }
+            }
+           
+
+            
+        }
+       
+        console.log("this.cartoony5secondsSignals length",this.cartoony5secondsSignals.length)  
     }
 
     //returns the 3 seconds of raw ecg signal
