@@ -45,7 +45,6 @@ export const ECGUtils = {
         return valuesInXSeconds;
     },
     detect (ecg = [],size = Math.ceil(SAMPLE_RATE/2) ){
-        console.log("detect: size",size)
         const M = 5;
     const N = 33;
     const winSize = size;
