@@ -66,14 +66,15 @@ export class BLESignalProcessingBridge{
 
         if(this.data1secondsTimerState === NoTimerSet){
             this.data1secondsTimerState = TimerBegan;
-            setTimeout(()=>this.data1secondsTimerState = TimerEnded,1000)
+            setTimeout(()=>this.data1secondsTimerState = TimerEnded,1500)
         }
 
         this.#data1seconds.push(...data);
 
         if(this.data1secondsTimerState === TimerEnded){
+            console.log("this.#data1seconds",this.#data1seconds.length)
                 if(this.data5secondsTimerState === TimerEnded){
-                    const detectedQRS = ECGUtils.detect(this.#data1seconds);
+                    const detectedQRS = ECGUtils.detectQRS(this.#data1seconds);
                     for(var i = 0; i < detectedQRS.length; i++){
                         if(detectedQRS[i] === 1){
                             
@@ -85,7 +86,7 @@ export class BLESignalProcessingBridge{
                     } 
                 }else{
                     //TODO
-                    const detectedQRS = ECGUtils.detect(this.#data1seconds);
+                    const detectedQRS = ECGUtils.detectQRS(this.#data1seconds);
                     for(var i = 0; i < detectedQRS.length; i++){
                         if(detectedQRS[i] === 1){
                             
@@ -104,7 +105,7 @@ export class BLESignalProcessingBridge{
 
         //Add signal to the display signal array
         if(this.cartoonyBuffer.length > 0){
-            const bufferedData = this.cartoonyBuffer.splice(0,data.length * 2);
+            const bufferedData = this.cartoonyBuffer.splice(0,data.length);
             this.cartoony5secondsSignals.push(...bufferedData);
 
             if(this.data5secondsTimerState === TimerEnded){
@@ -125,7 +126,7 @@ export class BLESignalProcessingBridge{
             
         }
        
-        console.log("this.cartoony5secondsSignals length",this.cartoony5secondsSignals.length)  
+        console.log(`this.cartoony5secondsSignals length: ${this.cartoony5secondsSignals.length},original length: ${this.#data5seconds.length}`)  
     }
 
     //returns the 3 seconds of raw ecg signal
@@ -161,6 +162,24 @@ export class BLESignalProcessingBridge{
        
         return ECGUtils.detectCartoony(filtered,Math.ceil(ehz/2));
      }
+
+     createCartoonECGWithDataTwo(signal = []){
+        const filtered = this.remove4000AboveWithData(signal);
+        const detectedQRS = ECGUtils.detectQRS(filtered);
+        const result = []
+                    for(var i = 0; i < detectedQRS.length; i++){
+                        if(detectedQRS[i] === 1){
+                            
+                            result.push(...cartoonyArray)
+                            
+                        }else{
+                            result.push(1.5984)
+                        }
+                    }
+                    
+        return result;
+     }
+
 
      get_butterworth_highpass_filtered_ecg_signal( signal = []){
        
@@ -254,7 +273,7 @@ export class BLESignalProcessingBridge{
         }else if(display === BLESignalProcessingBridgeConstants.SMOOTHING){
             return this.movingAverageSmoothingWithData(signal)
         }else if (display === BLESignalProcessingBridgeConstants.CARTOONY){
-            return this.createCartoonECGWithData(signal,ehz)
+            return this.createCartoonECGWithDataTwo(signal)
         }
      }
 

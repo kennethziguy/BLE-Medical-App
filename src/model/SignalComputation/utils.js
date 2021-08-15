@@ -1,10 +1,143 @@
 import { cartoonyArray } from "./cartoonyList";
+import {max,mean,mod, std} from 'mathjs'
+import slayer from "slayer"
+
 
 //https://www.youtube.com/watch?v=v4FFfxAOIEM&t=826s
 const PERIOD = 0.003; //Defines the time interval the device collects data, unit is in seconds
 NOTIFICATION_INTERVAL = 0.1; //Defines the time interval between device data broadcast in seconds
 const SAMPLE_RATE =  1/PERIOD; //Sample rate = 1/PERIOD
 const EXPECTED_VALUES_PER_NOTIFICATIONS = (NOTIFICATION_INTERVAL/PERIOD);
+
+const getValue = (v)=>{
+    return v  === undefined || v === NaN? 0:v; 
+}
+
+function movingWindow(signal = [],size = 50){
+
+    return signal.map((v,i)=>{
+        var newValue = 0;
+      for(let j = 1; j <= size; j++){
+          newValue += signal[i - (size - j)]
+      }
+      return newValue/size
+    })
+}
+
+function  squaringFunction(signal = []){
+    const signalDelta = signal.filter((v)=>typeof v === "number");
+
+return  signalDelta.map((v)=>{
+        return Math.pow(v,2)
+    })
+}
+
+function  derivativeOperator(signal = []){
+    
+    return signal.map((v,i)=>{
+        return ( (2 * signal[i])  + getValue(signal[i - 1]) - getValue(signal[i - 3]) - getValue((2 * signal[i - 4])) )/8 
+    })
+}
+
+
+     //===============High Pass Filter================================
+    // M是Window size， 5 or 7是較好的選擇（取奇數） 
+    // y1:前M個值(包括自己)加總除以M
+    // y2:Group delay (M+1/2)
+    function highPass(sig0 = [], nsamp) { //nsamp: data數量
+        const M = 5;
+      let highPassResult  = new Array(nsamp);
+       constant =  1/M;
+  
+      for(let i=0; i<sig0.length; i++) { //sig0: input data的array
+          let y1 = 0;
+          let y2 = 0;
+  
+          let y2_index = i-((M+1)/2);
+          if(y2_index < 0) { //若小於0則array最後開始往回推
+              y2_index = nsamp + y2_index;
+          }
+          y2 = sig0[y2_index];
+  
+          let y1_sum = 0;
+          for(let j=i; j>i-M; j--) {
+              let x_index = i - (i-j);
+              if(x_index < 0) {
+                  x_index = nsamp + x_index;
+              }
+              y1_sum += sig0[x_index];
+          }
+  
+          y1 = constant * y1_sum; //constant = 1/M
+          highPassResult[i] = y2 - y1; 
+      }        
+  
+      return highPassResult;
+  }
+  //============Low pass filter==================
+  //Non Linear
+  //平方->加總
+  function  lowPass( sig0 = [],nsamp) {
+      const lowPassResult = new Array(nsamp);
+      const M = 5;
+      for(let i=0; i<sig0.length; i++) {
+          let sum = 0;
+          if(i+M < sig0.length) {
+              for(let j=i; j<i+M; j++) {
+                  let current = sig0[j] * sig0[j]; //算平方
+                  sum += current; //加總
+              }
+          }
+          else if(i+M >= sig0.length) { //超過array
+              let over = i+M - sig0.length; 
+              for(let j=i; j<sig0.length; j++) {
+                  let current = sig0[j] * sig0[j];
+                  sum += current;
+              }
+              //怪怪的?? over應該<0
+              for(let j=0; j<over; j++) {
+                  let current = sig0[j] * sig0[j];
+                  sum += current;
+              }
+          }
+  
+          lowPassResult[i] = sum;
+      }
+  
+      return lowPassResult;
+  
+     }
+
+     function   findPeaks(signal = []){
+        const resultantSignal = signal.map((v)=> v>0? v: 0) 
+        let QRSBuffer = []
+        let M_Val = max(resultantSignal.slice(0,300)) ;
+        let SPK = 0.13 * M_Val;
+        let NPK = 0.1 * SPK;
+        let Threshold = (0.25 * SPK) + (0.75 * NPK);
+        const foundPeaks =  slayer({minPeakDistance:54}).fromArray(resultantSignal).map((v)=>{
+          return v.x
+        })
+        //Traverse spikes
+          for(let i = 0; i < foundPeaks.length; i++){
+            if(resultantSignal[foundPeaks[i]] > Threshold){
+              SPK = resultantSignal[foundPeaks[i]]
+              QRSBuffer.push(foundPeaks[i])
+            }else{
+              NPK = resultantSignal[foundPeaks[i]];
+      
+            }
+            Threshold = (0.25 * SPK) + (0.75 * NPK);
+          }
+      
+        //   const resultQRS = QRSBuffer.map((v,i)=>  Math.abs(v - QRSBuffer[i - 1])> 50? v: 0  )
+         return resultantSignal.map((v,i)=>{
+            return QRSBuffer.includes(i) && v !== 0? resultantSignal.length - 1 === i?0:1 : 0
+
+         })
+             
+      
+      }
 
 export const ECGUtils = {
 
@@ -369,165 +502,8 @@ export const ECGUtils = {
             }
         }
         return cartoonyList	
-    }
-     ,
-    highpassFilter (ecg = []){
-     
-        const M = 5;
-        const N = 30;
-        const winSize = 250;
-        const HP_CONSTANT = 1/M;
-        
-                // circular buffer for input ecg signal
-                    // we need to keep a history of M + 1 samples for HP filter
-            let ecg_circ_buff = new Array(M + 1);
-            let  ecg_circ_WR_idx = 0;
-            let ecg_circ_RD_idx = 0;
-        
-            // circular buffer for input ecg signal
-            // we need to keep a history of N+1 samples for LP filter
-            let  hp_circ_buff = new Array(N+1);
-            let hp_circ_WR_idx = 0;
-            let hp_circ_RD_idx = 0;
-            
-            // LP filter outputs a single point for every input point
-            // This goes straight to adaptive filtering for eval
-            let next_eval_pt = 0;
-        
-            // output 
-            let QRS = new Array(ecg.length);
-            let highpassSignal = []
-        
-            // running sums for HP and LP filters, values shifted in FILO
-            let hp_sum = 0;
-            let lp_sum = 0;
-        
-            // parameters for adaptive thresholding
-            let treshold = 0;
-            let triggered = false;
-            let trig_time = 0;
-            let win_max = 0;
-            let win_idx = 0;
-                
-            for(var i = 0; i < ecg.length; i++){
-                ecg_circ_buff[ecg_circ_WR_idx++] = ecg[i];
-                ecg_circ_WR_idx %= (M+1);
-                
-                /* High pass filtering */
-                if(i < M){
-                    // first fill buffer with enough points for HP filter
-                    hp_sum += ecg_circ_buff[ecg_circ_RD_idx];
-                    hp_circ_buff[hp_circ_WR_idx] = 0;
-                }
-                else{
-                    hp_sum += ecg_circ_buff[ecg_circ_RD_idx];
-                    
-                    let tmp = ecg_circ_RD_idx - M;
-                    if(tmp < 0){
-                        tmp += M + 1;
-                    }
-                    hp_sum -= ecg_circ_buff[tmp];
-                    
-                    let y1 = 0;
-                    let y2 = 0;
-        
-                    tmp = (ecg_circ_RD_idx - ((M+1)/2));
-                    if(tmp < 0){
-                        tmp += M + 1;
-                    }
-                    y2 = ecg_circ_buff[tmp];
-        
-                    y1 = HP_CONSTANT * hp_sum; 
-                    
-                    hp_circ_buff[hp_circ_WR_idx] = y2 - y1;
-                }
-                ecg_circ_RD_idx++;
-                ecg_circ_RD_idx %= (M+1);
-    
-        
-                hp_circ_WR_idx++;
-                hp_circ_WR_idx %= (N+1);
-    
-    
-                    
-                /* Low pass filtering */
-                
-                // shift in new sample from high pass filter
-                lp_sum += hp_circ_buff[hp_circ_RD_idx] * hp_circ_buff[hp_circ_RD_idx];
-               
-    
-                if(i < N){
-                    // first fill buffer with enough points for LP filter
-                    next_eval_pt = 0;
-                    
-                }
-                else{
-                    // shift out oldest data point
-                    let tmp = hp_circ_RD_idx - N;
-                    if(tmp < 0){
-                        tmp += N+1;
-                    }					
-                    lp_sum -= hp_circ_buff[tmp] * hp_circ_buff[tmp];
-                    
-                    next_eval_pt = lp_sum;
-                }
-                hp_circ_RD_idx++;
-                hp_circ_RD_idx %= (N+1);
-                highpassSignal.push(hp_sum)
-    
-    
-                /* Adapative thresholding beat detection */
-                // set initial threshold				
-                if(i < winSize) {
-                    if(next_eval_pt > treshold) {
-                        treshold = next_eval_pt;
-                    }
-                }
-            
-                // check if detection hold off period has passed
-                if(triggered){
-                    trig_time++;
-                
-                    if(trig_time >= 100){
-                        triggered = false;
-                        trig_time = 0;
-                    }
-                }
-        
-                // find if we have a new max
-                if(next_eval_pt > win_max) win_max = next_eval_pt;
-        
-                // find if we are above adaptive threshold
-                if(next_eval_pt > treshold && !triggered) {
-                    QRS[i] = 1;
-        
-                    triggered = true;
-                }
-                else {
-                    QRS[i] = 0;
-                }
-                
-                // adjust adaptive threshold using max of signal found 
-                // in previous window            
-                if(++win_idx > winSize){
-                    // weighting factor for determining the contribution of
-                    // the current peak value to the threshold adjustment
-                    let gamma = 0.175;
-                    
-                    // forgetting factor - 
-                    // rate at which we forget old observations
-                    let alpha = 0.01 + (Math.random() * ((0.1 - 0.01)));
-                    
-                    treshold = alpha * gamma * win_max + (1 - alpha) * treshold;
-            
-                    // reset current window ind
-                    win_idx = 0;
-                    win_max = -10000000;
-                }
-            }
-            return highpassSignal
-     },
-      apply_median_filter(signal = [],windSize){
+    },
+    apply_median_filter(signal = [],windSize){
         const result = [];
         let currentWindowSize = windSize;
         for(let i = 0; i < signal.length; i++){
@@ -596,5 +572,19 @@ export const ECGUtils = {
         ehz = n_vals/n_seconds;
         console.log(`n_seconds ${n_seconds},n_vals ${n_vals}, ehz ${ehz}`);
         return ehz;
-    }
+    },
+    calculateHR(distanceBtwRR){
+        const number = (60 * 333.333)/distanceBtwRR;
+      return Math.round(number / 10) * 10
+      },
+   
+    detectQRS(signal = []){
+          
+        const result = movingWindow(squaringFunction(derivativeOperator(highPass(lowPass(signal.filter((v)=>v<4000))))),30);
+
+        const peaksResults = findPeaks(result)
+
+        return peaksResults
+      }
+    
 }
