@@ -62,6 +62,7 @@ export class BLESignalProcessingBridge{
         
 
         if(this.data5secondsTimerState === TimerEnded){
+            console.log("new data",data)
             this.#data5seconds.splice(0,data.length)
             this.#data5seconds.push(...data);
         }else{
@@ -79,9 +80,11 @@ export class BLESignalProcessingBridge{
         }
         this.#data1seconds.push(...data);
         if(this.data1secondsTimerState === TimerEnded){
-            console.log("this.#data1seconds",this.#data1seconds.length)
+            // console.log("this.#data1seconds",this.#data1seconds.length)
                 if(this.data5secondsTimerState === TimerEnded){
-                    const detectedQRS = ECGUtils.detectQRS(this.#data1seconds.filter((v)=>v < 4000));
+                    const preprocessedSignal = movingWindow(squaringFunction(derivativeOperator(highPass(lowPass(this.#data1seconds.filter((v)=>v<4000))))),30);
+
+                    const detectedQRS = findQRSComplexes(preprocessedSignal)
                     for(var i = 0; i < detectedQRS.length; i++){
                         if(detectedQRS[i] === 1){
                             
@@ -93,7 +96,8 @@ export class BLESignalProcessingBridge{
                     } 
                 }else{
                     //TODO
-                    const detectedQRS = ECGUtils.detectQRS(this.#data1seconds.filter((v)=>v < 4000));
+                    const preprocessedSignal = movingWindow(squaringFunction(derivativeOperator(highPass(lowPass(this.#data1seconds.filter((v)=>v<4000))))),30);
+                    const detectedQRS = findQRSComplexes(preprocessedSignal)                    
                     for(var i = 0; i < detectedQRS.length; i++){
                         if(detectedQRS[i] === 1){
                             this.cartoonyBuffer.push(...cartoonyArray)
@@ -116,12 +120,12 @@ export class BLESignalProcessingBridge{
             }
             
         }else{
-            for(let i = 0; i < data.length; i++){
+           
                 this.cartoony5secondsSignals.push(1.5984)
                 if(this.data5secondsTimerState === TimerEnded){
                     this.cartoony5secondsSignals.splice(0,1)
                 }
-            }
+            
             
         }
         // console.log(`this.cartoony5secondsSignals length: ${this.cartoony5secondsSignals.length},original length: ${this.#data5seconds.length}`)  
