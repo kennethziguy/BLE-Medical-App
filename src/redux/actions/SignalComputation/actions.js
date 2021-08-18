@@ -11,3 +11,13 @@ export const chooseSignalComputation = (position = 0) => {
 
 }
 
+export const hasRecordedNewECGData = () => {
+   
+    store.dispatch({
+        type: actions.HAS_RECORDED_NEW_ECG_DATA
+    })
+
+
+}
+
+

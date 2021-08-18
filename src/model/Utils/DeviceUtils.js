@@ -6,12 +6,15 @@ import {deviceIsConnected,isCollectingDeviceData,setConnectedDevice} from '../..
 import NetInfo from "@react-native-community/netinfo";
 import Reactotron from "reactotron-react-native";
 import BluetoothStateManager from 'react-native-bluetooth-state-manager';
+import { store } from "../../redux";
 
 const BleManagerModule = NativeModules.BleManager;
 
 const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
 
 export const diconnectFromDevice = (deviceID)=>{
+//Reset the signal computation 
+store.getState().signalCompuationReducer.ECGSignalComputationBridge.resetStreamedECGSignal()
 
     if(Platform.OS === 'android'){
       const {NativeApiModule} = NativeModules;
@@ -59,7 +62,7 @@ export const diconnectFromDevice = (deviceID)=>{
         })
         
       }
-
+      
 
 }
 

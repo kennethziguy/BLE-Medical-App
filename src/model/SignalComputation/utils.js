@@ -13,7 +13,7 @@ const getValue = (v)=>{
     return v  === undefined || v === NaN? 0:v; 
 }
 
-function movingWindow(signal = [],size = 50){
+export function movingWindow(signal = [],size = 50){
 
     return signal.map((v,i)=>{
         var newValue = 0;
@@ -24,7 +24,7 @@ function movingWindow(signal = [],size = 50){
     })
 }
 
-function  squaringFunction(signal = []){
+export function  squaringFunction(signal = []){
     const signalDelta = signal.filter((v)=>typeof v === "number");
 
 return  signalDelta.map((v)=>{
@@ -32,7 +32,7 @@ return  signalDelta.map((v)=>{
     })
 }
 
-function  derivativeOperator(signal = []){
+export function  derivativeOperator(signal = []){
     
     return signal.map((v,i)=>{
         return ( (2 * signal[i])  + getValue(signal[i - 1]) - getValue(signal[i - 3]) - getValue((2 * signal[i - 4])) )/8 
@@ -44,7 +44,7 @@ function  derivativeOperator(signal = []){
     // M是Window size， 5 or 7是較好的選擇（取奇數） 
     // y1:前M個值(包括自己)加總除以M
     // y2:Group delay (M+1/2)
-    function highPass(sig0 = [], nsamp) { //nsamp: data數量
+    export function highPass(sig0 = [], nsamp) { //nsamp: data數量
         const M = 5;
       let highPassResult  = new Array(nsamp);
        constant =  1/M;
@@ -77,7 +77,7 @@ function  derivativeOperator(signal = []){
   //============Low pass filter==================
   //Non Linear
   //平方->加總
-  function  lowPass( sig0 = [],nsamp) {
+  export function  lowPass( sig0 = [],nsamp) {
       const lowPassResult = new Array(nsamp);
       const M = 5;
       for(let i=0; i<sig0.length; i++) {
@@ -107,29 +107,36 @@ function  derivativeOperator(signal = []){
       return lowPassResult;
   
      }
+     export function findQRSComplexes(preprocessedSignal = []){
 
-     function   findPeaks(signal = []){
-        const resultantSignal = signal.map((v)=> v>0? v: 0) 
         let QRSBuffer = []
-        let M_Val = max(resultantSignal.slice(0,300)) ;
+        let M_Val = max(preprocessedSignal.slice(0,300)) ;
         let SPK = 0.13 * M_Val;
         let NPK = 0.1 * SPK;
         let Threshold = (0.25 * SPK) + (0.75 * NPK);
-        const foundPeaks =  slayer({minPeakDistance:54}).fromArray(resultantSignal).map((v)=>{
+        const foundPeaks =  slayer({minPeakDistance:54}).fromArray(preprocessedSignal).map((v)=>{
           return v.x
         })
         //Traverse spikes
           for(let i = 0; i < foundPeaks.length; i++){
-            if(resultantSignal[foundPeaks[i]] > Threshold){
-              SPK = resultantSignal[foundPeaks[i]]
+            if(preprocessedSignal[foundPeaks[i]] > Threshold){
+              SPK = preprocessedSignal[foundPeaks[i]]
               QRSBuffer.push(foundPeaks[i])
             }else{
-              NPK = resultantSignal[foundPeaks[i]];
+              NPK = preprocessedSignal[foundPeaks[i]];
       
             }
             Threshold = (0.25 * SPK) + (0.75 * NPK);
           }
-      
+
+          return QRSBuffer
+     }
+
+     //Reconstruct the signal by anhiliting non-qrs complexes
+    function findPeaks(preprocessedsignal = []){
+        const resultantSignal = preprocessedsignal.map((v)=> v>0? v: 0) 
+
+        const QRSBuffer = findQRSComplexes(resultantSignal)
         //   const resultQRS = QRSBuffer.map((v,i)=>  Math.abs(v - QRSBuffer[i - 1])> 50? v: 0  )
          return resultantSignal.map((v,i)=>{
             return QRSBuffer.includes(i) && v !== 0? resultantSignal.length - 1 === i?0:1 : 0
@@ -575,7 +582,34 @@ export const ECGUtils = {
     },
     calculateHR(distanceBtwRR){
         const number = (60 * 333.333)/distanceBtwRR;
-      return Math.round(number / 10) * 10
+    //   return Math.round(number / 10) * 10
+    return number.toFixed(0)
+      },
+      calculateHRV(RPeaks){
+          if(RPeaks.length > 0){
+        const intervalList = [];
+        RPeaks.map((currentPeak,position,array)=>{
+            const nextPeak = array[position + 1];
+            
+
+            if(nextPeak !== undefined){
+                intervalList.push(Math.abs(nextPeak - currentPeak))
+            }
+        })
+
+        const innerInterval = [] //Stores a list of (RR Interval i - RR Interval i+1)²
+        intervalList.map((currentInterval,position,array)=>{
+            const nextInterval = array[position + 1];
+            
+
+            if(nextInterval !== undefined){
+                innerInterval.push(Math.pow(currentInterval - nextInterval,2))
+            }
+        })
+
+        return RPeaks.length < 2? 0:Math.round(Math.sqrt(mean(innerInterval))); //RMSSD result
+        }
+        return 0
       },
    
     detectQRS(signal = []){
@@ -585,6 +619,7 @@ export const ECGUtils = {
         const peaksResults = findPeaks(result)
 
         return peaksResults
-      }
+      },
+  
     
 }

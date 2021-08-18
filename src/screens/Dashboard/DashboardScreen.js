@@ -27,9 +27,13 @@ import NetInfo from "@react-native-community/netinfo";
 import BluetoothStateManager from 'react-native-bluetooth-state-manager';
 import reactotron from 'reactotron-react-native';
 import CentreAIBack from '../../components/CentreAIBack'
+import { store } from '../../redux';
+import { hasRecordedNewECGData } from '../../redux/actions/SignalComputation/actions';
 const BleManagerModule = NativeModules.BleManager;
 
 const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
+const ECGSignalBridge = store.getState().signalCompuationReducer.ECGSignalComputationBridge;
+
  function DashboardScreen(props) {
     const userManager = new MainUserManagement(props.userProfile)
     const remoteUserManager= new RemoteUserManagement(props.remoteUser)
@@ -109,7 +113,6 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
                 bleManagerEmitter.removeAllListeners("BleManagerDisconnectPeripheral");
                 bleManagerEmitter.removeAllListeners("BleManagerDiscoverPeripheral"); 
                 console.log("Dashboard: bleManagerEmitter after",bleManagerEmitter) 
-                BLESignalProcessingBridge.BLESignalProcessingEvent.emit(BLESignalProcessingBridge.RESET_STREAMING)
               
          
             }
@@ -179,6 +182,13 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
     useEffect(() => {
       const raw_signal_callback = (emittedData)=>{
         //   updateUI(emittedData.raw_signal)
+        hrRef.current.setNativeProps({
+            text:`${ECGSignalBridge.getHeartRate()}`
+        })
+        hrvRef.current.setNativeProps({
+            text:`${ECGSignalBridge.getHeartRateVariability()}`
+        })
+        
       }
 
       const raw_imu = (emittedData)=>{
@@ -188,9 +198,7 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
       }
 
       const raw_sop = (emittedData)=>{
-        hrRef.current.setNativeProps({
-            text: '' + emittedData.sop_vectors.HR
-        })
+        
        
         oxRef.current.setNativeProps({
             text:'' + emittedData.sop_vectors.OX
@@ -365,5 +373,6 @@ export default  connect(mapStateToProps,{
     update_patient_biometric_parts,
     update_device_information,
     has_data_upload_ceased_due_internet,
-    isCollectingDeviceData
+    isCollectingDeviceData,
+    
 })(DashboardScreen)

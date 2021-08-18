@@ -17,6 +17,7 @@ import {scale} from 'react-native-size-matters'
 import { SafeAreaView } from 'react-native';
 import CentreAIBack from '../../components/CentreAIBack';
 import { diconnectFromDevice, isBluetoothOn } from '../../model/Utils/DeviceUtils';
+import { store } from '../../redux';
 
 const BleManagerModule = NativeModules.BleManager;
 const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
@@ -131,14 +132,7 @@ function triggerBLEToDiscover(granted){
         alignSelf:"center"
       }
     })
-  }
-    
-     
-
-     
-
-     
-      
+  }      
       //Component values
       const devicesListValues = {
         setDevice: setDevice
@@ -230,6 +224,7 @@ function triggerBLEToDiscover(granted){
                     titleStyle={{color:"black"}}
                     onPress={()=>{
                       diconnectFromDevice(props.connectedDevice.id)
+
                     }}
                     />}
             </View>
@@ -253,7 +248,6 @@ const mapStateToProps  = state =>({
     appVersion:state.userDataStorageObject.appVersion,
     BLEManager:state.appStateObject.BLEManager,
     deviceIsConnected:state.devicesObject.isDeviceConnected,
-    ecgCharacteristics:state.devicesObject.ecgCharacteristics,
   })
 export default connect(mapStateToProps,{
   addDevice,

@@ -1,7 +1,7 @@
 import {min,max, mean} from 'mathjs';
 import {RunningNormer} from '../BLEUtils/RunningNormer';
 import {EventEmitter} from 'events'
-import {ECGUtils} from './utils'
+import {derivativeOperator, ECGUtils, findQRSComplexes, highPass, lowPass, movingWindow, squaringFunction} from './utils'
 import {ma} from 'moving-averages'
 import { apply_highpass_butterworth_filter, apply_SG_Smoothing } from '../ECGUtils/ECGFilters';
 import { cartoonyArray } from './cartoonyList';
@@ -22,11 +22,11 @@ const TimerBegan = 0;
 const TimerEnded = 1;
 export class BLESignalProcessingBridge{
     //Event names
-    static RESET_STREAMING = "Streaming reset";
+    // static RESET_STREAMING = "Streaming reset";
    
 
     //variables
-    static BLESignalProcessingEvent = new EventEmitter();
+    // static BLESignalProcessingEvent = new EventEmitter();
     #data5seconds
     #data1seconds
 
@@ -41,14 +41,23 @@ export class BLESignalProcessingBridge{
         this.cartoonyBuffer = [];
 
 
+        //Timers Variables 
+        this.timer5seconds =  null;
+        this.timer1seconds = null;
+
+        //Heart rate and heart rate variability
+        this.HeartRate = 0;
+        this.HeartRateVariability = 0;
+
+
     }
   
 
     //This method collects 3 seconds of ecg signal and streams it
-    streamThreeSecondsOfECGSignal(data = []){
+    streamFiveSecondsOfECGSignal(data = []){
         if(this.data5secondsTimerState === NoTimerSet){
             this.data5secondsTimerState = TimerBegan;
-            setTimeout(()=>this.data5secondsTimerState = TimerEnded,5000)
+            this.timer5seconds  = setTimeout(()=>this.data5secondsTimerState = TimerEnded,5000)
         }
         
 
@@ -66,15 +75,13 @@ export class BLESignalProcessingBridge{
 
         if(this.data1secondsTimerState === NoTimerSet){
             this.data1secondsTimerState = TimerBegan;
-            setTimeout(()=>this.data1secondsTimerState = TimerEnded,1500)
+            this.timer1seconds = setTimeout(()=>this.data1secondsTimerState = TimerEnded,1500)
         }
-
         this.#data1seconds.push(...data);
-
         if(this.data1secondsTimerState === TimerEnded){
             console.log("this.#data1seconds",this.#data1seconds.length)
                 if(this.data5secondsTimerState === TimerEnded){
-                    const detectedQRS = ECGUtils.detectQRS(this.#data1seconds);
+                    const detectedQRS = ECGUtils.detectQRS(this.#data1seconds.filter((v)=>v < 4000));
                     for(var i = 0; i < detectedQRS.length; i++){
                         if(detectedQRS[i] === 1){
                             
@@ -86,10 +93,9 @@ export class BLESignalProcessingBridge{
                     } 
                 }else{
                     //TODO
-                    const detectedQRS = ECGUtils.detectQRS(this.#data1seconds);
+                    const detectedQRS = ECGUtils.detectQRS(this.#data1seconds.filter((v)=>v < 4000));
                     for(var i = 0; i < detectedQRS.length; i++){
                         if(detectedQRS[i] === 1){
-                            
                             this.cartoonyBuffer.push(...cartoonyArray)
                             
                         }else{
@@ -97,8 +103,6 @@ export class BLESignalProcessingBridge{
                         }
                     }
                 }
-
-                
                 this.data1secondsTimerState = NoTimerSet;
                 this.#data1seconds.length = 0;
         }
@@ -107,38 +111,67 @@ export class BLESignalProcessingBridge{
         if(this.cartoonyBuffer.length > 0){
             const bufferedData = this.cartoonyBuffer.splice(0,data.length);
             this.cartoony5secondsSignals.push(...bufferedData);
-
             if(this.data5secondsTimerState === TimerEnded){
                 this.cartoony5secondsSignals.splice(0,bufferedData.length)
             }
             
         }else{
-
             for(let i = 0; i < data.length; i++){
-
                 this.cartoony5secondsSignals.push(1.5984)
                 if(this.data5secondsTimerState === TimerEnded){
                     this.cartoony5secondsSignals.splice(0,1)
                 }
             }
-           
-
             
         }
-       
-        console.log(`this.cartoony5secondsSignals length: ${this.cartoony5secondsSignals.length},original length: ${this.#data5seconds.length}`)  
+        // console.log(`this.cartoony5secondsSignals length: ${this.cartoony5secondsSignals.length},original length: ${this.#data5seconds.length}`)  
     }
 
+     extractECGData(){
+      if(this.data5secondsTimerState === TimerEnded){
+        const preprocessedSignal = movingWindow(squaringFunction(derivativeOperator(highPass(lowPass(this.#data5seconds.filter((v)=>v<4000))))),30);
+
+        const detectedQRS = findQRSComplexes(preprocessedSignal)
+        // console.log(`preprocessedSignal.length: ${preprocessedSignal.length},this.#data5seconds.filter((v)=>v<4000):${this.#data5seconds.filter((v)=>v<4000).length}`)
+        
+        if(detectedQRS.length >= 2){
+            this.HeartRate = ECGUtils.calculateHR(detectedQRS[1] - detectedQRS[0])
+            this.HeartRateVariability = ECGUtils.calculateHRV(detectedQRS)
+        }
+       
+      }else{
+        this.HeartRate = 0;
+        this.HeartRateVariability = 0;
+      }
+     }
     //returns the 3 seconds of raw ecg signal
     getStreamedECGSignal(){
         return this.remove4000Above();
     }
+
     getFilteredRawData(signal = []){
         return this.remove4000AboveWithData(signal);
     }
+    
     resetStreamedECGSignal(){
-        this.#data5seconds = []
+        //Timers reset
+        clearTimeout(this.timer5seconds)
+        clearTimeout(this.timer1seconds)
+        this.timer5seconds =  null;
+        this.timer1seconds = null;
+
+
+        this.#data5seconds = [];        
         this.data5secondsTimerState = NoTimerSet;
+        this.#data1seconds = [];   
+        this.data1secondsTimerState = NoTimerSet;
+        this.cartoony5secondsSignals = []     
+        this.cartoony5secondsTimerState = NoTimerSet;
+        this.cartoonyBuffer = [];
+
+
+        //Heart rate resets
+        this.HeartRate = 0;
     }
 
     
@@ -277,5 +310,11 @@ export class BLESignalProcessingBridge{
         }
      }
 
-      
+      getHeartRate(){
+          return this.HeartRate;
+      }
+      getHeartRateVariability(){
+        //   console.log("this.HeartRateVariability",this.HeartRateVariability)
+        return this.HeartRateVariability;
+    }
 }

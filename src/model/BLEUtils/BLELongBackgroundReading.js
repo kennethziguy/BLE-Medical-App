@@ -9,7 +9,9 @@ import { Notifications } from '../Notifications/Notifications';
 import { setConnectedDevice,deviceIsConnected } from '../../redux/actions/DeviceActions/actions';
 import { NativeModules, NativeEventEmitter,AppState } from "react-native";
 import BleManager from 'react-native-ble-manager' 
-
+import { store } from '../../redux';
+import { hasRecordedNewECGData } from '../../redux/actions/SignalComputation/actions';
+ 
 const BleManagerModule = NativeModules.BleManager;
 
 export class BLELongBackgroundTask {
@@ -53,12 +55,14 @@ export class BLELongBackgroundTask {
                                if(characteristic.toLowerCase() === "2c40e8d3-c84f-4528-9261-81a40fdcc8b7".toLowerCase()){
                                 const raw_signal =  convertBinaryToInt(value);
                                 if(Array.isArray(raw_signal) && raw_signal.length > 0){
-                                    this.#dataPersister.collect_raw_signal({type:"ECG",data:raw_signal})
+                                    this.#dataPersister.collect_raw_signal({type:"ECG",data:raw_signal}) 
+                                    let ECGSignalBridge = store.getState().signalCompuationReducer.ECGSignalComputationBridge;
+                                    ECGSignalBridge.streamFiveSecondsOfECGSignal(raw_signal)
+                                    ECGSignalBridge.extractECGData()
+                                    hasRecordedNewECGData()
                                     if(AppState.currentState === "active"){
                                          this.BLEemitter.emit(this.ECG_MONITORING,{raw_signal:raw_signal}) 
-                                    }
-                                 
-
+                                    }                
                                 }
                                 
                                }
@@ -88,9 +92,7 @@ export class BLELongBackgroundTask {
                                         this.BLEemitter.emit(this.MOVEMENT_MONITORING,{motion_vectors:finalVector}) 
                                     }
                                     
-                                }
-                               
-                                
+                                } 
                                
                             });
                             return BleManager.startNotification(deviceID,"3368ffa9-77bf-46b2-a148-1cbeb8ca490c","309bd418-acd8-471f-8340-3e566b3c647a")
@@ -113,16 +115,9 @@ export class BLELongBackgroundTask {
                                              // console.log(`SPo2_CHARACTERISTIC ${characteristic}`,finalVector)
                                         this.BLEemitter.emit(this.SOP_MONITORING,{sop_vectors:finalVector}) 
                                         }
-                                    
-                                   
                                 }
-                               
-                                
-                               
                             });
                       })
-                      
-                    
                  }              
               })
                   
@@ -131,7 +126,7 @@ export class BLELongBackgroundTask {
           
           
       }
-      static  stopECGBackgroundCollection(){
+      static stopECGBackgroundCollection(){
         if(this.#isReadingECGData === true){
          
             return BackgroundService.stop().then(()=>{
@@ -149,15 +144,11 @@ export class BLELongBackgroundTask {
               }).catch((err)=>{
                   console.log("BLELongBackground error",err)
                  deviceIsConnected(true)
-              })
-             
-         
-           
-              
-        }
-            
+              })   
+        }    
     }
-    static  notificationForStoppingECGBackgroundCollection(){
+
+    static notificationForStoppingECGBackgroundCollection(){
         if(this.#isReadingECGData === true){
            return BackgroundService.stop().then(()=>{
                return  BleManager.refreshCache(this.deviceID)
