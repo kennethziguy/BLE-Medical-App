@@ -137,11 +137,14 @@ export class BLESignalProcessingBridge{
         if(detectedQRS.length >= 2){
             this.HeartRate = ECGUtils.calculateHR(detectedQRS[1] - detectedQRS[0])
             this.HeartRateVariability = ECGUtils.calculateHRV(detectedQRS)
+        }else{
+            this.HeartRate = -1
+            this.HeartRateVariability = -1
         }
        
       }else{
-        this.HeartRate = 0;
-        this.HeartRateVariability = 0;
+        this.HeartRate = -1;
+        this.HeartRateVariability = -1;
       }
      }
     //returns the 3 seconds of raw ecg signal

@@ -183,10 +183,10 @@ const ECGSignalBridge = store.getState().signalCompuationReducer.ECGSignalComput
       const raw_signal_callback = (emittedData)=>{
         //   updateUI(emittedData.raw_signal)
         hrRef.current.setNativeProps({
-            text:`${ECGSignalBridge.getHeartRate()}`
+            text:`${ECGSignalBridge.getHeartRate()=== -1?'...':ECGSignalBridge.getHeartRate()}`
         })
         hrvRef.current.setNativeProps({
-            text:`${ECGSignalBridge.getHeartRateVariability()}`
+            text:`${ECGSignalBridge.getHeartRateVariability() === -1?'...':ECGSignalBridge.getHeartRateVariability()}`
         })
         
       }
