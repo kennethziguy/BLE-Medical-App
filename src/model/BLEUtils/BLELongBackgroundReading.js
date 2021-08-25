@@ -58,7 +58,7 @@ export class BLELongBackgroundTask {
                                     this.#dataPersister.collect_raw_signal({type:"ECG",data:raw_signal}) 
                                     let ECGSignalBridge = store.getState().signalCompuationReducer.ECGSignalComputationBridge;
                                     ECGSignalBridge.streamFiveSecondsOfECGSignal(raw_signal)
-                                    ECGSignalBridge.extractECGData()
+                                    ECGSignalBridge.streamOneSecondsOfECGSignalForCartoony(raw_signal)
                                     hasRecordedNewECGData()
                                     if(AppState.currentState === "active"){
                                          this.BLEemitter.emit(this.ECG_MONITORING,{raw_signal:raw_signal}) 

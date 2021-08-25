@@ -22,7 +22,6 @@ function PatientBiometricsScreen(props) {
     useEffect(()=>{
      
         get_user_biometrics(props.token).then((result)=>{
-            console.log("PatientBiometricsScreen: result",result)
             setData(result.sort((a, b) => b.start_time - a.start_time))
             setLoadingData(false)
             if(refreshingData === true){

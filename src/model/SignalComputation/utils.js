@@ -107,30 +107,46 @@ export function  derivativeOperator(signal = []){
       return lowPassResult;
   
      }
-     export function findQRSComplexes(preprocessedSignal = []){
+    export function findQRSComplexes(preprocessedSignal = []){
 
+        const resultantSignal = preprocessedSignal.map((v)=> v>0? v: 0) 
         let QRSBuffer = []
-        let M_Val = max(preprocessedSignal.slice(0,300)) ;
+        let M_Val = max(resultantSignal.slice(0,300)) ;
         let SPK = 0.13 * M_Val;
         let NPK = 0.1 * SPK;
         let Threshold = (0.25 * SPK) + (0.75 * NPK);
-        const foundPeaks =  slayer({minPeakDistance:54}).fromArray(preprocessedSignal).map((v)=>{
+        const foundPeaks =  slayer({minPeakDistance:54}).fromArray(resultantSignal).map((v)=>{
           return v.x
         })
+      
         //Traverse spikes
           for(let i = 0; i < foundPeaks.length; i++){
-            if(preprocessedSignal[foundPeaks[i]] > Threshold){
-              SPK = preprocessedSignal[foundPeaks[i]]
-              QRSBuffer.push(foundPeaks[i])
+           
+            if(resultantSignal[foundPeaks[i]] > Threshold){
+              SPK = resultantSignal[foundPeaks[i]]
+              QRSBuffer.push(foundPeaks[i]);
+              numOfUnfoundPeaks = 0;
             }else{
-              NPK = preprocessedSignal[foundPeaks[i]];
+              NPK = resultantSignal[foundPeaks[i]];
+              ++numOfUnfoundPeaks;
       
             }
             Threshold = (0.25 * SPK) + (0.75 * NPK);
+            console.log("Math.abs((foundPeaks[i] + 1) - (QRSBuffer[QRSBuffer.length - 1] + 1))",Math.abs((foundPeaks[i] + 1) - (QRSBuffer[QRSBuffer.length - 1] + 1)))
+      
+            if(Math.abs((foundPeaks[i] + 1) - (QRSBuffer[QRSBuffer.length - 1] + 1))  >= 250){
+              console.log("it is greater than or equal to 400")
+              SPK = 0.5 * SPK;
+              Threshold = (0.25 * SPK) + (0.75 * NPK);
+             i = foundPeaks.indexOf(QRSBuffer[QRSBuffer.length - 1] );
+             continue;
+             
+            }
           }
-
-          return QRSBuffer
-     }
+      
+          // const resultQRS = QRSBuffer.map((v,i)=>  Math.abs(v - QRSBuffer[i - 1])> 50? v: 0  )
+        return QRSBuffer
+      }
 
      //Reconstruct the signal by anhiliting non-qrs complexes
     function findPeaks(preprocessedsignal = []){
@@ -161,7 +177,6 @@ export const ECGUtils = {
                     })
                 }
             })
-            console.log(result)
             let notifications = batches.length;
             valuesInXSeconds = Math.round(((collectedInXSeconds/dataCollectedInPeriod) * notifications) * EXPECTED_VALUES_PER_NOTIFICATIONS) 
             console.log(`String Notifications:${notifications}, Value in Seconds: ${valuesInXSeconds}`)

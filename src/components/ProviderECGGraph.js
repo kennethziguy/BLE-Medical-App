@@ -42,7 +42,6 @@ function ProviderECGGraph(props){
    useEffect(()=>{
     // console.log("biometricNPart",biometricNPart)
        download_biometrics_part(props.token,sequencePart.sequence_id,sequencePart.seq_part_id,sequencePart.ass_id).then((result)=>{
-        //    console.log("result",result)
            setSequencePart(result)
        })
    },[props.navigation,biometricNPart])
@@ -99,6 +98,8 @@ function ProviderECGGraph(props){
 
 
      function processSignal(signal = []){
+        console.log("Shown Data",signal)
+
         const start = new Date(sequencePart.start_time)
         start.setSeconds(start.getSeconds() + 5)
         const ehz = ECGUtils.estimate_hz(sequencePart.start_time,start.getTime(),signal.length)
