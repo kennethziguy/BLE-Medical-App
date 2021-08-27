@@ -22,11 +22,11 @@ const TimerBegan = 0;
 const TimerEnded = 1;
 export class BLESignalProcessingBridge{
     //Event names
-    // static RESET_STREAMING = "Streaming reset";
+    static RESET_STREAMING = "Streaming reset";
    
 
     //variables
-    // static BLESignalProcessingEvent = new EventEmitter();
+    static BLESignalProcessingEvent = new EventEmitter();
     #data5seconds
     #data5secondsCartoony
 
@@ -147,7 +147,7 @@ export class BLESignalProcessingBridge{
                 if(!isNaN(next) && next !== undefined)RRIntervals.push(Math.abs(next - current))
 
             })
-            if(RRIntervals.length > 0){
+            if(RRIntervals.length > 2){
                 this.HeartRate = ECGUtils.calculateHR(mean(RRIntervals))
 
             }

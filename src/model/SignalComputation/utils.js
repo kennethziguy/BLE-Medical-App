@@ -622,7 +622,7 @@ export const ECGUtils = {
             }
         })
 
-        return RPeaks.length < 2? 0:Math.round(Math.sqrt(mean(innerInterval))); //RMSSD result
+        return RPeaks.length >= 2? Math.round(Math.sqrt(mean(innerInterval))):0 //RMSSD result
         }
         return 0
       },

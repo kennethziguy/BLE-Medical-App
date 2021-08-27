@@ -10,7 +10,6 @@ import { setConnectedDevice,deviceIsConnected } from '../../redux/actions/Device
 import { NativeModules, NativeEventEmitter,AppState } from "react-native";
 import BleManager from 'react-native-ble-manager' 
 import { store } from '../../redux';
-import { hasRecordedNewECGData } from '../../redux/actions/SignalComputation/actions';
  
 const BleManagerModule = NativeModules.BleManager;
 
@@ -59,7 +58,6 @@ export class BLELongBackgroundTask {
                                     let ECGSignalBridge = store.getState().signalCompuationReducer.ECGSignalComputationBridge;
                                     ECGSignalBridge.streamFiveSecondsOfECGSignal(raw_signal)
                                     ECGSignalBridge.streamOneSecondsOfECGSignalForCartoony(raw_signal)
-                                    hasRecordedNewECGData()
                                     if(AppState.currentState === "active"){
                                          this.BLEemitter.emit(this.ECG_MONITORING,{raw_signal:raw_signal}) 
                                     }                

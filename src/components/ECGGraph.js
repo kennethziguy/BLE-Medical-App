@@ -1,4 +1,4 @@
-import React,{useEffect,useState} from 'react';
+import React,{useEffect,useState,useRef} from 'react';
 import {BLESignalProcessingBridge, BLESignalProcessingBridgeConstants} from '../model/SignalComputation/BLESignalProcessingBridge'
 import {View,Text,} from 'react-native';
 import { PinchGestureHandler,State } from 'react-native-gesture-handler';
@@ -6,25 +6,58 @@ import {connect} from 'react-redux';
 import { LineChart } from 'react-native-svg-charts'
 import Animated from 'react-native-reanimated';
 import { scale } from 'react-native-size-matters';
-import { chooseSignalComputation, hasRecordedNewECGData } from '../redux/actions/SignalComputation/actions';
+import { chooseSignalComputation } from '../redux/actions/SignalComputation/actions';
 import { store } from '../redux';
+import { BLELongBackgroundTask } from '../model/BLEUtils/BLELongBackgroundReading';
 
   //reset the streaming buffer
   const ECGSignalBridge = store.getState().signalCompuationReducer.ECGSignalComputationBridge;
 
+  //reset the streaming buffer
+  const ecgStreamingBufferEvent = ()=>{
+    ECGSignalBridge.resetStreamedECGSignal()
+  }
+   BLESignalProcessingBridge.BLESignalProcessingEvent.on(BLESignalProcessingBridge.RESET_STREAMING,ecgStreamingBufferEvent);
 
 function ECGGraph(props){
   //Variables
-
+  const graphRef = useRef();
    // States
    const [graphData,setGraphData] = useState([]);
    const [scaleGraph,setScaleGraph] = useState(new Animated.Value(1))
+   const [raw_signal_Listener,setSignalListener] = useState(BLELongBackgroundTask.BLEemitter);
 
     //Hooks
       useEffect(() => {
-        updateUI()
         
-      }, [props.newECGRecording]);
+        const raw_signal_callback = (emittedData)=>{
+        
+            updateUI(emittedData.raw_signal)
+          
+        }
+        
+       
+        
+        const subscribeFocus = props.navigation.addListener("focus",()=>{
+          //Listen for ECG data
+            raw_signal_Listener.on(BLELongBackgroundTask.ECG_MONITORING,raw_signal_callback)
+
+         })
+        const unsubscribeBlur = props.navigation.addListener("blur",()=>{
+          //Stop listening for ecg data
+            raw_signal_Listener.removeListener(BLELongBackgroundTask.ECG_MONITORING,raw_signal_callback)
+         })
+    
+         
+         //reset the streaming buffer
+       
+      
+    
+        return ()=>{
+          unsubscribeBlur,
+          subscribeFocus
+        };
+      }, [props.navigation]);
      
         function updateUI(){
     
@@ -35,6 +68,10 @@ function ECGGraph(props){
               ECGSignalBridge.displayStreamedECGData(BLESignalProcessingBridgeConstants.RAW_SIGNAL).forEach(ele=>{
                 tempData.push(ele);
               })
+
+              // graphRef.current.setNativeProps({
+              //   data:ECGSignalBridge.displayStreamedECGData(BLESignalProcessingBridgeConstants.RAW_SIGNAL)
+              // })
             }else if (BLESignalProcessingBridgeConstants.CARTOONY === signalType){
              ECGSignalBridge.displayStreamedECGData(BLESignalProcessingBridgeConstants.CARTOONY).forEach(ele=>{
                 tempData.push(ele);
@@ -84,7 +121,7 @@ function ECGGraph(props){
                     {transform: [{ rotate: '-90deg'}]}
                 ]}>mVolts</Text>
                     <LineChart
-
+                        ref={graphRef}
                         style={{ flex:5,height: "100%",alignSelf:"center", backgroundColor: 'black',borderLeftWidth:scale(2),borderBottomWidth:scale(2),borderColor:"grey"}}
                         data={graphData}
                         svg={{ 
@@ -113,5 +150,4 @@ const mapStateToProps = state =>({
   newECGRecording:state.signalCompuationReducer.newECGRecording,
 })
 export default connect(mapStateToProps,{
-  chooseSignalComputation,
-  hasRecordedNewECGData})(ECGGraph);
+  chooseSignalComputation})(ECGGraph);

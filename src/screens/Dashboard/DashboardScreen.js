@@ -28,7 +28,7 @@ import BluetoothStateManager from 'react-native-bluetooth-state-manager';
 import reactotron from 'reactotron-react-native';
 import CentreAIBack from '../../components/CentreAIBack'
 import { store } from '../../redux';
-import { hasRecordedNewECGData } from '../../redux/actions/SignalComputation/actions';
+
 const BleManagerModule = NativeModules.BleManager;
 
 const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
@@ -113,8 +113,8 @@ const ECGSignalBridge = store.getState().signalCompuationReducer.ECGSignalComput
                 bleManagerEmitter.removeAllListeners("BleManagerDisconnectPeripheral");
                 bleManagerEmitter.removeAllListeners("BleManagerDiscoverPeripheral"); 
                 console.log("Dashboard: bleManagerEmitter after",bleManagerEmitter) 
-              
-         
+                BLESignalProcessingBridge.BLESignalProcessingEvent.emit(BLESignalProcessingBridge.RESET_STREAMING)
+
             }
        }
        )()
