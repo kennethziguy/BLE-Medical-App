@@ -1,6 +1,7 @@
 import React, {
     useState,
     useEffect,
+    memo
   } from 'react';
   import {
     StyleSheet, Text, View,Image,
@@ -29,7 +30,7 @@ const bleSignalBridge =  new BLESignalProcessingBridge()
 
 function HorizontalMetrics(props) {
 
-
+console.log("re rendering +++++++++++")
   const userManager = new MainUserManagement(props.userProfile)
   const remoteUserManager = new RemoteUserManagement(props.remoteUser)
 
@@ -99,70 +100,137 @@ function HorizontalMetrics(props) {
      </ListItem>
    )
    
+   function EntryComponent(){
+    return(
+      <View style={styles.container}>
+      
+    <SafeAreaView style={{flex:1}}>
+    <ScrollView contentContainerStyle={{height:"100%"}}>
+      <View style={{flexDirection:"row",alignItems:"center"}}>
+        <Pressable style={{alignSelf:"center",padding:scale(50),paddingRight:scale(10),zIndex:1}} onPressOut={()=>props.navigation.goBack()}>
+              <Image style={{width:scale(30),height:scale(32)}} source={require("../../assets/icons/left-arrow.png")}/>
+          </Pressable>
+          <View style={[{flex:1,marginBottom:scale(20),marginLeft:scale(-20)}]}>
+            <Image  source={require("../../assets/icons/company.png")} resizeMode='contain' style={{alignSelf:"center",height:scale(77),width:scale(224),marginLeft:scale(50) }}/>
+            <Divider style={{height:scale(2),marginRight:scale(30),marginLeft:scale(30)}}/>
+        </View>
+        <FlatList
+        keyExtractor={keyExtractor}
+        data={[
+          "Raw",
+          "Cartoony",
+          "Smoothing"
+          ]}
+        horizontal= {true}
+        renderItem={renderItem}
+      style={{flex:scale(5),marginTop:scale(5),marginLeft:scale(30),paddingRight:scale(100),paddingLeft:scale(20)}}
+      />
+          <View style={{flexDirection:"row",justifyContent:"flex-end",flex:1}}>
+             {
+               userManager.getUserType() === "Provider"? 
+               <Avatar
+               rounded
+               source={remoteUserManager.getRemoteUser_profile_picture()}
+               containerStyle={{marginTop:scale(20),marginStart:scale(-20)}}
+               size='medium'
+               />
+              :
+               <>
+                 <Avatar
+                  rounded
+                  source={typeof profilePicture === "string" && profilePicture.length > 0?{uri:"data:image/png;base64," + profilePicture}:require("../../assets/icons/dummy_profile_pic.png")}
+                  containerStyle={{marginTop:scale(20)}}
+                  size='medium'
+                      />
+                <Avatar 
+                    rounded
+                    source={typeof providerImg === "string" && providerImg.length > 0?{uri:"data:image/png;base64," + providerImg}:require("../../assets/icons/doctor.png")}
+                    containerStyle={{marginTop:scale(20),marginStart:scale(-20)}}
+                    size='medium'
+                    />
+               </> 
+             }
+          </View>
+      </View>
+      <Text style={{fontSize:scale(26),color:"#8DC9AA",textAlign:"center",justifyContent:"center"}}>ECG</Text>
+      <View style={{flex:10,width:"100%",margin:scale(5)}}>
+        {
+          userManager.getUserType() === "Provider" || userManager.getUserType() === "Nurse"?
+          <ProviderECGGraph navigation={props.navigation} selectedFilter={selectedFilter} bleSignalBridge={bleSignalBridge} /> :<ECGChart  navigation={props.navigation} token={props.token} selectedFilter={selectedFilter} />
+        }
+      </View>
+      </ScrollView>
+    </SafeAreaView>
+     
+
+  </View>
+    )
+   }
  
+   const EntryComponentMemo = memo(EntryComponent)
     return (
       <View style={styles.container}>
       
-        <SafeAreaView style={{flex:1}}>
-        <ScrollView contentContainerStyle={{height:"100%"}}>
-          <View style={{flexDirection:"row",alignItems:"center"}}>
-            <Pressable style={{alignSelf:"center",padding:scale(50),paddingRight:scale(10),zIndex:1}} onPressOut={()=>props.navigation.goBack()}>
-                  <Image style={{width:scale(30),height:scale(32)}} source={require("../../assets/icons/left-arrow.png")}/>
-              </Pressable>
-              <View style={[{flex:1,marginBottom:scale(20),marginLeft:scale(-20)}]}>
-                <Image  source={require("../../assets/icons/company.png")} resizeMode='contain' style={{alignSelf:"center",height:scale(77),width:scale(224),marginLeft:scale(50) }}/>
-                <Divider style={{height:scale(2),marginRight:scale(30),marginLeft:scale(30)}}/>
-            </View>
-            <FlatList
-            keyExtractor={keyExtractor}
-            data={[
-              "Raw",
-              "Cartoony",
-              "Smoothing"
-              ]}
-            horizontal= {true}
-            renderItem={renderItem}
-          style={{flex:scale(5),marginTop:scale(5),marginLeft:scale(30),paddingRight:scale(100),paddingLeft:scale(20)}}
-          />
-              <View style={{flexDirection:"row",justifyContent:"flex-end",flex:1}}>
-                 {
-                   userManager.getUserType() === "Provider"? 
+      <SafeAreaView style={{flex:1}}>
+      <ScrollView contentContainerStyle={{height:"100%"}}>
+        <View style={{flexDirection:"row",alignItems:"center"}}>
+          <Pressable style={{alignSelf:"center",padding:scale(50),paddingRight:scale(10),zIndex:1}} onPressOut={()=>props.navigation.goBack()}>
+                <Image style={{width:scale(30),height:scale(32)}} source={require("../../assets/icons/left-arrow.png")}/>
+            </Pressable>
+            <View style={[{flex:1,marginBottom:scale(20),marginLeft:scale(-20)}]}>
+              <Image  source={require("../../assets/icons/company.png")} resizeMode='contain' style={{alignSelf:"center",height:scale(77),width:scale(224),marginLeft:scale(50) }}/>
+              <Divider style={{height:scale(2),marginRight:scale(30),marginLeft:scale(30)}}/>
+          </View>
+          <FlatList
+          keyExtractor={keyExtractor}
+          data={[
+            "Raw",
+            "Cartoony",
+            "Smoothing"
+            ]}
+          horizontal= {true}
+          renderItem={renderItem}
+        style={{flex:scale(5),marginTop:scale(5),marginLeft:scale(30),paddingRight:scale(100),paddingLeft:scale(20)}}
+        />
+            <View style={{flexDirection:"row",justifyContent:"flex-end",flex:1}}>
+               {
+                 userManager.getUserType() === "Provider"? 
+                 <Avatar
+                 rounded
+                 source={remoteUserManager.getRemoteUser_profile_picture()}
+                 containerStyle={{marginTop:scale(20),marginStart:scale(-20)}}
+                 size='medium'
+                 />
+                :
+                 <>
                    <Avatar
-                   rounded
-                   source={remoteUserManager.getRemoteUser_profile_picture()}
-                   containerStyle={{marginTop:scale(20),marginStart:scale(-20)}}
-                   size='medium'
-                   />
-                  :
-                   <>
-                     <Avatar
-                      rounded
-                      source={typeof profilePicture === "string" && profilePicture.length > 0?{uri:"data:image/png;base64," + profilePicture}:require("../../assets/icons/dummy_profile_pic.png")}
-                      containerStyle={{marginTop:scale(20)}}
-                      size='medium'
-                          />
-                    <Avatar 
-                        rounded
-                        source={typeof providerImg === "string" && providerImg.length > 0?{uri:"data:image/png;base64," + providerImg}:require("../../assets/icons/doctor.png")}
-                        containerStyle={{marginTop:scale(20),marginStart:scale(-20)}}
-                        size='medium'
+                    rounded
+                    source={typeof profilePicture === "string" && profilePicture.length > 0?{uri:"data:image/png;base64," + profilePicture}:require("../../assets/icons/dummy_profile_pic.png")}
+                    containerStyle={{marginTop:scale(20)}}
+                    size='medium'
                         />
-                   </> 
-                 }
-              </View>
-          </View>
-          <Text style={{fontSize:scale(26),color:"#8DC9AA",textAlign:"center",justifyContent:"center"}}>ECG</Text>
-          <View style={{flex:10,width:"100%",margin:scale(5)}}>
-            {
-              userManager.getUserType() === "Provider" || userManager.getUserType() === "Nurse"?
-              <ProviderECGGraph navigation={props.navigation} selectedFilter={selectedFilter} bleSignalBridge={bleSignalBridge} /> :<ECGChart  navigation={props.navigation} token={props.token} selectedFilter={selectedFilter} />
-            }
-          </View>
-          </ScrollView>
-        </SafeAreaView>
-         
-
-      </View>
+                  <Avatar 
+                      rounded
+                      source={typeof providerImg === "string" && providerImg.length > 0?{uri:"data:image/png;base64," + providerImg}:require("../../assets/icons/doctor.png")}
+                      containerStyle={{marginTop:scale(20),marginStart:scale(-20)}}
+                      size='medium'
+                      />
+                 </> 
+               }
+            </View>
+        </View>
+        <Text style={{fontSize:scale(26),color:"#8DC9AA",textAlign:"center",justifyContent:"center"}}>ECG</Text>
+        <View style={{flex:10,width:"100%",margin:scale(5)}}>
+          {
+            userManager.getUserType() === "Provider" || userManager.getUserType() === "Nurse"?
+            <ProviderECGGraph navigation={props.navigation} selectedFilter={selectedFilter} bleSignalBridge={bleSignalBridge} /> :<ECGChart  navigation={props.navigation} token={props.token} selectedFilter={selectedFilter} />
+          }
+        </View>
+        </ScrollView>
+      </SafeAreaView>
+       
+  
+    </View>
     );
     
   }

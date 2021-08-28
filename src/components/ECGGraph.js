@@ -90,10 +90,10 @@ function ECGGraph(props){
 
       
     return(
-        <View style={{flex:1}}>
-            <View style={{flex:2}}>
-            <PinchGestureHandler>
-               <Animated.View style={{
+        <View style={{flex:1}} key={1}>
+            <View style={{flex:2}} key={2}>
+            <PinchGestureHandler key={3}>
+               <Animated.View  key={4} style={{
                  flexDirection:"row",
                  flex:1,
                  transform:[{scale:scaleGraph}]}}
@@ -116,7 +116,7 @@ function ECGGraph(props){
                     }
                 }}
                 >
-                <Text style={[
+                <Text  key={5} style={[
                     {color:"white",textAlign:"center",justifyContent:"center",height:scale(20),marginTop:"10%"},
                     {transform: [{ rotate: '-90deg'}]}
                 ]}>mVolts</Text>
@@ -135,7 +135,7 @@ function ECGGraph(props){
                    
                 </Animated.View>
                </PinchGestureHandler>
-               <Text style={{color:"white",textAlign:"right",marginRight:scale(30),alignSelf:"center"}}>Time(ms)</Text>
+               <Text key={6} style={{color:"white",textAlign:"right",marginRight:scale(30),alignSelf:"center"}}>Time(ms)</Text>
             </View>
              
            
