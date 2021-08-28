@@ -24,10 +24,10 @@ function UsersControlMenu(props) {
     
     
     return (
-        <View style={{flexDirection:"row",width:"100%",justifyContent:"space-between",flex:1,marginTop:scale(30)}}>
+        <View style={{flexDirection:"row",width:"100%",justifyContent:"space-between",flex:1,marginTop:scale(-20)}}>
               <NavigationOverlayMenu visible={visible} setVisible={setVisible} navigation={props.navigation} setHelpMessageVisible={props.setHelpMessageVisible}/>  
         <TouchableOpacity style={{alignSelf:"center",marginLeft:scale(20)}} onPress={()=>setVisible(!visible)}>
-            <Image style={{width:scale(36),height:scale(36)}} resizeMode="contain"
+            <Image style={{width:scale(30),height:scale(30),marginTop:scale(5)}} resizeMode="contain"
                 source={require("../assets/icons/hamburger.png")}/>
         </TouchableOpacity>
        

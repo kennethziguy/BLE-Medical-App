@@ -1,5 +1,9 @@
-import React,{useState,useEffect,useRef,memo} from 'react'
-import { View, Text,Image,ScrollView,NativeModules, NativeEventEmitter,TouchableOpacity,TextInput } from 'react-native'
+import React,{useState,useEffect,useRef,memo,} from 'react'
+import { View, Text,Image
+    ,NativeModules, NativeEventEmitter,
+    TouchableOpacity,TextInput,
+    Dimensions,
+    PixelRatio,StyleSheet } from 'react-native'
 import {Divider,Overlay,Button} from 'react-native-elements'
 import {connect} from 'react-redux';
 import { has_data_upload_ceased_due_internet, store_user_information, update_device_information} from '../../redux/actions/UserDataStorageActions/actions'
@@ -29,6 +33,7 @@ import reactotron from 'reactotron-react-native';
 import CentreAIBack from '../../components/CentreAIBack'
 import { store } from '../../redux';
 
+const {height,width,fontScale} = Dimensions.get('screen')
 const BleManagerModule = NativeModules.BleManager;
 
 const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
@@ -49,7 +54,6 @@ const ECGSignalBridge = store.getState().signalCompuationReducer.ECGSignalComput
     const hrRef = useRef(null);
     const oxRef = useRef(null)
     const hrvRef = useRef(null)
-
 
     function HelpMessage(){
         return (
@@ -225,77 +229,31 @@ const ECGSignalBridge = store.getState().signalCompuationReducer.ECGSignalComput
   
 
     
-     function TilesComponents(){
+     
+
+     function FirstComponent(thisProps){
          return(
-             <>
-                <View style={{flexDirection:"row",flexWrap:"nowrap"}}>
-                            <View style={{alignSelf:"center",backgroundColor:'#43464B',
-                        justifyContent:"center",flexBasis:"49.2%",height:scale(115),margin:scale(1)}}>
+             <View style={{height:"40%"}}>
+                      {userManager.getUserType() === "Patient"?<CentreAI/>:<CentreAIBack navigation={props.navigation}/>}
+        <UsersControlMenu  visible={visible} setVisible={setVisible} navigation={props.navigation} remoteUser={props.remoteUser} setHelpMessageVisible={setHelpMessageVisible}/>
 
-                        <TextInput ref={hrRef} adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#8DC9AA",textAlign:'center'}} value={`0`} editable={false}/>
-                        <Text  style={{fontSize:scale(13),color:"white",textAlign:"center"}}>Heart Rate</Text>
-                        </View> 
-                        <View style={{alignSelf:"center",backgroundColor:'#43464B',flexBasis:"49.2%",
-                                    justifyContent:"center",height:scale(115),margin:scale(1)}}>
-                                     <View style={{flexDirection:"row",justifyContent:"space-around"}}>
-                                     <TextInput  ref={hrvRef} adjustsFontSizeToFit={true} style={{fontSize:scale(42),color:"#E3A69F",textAlign:"center"}} value={"0"} editable={false}/>
-                                    </View>
-                                    <View style={{flexDirection:"column",justifyContent:"space-around"}}>
-                                        <Text  adjustsFontSizeToFit={true} style={{fontSize:scale(13),color:"white",textAlign:'center'}}>Heart Rate Variability</Text>
-                                        <Text   adjustsFontSizeToFit={true} style={{fontSize:scale(13),color:"white",alignSelf:'center',position:"absolute",top:scale(15)}}>(HRV)</Text>
-                                    </View>
-                                               
-                    </View>
-                </View> 
-                <View style={{flexDirection:"row",flexWrap:"nowrap"}}>
-                    <View style={{alignSelf:"center",backgroundColor:'#43464B',flexBasis:"49.2%",
-                        justifyContent:"center",height:scale(115),width:scale(167),margin:scale(1)}}>
+        <HelpMessage />
 
-                        <TextInput  ref={movementRef} adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#E3A69F",textAlign:'center'}} value={`0`} editable={false}/>
-                        <Text  style={{fontSize:scale(14),color:"white",textAlign:'center'}}>Movement</Text>
-
-                    </View> 
-                        <View style={{alignSelf:"center",backgroundColor:'#43464B',flexBasis:"49.2%",
-                                    justifyContent:"center",height:scale(115),margin:scale(1),}}>
-                           
-                            <View style={{flexDirection:"row",justifyContent:"space-around"}}>
-
-                                <TextInput ref={oxRef} adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#D63031",textAlign:'center'}} editable={false} value={`0`}/>
-                                {/* <Text adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#D63031",textAlign:'center'}}>0</Text> */}
-                            </View>
-                        
-                            <Text style={{fontSize:scale(14),color:"white",textAlign:'center'}}>Sp02</Text>
-                    </View> 
-                </View>
-  
-             </>
-         )
-     }  
-    
-     const TilesComponentMemo = memo(TilesComponents)
-    
-    return (
-        <View style={{flex:1,backgroundColor:"#000000"}}>
-            <SafeAreaView style={{flex:1}}>
-            <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:scale(30)}}>
-
-    {userManager.getUserType() === "Patient"?<CentreAI/>:<CentreAIBack navigation={props.navigation}/>}
-<UsersControlMenu  visible={visible} setVisible={setVisible} navigation={props.navigation} remoteUser={props.remoteUser} setHelpMessageVisible={setHelpMessageVisible}/>
-<HelpMessage />
-{
-userManager.getUserType() === "Patient"?< >
-<Text style={{color:"#CCFFE5",fontSize:scale(12),flex:1,paddingTop:scale(5),justifyContent:"center",alignSelf:"center"}}>CARDIOLOGY MONITORING </Text>
-<Text style={{color:"#CCFFE5",fontSize:scale(12),flex:1,justifyContent:"center",alignSelf:"center",marginTop:scale(-3)}}>IN PROGRESS</Text>
-</>:
-    <>
-    <Text style={{color:"#CCFFE5",fontSize:scale(12),flex:1,marginTop:scale(-20),justifyContent:"center",alignSelf:"center"}}>{
-        `${remoteUserManager.getRemoteUser_firstName()} ${remoteUserManager.getRemoteUser_lastName()}`
-    }</Text>
-    <Text style={{color:"#CCFFE5",fontSize:scale(12),flex:1,justifyContent:"center",alignSelf:"center"}}>{
-        `${remoteUserManager.getRemoteUser_location()}`
-    }</Text>
-    </>
-} 
+        {
+        userManager.getUserType() === "Patient"?
+            <>
+                <Text style={{color:"#CCFFE5",fontSize:scale(12),paddingTop:scale(5),justifyContent:"center",alignSelf:"center",}}>CARDIOLOGY MONITORING </Text>
+                <Text style={{color:"#CCFFE5",fontSize:scale(12),justifyContent:"center",alignSelf:"center",}}>IN PROGRESS</Text>
+            </>:
+            <>
+            <Text style={{color:"#CCFFE5",fontSize:scale(12),marginTop:scale(-20),justifyContent:"center",alignSelf:"center"}}>{
+                `${remoteUserManager.getRemoteUser_firstName()} ${remoteUserManager.getRemoteUser_lastName()}`
+            }</Text>
+            <Text style={{color:"#CCFFE5",fontSize:scale(12),justifyContent:"center",alignSelf:"center"}}>{
+                `${remoteUserManager.getRemoteUser_location()}`
+            }</Text>
+            </>
+        } 
 
 <View style={{flexDirection:"row",justifyContent:'space-between',marginTop:scale(10),width:'100%',flex:1}}>
     {
@@ -322,34 +280,111 @@ userManager.getUserType() === "Patient"?< >
                 </View>
             )
         })
-    }
-</View>
-<View style={{flexDirection:"row",marginLeft:scale(60),marginRight:scale(60),marginTop:scale(10)}}>
-    <Divider style={{height:scale(2),flex:1,alignSelf:"center"}}/>
-    <Text style={{color:"white",textAlign:"center",flex:1,fontSize:scale(14)}} allowFontScaling={true} adjustsFontSizeToFit={true} numberOfLines={0}>Vital Statistics</Text>
-    <Divider style={{height:scale(2),flex:1,alignSelf:"center"}}/>
-</View>
-<View style={{borderColor:"#E5E1E6",borderWidth:scale(2),margin:scale(5),marginLeft:scale(16),marginRight:scale(25),marginTop:scale(5),flexDirection:"column",justifyContent:"space-between",padding:scale(5)}}
-    ref={tilesMenuRef} onLayout={({nativeEvent})=>{
-    }}>
-   <TilesComponentMemo/>
- 
-</View>
-{
-       userManager.getUserType() === "Patient"?
-       <View style={{width:"100%"}}>
-       <TouchableOpacity style={{marginTop:scale(10),alignSelf:"flex-end",marginRight:scale(26.5)}} onPress={()=>props.navigation.navigate("PatientDashboardSettingsScreen")}>
-           <Image source={require("../../assets/icons/settings.png")} style={{height:scale(25),width:scale(25),alignSelf:"flex-end"}}/>
-       </TouchableOpacity>
-   </View>:<></>
-   }
-</ScrollView>
-<NoInternetModal visible={props.hasInternet}/> 
-            </SafeAreaView>
+        }
         </View>
+             </View>
+         )
+     }
+
+     const FirstComponentMemo = memo(FirstComponent)
+
+     function TilesComponents(thisProps){
+        return(
+            <View style={{height:"100%"}}>
+
+               <View style={{flexDirection:"row",flexWrap:"nowrap",height:"40%",flex:1,margin:scale(1)}}>
+                   
+                   <View style={{alignSelf:"center",backgroundColor:'#43464B',justifyContent:"center",height:"100%",flex:1,marginLeft:scale(1),marginRight:scale(3)}}>
+                       <TextInput ref={hrRef} allowFontScaling={true} numberOfLines={1}  adjustsFontSizeToFit={true}  style={{fontSize:scale(52),color:"#8DC9AA",textAlign:'center'}} value={`0`} editable={false}/>
+                       <Text  allowFontScaling={true} numberOfLines={1}  adjustsFontSizeToFit={true}  style={styles.readingSubtitles}>Heart Rate</Text>
+                   </View> 
+
+                   <View style={{alignSelf:"center",backgroundColor:'#43464B',justifyContent:"center",flex:1,height:"100%"}}>
+                           <TextInput  ref={hrvRef} allowFontScaling={true} numberOfLines={1}  adjustsFontSizeToFit={true}  style={{fontSize:scale(52),color:"#E3A69F",textAlign:"center"}} value={"0"} editable={false}/>
+                           <Text allowFontScaling={true} numberOfLines={1}  adjustsFontSizeToFit={true} style={styles.readingSubtitles}>Heart Rate Variability</Text>                      
+                   </View>
+
+               </View> 
+
+               <View style={{flexDirection:"row",flexWrap:"nowrap",height:"50%",flex:1,margin:scale(1)}}>
+
+                   <View style={{alignSelf:"center",backgroundColor:'#43464B',justifyContent:"center",flex:1,height:"100%",marginLeft:scale(1),marginRight:scale(3)}}>
+                       <TextInput  ref={movementRef} allowFontScaling={true} numberOfLines={1}  adjustsFontSizeToFit={true}  style={{fontSize:scale(52),color:"#E3A69F",textAlign:'center'}} value={`0`} editable={false}/>
+                       <Text  allowFontScaling={true} numberOfLines={1}  adjustsFontSizeToFit={true}  style={styles.readingSubtitles}>Movement</Text>
+                   </View> 
+
+                   <View style={{alignSelf:"center",backgroundColor:'#43464B',justifyContent:"center",flex:1,height:"100%"}}> 
+                       <TextInput ref={oxRef} allowFontScaling={true} numberOfLines={1}  adjustsFontSizeToFit={true} style={{fontSize:scale(52),color:"#D63031",textAlign:'center'}} editable={false} value={`0`}/>
+                       <Text  allowFontScaling={true} numberOfLines={1}  adjustsFontSizeToFit={true}  style={styles.readingSubtitles}>Sp02</Text>
+                   </View> 
+
+               </View>
+ 
+            </View>
+        )
+    }  
+   
+    const TilesComponentMemo = memo(TilesComponents)
+
+     function HealthDashboardComponent(thisProps){
+         console.log("rerender")
+         return(
+             <View style={{height:"47.5%",alignSelf:'center',width:"100%"}}>
+                <View style={{flexDirection:"row",marginLeft:scale(60),marginRight:scale(60),alignItems:'center',justifyContent:'center'}}>
+                        <Divider style={{height:scale(2),marginTop:scale(5),alignSelf:"center",width:'30%'}}/>
+                        <Text style={{color:"white",textAlign:"center",flex:1,fontSize:scale(16),margin:scale(5),marginBottom:scale(0)}} allowFontScaling={true} adjustsFontSizeToFit={true} numberOfLines={1}>Vital Statistics</Text>
+                        <Divider style={{height:scale(2),marginTop:scale(5),alignSelf:"center",width:'30%'}}/>
+                    </View>
+                    <View style={{borderColor:"#E5E1E6",borderWidth:scale(2),margin:scale(5),alignSelf:"center",width:"93%",marginTop:scale(5),flexDirection:"column",justifyContent:"space-between",padding:scale(5)}}
+                        ref={tilesMenuRef} onLayout={({nativeEvent})=>{
+                        }}>
+                    <TilesComponentMemo />
+                    
+                </View>
+                {
+                userManager.getUserType() === "Patient"?
+                <View style={{width:"100%",flex:1}}>
+                <TouchableOpacity style={{alignSelf:"flex-end",marginRight:scale(16.5),height:scale(40),width:scale(40)}} onPress={()=>props.navigation.navigate("PatientDashboardSettingsScreen")}>
+                    <Image source={require("../../assets/icons/settings.png")} style={{height:scale(25),width:scale(25),alignSelf:"flex-end"}}/>
+                </TouchableOpacity>
+            </View>:<></>
+            }
+                                <NoInternetModal visible={props.hasInternet}/> 
+
+             </View>
+         )
+     }
+     const HealthDashboardComponentMemo = memo(HealthDashboardComponent)
+
+    return (
+        <SafeAreaView  style={{backgroundColor:"#000000",flex:1,flexDirection:"column"}}> 
+
+                <FirstComponentMemo />
+                <HealthDashboardComponentMemo />
+        </SafeAreaView>
+
     )
 }
 
+const styles = StyleSheet.create({
+    readingSubtitles:{
+       
+         fontSize:scale(fontScale * 15),
+         color:"white",
+         textAlign:'center',
+         paddingLeft:scale(2),
+         paddingRight:scale(2),
+         marginTop:Platform.OS === "android"?scale(-15):0
+    },
+    readingSubtitlesAndroid:{
+       
+        fontSize:30,
+        color:"white",
+        textAlign:'center',
+        paddingLeft:scale(2),
+        paddingRight:scale(2)
+   }
+})
 const mapStateToProps = state=>({
     userProfile:state.userDataStorageObject.userProfile,
     token: state.authRespObject.token,

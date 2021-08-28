@@ -29,7 +29,7 @@ import CentreAIBack from '../../components/CentreAIBack';
         <View style={{flex:1,backgroundColor:"#000000"}}>
             <SafeAreaView style={{flex:1}}> 
             <CentreAIBack navigation ={props.navigation}/>
-                 <View style={{backgroundColor:"#000000",height:"65%",margin:scale(10)}}>
+                 <View style={{backgroundColor:"#000000",height:"65%",margin:scale(10),marginTop:scale(-10)}}>
                  <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} > 
                     <Text style={{color:"white",textAlign:"center",marginTop:scale(8),marginBottom:scale(4),fontSize:scale(18),}}>Dashboard Settings</Text>
                     <View style={{height:"30%",flexWrap:"wrap",flexDirection:"row",justifyContent:"center",borderWidth:scale(3),paddingTop:scale(3),borderColor:"white",margin:scale(7),padding:scale(2),paddingBottom:0,marginBottom:scale(-5)}}>

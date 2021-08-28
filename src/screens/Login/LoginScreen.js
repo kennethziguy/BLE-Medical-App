@@ -97,12 +97,12 @@ function Login(props) {
                         return initBackgroundFetch(response.session_token)
                      }).then(()=>{
                        
-                         return RNBackgroundFetch.scheduleTask({
-                             taskId:"com.transistorsoft.notificationfetch",
-                             periodic:true,
+                        //  return RNBackgroundFetch.scheduleTask({
+                        //      taskId:"com.transistorsoft.notificationfetch",
+                        //      periodic:true,
 
-                         })
-                        // return
+                        //  })
+                        return
                      }).catch().finally(()=>{
                         update_auth_state(true,response.session_token);
 
