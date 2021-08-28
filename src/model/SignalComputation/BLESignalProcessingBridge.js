@@ -182,10 +182,11 @@ export class BLESignalProcessingBridge{
         this.cartoony5secondsSignals = []     
         this.cartoony5secondsTimerState = NoTimerSet;
         this.cartoonyBuffer = [];
+        this.QRSBuffer = []
 
-
-        //Heart rate resets
+        //Heart rate and heart rate variability
         this.HeartRate = 0;
+        this.HeartRateVariability = 0;
     }
 
     
