@@ -235,18 +235,18 @@ const ECGSignalBridge = store.getState().signalCompuationReducer.ECGSignalComput
          return(
              <View style={{height:"40%"}}>
                       {userManager.getUserType() === "Patient"?<CentreAI/>:<CentreAIBack navigation={props.navigation}/>}
+
         <UsersControlMenu  visible={visible} setVisible={setVisible} navigation={props.navigation} remoteUser={props.remoteUser} setHelpMessageVisible={setHelpMessageVisible}/>
+        {/* <Text style={{color:"#CCFFE5",fontSize:scale(15),justifyContent:"center",alignSelf:"center",}}>Patient</Text> */}
 
         <HelpMessage />
 
         {
         userManager.getUserType() === "Patient"?
             <>
-                <Text style={{color:"#CCFFE5",fontSize:scale(12),paddingTop:scale(5),justifyContent:"center",alignSelf:"center",}}>CARDIOLOGY MONITORING </Text>
-                <Text style={{color:"#CCFFE5",fontSize:scale(12),justifyContent:"center",alignSelf:"center",}}>IN PROGRESS</Text>
             </>:
             <>
-            <Text style={{color:"#CCFFE5",fontSize:scale(12),marginTop:scale(-20),justifyContent:"center",alignSelf:"center"}}>{
+            <Text style={{color:"#CCFFE5",fontSize:scale(12),marginTop:scale(30),justifyContent:"center",alignSelf:"center"}}>{
                 `${remoteUserManager.getRemoteUser_firstName()} ${remoteUserManager.getRemoteUser_lastName()}`
             }</Text>
             <Text style={{color:"#CCFFE5",fontSize:scale(12),justifyContent:"center",alignSelf:"center"}}>{

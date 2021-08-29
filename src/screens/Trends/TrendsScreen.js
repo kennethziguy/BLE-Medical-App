@@ -100,20 +100,18 @@ function TrendsScreen(props)   {
         setHelpMessageVisible(false);
       };
     return (
-        <View style={{flex:1,backgroundColor:"#000000"}}>
 
-            <SafeAreaView style={{flex:1}}>
-            <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false}>
+            <SafeAreaView style={{flex:1,backgroundColor:"#000000"}}>
           
             
             {userManager.getUserType() === "Patient"?<CentreAI/>:<CentreAIBack navigation={props.navigation}/>}          
-          <UsersControlMenu visible={visible} setVisible={setVisible} navigation={props.navigation} remoteUser={props.remoteUser} setHelpMessageVisible={setHelpMessageVisible}/>
           <HelpMessage />
-          <View style={{flex:2.5,height:"4%",margin:scale(20)}}>
-              <Text style={{color:"#8DC9AA",fontSize:scale(24),justifyContent:"center",textAlign:"center",marginTop:scale(-5),marginBottom:scale(20)}}>Trends (Coming Soon)</Text>
+          <View style={{height:"60%",}}>
+          <UsersControlMenu visible={visible} setVisible={setVisible} navigation={props.navigation} remoteUser={props.remoteUser} setHelpMessageVisible={setHelpMessageVisible}/>
+              <Text style={{color:"#8DC9AA",fontSize:scale(24),justifyContent:"center",textAlign:"center",paddingTop:scale(20),marginBottom:scale(0)}}>Trends (Coming Soon)</Text>
               <Divider style={{height:2,marginLeft:scale(50),marginRight:scale(50)}}/>
               <LineChart
-                      style={{ flex: 1,height:scale(180)}}
+                      style={{height:"72%"}}
                       data={data}
                       
                       contentInset={{ top: scale(10), bottom: scale(10) }}
@@ -129,7 +127,7 @@ function TrendsScreen(props)   {
                       svg={{ height:scale(20),fontSize:scale(10.5),fill:"none",letterSpacing:scale(5),fontVariant:"small-caps",lengthAdjust:'spacing'}}
                   />
              </View>
-             <View style={{flexWrap:"wrap",flexDirection:"row",justifyContent:"center"}}>
+             <View style={{flexWrap:"wrap",flexDirection:"row",justifyContent:"center",height:"45%"}}>
                       {
                           dashboardSettingsList.map((setting,index,userSettingsList)=>{
                               return(
@@ -148,11 +146,9 @@ function TrendsScreen(props)   {
                       }
                   </View>
            
-          </ScrollView>
           <NoInternetModal visible={props.hasInternet}/> 
             </SafeAreaView>
 
-        </View>
     )
 }
 const mapStateToProps = (state)=>({
