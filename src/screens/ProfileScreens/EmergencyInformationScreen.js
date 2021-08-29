@@ -36,7 +36,6 @@ function EmergencyInformationScreen(props) {
    
     
     //Variable
-    const zipcodeRegex = /^[a-z0-9][a-z0-9\- ]{0,10}[a-z0-9]$/i;
     
 
     

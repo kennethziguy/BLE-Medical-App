@@ -18,6 +18,7 @@ import {
 import { scale } from 'react-native-size-matters'
 import CentreAIBack from '../../components/CentreAIBack'
 import { Platform } from 'react-native'
+import { zipcodeRegex } from '../../model/Utils/validators'
 
 function PatientProfileScreen(props) {
 
@@ -47,7 +48,6 @@ function PatientProfileScreen(props) {
 
     
     const genderButtons = ['Male', 'Female', 'Other'];
-    const zipcodeRegex = /^[a-z0-9][a-z0-9\- ]{0,10}[a-z0-9]$/i;
 
     //Methods
     let openImagePickerAsync = async () => {
@@ -292,33 +292,45 @@ function PatientProfileScreen(props) {
                         titleStyle={{color:"black",fontSize:scale(16)}}
                         loading={isLoading}
                         onPress={()=>{
-                            const updatedUserProfile = props.userProfile;
+                            if(firstname !== null && firstname !== undefined &&
+                                lastname !== null && lastname !== undefined
+                            && firstname.length > 0 && lastname.length > 0  
+                            && zipcodeRegex.test(zipCode) &&
+                            country !== null && country !== undefined && country.length > 0 &&
+                            age !== null && age !== undefined && age.length>0 &&
+                            weight !== null && weight !== undefined && weight.length>0 &&
+                            heightinFeet !== null && heightinFeet !== undefined && heightinFeet.length>0 &&
+                            heightinInches !== null && heightinInches !== undefined && heightinInches.length>0 )
+                             {
+                                const updatedUserProfile = props.userProfile;
                                 
-                                    updatedUserProfile['first_name'] = firstname;   
-                                    updatedUserProfile['last_name'] = lastname;  
-                                    updatedUserProfile['zip_code'] = zipCode;
-                                    updatedUserProfile['country'] = country;
-                                    updatedUserProfile['gender'] = genderSelectedIndex;
-                                    updatedUserProfile['age'] = age;
-                                    updatedUserProfile['weight'] = weight;
-                                    updatedUserProfile['height_in_feet'] = heightinFeet;
-                                    updatedUserProfile['height_in_inches'] = heightinInches;
-                            update_user_profile(updatedUserProfile,props.token).then(()=>{
-                                return upload_profile_img(props.token,profilePicture)
-                            }).then(()=>{
-                                
+                                updatedUserProfile['first_name'] = firstname;   
+                                updatedUserProfile['last_name'] = lastname;  
+                                updatedUserProfile['zip_code'] = zipCode;
+                                updatedUserProfile['country'] = country;
+                                updatedUserProfile['gender'] = genderSelectedIndex;
+                                updatedUserProfile['age'] = age;
+                                updatedUserProfile['weight'] = weight;
+                                updatedUserProfile['height_in_feet'] = heightinFeet;
+                                updatedUserProfile['height_in_inches'] = heightinInches;
+                        update_user_profile(updatedUserProfile,props.token).then(()=>{
+                            return upload_profile_img(props.token,profilePicture)
+                        }).then(()=>{
+                            
 
-                                store_user_information(updatedUserProfile)
-                            store_profile_picture(profilePicture)
+                            store_user_information(updatedUserProfile)
+                        store_profile_picture(profilePicture)
+                       
+
+                        set_selected_provider(selectedProvider)
+                        set_selected_provider_img(selectedProviderImg)
+                        }).finally(()=>{
+                            setIsLoading(false)
+                            props.navigation.goBack()
+                        })
+                        setIsLoading(true)
+                             }
                            
- 
-                            set_selected_provider(selectedProvider)
-                            set_selected_provider_img(selectedProviderImg)
-                            }).finally(()=>{
-                                setIsLoading(false)
-                                props.navigation.goBack()
-                            })
-                            setIsLoading(true)
                         }}/>
                     <Button 
                         TouchableComponent={TouchableOpacity}
