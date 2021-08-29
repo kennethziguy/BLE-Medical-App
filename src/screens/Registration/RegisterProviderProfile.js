@@ -14,6 +14,7 @@ import { store_profile_picture, store_user_information } from '../../redux/actio
 import * as AuthAPI from '../../apis/authentication/authentication'
 import { SafeAreaView } from 'react-native'
  import { useToast } from 'native-base'
+import { zipcodeRegex } from '../../model/Utils/validators'
 
 export default function RegisterPatientProfile(props) {
 
@@ -27,7 +28,6 @@ export default function RegisterPatientProfile(props) {
   
     //Variables
     const {width,height} = Dimensions.get("window");
-    const zipcodeRegex = /^[a-z0-9][a-z0-9\- ]{0,10}[a-z0-9]$/i;
     const genderButtons = ['Male', 'Female', 'Other'];
     const initUserProfile = {};
 

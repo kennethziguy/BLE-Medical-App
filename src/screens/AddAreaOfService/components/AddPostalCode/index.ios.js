@@ -11,6 +11,7 @@ import { ProviderAreaOfService } from '../../containers/addAreaOfService';
 import {useToast} from 'native-base';
 import { add_area_of_service } from '../../../../apis/centreProvider/CentreProvider';
 import LoadingSpinner from '../../../../components/LoadingSpinner';
+import { zipcodeRegex } from '../../../../model/Utils/validators';
 
 const {height} = Dimensions.get("screen")
 
@@ -21,7 +22,6 @@ export default function AddPostalCode (props){
     const [showLoadingSpinner,setLoadingSpinner] = useState(false)
     const toast = useToast()
 
-    const zipcodeRegex = /^[a-z0-9][a-z0-9\- ]{0,10}[a-z0-9]$/i;
 
     function getDropdownData(){
         const countries = Object.values(AreaOfService);
@@ -79,7 +79,8 @@ export default function AddPostalCode (props){
                         title="Add Address"
                         titleStyle={{color:"black",fontSize:scale(16)}}
                         onPress={()=>{
-                          if(zipCode.length > 0 && zipcodeRegex.test(zipCode)){
+                          if(zipCode.length > 0 && zipcodeRegex.test(zipCode) &&
+                          country !== null && country !== undefined && country.length > 0){
                             add_area_of_service(props.token,country,zipCode.toUpperCase().trim()).then((result)=>{
                               if(result === true){
                                 ProviderAreaOfService.addAreaOfServiceForPostalCode(country);

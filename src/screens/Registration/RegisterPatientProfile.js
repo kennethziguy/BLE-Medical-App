@@ -14,6 +14,7 @@ import { USER_IS_PATIENT } from '../../redux/actions/UserDataStorageActions/type
 import { store_profile_picture, store_user_information } from '../../redux/actions/UserDataStorageActions/actions'
  import {useToast} from 'native-base'
 import { Platform } from 'react-native'
+import { zipcodeRegex } from '../../model/Utils/validators'
 export default function RegisterPatientProfile(props) {
     const [country,setCountry] = useState("US");
     const [dropdownData,setDropdownData] = useState(getDropdownData())
@@ -29,7 +30,6 @@ export default function RegisterPatientProfile(props) {
     const toast = useToast()
 
     //Variables
-    const zipcodeRegex = /^[a-z0-9][a-z0-9\- ]{0,10}[a-z0-9]$/i;
     const genderButtons = ['Male', 'Female', 'Other'];
 
     function getDropdownData(){
