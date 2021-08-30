@@ -157,21 +157,25 @@ const {height} = Dimensions.get("screen")
 
     function NoPostalCodeList(){
         return(
-          <View style={{flex:1,height:height * 0.7,alignItems:"center",justifyContent:'center',elevation:scale(20), shadowColor: 'white',
+          <View style={{height:height * 0.6,alignItems:"center",justifyContent:'center',flexDirection:'column',elevation:scale(20), shadowColor: 'white',
           shadowOffset: { width: 2, height: 2 },
           shadowOpacity: 0.8,
           shadowRadius: 10}}>
 
-          <Icon
-            name='location-off'
-            type='MaterialIcons'
-            color='#AEF2AC'
-            size={scale(45)}
-          />
-          <Text style={{textAlign:'center',color:'white',fontSize:scale(16),marginTop:scale(10),elevation:scale(20), shadowColor: 'white',
-          shadowOffset: { width: 2, height: 2 },
-          shadowOpacity: 0.8,
-          shadowRadius: 10}}>Sorry, no postal code in {AreaOfService[countryName]}!</Text>
+          <View style={{height:"65%",alignItems:"center",justifyContent:'center',flexDirection:'column',}}>
+              <Icon
+                name='location-off'
+                type='MaterialIcons'
+                color='#AEF2AC'
+                size={scale(45)}
+              />
+              <Text style={{textAlign:'center',color:'white',fontSize:scale(16),marginTop:scale(10),elevation:scale(20), shadowColor: 'white',
+              shadowOffset: { width: 2, height: 2 },
+              shadowOpacity: 0.8,
+              shadowRadius: 10}}>Sorry, no postal code in {AreaOfService[countryName]}!</Text>
+          </View>
+
+          <View  style={{height:"35%"}}></View>
           </View>
         )
     }

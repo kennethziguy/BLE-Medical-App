@@ -201,7 +201,7 @@ function ProviderProfileScreen(props) {
          
             <NoInternetModal visible={props.hasInternet}/> 
             <Fab
-                placement="bottom-right"
+                placement="bottom-left"
                 colorScheme="black"
                 size="lg"
                 backgroundColor="#FF5D5C"

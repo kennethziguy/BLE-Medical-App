@@ -37,12 +37,12 @@ export default function AddPostalCode (props){
         return result
     }
       return(
-        <Slide in={props.showPostalCode} style={{flex:1}}>
+        <Slide in={props.showPostalCode} style={{height:"100%"}}>
           {showLoadingSpinner?<LoadingSpinner/>:<></>}
-          <View style={{flex:1,paddingTop:scale(20)}} >
-          <KeyboardAvoidingView enabled={true} behavior='height' > 
-            <View style={[styles.sliderParent,{flex:1,alignItems:'flex-start',height:height,width:"100%",alignSelf:"center",paddingTop:scale(20),justifyContent:"center"}]}>
-                <Text style={[{fontSize:scale(24),fontWeight:"bold",color:"white",marginTop:"15%",padding:scale(10),paddingRight:scale(2),},styles.text_headers]}>Area of Service</Text>
+          < >
+          <KeyboardAvoidingView enabled={true} behavior='height' style={{height:"100%"}} > 
+            <View style={[styles.sliderParent,{alignItems:'flex-start',height:height*0.95,width:"100%",alignSelf:"center",paddingTop:scale(5),justifyContent:"center"}]}>
+                <Text style={[{fontSize:scale(24),fontWeight:"bold",color:"white",padding:scale(10),paddingTop:scale(30),paddingRight:scale(2),},styles.text_headers]}>Area of Service</Text>
               <Text style={[{fontSize:scale(16),fontWeight:"bold",textAlign:"center",color:"white",padding:scale(10),paddingRight:scale(2)},styles.text_headers]}>Add an address for patients in that area to find you!</Text>
           
                 <Dropdown
@@ -54,18 +54,19 @@ export default function AddPostalCode (props){
                                 console.log("country selected",e)
                                 setCountry(e)
                             }}
-                            mainContainerStyle={[{paddingTop:0,width:(0.98 * width)}]}
+                            mainContainerStyle={{paddingTop:0,width:(0.98 * width),height:200,}}
                             floating
-                            elevation={2}
+                            mode="flat"
+                            elevation={5}
                             showLoader={false}
                             textInputStyle={{height:scale(62),width:'95%',paddingTop:scale(1),paddingBottom:scale(1),backgroundColor:"white",marginLeft:scale(10),marginRight:scale(10),borderRadius:scale(7),fontSize:scale(16)}}
                         />
-                <View style={{flex:6}}>  
+                <View style={{height:"70%"}}>  
                 <Input
                         value = {zipCode}
                         placeholder="Zip Code" 
                         inputStyle={{color:"black",height:scale(62),fontSize:scale(16),width:'100%'}}
-                        containerStyle={{height:scale(70),width:(0.98 * width),marginBottom:scale(50),padding:0}}
+                        containerStyle={{height:scale(70),width:(0.98 * width),marginTop:"8%"}}
                         inputContainerStyle={{paddingLeft:scale(10),borderWidth:scale(1),borderColor:"#BDBDBD",borderRadius:scale(10),backgroundColor:"white"}}
                         onChangeText={(text)=>{
                                 setZipCode(text)
@@ -78,7 +79,7 @@ export default function AddPostalCode (props){
                         // containerStyle={{marginBottom:"80%",}}
                         buttonStyle={{backgroundColor:"#E5E1E6",width:scale(300), height:scale(52),borderRadius:scale(20),elevation:scale(200),
                         shadowColor:"#000",shadowOffset:{width:scale(0),height:scale(2)},
-                        shadowOpacity:0.1,shadowRadius:scale(2) ,elevation:scale(2),alignSelf:"center",}}
+                        shadowOpacity:0.1,shadowRadius:scale(2) ,elevation:scale(2),alignSelf:"center",marginTop:"3%"}}
                         title="Add Address"
                         titleStyle={{color:"black",fontSize:scale(16)}}
                         onPress={()=>{
@@ -115,7 +116,7 @@ export default function AddPostalCode (props){
             </View>
             </KeyboardAvoidingView>
 
-          </View>
+          </>
         </Slide>
       )
   }

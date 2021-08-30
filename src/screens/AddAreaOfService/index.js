@@ -46,14 +46,14 @@ import CentreAIBack from '../../components/CentreAIBack'
                  <SelectAreaOfCurrentService openModal={openModal} setOpenModal={setOpenModal}/>
                {showFAB === true?
                 <Fab
-                placement="bottom-right"
+                placement="bottom-left"
                 colorScheme="black"
                 backgroundColor="#FF5D5C"
                 size="lg"
                 icon={<Icon name="add" type="MaterialIcons" solid={true} size={scale(30)} color="white"/>}
                 onPress={() => openPostalCodeArea()}
                 />: <Fab
-                placement="bottom-right"
+                placement="bottom-left"
                 colorScheme="black"
                 backgroundColor="#FF5D5C"
                 size="lg"
