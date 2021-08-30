@@ -13,11 +13,13 @@ import { SafeAreaView } from 'react-native';
 import CentreAIBack from '../../components/CentreAIBack';
 import { convertTimestampsToDays, convertTimestampsToHours, convertTimestampsToMinutes, convertTimestampsToSeconds } from '../../model/Utils/Tools';
 import LoadingShimmer from '../../components/LoadingShimmer';
+import LoadingSpinner from '../../components/LoadingSpinner';
 
 function PatientBiometricsScreen(props) {
     const [data,setData] = useState([])
     const [loadingData,setLoadingData] = useState(true)
     const [refreshingData,setIsrefreshing] = useState(false)
+    const [hasSelectedABatch,setHasSelectedABatch] = useState(false)
 
     useEffect(()=>{
      
@@ -46,8 +48,11 @@ function PatientBiometricsScreen(props) {
                         // console.log("bio_parts",bio_parts)
                         // update_patient_biometric_parts(Object.values(bio_parts))
                         props.navigation.navigate("PatientHistoryScreen",{bioparts: bio_parts,token:props.token})
+                        setHasSelectedABatch(false)
+
                     })
-  
+                    setHasSelectedABatch(true)
+
                  }}> 
                      <ListItem.Content >
                      <ListItem.Title style={{fontSize:scale(20),fontWeight:'900'}}>{moment(item.start_time).format('dddd Do YYYY')}</ListItem.Title>
@@ -72,6 +77,7 @@ function PatientBiometricsScreen(props) {
 
     return (
         <View style={{flex:1,backgroundColor:"black"}}>
+          {hasSelectedABatch === true?<LoadingSpinner/>:
             <SafeAreaView style={{flex:1}}>
             <CentreAIBack navigation ={props.navigation}/>
               <Text style={{fontSize:scale(24),color:"white",alignSelf:"center"}}>Recorded data</Text>
@@ -87,6 +93,7 @@ function PatientBiometricsScreen(props) {
                           ListEmptyComponent={loadingData === true?<LoadingShimmer/>:<NoBiometricsComponent/>}
                       />
             </SafeAreaView>
+          }
         </View>
     )
 }

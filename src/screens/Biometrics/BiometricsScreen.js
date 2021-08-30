@@ -15,6 +15,7 @@ import { scale } from 'react-native-size-matters'
 import CentreAIBack from '../../components/CentreAIBack'
 import { convertTimestampsToDays, convertTimestampsToHours, convertTimestampsToMinutes, convertTimestampsToSeconds } from '../../model/Utils/Tools'
 import LoadingShimmer from '../../components/LoadingShimmer'
+import LoadingSpinner from '../../components/LoadingSpinner'
 
  function BiometricsScreen(props) {
     const remoteUserManager= new RemoteUserManagement(props.remoteUser)
@@ -22,6 +23,7 @@ import LoadingShimmer from '../../components/LoadingShimmer'
     const [biometrics,setBiometrics] = useState([])
     const [loadingData,setLoadingData] = useState(true)
     const [refreshingData,setIsrefreshing] = useState(false)
+    const [hasSelectedABatch,setHasSelectedABatch] = useState(false)
 
     useEffect(()=>{
         get_patient_biometrics(props.token,remoteUserManager.getAssociationId()).then((bios)=>{
@@ -43,12 +45,14 @@ import LoadingShimmer from '../../components/LoadingShimmer'
         return(
                  <ListItem  key={i} bottomDivider containerStyle={{margin:scale(5),backgroundColor:"#DBE2E9",borderRadius:scale(10)}}
                  onPress={()=>{
-                   
+                  //  console.log("hasSelectedABatch",hasSelectedABatch)
                      
                   list_user_biometrics_parts(props.token,item.sequence_id,item.ass_id).then((bio_parts)=>{
                     update_patient_biometric_parts(Object.values(bio_parts))
+                    setHasSelectedABatch(false)
                     props.navigation.navigate("DashboardScreens")
                 })
+                setHasSelectedABatch(true)
   
                  }}> 
                      <ListItem.Content >
@@ -74,7 +78,7 @@ import LoadingShimmer from '../../components/LoadingShimmer'
       }
     return (
         <View style={{flex:1,backgroundColor:"#000000"}}>
-            <SafeAreaView style={{flex:1}}>
+           {hasSelectedABatch === true?<LoadingSpinner/>:<SafeAreaView style={{flex:1}}>
             <CentreAIBack navigation ={props.navigation}/>
             <Text style={{color:"white",fontSize:scale(24),textAlign:"center",alignSelf:"center"}}>{remoteUserManager.getRemoteUser_firstName} {remoteUserManager.getRemoteUser_lastName()} Biometrics</Text>
             <FlatList
@@ -89,7 +93,9 @@ import LoadingShimmer from '../../components/LoadingShimmer'
                   style={{margin:scale(10),height:"80%"}}
                   ListEmptyComponent={loadingData === true?<LoadingShimmer/>:<NoBiometricsComponent/>}
                     />
-            </SafeAreaView>
+                   
+            </SafeAreaView>}
+            
         </View>
     )
 }
