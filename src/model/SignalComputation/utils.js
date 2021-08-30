@@ -597,35 +597,31 @@ export const ECGUtils = {
     },
     calculateHR(distanceBtwRR){
         const number = (60 * 333.333)/distanceBtwRR;
-    //   return Math.round(number / 10) * 10
-    return number.toFixed(0)
+        return number.toFixed(0)
       },
-      calculateHRV(RPeaks){
-          if(RPeaks.length > 0){
-        const intervalList = [];
-        RPeaks.map((currentPeak,position,array)=>{
-            const nextPeak = array[position + 1];
-            
-
-            if(nextPeak !== undefined){
-                intervalList.push(Math.abs(nextPeak - currentPeak))
+    calculateHRV(RPeaks){
+        try{
+            if(RPeaks.length >=2){
+                const intervalList = [];
+                RPeaks.map((currentPeak,position,array)=>{
+                    const nextPeak = array[position + 1];
+                    
+        
+                    if(nextPeak !== undefined){
+                        const difference = Math.abs(nextPeak - currentPeak);
+                        const squared = Math.pow(difference,2)
+                        intervalList.push( squared);
+                    }
+                })
+    
+                return Math.sqrt(mean(intervalList)).toFixed(0)
             }
-        })
-
-        const innerInterval = [] //Stores a list of (RR Interval i - RR Interval i+1)²
-        intervalList.map((currentInterval,position,array)=>{
-            const nextInterval = array[position + 1];
-            
-
-            if(nextInterval !== undefined){
-                innerInterval.push(Math.pow(currentInterval - nextInterval,2))
-            }
-        })
-
-        return RPeaks.length >= 2? Math.round(Math.sqrt(mean(innerInterval))):0 //RMSSD result
+               
+        }catch(err){
+            return -1
         }
-        return 0
-      },
+        return -1
+    },
    
     detectQRS(signal = []){
           

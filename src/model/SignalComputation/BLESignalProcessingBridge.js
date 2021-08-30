@@ -83,16 +83,16 @@ export class BLESignalProcessingBridge{
         this.#data5secondsCartoony.push(...data);
         if(this.data5secondsTimerStateCartoony === TimerEnded){
          
-                    console.log("this.#data5secondsCartoony",this.#data5secondsCartoony.length)
+                    // console.log("this.#data5secondsCartoony",this.#data5secondsCartoony.length)
               
                     const preprocessedSignal = movingWindow(squaringFunction(derivativeOperator(highPass(lowPass(this.#data5secondsCartoony.filter((v)=>v<4000))))),30);
 
                     const detectedQRS = findQRSComplexes(preprocessedSignal);
-                   if(this.QRSBuffer.length >= 4)this.QRSBuffer.length = 0;
+                   this.QRSBuffer.length = 0;
 
                     this.QRSBuffer.push(...detectedQRS);
 
-
+                    
 
                     preprocessedSignal.forEach((v,i)=>{
                         if(detectedQRS.includes(i)){
@@ -140,22 +140,20 @@ export class BLESignalProcessingBridge{
          if(this.QRSBuffer.length === 0){
             this.HeartRate = -1;
             this.HeartRateVariability = -1;
-          }else{
+          }else if(this.QRSBuffer.length >= 2){
             const RRIntervals = [];
             this.QRSBuffer.forEach((current,i)=>{
                 let next = this.QRSBuffer[i + 1];
                 if(!isNaN(next) && next !== undefined)RRIntervals.push(Math.abs(next - current))
-
             })
-            if(RRIntervals.length > 2){
-                this.HeartRate = ECGUtils.calculateHR(mean(RRIntervals))
-
-            }
-            console.log(`orginal: ${this.QRSBuffer.length},this.QRSBuffer.slice(0,4):${this.QRSBuffer.slice(0,4).length},orginal after: ${this.QRSBuffer.length},`)
-            this.HeartRateVariability = ECGUtils.calculateHRV(this.QRSBuffer);
+            this.HeartRate = ECGUtils.calculateHR(mean(RRIntervals))
+            this.HeartRateVariability = ECGUtils.calculateHRV(this.QRSBuffer)
 
         
        
+      }else{
+        this.HeartRate = -1;
+        this.HeartRateVariability = -1;
       }
      }
     //returns the 3 seconds of raw ecg signal
@@ -212,18 +210,19 @@ export class BLESignalProcessingBridge{
      }
 
      createCartoonECGWithDataTwo(signal = []){
-        const filtered = this.remove4000AboveWithData(signal);
-        const detectedQRS = ECGUtils.detectQRS(filtered);
+        
+        const preprocessedSignal = movingWindow(squaringFunction(derivativeOperator(highPass(lowPass(signal.filter((v)=>v<4000))))),30);
+        const detectedQRS = findQRSComplexes(preprocessedSignal);
         const result = []
-                    for(var i = 0; i < detectedQRS.length; i++){
-                        if(detectedQRS[i] === 1){
-                            
-                            result.push(...cartoonyArray)
-                            
-                        }else{
-                            result.push(1.5984)
-                        }
-                    }
+        preprocessedSignal.forEach((v,i)=>{
+            if(detectedQRS.includes(i)){
+                
+                result.push(...cartoonyArray)
+                
+            }else{
+                result.push(1.5984)
+            }
+        })
                     
         return result;
      }
