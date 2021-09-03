@@ -16,6 +16,7 @@ export const BLESignalProcessingBridgeConstants = {
     RAW_SIGNAL:0,
     CARTOONY : 1,
     SMOOTHING: 2,
+    BASELINE:3
 }
 
 //Timer constants
@@ -282,6 +283,16 @@ export class BLESignalProcessingBridge{
         })
         
     }
+
+    removingBaselineWander(){
+        const filtered = this.remove4000Above()
+        return ECGUtils.removeBaselineWander(filtered).filter((v)=> isNaN(v) === false)
+
+    }
+    removingBaselineWanderWithData(signal = []){
+        const filtered = this.remove4000AboveWithData(signal)
+        return ECGUtils.removeBaselineWander(filtered).filter((v)=> isNaN(v) === false)
+    }
     highpassFilterWithData(signal = []){
         const filtered = this.remove4000AboveWithData(signal)
 
@@ -316,6 +327,8 @@ export class BLESignalProcessingBridge{
             return this.movingAverageSmoothing()
         }else if (display === BLESignalProcessingBridgeConstants.CARTOONY){
             return  this.cartoony5secondsSignals
+        }else if(display === BLESignalProcessingBridgeConstants.BASELINE){
+            return this.removingBaselineWander()
         }
      }
 
@@ -326,6 +339,8 @@ export class BLESignalProcessingBridge{
             return this.movingAverageSmoothingWithData(signal)
         }else if (display === BLESignalProcessingBridgeConstants.CARTOONY){
             return this.createCartoonECGWithDataTwo(signal)
+        }else if(display === BLESignalProcessingBridgeConstants.BASELINE){
+            return this.removingBaselineWanderWithData(signal)
         }
      }
 

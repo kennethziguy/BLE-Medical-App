@@ -20,6 +20,7 @@ import { set_selected_provider_img } from '../../redux/actions/UserDataStorageAc
 import { Pressable,Dimensions } from 'react-native';
 import {ECGUtils} from "../../model/SignalComputation/utils";
 import { chooseSignalComputation } from '../../redux/actions/SignalComputation/actions';
+import ECGGraphHeader from '../../components/ECGGraphHeader';
 
 const {height} = Dimensions.get('screen');
 const bleSignalBridge =  new BLESignalProcessingBridge()
@@ -131,7 +132,9 @@ const bleSignalBridge =  new BLESignalProcessingBridge()
         return bleSignalBridge.displayECGData(signal,BLESignalProcessingBridgeConstants.CARTOONY,ehz);
       }else if(BLESignalProcessingBridgeConstants.SMOOTHING === props.signalType){
        return bleSignalBridge.displayECGData(signal,BLESignalProcessingBridgeConstants.SMOOTHING,ehz)
-      }
+      }else if(BLESignalProcessingBridgeConstants.BASELINE === props.signalType){
+        return bleSignalBridge.displayECGData(signal,BLESignalProcessingBridgeConstants.BASELINE,ehz)
+       }
    }
 
 
@@ -139,55 +142,8 @@ const bleSignalBridge =  new BLESignalProcessingBridge()
     return (
          <View style={{flex:1,backgroundColor:"black"}}>
              <SafeAreaView style={{flex:1}}>
-             <View style={{flexDirection:"row",alignItems:"center"}}>
-              <Pressable style={{alignSelf:"center",padding:scale(50),paddingRight:scale(10),zIndex:1}} onPressOut={()=>props.navigation.goBack()}>
-                  <Image style={{width:scale(30),height:scale(32)}} source={require("../../assets/icons/left-arrow.png")}/>
-              </Pressable>
-              <View style={[{flex:1,marginBottom:scale(20),marginLeft:scale(3)}]}>
-                <Image  source={require("../../assets/icons/company.png")} resizeMode='contain' style={{alignSelf:"center",height:scale(77),width:scale(224)}}/>
-                <Divider style={{height:scale(2),marginRight:scale(20),marginLeft:scale(20)}}/>
-            </View>
-
-            <FlatList
-            keyExtractor={keyExtractor}
-            data={[
-                "Raw",
-                "Cartoony",
-                "Smoothing"
-                
-              ]}
-            horizontal= {true}
-            renderItem={renderItem}
-          style={{flex:scale(5),marginTop:scale(5),paddingRight:scale(100),paddingLeft:scale(20)}}
-          />
-            <View style={{flexDirection:"row",justifyContent:"flex-end",flex:1}}>
-                 {
-                   userManager.getUserType() === "Provider"? 
-                   <Avatar
-                   rounded
-                   source={remoteUserManager.getRemoteUser_profile_picture()}
-                   containerStyle={{marginTop:scale(20),marginStart:scale(-20)}}
-                   size={scale(50)}
-                   />
-                  :
-                   <>
-                     <Avatar
-                      rounded
-                      source={typeof profilePicture === "string" && profilePicture.length > 0?{uri:"data:image/png;base64," + profilePicture}:require("../../assets/icons/dummy_profile_pic.png")}
-                      containerStyle={{marginTop:scale(20)}}
-                      size={scale(50)}
-                          />
-                    <Avatar 
-                        rounded
-                        source={typeof providerImg === "string" && providerImg.length > 0?{uri:"data:image/png;base64," + providerImg}:require("../../assets/icons/doctor.png")}
-                        containerStyle={{marginTop:scale(20),marginStart:scale(-20)}}
-                        size={scale(50)}
-                        />
-                   </>
-                 }
-              </View>
-            
-          </View>
+           <ECGGraphHeader navigation={props.navigation}/>
+           <Text style={{fontSize:scale(26),color:"#8DC9AA",textAlign:"center",justifyContent:"center"}}>ECG</Text>
 
             <View style={{flexDirection:"row",justifyContent:"center",marginBottom:scale(8)}}>
                 <Text style={{color:"white",alignSelf:"center",marginLeft:scale(10),marginRight:scale(10),fontSize:scale(12),fontWeight:"bold",backgroundColor:"#FF9E15",padding:scale(5),borderRadius:scale(10)}}>Start Time: {moment(sequencePart.start_time).format("hh:mm:ss")}</Text>

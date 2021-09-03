@@ -160,6 +160,56 @@ export function  derivativeOperator(signal = []){
       
       }
 
+      //Baseline correction 
+      function slidingWindowFilter(signal=[]){ //Step!
+        const fs = 1/0.003;
+        const w = parseInt(((fs * 0.02).toFixed(0))) + parseInt(((fs * 0.02).toFixed(0)%2));
+        let middleWindow = w/2;
+        if(middleWindow%2 !== 0)middleWindow - 1
+        // console.log("slidingWindowFilter: middleWindow",middleWindow)
+    
+        return signal.map((v,x)=>{
+            let signalSum = 0;
+           
+            if( middleWindow <= v && v <= (signal.length - middleWindow) ){}
+                for(let i = 1; i <= w;i++){
+                    // console.log(" signal[x + i -middleWindow]", signal[x + i - middleWindow])
+                    
+                    // if(signal[x + i - middleWindow] === undefined)continue
+    
+                    signalSum += signal[ x + i - middleWindow]
+                }
+            
+            // console.log("v - ((1/w) * signalSum)", (middleWindow * signalSum))
+            return ((1/w) * signalSum) ;
+        })
+    
+    }
+
+    function baselineCorrection(signal = []){
+        const fs = 1/0.003;
+        // console.log("fs",fs)
+        const w = parseInt(((fs * 0.5).toFixed(0))) + parseInt(((fs * 0.5).toFixed(0)%2));
+        let middleWindow = w/2;
+        if(middleWindow%2 !== 0)middleWindow - 1
+    // console.log("baselineCorrection: middleWindow",middleWindow)
+        return signal.map((v,x)=>{
+            let signalSum = 0;
+           
+            if( middleWindow <= v && v <= (signal.length - middleWindow) ){}
+                for(let i = 1; i <= w;i++){
+                    // console.log(" signal[x + i -middleWindow]", signal[x + i - middleWindow])
+                    
+                    // if(signal[x + i - middleWindow] === undefined)continue
+    
+                    signalSum += signal[ x + i - middleWindow]
+                }
+            
+            // console.log("v - ((1/w) * signalSum)", (middleWindow * signalSum))
+            return v - ((1/w) * signalSum) ;
+        })
+    }
+    
 export const ECGUtils = {
 
     get_values_collected_at_time_x_in_string_batch:(batches,collectedInXSeconds = 5,dataCollectedInPeriod = 60)=>{
@@ -629,6 +679,8 @@ export const ECGUtils = {
 
         return peaksResults
       },
-  
+  removeBaselineWander(signal =[]){
+    return baselineCorrection(slidingWindowFilter(signal))
+  }
     
 }

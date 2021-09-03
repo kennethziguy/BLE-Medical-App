@@ -65,6 +65,11 @@ function ProviderLiveECGGraph(props){
               ECGSignalBridge.movingAverageSmoothingWithData(raw_ecg).forEach(ele=>{
                 tempData.push(ele);
               })
+            }else if(BLESignalProcessingBridgeConstants.BASELINE === signalType){
+              const {raw_ecg} = patientStreamedData;
+              ECGSignalBridge.removingBaselineWanderWithData(raw_ecg).forEach(ele=>{
+                tempData.push(ele);
+              })
             }
 
               setGraphData(tempData);
