@@ -7,6 +7,7 @@ import {remoteUserDataReducer} from './remoteUserDataReducer';
 import {appStateReducer} from './appStateReducer'
 import {biometricPartsReducer} from './biometricsReducer'
 import { signalcomputationReducer } from './signalcomputationReducer';
+import { userSocketReducer } from './userSocketReducer';
 export const combinedReducers = combineReducers({
     devicesObject: deviceReducer,
     authRespObject:authReducer,
@@ -15,5 +16,6 @@ export const combinedReducers = combineReducers({
     appStateObject:appStateReducer,
     biometricParts:biometricPartsReducer,
     providerReducer:providerReducer,
-    signalCompuationReducer:signalcomputationReducer
+    signalCompuationReducer:signalcomputationReducer,
+    userSocketReducer:userSocketReducer
 })

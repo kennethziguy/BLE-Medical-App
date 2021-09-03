@@ -7,6 +7,8 @@ import NetInfo from "@react-native-community/netinfo";
 import Reactotron from "reactotron-react-native";
 import BluetoothStateManager from 'react-native-bluetooth-state-manager';
 import { store } from "../../redux";
+import { ECGMedicalDataStreamerClass } from "../MedicalDataStreamer";
+import { setUserSocket } from "../../redux/actions/userSocketActions/actions";
 
 const BleManagerModule = NativeModules.BleManager;
 
@@ -15,7 +17,13 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
 export const diconnectFromDevice = (deviceID)=>{
 //Reset the signal computation 
 store.getState().signalCompuationReducer.ECGSignalComputationBridge.resetStreamedECGSignal()
+const socket =  store.getState().userSocketReducer.UserSocket;
 
+if(socket instanceof ECGMedicalDataStreamerClass){
+socket.releaseAllSocketResources()
+setUserSocket(null)
+ 
+}
     if(Platform.OS === 'android'){
       const {NativeApiModule} = NativeModules;
 
@@ -63,7 +71,7 @@ store.getState().signalCompuationReducer.ECGSignalComputationBridge.resetStreame
         
       }
       
-
+    
 }
 
 export function addDeviceDisconnectionListener(unsubscribeInternetListener,unsubscribeBluetoothListener){
@@ -92,7 +100,6 @@ export function addDeviceDisconnectionListener(unsubscribeInternetListener,unsub
           setConnectedDevice(-1)
           deviceIsConnected(false)
           isCollectingDeviceData(false)
-          Reactotron.logImportant("addDeviceDisconnectionListener!!!!!!!! removeAllListeners")
          })
          
        

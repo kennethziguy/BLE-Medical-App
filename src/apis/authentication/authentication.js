@@ -7,7 +7,6 @@ import {} from '@react-native-community/netinfo'
 
 
 export const login = (loginInput = {username:"",password:""}) => {
-    console.log("Loging method response",loginInput)
    // don't forget to use dispatch here!
       return fetch(BASE_URL + AuthEndpoints.LOGIN_ENDPOINT, {
         method: 'POST',
@@ -23,7 +22,7 @@ export const login = (loginInput = {username:"",password:""}) => {
         .then((json) => {
           console.log("login response",json)
           if (json.auth_status === 'passed' ||  json.auth_status === 'ok') { // response success checking logic could differ
-            console.log("login was successful",json.session_token)
+            console.log("login was successful",json)
             return {
                   login_succeeded:true,
                   session_token:json.session_token,

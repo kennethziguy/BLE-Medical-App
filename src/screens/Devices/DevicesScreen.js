@@ -18,6 +18,8 @@ import { SafeAreaView } from 'react-native';
 import CentreAIBack from '../../components/CentreAIBack';
 import { diconnectFromDevice, isBluetoothOn } from '../../model/Utils/DeviceUtils';
 import { store } from '../../redux';
+import {setUserSocket} from '../../redux/actions/userSocketActions/actions'
+import { ECGMedicalDataStreamer, ECGMedicalDataStreamerClass } from '../../model/MedicalDataStreamer';
 
 const BleManagerModule = NativeModules.BleManager;
 const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
@@ -138,6 +140,26 @@ function triggerBLEToDiscover(granted){
         setDevice: setDevice
       }
 
+      function disconnectSocket(){
+        const socket = store.getState().userSocketReducer.UserSocket;
+        if(socket instanceof ECGMedicalDataStreamerClass){
+          socket.releaseAllSocketResources();
+          setUserSocket(null)
+        }
+      }
+
+
+      function notifyProviderDataUploadEnded(){
+        const socket = store.getState().userSocketReducer.UserSocket;
+        if(socket instanceof ECGMedicalDataStreamerClass){
+          socket.getTheStateOfThePatientDataUpload(false)
+          setTimeout(()=>disconnectSocket(),500)
+
+        }
+      }
+
+
+      
       
     return (
         <View style={{flex:1,backgroundColor:"black"}} onStartShouldSetResponderCapture={()=>setScrollViewEnabled(true)}>
@@ -201,13 +223,16 @@ function triggerBLEToDiscover(granted){
                             console.log("connected to ",props.connectedDevice)
                             displayAlertMessage(`Device ${props.connectedDevice.id} connection succeeded`,"","success")
                             deviceIsConnected(true)
+                            const patientSocket = new ECGMedicalDataStreamerClass("LrO1msdJh9NGnXV9");
+                            patientSocket.getTheStateOfThePatientDataUpload(true)
+                            setUserSocket(patientSocket)
                             props.navigation.navigate("DashboardScreens")
                           }).catch((err)=>{
                             console.log("device connection err",err)
                             displayAlertMessage('Device connection failed',"","error")
                             deviceIsConnected(false)
                             setConnectedDevice(-1)
-                            
+                            disconnectSocket()
                           })
                       
                          

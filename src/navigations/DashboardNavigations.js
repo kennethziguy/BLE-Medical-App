@@ -59,7 +59,7 @@ function CustomButtonTab({ state, descriptors, navigation,connectedDevice,isPati
            
           }else if(isProvider === true){
             if((route.key.includes("ECG"))){
-              navigation.navigate("ECGScreen");
+              navigation.navigate("ProviderStreamingScreen");
             }else{
               navigation.navigate(route.name);
             }

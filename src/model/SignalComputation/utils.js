@@ -125,10 +125,8 @@ export function  derivativeOperator(signal = []){
             if(resultantSignal[foundPeaks[i]] > Threshold){
               SPK = resultantSignal[foundPeaks[i]]
               QRSBuffer.push(foundPeaks[i]);
-              numOfUnfoundPeaks = 0;
             }else{
               NPK = resultantSignal[foundPeaks[i]];
-              ++numOfUnfoundPeaks;
       
             }
             Threshold = (0.25 * SPK) + (0.75 * NPK);

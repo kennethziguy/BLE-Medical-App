@@ -5,6 +5,8 @@ import {derivativeOperator, ECGUtils, findQRSComplexes, highPass, lowPass, movin
 import {ma} from 'moving-averages'
 import { apply_highpass_butterworth_filter, apply_SG_Smoothing } from '../ECGUtils/ECGFilters';
 import { cartoonyArray } from './cartoonyList';
+import { store } from '../../redux';
+import { ECGMedicalDataStreamerClass } from '../MedicalDataStreamer';
 // This constant makes sure that values fall within the range 
 //of values of the graph
 
@@ -49,8 +51,8 @@ export class BLESignalProcessingBridge{
         this.QRSBuffer = []
 
         //Heart rate and heart rate variability
-        this.HeartRate = 0;
-        this.HeartRateVariability = 0;
+        this.HeartRate = -1;
+        this.HeartRateVariability = -1;
 
 
     }
@@ -85,7 +87,8 @@ export class BLESignalProcessingBridge{
          
                     // console.log("this.#data5secondsCartoony",this.#data5secondsCartoony.length)
               
-                    const preprocessedSignal = movingWindow(squaringFunction(derivativeOperator(highPass(lowPass(this.#data5secondsCartoony.filter((v)=>v<4000))))),30);
+                    const filteredSignal = this.#data5secondsCartoony.filter((v)=>v<4000)
+                    const preprocessedSignal = movingWindow(squaringFunction(derivativeOperator(highPass(lowPass(filteredSignal)))),30);
 
                     const detectedQRS = findQRSComplexes(preprocessedSignal);
                    this.QRSBuffer.length = 0;
@@ -104,12 +107,13 @@ export class BLESignalProcessingBridge{
                         }
                     })
                    
-               
+                    streamDataToCLoudModel(filteredSignal)
                 this.data5secondsTimerStateCartoony = NoTimerSet;
                 this.#data5secondsCartoony.length = 0;
             
             
-                this.extractECGData()
+                this.extractECGData();
+
         }else{
             for(let i = 0; i < data.length; i++){
                 this.cartoonyBuffer.push(1.5984)
@@ -156,6 +160,7 @@ export class BLESignalProcessingBridge{
         this.HeartRateVariability = -1;
       }
      }
+
     //returns the 3 seconds of raw ecg signal
     getStreamedECGSignal(){
         return this.remove4000Above();
@@ -183,8 +188,8 @@ export class BLESignalProcessingBridge{
         this.QRSBuffer = []
 
         //Heart rate and heart rate variability
-        this.HeartRate = 0;
-        this.HeartRateVariability = 0;
+        this.HeartRate = -1;
+        this.HeartRateVariability = -1;
     }
 
     
@@ -330,5 +335,13 @@ export class BLESignalProcessingBridge{
       getHeartRateVariability(){
         //   console.log("this.HeartRateVariability",this.HeartRateVariability)
         return this.QRSBuffer.length === 0? -1:this.HeartRateVariability;
+    }
+}
+
+function streamDataToCLoudModel(data = []){
+    const modelSocket = store.getState().userSocketReducer.UserSocket;
+
+    if(modelSocket instanceof ECGMedicalDataStreamerClass){
+        modelSocket.streamECGDataToAIModel(data)
     }
 }

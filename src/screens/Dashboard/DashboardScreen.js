@@ -32,6 +32,7 @@ import BluetoothStateManager from 'react-native-bluetooth-state-manager';
 import reactotron from 'reactotron-react-native';
 import CentreAIBack from '../../components/CentreAIBack'
 import { store } from '../../redux';
+import { ECGMedicalDataStreamerClass } from '../../model/MedicalDataStreamer';
 
 const {height,width,fontScale} = Dimensions.get('screen')
 const BleManagerModule = NativeModules.BleManager;
@@ -57,7 +58,7 @@ const ECGSignalBridge = store.getState().signalCompuationReducer.ECGSignalComput
 
     function HelpMessage(){
         return (
-            <Overlay isVisible={helpMessageVisible} onBackdropPress={toggleOverlayHelpMessage} overlayStyle={{backgroundColor:"#D9D9D9"}} >
+            <Overlay isVisible={helpMessageVisible} onBackdropPress={toggleOverlayHelpMessage} overlayStyle={{backgroundColor:"#D9D9D9",height:"60%"}} >
                 <View style={{margin:scale(10)}}> 
                     <Text style={{alignSelf:"center",fontSize:scale(26),marginBottom:scale(20)}}>Help</Text>
                     <Text style={{alignSelf:"center",fontSize:scale(18),marginBottom:scale(20)}}>NumberOne AI, Inc. takes customer support very seriously. If you have a question, please email us at shared@numberone.ai.</Text>
@@ -184,46 +185,83 @@ const ECGSignalBridge = store.getState().signalCompuationReducer.ECGSignalComput
     },[props.deviceInformation])
   
     useEffect(() => {
-      const raw_signal_callback = (emittedData)=>{
-        //   updateUI(emittedData.raw_signal)
-        hrRef.current.setNativeProps({
-            text:`${ECGSignalBridge.getHeartRate()=== -1?'...':ECGSignalBridge.getHeartRate()}`
-        })
-        hrvRef.current.setNativeProps({
-            text:`${ECGSignalBridge.getHeartRateVariability() === -1?'...':ECGSignalBridge.getHeartRateVariability()}`
-        })
+        if(userManager.getUserType() === 'Patient'){
+            const raw_signal_callback = (emittedData)=>{
+                //   updateUI(emittedData.raw_signal)
+                hrRef.current.setNativeProps({
+                    text:`${ECGSignalBridge.getHeartRate()=== -1?'...':ECGSignalBridge.getHeartRate()}`
+                })
+                hrvRef.current.setNativeProps({
+                    text:`${ECGSignalBridge.getHeartRateVariability() === -1?'...':ECGSignalBridge.getHeartRateVariability()}`
+                })
+                
+              }
         
-      }
-
-      const raw_imu = (emittedData)=>{
-        movementRef.current.setNativeProps({
-            text:'' + emittedData.motion_vectors.ax
-        })
-      }
-
-      const raw_sop = (emittedData)=>{
+              const raw_imu = (emittedData)=>{
+                movementRef.current.setNativeProps({
+                    text:'' + emittedData.motion_vectors.ax
+                })
+              }
         
-       
-        oxRef.current.setNativeProps({
-            text:'' + emittedData.sop_vectors.OX
-        })
-      }
-
-      if(Platform.OS === "ios"){
-        PushNotificationIOS.requestPermissions().then().catch()
+              const raw_sop = (emittedData)=>{
+                
+               
+                oxRef.current.setNativeProps({
+                    text:'' + emittedData.sop_vectors.OX
+                })
+              }
         
-      }
-      
-      // Add your events here
-          raw_signal_Listener.on(BLELongBackgroundTask.ECG_MONITORING,raw_signal_callback)
-          raw_signal_Listener.on(BLELongBackgroundTask.MOVEMENT_MONITORING,raw_imu)
-          raw_signal_Listener.on(BLELongBackgroundTask.SOP_MONITORING,raw_sop)
+              if(Platform.OS === "ios"){
+                PushNotificationIOS.requestPermissions().then().catch()
+                
+              }
+              
+              // Add your events here
+                  raw_signal_Listener.on(BLELongBackgroundTask.ECG_MONITORING,raw_signal_callback)
+                  raw_signal_Listener.on(BLELongBackgroundTask.MOVEMENT_MONITORING,raw_imu)
+                  raw_signal_Listener.on(BLELongBackgroundTask.SOP_MONITORING,raw_sop)
+        
+        
+                 
+                 return()=>{
+                    raw_signal_Listener.removeAllListeners() 
+                 }
+        }else if(userManager.getUserType() === 'Provider'){
+          const socket =   store.getState().userSocketReducer.UserSocket;
 
-
-         
-         return()=>{
-            raw_signal_Listener.removeAllListeners() 
-         }
+          if(socket instanceof ECGMedicalDataStreamerClass){
+             
+                socket.getStreamedECGDataFromCloud((data)=>{
+                    const {Heart_Rate,Heart_Rate_Variability} = data;
+                        try{
+                            hrRef.current.setNativeProps({
+                                text:`${Heart_Rate=== -1?'...':Heart_Rate}`
+                            })
+                            hrvRef.current.setNativeProps({
+                                text:`${Heart_Rate_Variability=== -1?'...':Heart_Rate_Variability}`
+                            })
+                        }catch(err){}
+                    
+                 
+                })
+  
+                socket.listenForPatientDataUploadState((state)=>{
+                      if(state === false){
+                        try{
+                            hrRef.current.setNativeProps({
+                                text:`0`
+                            })
+    
+                            hrvRef.current.setNativeProps({
+                                text:`0`
+                            })
+                        }catch(err){}
+                          
+                      }
+                })
+            
+             }
+        }
     }, [props.navigation]);
    
   
