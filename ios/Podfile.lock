@@ -332,7 +332,7 @@ PODS:
     - React-Core (= 0.63.4)
     - React-cxxreact (= 0.63.4)
     - React-jsi (= 0.63.4)
-  - RealmJS (10.2.0):
+  - RealmJS (10.7.0):
     - GCDWebServer
     - React
   - rn-fetch-blob (0.12.0):
@@ -703,7 +703,7 @@ SPEC CHECKSUMS:
   React-RCTText: 5c51df3f08cb9dedc6e790161195d12bac06101c
   React-RCTVibration: ae4f914cfe8de7d4de95ae1ea6cc8f6315d73d9d
   ReactCommon: 73d79c7039f473b76db6ff7c6b159c478acbbb3b
-  RealmJS: 5195064e9aeccf94ae3756bd9d0f2301b9074b07
+  RealmJS: e6691dbdccd8b5666c2271ef95616befe68a8b7e
   rn-fetch-blob: f065bb7ab7fb48dd002629f8bdcb0336602d3cba
   RNBackgroundFetch: 635d82e1e185b235c1fe787f29517507f87450e0
   RNBluetoothStateManager: afd3d90feffa2e02bb4f6abad588648840d0f727
