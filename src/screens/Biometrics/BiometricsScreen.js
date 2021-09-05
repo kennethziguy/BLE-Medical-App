@@ -1,5 +1,5 @@
 import React,{useState,useEffect} from 'react'
-import { View, Text,FlatList,Animated,SafeAreaView } from 'react-native'
+import { View, Text,FlatList,Animated,SafeAreaView,TouchableOpacity } from 'react-native'
 import CentreAI from '../../components/CentreAI'
 import {Avatar,ListItem} from 'react-native-elements'
 import { get_patient_biometrics, list_user_biometrics_parts } from '../../apis/centreProvider/CentreProvider'
@@ -16,27 +16,46 @@ import CentreAIBack from '../../components/CentreAIBack'
 import { convertTimestampsToDays, convertTimestampsToHours, convertTimestampsToMinutes, convertTimestampsToSeconds } from '../../model/Utils/Tools'
 import LoadingShimmer from '../../components/LoadingShimmer'
 import LoadingSpinner from '../../components/LoadingSpinner'
-
+import { ECGMedicalDataStreamer, ECGMedicalDataStreamerClass } from '../../model/MedicalDataStreamer'
+import {Button,} from 'react-native-elements'
+import { store } from '../../redux'
  function BiometricsScreen(props) {
     const remoteUserManager= new RemoteUserManagement(props.remoteUser)
     
     const [biometrics,setBiometrics] = useState([])
     const [loadingData,setLoadingData] = useState(true)
     const [refreshingData,setIsrefreshing] = useState(false)
-    const [hasSelectedABatch,setHasSelectedABatch] = useState(false)
+    const [hasSelectedABatch,setHasSelectedABatch] = useState(false);
+    const [isPatientStreaming,setIsPatientStreaming] = useState(true)
 
     useEffect(()=>{
         get_patient_biometrics(props.token,remoteUserManager.getAssociationId()).then((bios)=>{
-          
-            setBiometrics(Object.values(bios).sort((a, b) => b.start_time - a.start_time))
+          const biosDataList = Object.values(bios);
+
+
+            setBiometrics(biosDataList.sort((a, b) => b.start_time - a.start_time))
             setLoadingData(false)
             if(refreshingData === true){
               setIsrefreshing(false)
             }
 
         })
+
+        
        
     },[props.navigation,refreshingData])
+    
+    useEffect(()=>{
+    const socket = store.getState().userSocketReducer.UserSocket;
+    if(socket instanceof ECGMedicalDataStreamerClass){
+      socket.listenForPatientDataUploadState((state)=>{
+        setIsPatientStreaming(state)
+      })
+    }
+    },[props.navigation])
+
+    
+
     function renderElement({item,i}){
      const days = parseInt((item.end_time - item.start_time)/(1000 * 60 * 60 * 24))
       const hours = parseInt(Math.abs(item.end_time - item.start_time)/(1000 * 60 * 60) % 24)
@@ -46,11 +65,10 @@ import LoadingSpinner from '../../components/LoadingSpinner'
                  <ListItem  key={i} bottomDivider containerStyle={{margin:scale(5),backgroundColor:"#DBE2E9",borderRadius:scale(10)}}
                  onPress={()=>{
                   //  console.log("hasSelectedABatch",hasSelectedABatch)
-                     
                   list_user_biometrics_parts(props.token,item.sequence_id,item.ass_id).then((bio_parts)=>{
                     update_patient_biometric_parts(Object.values(bio_parts))
                     setHasSelectedABatch(false)
-                    props.navigation.navigate("DashboardScreens")
+                    props.navigation.navigate("ECGScreen")
                 })
                 setHasSelectedABatch(true)
   
@@ -80,7 +98,20 @@ import LoadingSpinner from '../../components/LoadingSpinner'
         <View style={{flex:1,backgroundColor:"#000000"}}>
            {hasSelectedABatch === true?<LoadingSpinner/>:<SafeAreaView style={{flex:1}}>
             <CentreAIBack navigation ={props.navigation}/>
-            <Text style={{color:"white",fontSize:scale(24),textAlign:"center",alignSelf:"center"}}>{remoteUserManager.getRemoteUser_firstName} {remoteUserManager.getRemoteUser_lastName()} Biometrics</Text>
+            <View style={{flexDirection:'row',width:'90%',alignSelf:'center',justifyContent:'center',alignContent:'center',alignItems:'center'}}>
+              <Text numberOfLines={1} adjustsFontSizeToFit={true} style={{color:"white",width:"60%",fontSize:scale(24),textAlign:"right",alignSelf:"center"}}>{remoteUserManager.getRemoteUser_firstName} {remoteUserManager.getRemoteUser_lastName()} Biometrics</Text>
+                  <Button 
+                      TouchableComponent={TouchableOpacity}
+                      buttonStyle={{backgroundColor:"#E8615A",width:"65%",marginLeft:"1%", height:scale(52),borderRadius:scale(10),elevation:scale(200),alignItems:"center",justifyContent:'center',
+                      shadowColor:"#000",shadowOffset:{width:scale(0),height:scale(2)},
+                      shadowOpacity:0.1,shadowRadius:scale(2) ,elevation:scale(2),alignSelf:"center"}}
+                      title="Live ECG"
+                      titleStyle={{color:"white",fontSize:scale(16)}}
+                      onPress={()=>{
+                            props.navigation.navigate("DashboardScreens") 
+                        
+                      }}/>
+            </View>
             <FlatList
                   data={biometrics}
                   onRefresh={()=>{

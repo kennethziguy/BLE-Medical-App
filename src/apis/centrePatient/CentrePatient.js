@@ -178,7 +178,6 @@ export function get_patient_provider_profile(session_token= ""){
       
         return response.json()
       }).then((json) => {
-           console.log("get_patient_provider_profile API response",json)
         if(typeof json.provider_profile === "object"){
           return json.provider_profile;
         }else{

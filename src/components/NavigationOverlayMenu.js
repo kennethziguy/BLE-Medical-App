@@ -137,13 +137,19 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
         }}>
             <Text style={{fontSize:scale(22),padding:scale(8),color:"white"}}>Recorded Data</Text>
     </TouchableOpacity>: <></>}
+    {userManager.getUserType() === "Patient"?
+    <TouchableOpacity onPress={()=>{
+        props.navigation.navigate('SavedFileScreen')
+        props.setVisible(false);
 
+    }}>
+        <Text style={{fontSize:scale(22),padding:scale(8),color:"white"}}>Data Snapshots</Text>
+    </TouchableOpacity>:<></> }
     <Divider style={{height:scale(2),marginRight:"70%",marginTop:scale(5)}}/>
 
     <TouchableOpacity onPress={()=>{
         
         logout({session_token:props.token}).then((response)=>{
-            console.log("logout response ///////////////",response)
             if(userManager.getUserType() === "Patient"){
               diconnectFromDevice(props.connectedDevice.id).then(()=>{
                 return RNBackgroundFetch.stop("com.transistorsoft.notificationfetch")
@@ -163,14 +169,14 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
         <Text style={{fontSize:scale(22),padding:scale(8),color:"white"}}>Logoff</Text>
     </TouchableOpacity>
     <Divider style={{height:scale(2),marginRight:"70%",marginTop:scale(5)}}/>
-
     <TouchableOpacity onPress={()=>{
-        console.log("NavigationOverlayMenu",props)
+        // console.log("NavigationOverlayMenu",props)
         props.setHelpMessageVisible(true)
         props.setVisible(false);
     }}>
         <Text style={{fontSize:scale(22),padding:scale(8),color:"white"}}>Help</Text>
     </TouchableOpacity> 
+  
     </ScrollView>
 </Overlay>
     )

@@ -10,6 +10,7 @@ import { setConnectedDevice,deviceIsConnected } from '../../redux/actions/Device
 import { NativeModules, NativeEventEmitter,AppState } from "react-native";
 import BleManager from 'react-native-ble-manager' 
 import { store } from '../../redux';
+import { ECGMedicalDataStreamer, ECGMedicalDataStreamerClass } from '../MedicalDataStreamer';
  
 const BleManagerModule = NativeModules.BleManager;
 
@@ -57,6 +58,13 @@ export class BLELongBackgroundTask {
                                     this.#dataPersister.collect_raw_signal({type:"ECG",data:raw_signal}) 
                                     let ECGSignalBridge = store.getState().signalCompuationReducer.ECGSignalComputationBridge;
                                     ECGSignalBridge.streamFiveSecondsOfECGSignal(raw_signal)
+                                    //stream the data to the cloud
+                                    BLELongBackgroundTask.streamECGDataToCloud({
+                                         raw_ecg:ECGSignalBridge.getStreamedECGSignal(),
+                                        cartoony_ecg:ECGSignalBridge.cartoony5secondsSignals,
+                                        Heart_Rate:ECGSignalBridge.HeartRate,
+                                        Heart_Rate_Variability:ECGSignalBridge.HeartRateVariability
+                                    })
                                     ECGSignalBridge.streamOneSecondsOfECGSignalForCartoony(raw_signal)
                                     if(AppState.currentState === "active"){
                                          this.BLEemitter.emit(this.ECG_MONITORING,{raw_signal:raw_signal}) 
@@ -123,6 +131,14 @@ export class BLELongBackgroundTask {
              
           
           
+      }
+      static streamECGDataToCloud(data = []){
+        const socket = store.getState().userSocketReducer.UserSocket;
+
+        if(socket instanceof ECGMedicalDataStreamerClass){
+            socket.StreamECGDataToCloud(data)
+        }
+
       }
       static stopECGBackgroundCollection(){
         if(this.#isReadingECGData === true){

@@ -5,6 +5,7 @@ import { TouchableOpacity } from 'react-native-gesture-handler';
 import {setConnectedDevice,addDevice, deviceIsConnected} from '../redux/actions/DeviceActions/actions';
 import { scale } from 'react-native-size-matters';
 import  {diconnectFromDevice} from '../model/Utils/DeviceUtils'
+import { store } from '../redux';
 
 function BLEDevicesList(props){
   const ListRef = useRef(null);
@@ -27,8 +28,8 @@ function BLEDevicesList(props){
     const name = item.name.split(" ")[0]
     return name === undefined || name.length === 0?item.name:name
   }
- 
- 
+
+
 
     const renderItem = ({ item, index }) => (
 
@@ -49,8 +50,6 @@ function BLEDevicesList(props){
         }else{
           ListRef.current.scrollToOffset({'offset':parseInt(index)})
           setConnectedDevice(parseInt(index));
-
-
           
         }
 

@@ -26,6 +26,8 @@ import { download_patient_provider_profile_img, get_patient_provider_profile } f
 import EmergencyInformationScreen from "../screens/ProfileScreens/EmergencyInformationScreen";
 import FailedDataUploadScreen from '../screens/FailedDataUploadScreen/FailedDataUploadScreen';
 import AddAreaOfService from '../screens/AddAreaOfService';
+import ProviderStreamingScreen from '../screens/ProviderStreaming/ProviderStreamingScreen';
+import SavedFileScreen from '../screens/SavedFile/SavedFileScreen';
 
 const Stack = createStackNavigator();
 
@@ -43,7 +45,6 @@ const Stack = createStackNavigator();
     
     if(userManager.getUserType() === "Patient"){
      get_patient_provider_profile(props.token).then((provider)=>{
-      console.log("<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<provider  Information>>>>>>>>>>>>>>>>>>>>>>>>>>>>>",provider)
       set_selected_provider(provider)
       return download_patient_provider_profile_img(props.token).then((providerImg)=>{
         set_selected_provider_img(providerImg)
@@ -67,7 +68,8 @@ const Stack = createStackNavigator();
           <Stack.Screen name="QRCodeGeneratorScreen" component={QRCodeGeneratorScreen} />  
           <Stack.Screen name="BiometricsScreen" component={BiometricsScreen} />   
           <Stack.Screen name="ProviderServiceRequestScreen" component={ProviderServiceRequestScreen} />  
-          <Stack.Screen name="AddAreaOfServiceScreen" component={AddAreaOfService} options={{title:'',headerRight:true,headerStyle:{backgroundColor:"rgba(0,0,0,0)"}}}/>           
+          <Stack.Screen name="AddAreaOfServiceScreen" component={AddAreaOfService} options={{title:'',headerRight:true,headerStyle:{backgroundColor:"rgba(0,0,0,0)"}}}/>     
+          <Stack.Screen name="ProviderStreamingScreen" component={ProviderStreamingScreen} />       
       </Stack.Navigator>
     )
   }
@@ -89,6 +91,7 @@ const Stack = createStackNavigator();
              <Stack.Screen name="PatientBiometricsScreen" component={PatientBiometricsScreen} /> 
              <Stack.Screen name="PatientHistoryScreen" component={PatientHistoryScreen} /> 
              <Stack.Screen name="EmergencyInformationScreen" component={EmergencyInformationScreen} />  
+             <Stack.Screen name="SavedFileScreen" component={SavedFileScreen} />  
         </Stack.Navigator>
     )
   }

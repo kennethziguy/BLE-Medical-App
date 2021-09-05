@@ -58,7 +58,7 @@ export function get_patient_biometrics(session_token = "",association_id= ""){
     
      return response.json()
    }).then((json) => {
-        console.log("Centre Provider API:get_patient_biometrics response",json)
+        // console.log("Centre Provider API:get_patient_biometrics response",json)
      if(json.response_status === 'ok'){
          return json.bios;
      }else{

@@ -22,7 +22,7 @@ import RNFetchBlob from 'rn-fetch-blob';
           return response.json()
         })
           .then((json) => {
-            console.log("get_user_profile response",json)
+            console.log("%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%get_user_profile response",json)
               if(json){
                 
                 store_user_information(json.user_profile)

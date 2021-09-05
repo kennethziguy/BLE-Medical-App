@@ -96,9 +96,8 @@ function ProviderECGGraph(props){
 
 
 
-
      function processSignal(signal = []){
-        console.log("Shown Data",signal)
+        // console.log("Shown Data",signal)
 
         const start = new Date(sequencePart.start_time)
         start.setSeconds(start.getSeconds() + 5)
@@ -109,7 +108,9 @@ function ProviderECGGraph(props){
           return bleSignalBridge.displayECGData(signal,BLESignalProcessingBridgeConstants.CARTOONY,ehz);
         }else if(BLESignalProcessingBridgeConstants.SMOOTHING === props.signalType){
          return bleSignalBridge.displayECGData(signal,BLESignalProcessingBridgeConstants.SMOOTHING,ehz)
-        }
+        }else if(BLESignalProcessingBridgeConstants.BASELINE === props.signalType){
+            return bleSignalBridge.displayECGData(signal,BLESignalProcessingBridgeConstants.BASELINE,ehz)
+           }
      }
     return(
         <View style={{flex:1}}>

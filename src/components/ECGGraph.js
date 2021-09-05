@@ -80,6 +80,10 @@ function ECGGraph(props){
               ECGSignalBridge.displayStreamedECGData(BLESignalProcessingBridgeConstants.SMOOTHING).forEach(ele=>{
                 tempData.push(ele);
               })
+            }else if(BLESignalProcessingBridgeConstants.BASELINE === signalType){
+              ECGSignalBridge.displayStreamedECGData(BLESignalProcessingBridgeConstants.BASELINE).forEach(ele=>{
+                tempData.push(ele);
+              })
             }
 
               setGraphData(tempData);
@@ -88,7 +92,6 @@ function ECGGraph(props){
       
 
 
-      
     return(
         <View style={{flex:1}} key={1}>
             <View style={{flex:2}} key={2}>

@@ -21,6 +21,9 @@ import { SafeAreaView } from 'react-native'
 import PushNotificationIOS from '@react-native-community/push-notification-ios';
 import { StackActions } from '@react-navigation/native';
 import {acceptPatientRequestEvent,ACCEPT_REQUEST_EVENT} from '../../model/Utils/ProviderEvents'
+import { store } from '../../redux'
+import { ECGMedicalDataStreamerClass } from '../../model/MedicalDataStreamer'
+import { setUserSocket } from '../../redux/actions/userSocketActions/actions'
 
 
 const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient)
@@ -205,7 +208,15 @@ function ProviderDashboardScreen(props) {
                 onPress={()=>{
                   
                     props.navigation.navigate("BiometricsScreen")
-                    
+                    const {ass_id} = item;
+                    const userSocket = store.getState().userSocketReducer.UserSocket;
+
+                    if(userSocket instanceof ECGMedicalDataStreamerClass){
+                      userSocket.setAssociationID(ass_id)
+                    }else{
+                      setUserSocket(new ECGMedicalDataStreamerClass(ass_id))
+                    }
+                    console.log("************** user data ************",Object.keys(item))
                     get_remote_user_data(item)
 
                 }}> 
@@ -270,6 +281,7 @@ function ProviderDashboardScreen(props) {
                 onPress={()=>{
                         logout({session_token:props.token})
                 }}/>
+                
                 
                 <NoInternetModal visible={props.hasInternet}/> 
           </SafeAreaView>
