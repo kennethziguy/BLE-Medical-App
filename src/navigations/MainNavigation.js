@@ -27,6 +27,7 @@ import EmergencyInformationScreen from "../screens/ProfileScreens/EmergencyInfor
 import FailedDataUploadScreen from '../screens/FailedDataUploadScreen/FailedDataUploadScreen';
 import AddAreaOfService from '../screens/AddAreaOfService';
 import ProviderStreamingScreen from '../screens/ProviderStreaming/ProviderStreamingScreen';
+import SavedFileScreen from '../screens/SavedFile/SavedFileScreen';
 
 const Stack = createStackNavigator();
 
@@ -90,6 +91,7 @@ const Stack = createStackNavigator();
              <Stack.Screen name="PatientBiometricsScreen" component={PatientBiometricsScreen} /> 
              <Stack.Screen name="PatientHistoryScreen" component={PatientHistoryScreen} /> 
              <Stack.Screen name="EmergencyInformationScreen" component={EmergencyInformationScreen} />  
+             <Stack.Screen name="SavedFileScreen" component={SavedFileScreen} />  
         </Stack.Navigator>
     )
   }

@@ -5,6 +5,8 @@ import android.content.Context;
 import android.net.Uri;
 import com.facebook.react.PackageList;
 import com.facebook.react.ReactApplication;
+
+import cl.json.ShareApplication;
 import io.realm.react.RealmReactPackage;
 import it.innove.BleManagerPackage;
 import com.BV.LinearGradient.LinearGradientPackage;
@@ -51,7 +53,8 @@ import java.util.Arrays;
 import java.util.List;
 import javax.annotation.Nullable;
 
-public class MainApplication extends Application implements ReactApplication {
+
+public class MainApplication extends Application implements ShareApplication,ReactApplication {
   private final ReactModuleRegistryProvider mModuleRegistryProvider = new ReactModuleRegistryProvider(
     new BasePackageList().getPackageList()
   );
@@ -84,6 +87,8 @@ public class MainApplication extends Application implements ReactApplication {
         return UpdatesController.getInstance().getLaunchAssetFile();
       }
     }
+
+
 
     @Override
     protected @Nullable String getBundleAssetName() {
@@ -143,5 +148,10 @@ public class MainApplication extends Application implements ReactApplication {
         e.printStackTrace();
       }
     }
+  }
+
+  @Override
+  public String getFileProviderAuthority() {
+    return BuildConfig.APPLICATION_ID + ".provider";
   }
 }

@@ -92,7 +92,6 @@ function ECGGraph(props){
       
 
 
-      console.log("$$$$$$$$$$$$$$$$$$$$$$$$  ECGGraph")
     return(
         <View style={{flex:1}} key={1}>
             <View style={{flex:2}} key={2}>

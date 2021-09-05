@@ -178,7 +178,6 @@ export class BLESignalProcessingBridge{
         this.timer5seconds =  null;
         this.timer5secondsCartoony = null;
 
-
         this.#data5seconds = [];        
         this.data5secondsTimerState = NoTimerSet;
         this.#data5secondsCartoony = [];   
@@ -350,6 +349,9 @@ export class BLESignalProcessingBridge{
       getHeartRateVariability(){
         //   console.log("this.HeartRateVariability",this.HeartRateVariability)
         return this.QRSBuffer.length === 0? -1:this.HeartRateVariability;
+    }
+    getCurrent5sRawData(){
+        return this.#data5seconds;
     }
 }
 

@@ -23,6 +23,9 @@ import {scale} from 'react-native-size-matters'
 import {useToast} from 'native-base'
 import { chooseSignalComputation } from '../../redux/actions/SignalComputation/actions';
 import ECGGraphHeader from '../../components/ECGGraphHeader';
+import { TouchableOpacity } from 'react-native-gesture-handler';
+import { snapSignalToFile } from '../../model/ShareData/SnapPVC';
+import { store } from '../../redux';
 
 
 const bleSignalBridge =  new BLESignalProcessingBridge()
@@ -94,7 +97,19 @@ function HorizontalMetrics(props) {
       <SafeAreaView style={{flex:1}}>
       <ScrollView contentContainerStyle={{height:"100%"}}>
        <ECGGraphHeader navigation={props.navigation}/>
-        <Text style={{fontSize:scale(26),color:"#8DC9AA",textAlign:"center",justifyContent:"center"}}>ECG</Text>
+        <View style={{width:'100%',flexDirection:"row",justifyContent:'center'}}>
+          <Text style={{fontSize:scale(26),color:"#8DC9AA",padding:"1.5%",textAlign:"center",justifyContent:"center"}}>ECG</Text>
+          {userManager.getUserType() === 'Patient'?<TouchableOpacity style={{padding:"3%",marginTop:scale(5)}} onPress={()=>{
+            snapSignalToFile(store.getState().signalCompuationReducer.ECGSignalComputationBridge.getCurrent5sRawData()).then(()=>{
+              console.log("saving snapshot passed )))))))))))))))))")
+            }).catch((err)=>{
+              console.log("saving snapshot failed )))))))))))))))))",err)
+            })
+          }}>
+          <Image source={require("../../assets/icons/snapshot.png")} resizeMode='contain' style={{alignSelf:"center",width:scale(30),height:scale(30)}}/>
+          </TouchableOpacity>
+          :<></>}
+        </View>
         <View style={{flex:10,width:"100%",margin:scale(5)}}>
           {
             userManager.getUserType() === "Provider" || userManager.getUserType() === "Nurse"?
