@@ -1,11 +1,8 @@
 import React,{useEffect,useState} from 'react'
 import { View, Text,FlatList,Animated } from 'react-native'
 import { get_user_biometrics,list_user_biometrics_parts } from '../../apis/centrePatient/CentrePatient'
-import CentreAI from '../../components/CentreAI'
 import {connect} from 'react-redux';
 import { update_auth_state } from '../../redux/actions/AuthActions/authActions';
-import LinearGradient from 'react-native-linear-gradient';
-import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder'
 import {ListItem} from 'react-native-elements'
 import moment from 'moment';
 import { scale } from 'react-native-size-matters';
