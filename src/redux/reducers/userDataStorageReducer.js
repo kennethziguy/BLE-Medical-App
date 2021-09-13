@@ -22,13 +22,12 @@ const stateObject = {
         hardware:"unknown",
         manufacturer:"NUMBERONE AI"
     },
-    appVersion:"2.0.0",
+    appVersion:"3.0.0",
     selectedProvider:{},
     dataUploadCeased:false
 }
 
 export  const userDataReducer = (state = stateObject,action)=>{
-    // console.log("userDataReducer: Selected Provider ",state.selectedProvider)
     switch(action.type){
         case type.SET_USER_PROFILE:
             const currentState = {
@@ -40,6 +39,7 @@ export  const userDataReducer = (state = stateObject,action)=>{
                 selectedProvider:state.selectedProvider,
                 dataUploadCeased:state.dataUploadCeased
             }
+
             state = currentState;
             break;
         case type.UPDATE_USER_SETTINGS:

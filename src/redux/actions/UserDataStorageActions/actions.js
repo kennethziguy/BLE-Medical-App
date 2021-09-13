@@ -2,7 +2,6 @@ import {store} from '../../index';
 import * as actions from "./type";
 
 export const store_user_information = (user_profile = {}) => {
-   
         store.dispatch({
             type: actions.SET_USER_PROFILE,
             userProfile:user_profile

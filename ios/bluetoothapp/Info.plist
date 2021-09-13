@@ -2,29 +2,6 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-<key>LSApplicationQueriesSchemes</key>
-  <array>
-    <string>fb</string>
-     <string>fbapi</string>
-     <string>fbauth2</string>
-     <string>fbshareextension</string>
-     <string>fb-messenger-api</string>
-     <string>twitter</string>
-     <string>viber</string>
-     <string>whatsapp</string>
-     <string>wechat</string>
-     <string>line</string>
-     <string>instagram</string>
-     <string> instagram-stories</string>
-     <string>kakaotalk</string>
-     <string>mqq</string>
-     <string>vk</string>
-     <string>comgooglemaps</string>
-     <string>googlephotos</string>
-     <string>ha</string>
-     <string>yammer</string>
-	 <string>slack</string>
-  </array>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
 		<string>com.transistorsoft.notificationfetch</string>
@@ -62,6 +39,29 @@
 	</array>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>fb</string>
+		<string>fbapi</string>
+		<string>fbauth2</string>
+		<string>fbshareextension</string>
+		<string>fb-messenger-api</string>
+		<string>twitter</string>
+		<string>viber</string>
+		<string>whatsapp</string>
+		<string>wechat</string>
+		<string>line</string>
+		<string>instagram</string>
+		<string> instagram-stories</string>
+		<string>kakaotalk</string>
+		<string>mqq</string>
+		<string>vk</string>
+		<string>comgooglemaps</string>
+		<string>googlephotos</string>
+		<string>ha</string>
+		<string>yammer</string>
+		<string>slack</string>
+	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSAppTransportSecurity</key>

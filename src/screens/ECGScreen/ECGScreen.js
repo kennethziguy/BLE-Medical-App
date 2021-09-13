@@ -99,14 +99,14 @@ function HorizontalMetrics(props) {
        <ECGGraphHeader navigation={props.navigation}/>
         <View style={{width:'100%',flexDirection:"row",justifyContent:'center'}}>
           <Text style={{fontSize:scale(26),color:"#8DC9AA",padding:"1.5%",textAlign:"center",justifyContent:"center"}}>ECG</Text>
-          {userManager.getUserType() === 'Patient'?<TouchableOpacity style={{padding:"3%",marginTop:scale(5)}} onPress={()=>{
+          {userManager.getUserType() === 'Patient'?<TouchableOpacity style={{padding:"1.5%",marginTop:scale(5)}} onPress={()=>{
             snapSignalToFile(store.getState().signalCompuationReducer.ECGSignalComputationBridge.getCurrent5sRawData()).then(()=>{
               console.log("saving snapshot passed )))))))))))))))))")
             }).catch((err)=>{
               console.log("saving snapshot failed )))))))))))))))))",err)
             })
           }}>
-          <Image source={require("../../assets/icons/snapshot.png")} resizeMode='contain' style={{alignSelf:"center",width:scale(30),height:scale(30)}}/>
+          <Image source={require("../../assets/icons/snapshot.png")} resizeMode='contain' style={{alignSelf:"center",width:scale(15),height:scale(15)}}/>
           </TouchableOpacity>
           :<></>}
         </View>

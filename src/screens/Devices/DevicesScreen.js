@@ -37,7 +37,7 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
     const [reloadMainComponent,setReloadMainComponent] = useState(false)
     const [newDevice,setNewDevice] = useState(props.connectedDevice)
     const toast = useToast();
-
+const {ass_id} = store.getState().userDataStorageObject.userProfile
     
     // alert("we are in devices screnn")
     useEffect(() => {
@@ -223,9 +223,11 @@ function triggerBLEToDiscover(granted){
                             console.log("connected to ",props.connectedDevice)
                             displayAlertMessage(`Device ${props.connectedDevice.id} connection succeeded`,"","success")
                             deviceIsConnected(true)
-                            const patientSocket = new ECGMedicalDataStreamerClass("LrO1msdJh9NGnXV9");
+                           if(ass_id !== undefined){
+                            const patientSocket = new ECGMedicalDataStreamerClass(ass_id);
                             patientSocket.getTheStateOfThePatientDataUpload(true)
                             setUserSocket(patientSocket)
+                           }
                             props.navigation.navigate("DashboardScreens")
                           }).catch((err)=>{
                             console.log("device connection err",err)
