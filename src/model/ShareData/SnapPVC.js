@@ -1,4 +1,5 @@
 import moment from 'moment';
+import { Platform } from 'react-native';
 import RNFS from 'react-native-fs';
 import Share from 'react-native-share'
 import { SavedDataFile } from './SavedDataFile';
@@ -17,7 +18,8 @@ var path = mainDirectory + `/${time}.txt`;
 
 await RNFS.mkdir(mainDirectory);
 // write the file
-return await RNFS.writeFile(path, `${signal}`, 'utf8')
+const file =  await RNFS.writeFile(path, `${signal}`, 'utf8')
+return file;
 }
 
 export async function listFiles(){
@@ -35,10 +37,10 @@ export async function listFiles(){
 }
 
 export async function shareDataFile(filepath,date,time){
-        
-    const message = `This data was collected on ${date} at ${time}`;
+  const message = `This data was collected on ${date} at ${time}`;
+
         const shareResponse = await Share.open({
-            url:filepath,
+            url:Platform.OS === "android"?`file://${filepath}`:filepath,
             title:message
         });
       
