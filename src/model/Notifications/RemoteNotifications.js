@@ -99,4 +99,45 @@ export class RemoteNotifications{
               }
           }
         }
+
+        triggerFCMLocally(response){
+                PushNotification.createChannel(
+              {
+                channelId: this.#USER_NOTFICATION_CHANNEL_ID, // (required)
+                channelName: this.#USER_NOTFICATION_CHANNEL, // (required)
+                playSound: true, // (optional) default: true
+                soundName: "default", // (optional) See `soundName` parameter of `localNotification` function
+                importance: 4, // (optional) default: 4. Int value of the Android notification importance
+                vibrate: true, // (optional) default: true. Creates the default vibration patten if true.
+              },
+              (created) =>{
+  
+              }
+            );
+  
+                PushNotification.localNotification({
+                  /* Android Only Properties */
+                  channelId: this.#USER_NOTFICATION_CHANNEL_ID, // (required) channelId, if the channel doesn't exist, notification will not trigger
+                  largeIcon: "",
+                  vibrate: true, // (optional) default: true
+                  vibration: 300, // vibration length in milliseconds, ignored if vibrate=false, default: 1000
+                  priority: 'high', // (optional) set notification priority, default: high
+                  visibility: "private", // (optional) set notification visibility, default: private
+                  ignoreInForeground: false, // (optional) if true, the notification will not be visible when the app is in the foreground (useful for parity with how iOS notifications appear). should be used in combine with `com.dieam.reactnativepushnotification.notification_foreground` setting
+                  onlyAlertOnce: true, // (optional) alert will open only once with sound and notify, default: false     
+                  actions: [], // (Android only) See the doc for notification actions to know more
+                  invokeApp: true, // (optional) This enable click on actions to bring back the application to foreground or stay in background, default: true,
+                  ongoing: false,
+                  /* iOS and Android properties */
+                  title: response.title, // (optional)
+                  message: response.body, // (required)
+                  userInfo: {
+                  
+                  }, // (optional) default: {} (using null throws a JSON value '<null>' error)
+                  playSound: true, // (optional) default: true
+                  soundName: "default", // (optional) Sound to play when the notification is shown. Value of 'default' plays the default sound. It can be set to a custom sound such as 'android.resource://com.xyz/raw/my_sound'. It will look for the 'my_sound' audio file in 'res/raw' directory and play it. default: 'default' (default sound is played)
+                });
+              
+          
+        }
 }

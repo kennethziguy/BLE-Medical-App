@@ -22,12 +22,14 @@ import RNFetchBlob from 'rn-fetch-blob';
           return response.json()
         })
           .then((json) => {
-            console.log("%%%%%%%%%%%%%%%%%%%%%%%%%%%%%",json)
+            console.log("api }}}}}}}}}}}}}}}}}}}}}}}}}}}}}} user profile",json)
 
               if(json){
                 const {ass_id} = json
+                const {provider_noti_id} = json
                 const data = json.user_profile;
-                data["ass_id"] = ass_id
+                data["ass_id"] = ass_id;
+                data["provider_noti_id"] = provider_noti_id;
                 store_user_information(data)
                 return json.user_profile
               }else{

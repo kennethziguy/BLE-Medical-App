@@ -4,7 +4,8 @@ import {EventEmitter} from 'events'
 const stateObject = {
    userProfile:{
        emergencyInformation:{},
-       areaOfServices:[]
+       areaOfServices:[],
+       notification_id:null
    },
    userSettings:[
     {type:"Heart Rate",selected:true,color:"#8DC9AA",defaultColor:"#43464B"},

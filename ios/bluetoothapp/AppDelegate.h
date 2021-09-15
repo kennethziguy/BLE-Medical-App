@@ -7,6 +7,6 @@
 
 #import <UMCore/UMAppDelegateWrapper.h>
 
-@interface AppDelegate : UMAppDelegateWrapper <RCTBridgeDelegate, EXUpdatesAppControllerDelegate,UNUserNotificationCenterDelegate>
+@interface AppDelegate : UMAppDelegateWrapper <UIApplicationDelegate,RCTBridgeDelegate, EXUpdatesAppControllerDelegate,UNUserNotificationCenterDelegate>
 
 @end

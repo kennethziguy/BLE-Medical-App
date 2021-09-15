@@ -28,6 +28,7 @@ import FailedDataUploadScreen from '../screens/FailedDataUploadScreen/FailedData
 import AddAreaOfService from '../screens/AddAreaOfService';
 import ProviderStreamingScreen from '../screens/ProviderStreaming/ProviderStreamingScreen';
 import SavedFileScreen from '../screens/SavedFile/SavedFileScreen';
+import { FirebasePushNotificationSingleton } from '../model/Notifications/FirebasePushNotifications';
 
 const Stack = createStackNavigator();
 
@@ -35,14 +36,13 @@ const Stack = createStackNavigator();
 
   const userManager = new MainUserManagement(props.userProfile)
   const userType = userManager.getUserType();
- 
+
 
  
 
   useEffect(() => {
     LockOrientationToPortrait();
 
-    
     if(userManager.getUserType() === "Patient"){
      get_patient_provider_profile(props.token).then((provider)=>{
       set_selected_provider(provider)
@@ -53,6 +53,15 @@ const Stack = createStackNavigator();
     }
 
   }, []);
+
+  useEffect(()=>{
+   
+    FirebasePushNotificationSingleton.requestUserPermission().then(()=>{
+       FirebasePushNotificationSingleton.listenForIncomingNotifications()
+    }).catch((err)=>{
+      alert(err)
+    })
+  },[])
   function ProviderScreens(){
     useEffect(()=>{
       LockOrientationToPortrait();

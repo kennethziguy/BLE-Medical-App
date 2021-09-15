@@ -1,6 +1,8 @@
-require_relative '../node_modules/react-native/scripts/react_native_pods'
 require_relative '../node_modules/react-native-unimodules/cocoapods.rb'
-require_relative '../node_modules/@react-native-community/cli-platform-ios/native_modules'
+require File.join(File.dirname(`node --print "require.resolve('react-native/package.json')"`), "scripts/react_native_pods")
+require File.join(File.dirname(`node --print "require.resolve('@react-native-community/cli-platform-ios/package.json')"`), "native_modules")
+require File.join(File.dirname(`node --print "require.resolve('react-native-unimodules/package.json')"`), "cocoapods")
+require File.join(File.dirname(`node --print "require.resolve('react-native-unimodules/package.json')"`), "cocoapods.rb")
 
 platform :ios, '11.0'
 # use_frameworks!
@@ -30,6 +32,7 @@ target 'bluetoothapp' do
   pod 'RNPermissions', :path => '../node_modules/react-native-permissions'
   permissions_path = '../node_modules/react-native-permissions/ios'
   pod 'Permission-Camera', :path => "#{permissions_path}/Camera"
+  pod 'Permission-Notifications', :path => "#{permissions_path}/Notifications"
 
   pod 'RNQrGenerator', :path => '../node_modules/rn-qr-generator'
 
@@ -41,7 +44,7 @@ target 'bluetoothapp' do
   pod 'BVLinearGradient', :path => '../node_modules/react-native-linear-gradient'
 
   pod 'react-native-ble-manager', :path => '../node_modules/react-native-ble-manager'
-
+  pod 'Firebase/Analytics'
   # Uncomment to opt-in to using Flipper
   #
   # if !ENV['CI']

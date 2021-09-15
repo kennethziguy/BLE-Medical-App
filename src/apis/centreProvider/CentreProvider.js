@@ -21,7 +21,7 @@ export function list_patients_for_provider(session_token= ""){
   
     return response.json()
   }).then((json) => {
-       console.log("Centre Provider API:get_patients_for_provider response",json)
+      //  console.log("***************************",json.patients)
     if(json.response_status === 'ok'){
       
         return json.patients;
@@ -46,7 +46,7 @@ export function get_patient_biometrics(session_token = "",association_id= ""){
       ass_id: association_id,
       session_token:session_token
    }
-   console.log("resultEndpoint",resultEndpoint)
+  //  console.log("resultEndpoint",resultEndpoint)
    return fetch(BASE_URL + CentreEndpoints.LIST_USER_BIOMETRICS, {
      method: 'POST',
      headers: {
@@ -88,13 +88,13 @@ export function get_patient_biometrics(session_token = "",association_id= ""){
      'Cache-Control': 'no-cache',
      'N1-Session-Token': session_token
     },JSON.stringify(resultEndpoint)).then((res)=>{
-     console.log("get_profile_img status ",res.info().status)
+    //  console.log("get_profile_img status ",res.info().status)
      if(res.info().status === 200){
        const result = res.base64();
         // console.log("Image result",result)
        return result;
      }else{
-       console.log("get_profile_img result ",res)
+      //  console.log("get_profile_img result ",res)
        return "";
      }
      
@@ -113,7 +113,7 @@ export function get_patient_biometrics(session_token = "",association_id= ""){
       country_id: countrId,
       zip_code:zipCode
    }
-   console.log("resultEndpoint",resultEndpoint)
+  //  console.log("resultEndpoint",resultEndpoint)
    
    return fetch(BASE_URL + CentreEndpoints.ADD_AREA_OF_SERVICE, {
      method: 'POST',
@@ -126,7 +126,7 @@ export function get_patient_biometrics(session_token = "",association_id= ""){
     
      return response.json()
    }).then((json) => {
-        console.log("Centre Provider API:add_area_of_service response",json)
+        // console.log("Centre Provider API:add_area_of_service response",json)
      if(json.response_status === 'ok'){
          return true;
      }else{
@@ -161,7 +161,7 @@ export function get_patient_biometrics(session_token = "",association_id= ""){
     
      return response.json()
    }).then((json) => {
-        console.log("Centre Provider API:list_area_of_service response",json)
+        // console.log("Centre Provider API:list_area_of_service response",json)
      if(json.response_status === 'ok'){
          return  Object.values(json.provider_aos);;
      }else{
@@ -197,7 +197,7 @@ export function get_patient_biometrics(session_token = "",association_id= ""){
     
      return response.json()
    }).then((json) => {
-        console.log("Centre Provider API:remove_area_of_service response",json)
+        // console.log("Centre Provider API:remove_area_of_service response",json)
      if(json.response_status === 'ok'){
          return true;
      }else{
@@ -221,7 +221,7 @@ export function get_patient_biometrics(session_token = "",association_id= ""){
       seq_id:sequenceId,
       ass_id:association_id
    }
-   console.log("resultEndpoint",resultEndpoint)
+  //  console.log("resultEndpoint",resultEndpoint)
    
    return fetch(BASE_URL + CentreEndpoints.LIST_USER_BIOMETRICS_PARTS, {
      method: 'POST',
@@ -234,7 +234,7 @@ export function get_patient_biometrics(session_token = "",association_id= ""){
     
      return response.json()
    }).then((json) => {
-        console.log("Centre Provider API:list_user_biometrics_parts response",json)
+        // console.log("Centre Provider API:list_user_biometrics_parts response",json)
      if(json.response_status === 'ok'){
          return json.bio_parts;
      }else{
@@ -271,7 +271,7 @@ export function get_patient_biometrics(session_token = "",association_id= ""){
     
      return response.json()
    }).then((json) => {
-        console.log("Centre Provider API:download_biometrics_part response",json)
+        // console.log("Centre Provider API:download_biometrics_part response",json)
  
     return json.raw_bio_part;
    }).catch((err) => {
@@ -303,7 +303,7 @@ export function get_patient_biometrics(session_token = "",association_id= ""){
     
      return response.json()
    }).then((json) => {
-        console.log("Centre Provider API:list_service_request response",json)
+        // console.log("Centre Provider API:list_service_request response",json)
      if(json.response_status === 'ok'){
          return json.service_requests;
      }else{
@@ -332,13 +332,13 @@ export function get_patient_biometrics(session_token = "",association_id= ""){
      'Cache-Control': 'no-cache',
      'N1-Session-Token': token
     },JSON.stringify(resultEndpoint)).then((res)=>{
-     console.log("get_profile_img status ",res.info().status)
+    //  console.log("get_profile_img status ",res.info().status)
      if(res.info().status === 200){
        const result = res.base64();
         // console.log("Image result",result)
        return result;
      }else{
-       console.log("get_profile_img result ",res)
+      //  console.log("get_profile_img result ",res)
        return "";
      }
      
@@ -369,7 +369,7 @@ export function get_patient_biometrics(session_token = "",association_id= ""){
     
      return response.json()
    }).then((json) => {
-        console.log("Centre Provider API:accept_patient_service_request response",json)
+        // console.log("Centre Provider API:accept_patient_service_request response",json)
      if(json.response_status === 'ok'){
          return true;
      }else{
@@ -404,7 +404,7 @@ export function get_patient_biometrics(session_token = "",association_id= ""){
     
      return response.json()
    }).then((json) => {
-        console.log("Centre Provider API:reject_patient_service_request response",json)
+        // console.log("Centre Provider API:reject_patient_service_request response",json)
      if(json.response_status === 'ok'){
          return true;
      }else{
