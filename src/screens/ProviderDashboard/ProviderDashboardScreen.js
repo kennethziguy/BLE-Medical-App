@@ -24,6 +24,7 @@ import {acceptPatientRequestEvent,ACCEPT_REQUEST_EVENT} from '../../model/Utils/
 import { store } from '../../redux'
 import { ECGMedicalDataStreamerClass } from '../../model/MedicalDataStreamer'
 import { setUserSocket } from '../../redux/actions/userSocketActions/actions'
+import { FirebasePushNotificationSingleton } from '../../model/Notifications/FirebasePushNotifications'
 
 
 const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient)
@@ -279,7 +280,9 @@ function ProviderDashboardScreen(props) {
                 title="Logout"
                 titleStyle={{color:"black",fontSize:scale(16)}}
                 onPress={()=>{
-                        logout({session_token:props.token})
+                       FirebasePushNotificationSingleton.expireToken().then(()=>{
+                        return logout({session_token:props.token})
+                       }).catch()
                 }}/>
                 
                 

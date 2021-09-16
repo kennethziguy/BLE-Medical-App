@@ -1,11 +1,12 @@
 import messaging from '@react-native-firebase/messaging';
 import reactotron from 'reactotron-react-native';
-import { update_user_profile } from '../../apis/userprofile/Profile';
+import { update_user_profile, update_user_profile_for_push_notification } from '../../apis/userprofile/Profile';
 import { store } from '../../redux';
 import { store_user_information } from '../../redux/actions/UserDataStorageActions/actions';
 import { RemoteNotifications } from './RemoteNotifications';
 
 export var FirebasePushNotificationSingleton = (function(){
+
 
 
     return{
@@ -15,7 +16,8 @@ export var FirebasePushNotificationSingleton = (function(){
                 announcement:true,
                 badge:true,
                 carPlay:true,
-                sound:true
+                sound:true,
+                criticalAlert:true
             });
             const enabled =
               authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
@@ -24,25 +26,45 @@ export var FirebasePushNotificationSingleton = (function(){
             if (enabled) {
               try{
                 const token =  await messaging().getToken()
-                const userSavedToken = store.getState().userDataStorageObject.userProfile.notification_id
-                const userProfile = store.getState().userDataStorageObject.userProfile
+                const notification_ids = store.getState().userDataStorageObject.userProfile.notification_ids;
+                const remoteUserProfile = store.getState().userDataStorageObject.userProfile;
+                const userProfile = store.getState().userDataStorageObject.userProfile;
                 const authToken = store.getState().authRespObject.token
-                if(userSavedToken !== token){
-                    userProfile.notification_id = token
-                    store_user_information(userProfile)
-                      //Update the user pofile in the database
-                    userProfile.ass_id !== undefined ?delete userProfile.ass_id:userProfile;
-                    userProfile.provider_noti_id !== undefined ?delete userProfile.provider_noti_id:userProfile;
-                    update_user_profile(userProfile,authToken)
+
+
+
+                if(!Array.isArray(notification_ids) ){
+                 
+                  FirebasePushNotificationSingleton.updateUserNotificationIDs([token],authToken,remoteUserProfile,userProfile).then(()=>{
+                  }).catch()
+
                 }
-                console.log("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! userProfile",userProfile)
+
+                if(Array.isArray(notification_ids) && !notification_ids.includes(token)){
+                  notification_ids.push(token)
+                  FirebasePushNotificationSingleton.updateUserNotificationIDs(notification_ids,authToken,remoteUserProfile,userProfile).then(()=>{
+                  }).catch()
+                }
+
+               
+
+
+                //Temporary and supposed to be removed later on
+                if(userProfile.hasOwnProperty('notification_id') && userProfile.hasOwnProperty('notification_ids')){
+                  remoteUserProfile.notification_id !== undefined ?delete userProfile.notification_id:userProfile;
+                  const authToken = store.getState().authRespObject.token;
+                  update_user_profile(userProfile,authToken).then(()=>{
+                    return store_user_information(userProfile)
+
+                  }).catch()
+
+                }
+
                 messaging().onTokenRefresh(token => {
-                 userProfile.notification_id = token
-                 store_user_information(userProfile)
-                   //Update the user pofile in the database
-                   userProfile.ass_id !== undefined ?delete userProfile.ass_id:userProfile;
-                   userProfile.provider_noti_id !== undefined ?delete userProfile.provider_noti_id:userProfile;
-                 update_user_profile(userProfile,authToken)
+                  if(!notification_ids.includes(token)){
+                    notification_ids.push(token)
+                    FirebasePushNotificationSingleton.updateUserNotificationIDs(notification_ids,authToken,remoteUserProfile,userProfile).then().catch()
+                  }
  
                })
 
@@ -64,6 +86,46 @@ export var FirebasePushNotificationSingleton = (function(){
               });
               
           
+          },
+          expireToken: async ()=>{
+            try{
+              const token =  await messaging().getToken()
+              const notification_ids = store.getState().userDataStorageObject.userProfile.notification_ids;
+              const remoteUserProfile = store.getState().userDataStorageObject.userProfile;
+              const userProfile = store.getState().userDataStorageObject.userProfile;
+              const authToken = store.getState().authRespObject.token
+
+              if(notification_ids.includes(token)){
+                notification_ids.splice(notification_ids.indexOf(token),1)
+               return FirebasePushNotificationSingleton.updateUserNotificationIDs(notification_ids,authToken,remoteUserProfile,userProfile).then(()=>{
+                 return messaging().deleteToken()
+                }).catch((err)=>{})
+              }
+            }catch(err){
+
+            } 
+          },
+          updateUserNotificationIDs:(notification_ids = [],authToken = "",remoteUserProfile = {},userProfile ={})=>{
+        
+            remoteUserProfile["notification_ids"] = notification_ids;
+
+            remoteUserProfile.ass_id !== undefined ?delete userProfile.ass_id:userProfile;
+            remoteUserProfile.provider_noti_id !== undefined ?delete userProfile.provider_noti_id:userProfile;
+        
+            // alert("update_user_profile: " + authToken)
+           return update_user_profile_for_push_notification(remoteUserProfile,authToken).then(()=>{
+            // alert("notification_ids: " + JSON.stringify(notification_ids))
+
+              userProfile["notification_ids"] = notification_ids;
+          
+             store_user_information(userProfile)
+            }).catch((err)=>{
+              alert("updating failed: " + JSON.stringify(err))
+            })
+        
+          
+        
+        
           }
     }
 })()

@@ -26,10 +26,10 @@ import RNFetchBlob from 'rn-fetch-blob';
 
               if(json){
                 const {ass_id} = json
-                const {provider_noti_id} = json
+                const {notification_ids} = json
                 const data = json.user_profile;
                 data["ass_id"] = ass_id;
-                data["provider_noti_id"] = provider_noti_id;
+                data["provider_noti_id"] = notification_ids;
                 store_user_information(data)
                 return json.user_profile
               }else{
@@ -83,6 +83,45 @@ export function update_user_profile(profile = {},session_token= ""){
             console.log(err);
           });
         })
+  }
+}
+
+export function update_user_profile_for_push_notification(profile = {},session_token= ""){
+  if(session_token.length > 0){
+    
+      const resultEndpoint = {
+        profile_metadata: profile,
+        session_token: session_token
+      }
+  
+      for(const key in profile){
+        resultEndpoint.profile_metadata[`${key}`] = profile[`${key}`];
+      } 
+  
+      console.log("update user profile endpoint",BASE_URL + ProfileAPI.UPDATE_USER_PROFILE_ENDPOINT)
+        return fetch(BASE_URL + ProfileAPI.UPDATE_USER_PROFILE_ENDPOINT, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'N1-Session-Token': session_token
+          },
+          body: JSON.stringify(resultEndpoint)   
+        }).then((response) => {
+        
+          return response.json()
+        }).then((json) => {
+            console.log("<<<<<<<<<<<update_user_profile API response",json)
+          if(json.response_status === 'ok'){
+              console.log("Profile update succeeded")
+          }else{
+            console.log("Profile update failed")
+          }
+        }).catch((err) => {
+            console.log("Profile update failed")
+            // console.log.console.log('Login Failed', 'Some error occured, please retry');
+            console.log(err);
+          });
+        
   }
 }
 

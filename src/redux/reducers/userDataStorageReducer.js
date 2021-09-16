@@ -5,7 +5,7 @@ const stateObject = {
    userProfile:{
        emergencyInformation:{},
        areaOfServices:[],
-       notification_id:null
+       notification_ids:[]
    },
    userSettings:[
     {type:"Heart Rate",selected:true,color:"#8DC9AA",defaultColor:"#43464B"},

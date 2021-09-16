@@ -37,7 +37,6 @@ const Stack = createStackNavigator();
   const userManager = new MainUserManagement(props.userProfile)
   const userType = userManager.getUserType();
 
-
  
 
   useEffect(() => {

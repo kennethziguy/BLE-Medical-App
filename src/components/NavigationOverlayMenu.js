@@ -10,6 +10,7 @@ import {deviceIsConnected, setConnectedDevice} from '../redux/actions/DeviceActi
 import RNBackgroundFetch from "react-native-background-fetch";
 import { scale } from 'react-native-size-matters';
 import { diconnectFromDevice } from '../model/Utils/DeviceUtils';
+import { FirebasePushNotificationSingleton } from '../model/Notifications/FirebasePushNotifications';
 
 const BleManagerModule = NativeModules.BleManager;
 const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
@@ -149,7 +150,8 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
 
     <TouchableOpacity onPress={()=>{
         
-        logout({session_token:props.token}).then((response)=>{
+       FirebasePushNotificationSingleton.expireToken().then(()=>{
+       return logout({session_token:props.token}).then((response)=>{
             if(userManager.getUserType() === "Patient"){
               diconnectFromDevice(props.connectedDevice.id).then(()=>{
                 return RNBackgroundFetch.stop("com.transistorsoft.notificationfetch")
@@ -164,6 +166,7 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
         }).finally(()=>{
             toggleOverlay()
         })
+       })
         
     }}>
         <Text style={{fontSize:scale(22),padding:scale(8),color:"white"}}>Logoff</Text>
