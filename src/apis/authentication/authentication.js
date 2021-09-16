@@ -3,6 +3,7 @@ import {BASE_URL} from '../BaseUrls';
 import {update_auth_state} from '../../redux/actions/AuthActions/authActions'
 import { get_user_notifications } from '../userprofile/Profile';
 import {} from '@react-native-community/netinfo'
+import { FirebasePushNotificationSingleton } from '../../model/Notifications/FirebasePushNotifications';
 
 
 
@@ -61,31 +62,33 @@ export const login = (loginInput = {username:"",password:""}) => {
     if(logoutInput.session_token.length > 0){
       console.log("logout token",logoutInput)
       // don't forget to use dispatch here!
-      return fetch(BASE_URL + AuthEndpoints.LOGOUT_ENDPOINT, {
-        method: 'POST',
-        headers: {  // these could be different for your API call
-          Accept: 'application/json',
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(logoutInput),
-      })
-        .then((response) => response.json())
-        .then((json) => {
-           console.log("logout response",json)
-              if(json.response_status === "ok" || json.response_status === "unknown session"){
-                update_auth_state(false,"")
-                return {logout_succeeded:true,previous_token:logoutInput.session_token}
-              }
-              else
-                return {logout_succeeded:false,previous_token:logoutInput.session_token}
-              
+      return FirebasePushNotificationSingleton.expireToken().finally(()=>{
+        return fetch(BASE_URL + AuthEndpoints.LOGOUT_ENDPOINT, {
+          method: 'POST',
+          headers: {  // these could be different for your API call
+            Accept: 'application/json',
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(logoutInput),
         })
-        .catch((err) => {
-          // console.log.console.log('Login Failed', 'Some error occured, please retry');
-          console.log("logoing out failed::::::::::::::::::::::::::::");
-          update_auth_state(false,"")
-            return {logout_succeeded:false,previous_token:logoutInput.session_token}
-        });
+          .then((response) => response.json())
+          .then((json) => {
+             console.log("logout response",json)
+                if(json.response_status === "ok" || json.response_status === "unknown session"){
+                  update_auth_state(false,"")
+                  return {logout_succeeded:true,previous_token:logoutInput.session_token}
+                }
+                else
+                  return {logout_succeeded:false,previous_token:logoutInput.session_token}
+                
+          })
+          .catch((err) => {
+            // console.log.console.log('Login Failed', 'Some error occured, please retry');
+            console.log("logoing out failed::::::::::::::::::::::::::::");
+            update_auth_state(false,"")
+              return {logout_succeeded:false,previous_token:logoutInput.session_token}
+          });
+      })
     }  
   };
 
