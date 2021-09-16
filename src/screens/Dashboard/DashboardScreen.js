@@ -41,7 +41,6 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
 const ECGSignalBridge = store.getState().signalCompuationReducer.ECGSignalComputationBridge;
 
  function DashboardScreen(props) {
-     console.log("############################",store.getState().userDataStorageObject.userProfile.notification_ids)
     const userManager = new MainUserManagement(props.userProfile)
     const remoteUserManager= new RemoteUserManagement(props.remoteUser)
     const [visible, setVisible] = useState(false);
