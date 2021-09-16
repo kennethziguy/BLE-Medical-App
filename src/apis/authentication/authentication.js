@@ -62,7 +62,7 @@ export const login = (loginInput = {username:"",password:""}) => {
     if(logoutInput.session_token.length > 0){
       console.log("logout token",logoutInput)
       // don't forget to use dispatch here!
-      return FirebasePushNotificationSingleton.expireToken().finally(()=>{
+      return FirebasePushNotificationSingleton.expireToken().then(()=>{
         return fetch(BASE_URL + AuthEndpoints.LOGOUT_ENDPOINT, {
           method: 'POST',
           headers: {  // these could be different for your API call
