@@ -7,9 +7,9 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:692677586997:android:9003108f968b25ed46017c",
+        "mobilesdk_app_id": "1:692677586997:android:b9313cbcf082dad246017c",
         "android_client_info": {
-          "package_name": "com.metronome.ecgpatient"
+          "package_name": "com.bluetoothapp"
         }
       },
       "oauth_client": [
@@ -29,6 +29,13 @@
             {
               "client_id": "692677586997-itjnqepq43tc6o3cb1ih9lhvc8cv3kos.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "692677586997-c9ljfkehshbosrgr2viej1b5i8vmkufs.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "ai.numberone.centre"
+              }
             }
           ]
         }
