@@ -2,6 +2,7 @@ import messaging from '@react-native-firebase/messaging';
 import reactotron from 'reactotron-react-native';
 import { update_user_profile, update_user_profile_for_push_notification } from '../../apis/userprofile/Profile';
 import { store } from '../../redux';
+import { add_patient_recording_associationID, reinitialize_push_notification_data, remove_patient_recording_associationID, set_push_notification_data } from '../../redux/actions/firebasePushNotificationsActions/actions';
 import { store_user_information } from '../../redux/actions/UserDataStorageActions/actions';
 import { RemoteNotifications } from './RemoteNotifications';
 
@@ -78,11 +79,13 @@ export var FirebasePushNotificationSingleton = (function(){
                 const {body,title} = remoteMessage.notification
                 const localNotification = new RemoteNotifications()
                 localNotification.triggerFCMLocally({body:body,title:title})
-                console.log('A new FCM message arrived!', JSON.stringify(remoteMessage));
+                storeNotificationData( remoteMessage.data)
+               
               });
 
               messaging().setBackgroundMessageHandler(async remoteMessage => {
-                console.log('Message handled in the background!', remoteMessage);
+                storeNotificationData( remoteMessage.data)
+                
               });
               
           
@@ -98,7 +101,9 @@ export var FirebasePushNotificationSingleton = (function(){
               if(notification_ids.includes(token)){
                 notification_ids.splice(notification_ids.indexOf(token),1)
                return FirebasePushNotificationSingleton.updateUserNotificationIDs(notification_ids,authToken,remoteUserProfile,userProfile).then(()=>{
-                 return messaging().deleteToken()
+                 return messaging().deleteToken().then(()=>{
+                   reinitialize_push_notification_data()
+                 })
                 }).catch((err)=>{})
               }
             }catch(err){
@@ -110,8 +115,7 @@ export var FirebasePushNotificationSingleton = (function(){
             remoteUserProfile["notification_ids"] = notification_ids;
 
             remoteUserProfile.ass_id !== undefined ?delete userProfile.ass_id:userProfile;
-            remoteUserProfile.provider_noti_id !== undefined ?delete userProfile.provider_noti_id:userProfile;
-        
+         
             // alert("update_user_profile: " + authToken)
            return update_user_profile_for_push_notification(remoteUserProfile,authToken).then(()=>{
             // alert("notification_ids: " + JSON.stringify(notification_ids))
@@ -129,3 +133,42 @@ export var FirebasePushNotificationSingleton = (function(){
           }
     }
 })()
+
+function storeNotificationData(remoteData){
+  const {action,user_profile,} = remoteData
+  const localNotification = new RemoteNotifications()
+
+  if(action === "patient_disconnection"){
+    const {ass_id,first_name,last_name} = user_profile
+    console.log("...............................first_name",first_name)
+
+    localNotification.triggerFCMLocally({body:`Patient ${first_name} ${last_name} stopped recording`,title:"No Recording ALert !!!"})
+    if(ass_id !== undefined){
+      remove_patient_recording_associationID(ass_id)
+    }else{
+      alert("patient_disconnection association ID is undefined");
+      console.log("...............................",user_profile)
+    }
+  }
+
+  if(action === "provider_disconnection"){
+    reinitialize_push_notification_data()
+
+  }
+
+  if(action === "provider_watching"){
+    set_push_notification_data(action,user_profile)
+  }
+
+  if(action === "patient_recording"){
+    const {ass_id} = user_profile
+    if(ass_id !== undefined){
+      add_patient_recording_associationID(ass_id)
+    }else{
+      alert("patient_recording association ID is undefined");
+      console.log("...............................",user_profile)
+
+    }
+  }
+ 
+}

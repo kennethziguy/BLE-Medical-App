@@ -208,14 +208,15 @@ function ProviderDashboardScreen(props) {
                 onPress={()=>{
                   
                     props.navigation.navigate("BiometricsScreen")
-                    const {ass_id} = item;
+                    const {ass_id,notification_ids} = item;
                     const userSocket = store.getState().userSocketReducer.UserSocket;
-
-                    if(userSocket instanceof ECGMedicalDataStreamerClass){
-                      userSocket.setAssociationID(ass_id)
-                    }else{
-                      setUserSocket(new ECGMedicalDataStreamerClass(ass_id))
-                    }
+                    const providerProfile = props.userProfile;
+                    providerProfile["patient_noti_ids"] = notification_ids
+                    if(userSocket instanceof ECGMedicalDataStreamerClass)
+                      userSocket.disconnectFromSocket()
+                    
+                      setUserSocket(new ECGMedicalDataStreamerClass(ass_id,providerProfile))
+                    
                     console.log("************** user data ************",Object.keys(item))
                     get_remote_user_data(item)
 

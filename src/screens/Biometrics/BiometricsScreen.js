@@ -19,6 +19,7 @@ import LoadingSpinner from '../../components/LoadingSpinner'
 import { ECGMedicalDataStreamer, ECGMedicalDataStreamerClass } from '../../model/MedicalDataStreamer'
 import {Button,} from 'react-native-elements'
 import { store } from '../../redux'
+import { add_patient_recording_associationID, remove_patient_recording_associationID } from '../../redux/actions/firebasePushNotificationsActions/actions'
  function BiometricsScreen(props) {
     const remoteUserManager= new RemoteUserManagement(props.remoteUser)
     
@@ -54,8 +55,7 @@ import { store } from '../../redux'
     }
     },[props.navigation])
 
-    
-
+  
     function renderElement({item,i}){
      const days = parseInt((item.end_time - item.start_time)/(1000 * 60 * 60 * 24))
       const hours = parseInt(Math.abs(item.end_time - item.start_time)/(1000 * 60 * 60) % 24)
@@ -100,7 +100,7 @@ import { store } from '../../redux'
             <CentreAIBack navigation ={props.navigation}/>
             <View style={{flexDirection:'row',width:'90%',alignSelf:'center',justifyContent:'center',alignContent:'center',alignItems:'center'}}>
               <Text numberOfLines={1} adjustsFontSizeToFit={true} style={{color:"white",width:"60%",fontSize:scale(24),textAlign:"right",alignSelf:"center"}}>{remoteUserManager.getRemoteUser_firstName} {remoteUserManager.getRemoteUser_lastName()} Biometrics</Text>
-                  <Button 
+              {props.provider_patient_recording_list.includes(props.remoteUser.ass_id)?<Button 
                       TouchableComponent={TouchableOpacity}
                       buttonStyle={{backgroundColor:"#E8615A",width:"65%",marginLeft:"1%", height:scale(52),borderRadius:scale(10),elevation:scale(200),alignItems:"center",justifyContent:'center',
                       shadowColor:"#000",shadowOffset:{width:scale(0),height:scale(2)},
@@ -110,7 +110,8 @@ import { store } from '../../redux'
                       onPress={()=>{
                             props.navigation.navigate("DashboardScreens") 
                         
-                      }}/>
+                      }}/>:<></>}
+                  
             </View>
             <FlatList
                   data={biometrics}
@@ -133,9 +134,13 @@ import { store } from '../../redux'
 
 const mapStateToProps = state=>({
     remoteUser: state.remoteUserObject.currentRemoteUser,
-    token: state.authRespObject.token
+    token: state.authRespObject.token,
+    provider_patient_recording_list:state.firebasePushNotificationDataReducer.provider_patient_recording_list
+    
 })
 export default connect(mapStateToProps,{
     get_remote_user_data,
-    update_auth_state
+    update_auth_state,
+    add_patient_recording_associationID,
+    remove_patient_recording_associationID
   })(BiometricsScreen)

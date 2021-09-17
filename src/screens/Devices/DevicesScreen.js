@@ -20,6 +20,7 @@ import { diconnectFromDevice, isBluetoothOn } from '../../model/Utils/DeviceUtil
 import { store } from '../../redux';
 import {setUserSocket} from '../../redux/actions/userSocketActions/actions'
 import { ECGMedicalDataStreamer, ECGMedicalDataStreamerClass } from '../../model/MedicalDataStreamer';
+import { get_user_profile, update_user_profile_for_push_notification } from '../../apis/userprofile/Profile';
 
 const BleManagerModule = NativeModules.BleManager;
 const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
@@ -152,7 +153,6 @@ function triggerBLEToDiscover(granted){
       function notifyProviderDataUploadEnded(){
         const socket = store.getState().userSocketReducer.UserSocket;
         if(socket instanceof ECGMedicalDataStreamerClass){
-          socket.getTheStateOfThePatientDataUpload(false)
           setTimeout(()=>disconnectSocket(),500)
 
         }
@@ -208,6 +208,7 @@ function triggerBLEToDiscover(granted){
                     title="Pair"
                     titleStyle={{color:"black"}}
                     onPress={()=>{
+                      let userProfile = null
                         if(props.connectedDevice !== null){
                           displayAlertMessage("Connecting to device " + props.connectedDevice.id,"","info")
                             return BleManager2.connect(props.connectedDevice.id).then(()=>{
@@ -219,13 +220,17 @@ function triggerBLEToDiscover(granted){
                               }
                             
                           }).then(()=>{
+                           return get_user_profile(props.token)
+                          }).then((profile)=>{    
+                            userProfile = profile                         
+                            return update_user_profile_for_push_notification(profile,props.token)
+                          }).then(()=>{
                             props.connectedDevice.connected = true;
                             console.log("connected to ",props.connectedDevice)
                             displayAlertMessage(`Device ${props.connectedDevice.id} connection succeeded`,"","success")
                             deviceIsConnected(true)
-                           if(ass_id !== undefined){
-                            const patientSocket = new ECGMedicalDataStreamerClass(ass_id);
-                            patientSocket.getTheStateOfThePatientDataUpload(true)
+                           if(ass_id !== undefined && userProfile !== null){
+                            const patientSocket = new ECGMedicalDataStreamerClass(ass_id,userProfile);
                             setUserSocket(patientSocket)
                            }
                             props.navigation.navigate("DashboardScreens")

@@ -1,5 +1,6 @@
 import {} from 'react-native'
 import {Manager,io,Socket} from 'socket.io-client'
+import { store } from '../../redux';
 import { ENDPOINT } from './endpoint';
 import { SENSORS_DATA_NAMESPACE } from './namespaces';
 
@@ -8,12 +9,14 @@ export class ECGMedicalDataStreamerClass{
     #socket;
     #connected
     #assID
-    constructor(assID){
+    constructor(assID,userProfile){
         this.#assID = assID;
         this.#socket = io(ENDPOINT + SENSORS_DATA_NAMESPACE,{
             query:{
-                room:assID
+                room:assID,
+                user_profile:JSON.stringify(userProfile)
             },
+            
         });
         this.connectSocket()
     }
@@ -37,7 +40,7 @@ export class ECGMedicalDataStreamerClass{
         if(this.#socket){
             this.#socket.volatile.emit("ecg_0",{
              data:rawECG,
-             associationID:this.#assID
+             associationID:this.#assID,
           })
         }else{
              throw new Error("Socket was not initialized")
@@ -45,10 +48,11 @@ export class ECGMedicalDataStreamerClass{
      }
 
      streamECGDataToAIModel(rawECG = []){
-        if(this.#socket){
+        if(this.#socket){ 
             this.#socket.emit("trigger_model",{
              data:rawECG,
-             associationID:this.#assID
+             associationID:this.#assID,
+             user_profile:JSON.stringify(store.getState().userDataStorageObject.userProfile)
           })
         }else{
              throw new Error("Socket was not initialized")
@@ -94,6 +98,10 @@ export class ECGMedicalDataStreamerClass{
             this.#socket = undefined;
         }
 
+     }
+     disconnectFromSocket(){
+        this.#socket.offAny();
+        this.#socket.disconnect()
      }
 
      setAssociationID(assID){

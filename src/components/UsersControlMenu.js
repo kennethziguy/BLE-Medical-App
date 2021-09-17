@@ -10,6 +10,7 @@ import {MainUserManagement} from "../model/UserManagement/MainUserManagement"
 import { update_auth_state } from '../redux/actions/AuthActions/authActions'
 import { update_selected_provider } from '../apis/centrePatient/CentrePatient'
 import { scale } from 'react-native-size-matters'
+import { set_push_notification_data } from '../redux/actions/firebasePushNotificationsActions/actions'
 
 function UsersControlMenu(props) {
     const [visible, setVisible] = useState(false);
@@ -22,7 +23,6 @@ function UsersControlMenu(props) {
     const selectedProvider = props.selectedProvider;
     const selectedProviderImg = props.selectedProviderImg;
     
-   
     
     
     return (
@@ -39,18 +39,18 @@ function UsersControlMenu(props) {
             <View style={{flexDirection:"column",justifyContent:"center"}} >
                     <Text style={{color:"#CCFFE5",fontSize:scale(20),marginTop:scale(-5),marginBottom:scale(-5),justifyContent:"center",alignSelf:"center",}}>Physician</Text>
                     <View style={{flexDirection:"row",justifyContent:"center"}} >
-                    {/* <Avatar
+                    <Avatar
                         rounded
                         source={typeof profilePicture === "string" && profilePicture.length > 0?{uri:"data:image/png;base64," + profilePicture}:require("../assets/icons/dummy_profile_pic.png")}
                         containerStyle={{position:"relative",left:scale(1)}}
                         size={scale(50)}
-                    /> */}
-                    <Avatar
+                    />
+                   {props.push_notification_action === "provider_watching"? <Avatar
                         rounded
                         source={ selectedProviderImg === undefined || selectedProviderImg === null || selectedProviderImg === "" || selectedProviderImg.length === 0? require("../assets/icons/doctor.png"):{uri:"data:image/png;base64," + selectedProviderImg}}
                         size={scale(50)}
                         containerStyle={{marginTop:scale(10)}}
-                    />
+                    />:<></>}
                     </View>
                     
            
@@ -97,5 +97,12 @@ const mapStateToProps = state=>({
     selectedProvider:state.userDataStorageObject.selectedProvider,
     selectedProviderImg:state.providerReducer.selectedProviderImg,
     token: state.authRespObject.token,
+    push_notification_action:state.firebasePushNotificationDataReducer.push_notification_action,
 })
-export default  connect(mapStateToProps,{store_user_information,store_profile_picture,set_selected_provider,update_auth_state,set_selected_provider_img})(UsersControlMenu)
+export default  connect(mapStateToProps,{store_user_information,
+    store_profile_picture,
+    set_selected_provider,
+    update_auth_state,
+    set_selected_provider_img,
+    set_push_notification_data
+})(UsersControlMenu)
