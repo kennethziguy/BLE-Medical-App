@@ -76,16 +76,22 @@ export var FirebasePushNotificationSingleton = (function(){
           },
           listenForIncomingNotifications:()=>{
             messaging().onMessage(async remoteMessage => {
-                const {body,title} = remoteMessage.notification
-                const localNotification = new RemoteNotifications()
-                localNotification.triggerFCMLocally({body:body,title:title})
-                storeNotificationData( remoteMessage.data)
+                try{
+                  const {body,title} = remoteMessage.notification
+                  if(body !== undefined && title !== undefined){
+                    const localNotification = new RemoteNotifications()
+                    localNotification.triggerFCMLocally({body:body,title:title})
+                  }
+                }catch(err){}
+
+                FirebasePushNotificationSingleton.storeNotificationData(remoteMessage.data)
+
                
               });
 
               messaging().setBackgroundMessageHandler(async remoteMessage => {
-                storeNotificationData( remoteMessage.data)
-                
+                console.log("$$$$$$$$$$$$$$$$$$$ setBackgroundMessageHandler",remoteMessage)
+                FirebasePushNotificationSingleton.storeNotificationData(remoteMessage.data)
               });
               
           
@@ -130,45 +136,48 @@ export var FirebasePushNotificationSingleton = (function(){
           
         
         
+          },
+          storeNotificationData(remoteData){
+
+
+            const {action,user_profile,title,body} = remoteData
+            const currentUserProfile = JSON.parse(user_profile)
+         
+
+            if(action === "patient_disconnection"){
+              const {ass_id,first_name,last_name} = currentUserProfile
+             
+              const localNotification = new RemoteNotifications()
+              localNotification.triggerFCMLocallyDataOnly({body:`Patient ${first_name} ${last_name} stopped recording`,title:"No Recording Alert !!!"})
+              if(ass_id !== undefined){
+                remove_patient_recording_associationID(ass_id)
+              }
+            }
+          
+            if(action === "provider_disconnection"){
+              reinitialize_push_notification_data()
+          
+            }
+          
+            if(action === "provider_watching"){
+              set_push_notification_data(action,currentUserProfile)
+            }
+          
+            if(action === "patient_recording"){
+              const {ass_id} = currentUserProfile
+              if(ass_id !== undefined){
+                add_patient_recording_associationID(ass_id)
+              }
+            }
+           
+            //Model notifications
+            if(action === "patient_received_model_alert" || action === "provider_received_model_alert"){
+             
+              const localNotification = new RemoteNotifications()
+              localNotification.triggerFCMLocallyDataOnly({body:body,title:title})
+             
+            }
           }
     }
 })()
 
-function storeNotificationData(remoteData){
-  const {action,user_profile,} = remoteData
-  const localNotification = new RemoteNotifications()
-
-  if(action === "patient_disconnection"){
-    const {ass_id,first_name,last_name} = user_profile
-    console.log("...............................first_name",first_name)
-
-    localNotification.triggerFCMLocally({body:`Patient ${first_name} ${last_name} stopped recording`,title:"No Recording ALert !!!"})
-    if(ass_id !== undefined){
-      remove_patient_recording_associationID(ass_id)
-    }else{
-      alert("patient_disconnection association ID is undefined");
-      console.log("...............................",user_profile)
-    }
-  }
-
-  if(action === "provider_disconnection"){
-    reinitialize_push_notification_data()
-
-  }
-
-  if(action === "provider_watching"){
-    set_push_notification_data(action,user_profile)
-  }
-
-  if(action === "patient_recording"){
-    const {ass_id} = user_profile
-    if(ass_id !== undefined){
-      add_patient_recording_associationID(ass_id)
-    }else{
-      alert("patient_recording association ID is undefined");
-      console.log("...............................",user_profile)
-
-    }
-  }
- 
-}

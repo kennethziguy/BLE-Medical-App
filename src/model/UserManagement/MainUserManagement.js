@@ -8,7 +8,6 @@ export class MainUserManagement{
     constructor(user_profile = {},secondary_user = {}){
         this.#signedInUserProfile= user_profile;
         this.#secondaryUserProfile = secondary_user;
-        console.log("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",user_profile)
     }
 
 

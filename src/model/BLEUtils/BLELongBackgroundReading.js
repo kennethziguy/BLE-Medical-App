@@ -11,6 +11,7 @@ import { NativeModules, NativeEventEmitter,AppState } from "react-native";
 import BleManager from 'react-native-ble-manager' 
 import { store } from '../../redux';
 import { ECGMedicalDataStreamer, ECGMedicalDataStreamerClass } from '../MedicalDataStreamer';
+import { BLESignalProcessingBridge, streamDataToCLoudModel, TimerEnded } from '../SignalComputation/BLESignalProcessingBridge';
  
 const BleManagerModule = NativeModules.BleManager;
 
@@ -66,6 +67,10 @@ export class BLELongBackgroundTask {
                                         Heart_Rate_Variability:ECGSignalBridge.HeartRateVariability
                                     })
                                     ECGSignalBridge.streamOneSecondsOfECGSignalForCartoony(raw_signal)
+
+                                    //Send Data to model api for detection
+                                    if(ECGSignalBridge.data5secondsTimerStateCartoony === TimerEnded)streamDataToCLoudModel(ECGSignalBridge.data5secondsCartoony)
+
                                     if(AppState.currentState === "active"){
                                          this.BLEemitter.emit(this.ECG_MONITORING,{raw_signal:raw_signal}) 
                                     }                

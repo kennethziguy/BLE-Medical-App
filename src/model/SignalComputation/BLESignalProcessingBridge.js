@@ -20,9 +20,9 @@ export const BLESignalProcessingBridgeConstants = {
 }
 
 //Timer constants
-const NoTimerSet = -1;
-const TimerBegan = 0;
-const TimerEnded = 1;
+export const NoTimerSet = -1;
+export const TimerBegan = 0;
+export const TimerEnded = 1;
 export class BLESignalProcessingBridge{
     //Event names
     static RESET_STREAMING = "Streaming reset";
@@ -31,13 +31,13 @@ export class BLESignalProcessingBridge{
     //variables
     static BLESignalProcessingEvent = new EventEmitter();
     #data5seconds
-    #data5secondsCartoony
+    data5secondsCartoony
 
     constructor(){
         this.#data5seconds = [];        
         this.data5secondsTimerState = NoTimerSet;
 
-        this.#data5secondsCartoony = [];   
+        this.data5secondsCartoony = [];   
         this.data5secondsTimerStateCartoony = NoTimerSet;
         this.cartoony5secondsSignals = []     
         this.cartoony5secondsTimerState = NoTimerSet;
@@ -83,12 +83,12 @@ export class BLESignalProcessingBridge{
             this.data5secondsTimerStateCartoony = TimerBegan;
             this.timer5secondsCartoony = setTimeout(()=>this.data5secondsTimerStateCartoony = TimerEnded,5000)
         }
-        this.#data5secondsCartoony.push(...data);
+        this.data5secondsCartoony.push(...data);
         if(this.data5secondsTimerStateCartoony === TimerEnded){
          
-                    // console.log("this.#data5secondsCartoony",this.#data5secondsCartoony.length)
+                    // console.log("this.data5secondsCartoony",this.data5secondsCartoony.length)
               
-                    const filteredSignal = this.#data5secondsCartoony.filter((v)=>v<4000)
+                    const filteredSignal = this.data5secondsCartoony.filter((v)=>v<4000)
                     const preprocessedSignal = movingWindow(squaringFunction(derivativeOperator(highPass(lowPass(filteredSignal)))),30);
 
                     const detectedQRS = findQRSComplexes(preprocessedSignal);
@@ -108,9 +108,8 @@ export class BLESignalProcessingBridge{
                         }
                     })
                    
-                    streamDataToCLoudModel(filteredSignal)
                 this.data5secondsTimerStateCartoony = NoTimerSet;
-                this.#data5secondsCartoony.length = 0;
+                this.data5secondsCartoony.length = 0;
             
             
                 this.extractECGData();
@@ -180,7 +179,7 @@ export class BLESignalProcessingBridge{
 
         this.#data5seconds = [];        
         this.data5secondsTimerState = NoTimerSet;
-        this.#data5secondsCartoony = [];   
+        this.data5secondsCartoony = [];   
         this.data5secondsTimerStateCartoony = NoTimerSet;
         this.cartoony5secondsSignals = []     
         this.cartoony5secondsTimerState = NoTimerSet;
@@ -355,7 +354,7 @@ export class BLESignalProcessingBridge{
     }
 }
 
-function streamDataToCLoudModel(data = []){
+export function streamDataToCLoudModel(data = []){
     const modelSocket = store.getState().userSocketReducer.UserSocket;
 
     if(modelSocket instanceof ECGMedicalDataStreamerClass){

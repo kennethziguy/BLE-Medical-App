@@ -37,7 +37,6 @@ function UsersControlMenu(props) {
             
             {userManager.getUserType() === "Patient"?
             <View style={{flexDirection:"column",justifyContent:"center"}} >
-                    <Text style={{color:"#CCFFE5",fontSize:scale(20),marginTop:scale(-5),marginBottom:scale(-5),justifyContent:"center",alignSelf:"center",}}>Physician</Text>
                     <View style={{flexDirection:"row",justifyContent:"center"}} >
                     <Avatar
                         rounded

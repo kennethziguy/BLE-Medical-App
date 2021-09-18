@@ -19,6 +19,7 @@ import LoadingSpinner from '../../components/LoadingSpinner'
 import { ECGMedicalDataStreamer, ECGMedicalDataStreamerClass } from '../../model/MedicalDataStreamer'
 import {Button,} from 'react-native-elements'
 import { store } from '../../redux'
+import { setUserSocket } from '../../redux/actions/userSocketActions/actions'
 import { add_patient_recording_associationID, remove_patient_recording_associationID } from '../../redux/actions/firebasePushNotificationsActions/actions'
  function BiometricsScreen(props) {
     const remoteUserManager= new RemoteUserManagement(props.remoteUser)
@@ -46,13 +47,20 @@ import { add_patient_recording_associationID, remove_patient_recording_associati
        
     },[props.navigation,refreshingData])
     
+   
     useEffect(()=>{
-    const socket = store.getState().userSocketReducer.UserSocket;
-    if(socket instanceof ECGMedicalDataStreamerClass){
-      socket.listenForPatientDataUploadState((state)=>{
-        setIsPatientStreaming(state)
-      })
-    }
+      const unsubscribe = props.navigation.addListener('focus', () => {
+        const userSocket = store.getState().userSocketReducer.UserSocket;
+
+        if(userSocket instanceof ECGMedicalDataStreamerClass){
+          userSocket.disconnectFromSocket()
+          userSocket.releaseAllSocketResources()
+          setUserSocket(null)
+        }
+        // do something
+      });
+  
+      return unsubscribe;
     },[props.navigation])
 
   
@@ -108,7 +116,14 @@ import { add_patient_recording_associationID, remove_patient_recording_associati
                       title="Live ECG"
                       titleStyle={{color:"white",fontSize:scale(16)}}
                       onPress={()=>{
-                            props.navigation.navigate("DashboardScreens") 
+                                const userSocket = store.getState().userSocketReducer.UserSocket;
+
+                                if(userSocket instanceof ECGMedicalDataStreamerClass)userSocket.disconnectFromSocket()
+
+                                const {providerProfile,ass_id} = props.route.params
+                                setUserSocket(new ECGMedicalDataStreamerClass(ass_id,providerProfile))
+              
+                                props.navigation.navigate("DashboardScreens") 
                         
                       }}/>:<></>}
                   
