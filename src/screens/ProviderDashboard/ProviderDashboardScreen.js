@@ -206,11 +206,10 @@ function ProviderDashboardScreen(props) {
        return(
                 <ListItem  key={i} bottomDivider containerStyle={{margin:scale(5),backgroundColor:"#DBE2E9"}}
                 onPress={()=>{
-                  const {ass_id,profile} = item;
-                    const {notification_ids} = profile
-                    const userSocket = store.getState().userSocketReducer.UserSocket;
+                  //selected patient association id
+                  const {ass_id} = item;
+                    
                     const providerProfile = props.userProfile;
-                    providerProfile["patient_noti_ids"] = notification_ids
                   
                     props.navigation.navigate("BiometricsScreen",{"providerProfile":providerProfile,"ass_id":ass_id})
                   

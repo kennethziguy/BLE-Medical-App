@@ -10,6 +10,7 @@ export class ECGMedicalDataStreamerClass{
     #connected
     #assID
     constructor(assID,userProfile){
+        console.log("MMMMMMMMMMMMMMMMMMMMMMMMMM",userProfile)
         this.#assID = assID;
         this.#socket = io(ENDPOINT + SENSORS_DATA_NAMESPACE,{
             query:{

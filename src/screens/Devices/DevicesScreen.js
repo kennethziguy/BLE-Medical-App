@@ -208,7 +208,6 @@ function triggerBLEToDiscover(granted){
                     title="Pair"
                     titleStyle={{color:"black"}}
                     onPress={()=>{
-                      let userProfile = null
                         if(props.connectedDevice !== null){
                           displayAlertMessage("Connecting to device " + props.connectedDevice.id,"","info")
                             return BleManager2.connect(props.connectedDevice.id).then(()=>{
@@ -222,17 +221,17 @@ function triggerBLEToDiscover(granted){
                           }).then(()=>{
                            return get_user_profile(props.token)
                           }).then((profile)=>{    
-                            userProfile = profile                         
-                            return update_user_profile_for_push_notification(profile,props.token)
+                            return update_user_profile_for_push_notification(profile,props.token).then(()=>{
+                              const {ass_id} = profile;
+                              if(ass_id !== undefined ){
+                                setUserSocket(new ECGMedicalDataStreamerClass(ass_id,profile))
+                               }
+                            })
                           }).then(()=>{
                             props.connectedDevice.connected = true;
                             console.log("connected to ",props.connectedDevice)
                             displayAlertMessage(`Device ${props.connectedDevice.id} connection succeeded`,"","success")
                             deviceIsConnected(true)
-                           if(ass_id !== undefined && userProfile !== null){
-                            const patientSocket = new ECGMedicalDataStreamerClass(ass_id,userProfile);
-                            setUserSocket(patientSocket)
-                           }
                             props.navigation.navigate("DashboardScreens")
                           }).catch((err)=>{
                             console.log("device connection err",err)

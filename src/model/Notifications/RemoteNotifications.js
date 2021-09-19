@@ -1,5 +1,5 @@
 import PushNotificationIOS from "@react-native-community/push-notification-ios";
-import PushNotification from "react-native-push-notification";
+import PushNotification, { Importance } from "react-native-push-notification";
 
 export class RemoteNotifications{
 
@@ -148,7 +148,7 @@ export class RemoteNotifications{
           channelName: this.#USER_NOTFICATION_CHANNEL, // (required)
           playSound: true, // (optional) default: true
           soundName: "default", // (optional) See `soundName` parameter of `localNotification` function
-          importance: 4, // (optional) default: 4. Int value of the Android notification importance
+          importance: 20, // (optional) default: 4. Int value of the Android notification importance
           vibrate: true, // (optional) default: true. Creates the default vibration patten if true.
         },
         (created) =>{
@@ -176,7 +176,8 @@ export class RemoteNotifications{
             
             }, // (optional) default: {} (using null throws a JSON value '<null>' error)
             playSound: true, // (optional) default: true
-            soundName: "default", // (optional) Sound to play when the notification is shown. Value of 'default' plays the default sound. It can be set to a custom sound such as 'android.resource://com.xyz/raw/my_sound'. It will look for the 'my_sound' audio file in 'res/raw' directory and play it. default: 'default' (default sound is played)
+            soundName: "default", 
+            importance:Importance.HIGH,
           });
         
     

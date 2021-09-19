@@ -2,7 +2,7 @@ import React,{useState,useEffect} from 'react'
 import { View, Text,FlatList,Animated,SafeAreaView,TouchableOpacity } from 'react-native'
 import CentreAI from '../../components/CentreAI'
 import {Avatar,ListItem} from 'react-native-elements'
-import { get_patient_biometrics, list_user_biometrics_parts } from '../../apis/centreProvider/CentreProvider'
+import { get_patient_biometrics, list_patients_for_provider, list_user_biometrics_parts } from '../../apis/centreProvider/CentreProvider'
 import { RemoteUserManagement } from '../../model/UserManagement/RemoteUserManagement'
 import {connect} from 'react-redux'
 import {get_remote_user_data} from '../../redux/actions/RemoteUserData/actions'
@@ -121,9 +121,20 @@ import { add_patient_recording_associationID, remove_patient_recording_associati
                                 if(userSocket instanceof ECGMedicalDataStreamerClass)userSocket.disconnectFromSocket()
 
                                 const {providerProfile,ass_id} = props.route.params
-                                setUserSocket(new ECGMedicalDataStreamerClass(ass_id,providerProfile))
+                                 list_patients_for_provider(props.token).then((patients)=>{
+                                 const {profile} =  patients.find((patient)=>{
+                                    return patient.ass_id === ass_id;
+                                  })
+                                  const {notification_ids} = profile
+                                  providerProfile["patient_noti_ids"] = notification_ids
+
+                                  setUserSocket(new ECGMedicalDataStreamerClass(ass_id,providerProfile))
               
                                 props.navigation.navigate("DashboardScreens") 
+                                setHasSelectedABatch(false)
+                                })
+                                setHasSelectedABatch(true)
+                                
                         
                       }}/>:<></>}
                   

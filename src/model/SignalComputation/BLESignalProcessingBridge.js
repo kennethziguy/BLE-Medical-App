@@ -30,11 +30,11 @@ export class BLESignalProcessingBridge{
 
     //variables
     static BLESignalProcessingEvent = new EventEmitter();
-    #data5seconds
+    data5seconds
     data5secondsCartoony
 
     constructor(){
-        this.#data5seconds = [];        
+        this.data5seconds = [];        
         this.data5secondsTimerState = NoTimerSet;
 
         this.data5secondsCartoony = [];   
@@ -69,10 +69,10 @@ export class BLESignalProcessingBridge{
 
         if(this.data5secondsTimerState === TimerEnded){
             // console.log("new data",data)
-            this.#data5seconds.splice(0,data.length)
-            this.#data5seconds.push(...data);
+            this.data5seconds.splice(0,data.length)
+            this.data5seconds.push(...data);
         }else{
-            this.#data5seconds.push(...data);
+            this.data5seconds.push(...data);
         } 
      
 
@@ -88,7 +88,7 @@ export class BLESignalProcessingBridge{
          
                     // console.log("this.data5secondsCartoony",this.data5secondsCartoony.length)
               
-                    const filteredSignal = this.data5secondsCartoony.filter((v)=>v<4000)
+                    const filteredSignal = this.data5seconds.filter((v)=>v<4000)
                     const preprocessedSignal = movingWindow(squaringFunction(derivativeOperator(highPass(lowPass(filteredSignal)))),30);
 
                     const detectedQRS = findQRSComplexes(preprocessedSignal);
@@ -137,7 +137,7 @@ export class BLESignalProcessingBridge{
             
             
         }
-        // console.log(`this.cartoony5secondsSignals length: ${this.cartoony5secondsSignals.length},original length: ${this.#data5seconds.length}`)  
+        // console.log(`this.cartoony5secondsSignals length: ${this.cartoony5secondsSignals.length},original length: ${this.data5seconds.length}`)  
     }
 
      extractECGData(){
@@ -177,7 +177,7 @@ export class BLESignalProcessingBridge{
         this.timer5seconds =  null;
         this.timer5secondsCartoony = null;
 
-        this.#data5seconds = [];        
+        this.data5seconds = [];        
         this.data5secondsTimerState = NoTimerSet;
         this.data5secondsCartoony = [];   
         this.data5secondsTimerStateCartoony = NoTimerSet;
@@ -194,11 +194,11 @@ export class BLESignalProcessingBridge{
     
      get_streamed_butterworth_highpass_filtered_ecg_signal(){
        
-         return ECGUtils.normalize(apply_highpass_butterworth_filter(this.#data5seconds));
+         return ECGUtils.normalize(apply_highpass_butterworth_filter(this.data5seconds));
      }
 
      get_streamed_SG_smoothed_ecg_signal(){
-         return apply_SG_Smoothing(this.#data5seconds);
+         return apply_SG_Smoothing(this.data5seconds);
      }
 
      createCartoonECG(){
@@ -308,7 +308,7 @@ export class BLESignalProcessingBridge{
 
 
     remove4000Above(){
-       return this.#data5seconds.filter((value)=>{  //Removes the 4095 values
+       return this.data5seconds.filter((value)=>{  //Removes the 4095 values
             return value < 4000
         })
     }
@@ -350,7 +350,7 @@ export class BLESignalProcessingBridge{
         return this.QRSBuffer.length === 0? -1:this.HeartRateVariability;
     }
     getCurrent5sRawData(){
-        return this.#data5seconds;
+        return this.data5seconds;
     }
 }
 

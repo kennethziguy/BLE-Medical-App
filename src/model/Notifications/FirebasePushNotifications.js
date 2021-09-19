@@ -145,13 +145,11 @@ export var FirebasePushNotificationSingleton = (function(){
          
 
             if(action === "patient_disconnection"){
-              const {ass_id,first_name,last_name} = currentUserProfile
-             
-              const localNotification = new RemoteNotifications()
-              localNotification.triggerFCMLocallyDataOnly({body:`Patient ${first_name} ${last_name} stopped recording`,title:"No Recording Alert !!!"})
+              const {ass_id,} = currentUserProfile
               if(ass_id !== undefined){
                 remove_patient_recording_associationID(ass_id)
               }
+              
             }
           
             if(action === "provider_disconnection"){
@@ -170,13 +168,7 @@ export var FirebasePushNotificationSingleton = (function(){
               }
             }
            
-            //Model notifications
-            if(action === "patient_received_model_alert" || action === "provider_received_model_alert"){
-             
-              const localNotification = new RemoteNotifications()
-              localNotification.triggerFCMLocallyDataOnly({body:body,title:title})
-             
-            }
+          
           }
     }
 })()
