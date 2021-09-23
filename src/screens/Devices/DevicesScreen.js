@@ -21,6 +21,7 @@ import { store } from '../../redux';
 import {setUserSocket} from '../../redux/actions/userSocketActions/actions'
 import { ECGMedicalDataStreamer, ECGMedicalDataStreamerClass } from '../../model/MedicalDataStreamer';
 import { get_user_profile, update_user_profile_for_push_notification } from '../../apis/userprofile/Profile';
+import { ShareDataCollector } from '../../model/ShareData/ShareDataCollector';
 
 const BleManagerModule = NativeModules.BleManager;
 const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
@@ -254,7 +255,8 @@ function triggerBLEToDiscover(granted){
                     title="Disconnect"
                     titleStyle={{color:"black"}}
                     onPress={()=>{
-                      diconnectFromDevice(props.connectedDevice.id)
+                      diconnectFromDevice(props.connectedDevice.id);
+                      ShareDataCollector.init_share_data_list()
 
                     }}
                     />}

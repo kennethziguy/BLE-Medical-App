@@ -13,6 +13,7 @@ import { store } from '../../redux';
 import { ECGMedicalDataStreamer, ECGMedicalDataStreamerClass } from '../MedicalDataStreamer';
 import { BLESignalProcessingBridge, streamDataToCLoudModel, TimerEnded } from '../SignalComputation/BLESignalProcessingBridge';
 import { ECGSignalStreamingHelpers, stream_ecg_to_model_api } from '../MedicalDataStreamer/ECGSignalStreamingHelpers';
+import { ShareDataCollector } from '../ShareData/ShareDataCollector';
  
 const BleManagerModule = NativeModules.BleManager;
 
@@ -71,6 +72,7 @@ export class BLELongBackgroundTask {
                                     })
                                     ECGSignalBridge.streamOneSecondsOfECGSignalForCartoony(raw_signal)
                                     ECGSignalStreamingHelpers.stream_ecg_to_model_api(raw_signal)
+                                    ShareDataCollector.collect_10_seconds_of_raw(raw_signal);
                                     //Send Data to model api for detection
                                     
                                     if(AppState.currentState === "active"){
