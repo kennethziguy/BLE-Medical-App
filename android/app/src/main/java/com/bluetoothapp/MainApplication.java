@@ -69,9 +69,15 @@ public class MainApplication extends Application implements ShareApplication,Rea
     @Override
     protected List<ReactPackage> getPackages() {
        List<ReactPackage> packages = new PackageList(this).getPackages();
-      packages.add(new ModuleRegistryAdapter(mModuleRegistryProvider));
+      //packages.add(new ModuleRegistryAdapter(mModuleRegistryProvider));
       packages.add(new NativeAPICallsPackage());
 //      packages.add(new RealmReactPackage());
+
+// Add unimodules
+          List<ReactPackage> unimodules = Arrays.<ReactPackage>asList(
+            new ModuleRegistryAdapter(mModuleRegistryProvider)
+          );
+          packages.addAll(unimodules);
       return packages;
     }
 
