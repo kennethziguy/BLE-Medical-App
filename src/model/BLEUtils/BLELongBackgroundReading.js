@@ -12,7 +12,8 @@ import BleManager from 'react-native-ble-manager'
 import { store } from '../../redux';
 import { ECGMedicalDataStreamer, ECGMedicalDataStreamerClass } from '../MedicalDataStreamer';
 import { BLESignalProcessingBridge, streamDataToCLoudModel, TimerEnded } from '../SignalComputation/BLESignalProcessingBridge';
-import { ECGSignalStreamingHelpers, stream_ecg_to_model_api } from '../MedicalDataStreamer/ECGSignalStreamingHelpers';
+import { ShareDataCollector } from '../ShareData/ShareDataCollector';
+import {  BLEDataStreamer } from './BLEDataStreamer';
  
 const BleManagerModule = NativeModules.BleManager;
 
@@ -57,25 +58,14 @@ export class BLELongBackgroundTask {
                                if(characteristic.toLowerCase() === "2c40e8d3-c84f-4528-9261-81a40fdcc8b7".toLowerCase()){
                                 const raw_signal =  convertBinaryToInt(value);
                                 if(Array.isArray(raw_signal) && raw_signal.length > 0){
+                                          
                                     this.#dataPersister.collect_raw_signal({type:"ECG",data:raw_signal}) 
-                                    let ECGSignalBridge = store.getState().signalCompuationReducer.ECGSignalComputationBridge;
-                                    
-                                    ECGSignalBridge.streamFiveSecondsOfECGSignal(raw_signal)
-                                    
-                                    //stream the data to the cloud
-                                    BLELongBackgroundTask.streamECGDataToCloud({
-                                         raw_ecg:ECGSignalBridge.getStreamedECGSignal(),
-                                        cartoony_ecg:ECGSignalBridge.cartoony5secondsSignals,
-                                        Heart_Rate:ECGSignalBridge.HeartRate,
-                                        Heart_Rate_Variability:ECGSignalBridge.HeartRateVariability
-                                    })
-                                    ECGSignalBridge.streamOneSecondsOfECGSignalForCartoony(raw_signal)
-                                    ECGSignalStreamingHelpers.stream_ecg_to_model_api(raw_signal)
-                                    //Send Data to model api for detection
-                                    
+                                    BLEDataStreamer.collectRawECG(raw_signal)
+
                                     if(AppState.currentState === "active"){
-                                         this.BLEemitter.emit(this.ECG_MONITORING,{raw_signal:raw_signal}) 
-                                    }                
+                                        this.BLEemitter.emit(this.ECG_MONITORING,{raw_signal:raw_signal}) 
+                                   }
+                                          
                                 }
                                 
                                }

@@ -17,17 +17,38 @@ function BLEDevicesList(props){
 
   function getDeviceID(item){
     try{
-      const id = item.advertising.localName.split(" ")[1]
-    return id === undefined || id.length === 0?item.id:id
+      const localNameID = item.advertising.localName.split(" ")[1];
+      const nameID = item.name.split(" ")[1];
+      
+      if(typeof localNameID === "string" && localNameID.length > 2){
+        return localNameID
+      }else if(typeof nameID === "string" && nameID.length > 2){
+        return nameID
+      }else{
+       return item.id
+      }
+    	
     }catch(err){
       return item.id
     }
   }
 
-  function getDeviceName(item){
-    const name = item.name.split(" ")[0]
-    return name === undefined || name.length === 0?item.name:name
-  }
+    function getDeviceName(item){
+      try{
+        const localName = item.advertising.localName.split(" ")[0];
+        const name = item.name.split(" ")[0];
+        
+        if(typeof localName === "string"){
+          return localName
+        }else{
+          return name
+        }
+        
+      }catch(err){
+        return "Centre"
+      }
+    }
+
 
 
 

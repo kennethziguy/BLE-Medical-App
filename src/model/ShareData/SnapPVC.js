@@ -3,23 +3,27 @@ import { Platform } from 'react-native';
 import RNFS from 'react-native-fs';
 import Share from 'react-native-share'
 import { SavedDataFile } from './SavedDataFile';
+import { ShareDataCollector } from './ShareDataCollector';
 
 const mainDirectory = RNFS.DocumentDirectoryPath + '/centre';
 
-export async function snapSignalToFile(signal = []) {
+export async function snapSignalToFile() {
+  let signal = ShareDataCollector.get_current_10_sec_data()
+
     const currentDay = new Date();
-   const today =  moment(currentDay).format("MMMM DD,YYYY")
-   const time = moment(currentDay).format('h_mm_ss')
-
-// create a path you want to write to
-// :warning: on iOS, you cannot write into `RNFS.MainBundlePath`,
-// but `RNFS.DocumentDirectoryPath` exists on both platforms and is writable
-var path = mainDirectory + `/${time}.txt`;
-
-await RNFS.mkdir(mainDirectory);
-// write the file
-const file =  await RNFS.writeFile(path, `${signal}`, 'utf8')
-return file;
+    const today =  moment(currentDay).format("MMMM DD,YYYY")
+    const time = moment(currentDay).format('h_mm_ss')
+ 
+ // create a path you want to write to
+ // :warning: on iOS, you cannot write into `RNFS.MainBundlePath`,
+ // but `RNFS.DocumentDirectoryPath` exists on both platforms and is writable
+ var path = mainDirectory + `/${time}.txt`;
+ 
+ await RNFS.mkdir(mainDirectory);
+ // write the file
+ const file =  await RNFS.writeFile(path, `${signal}`, 'utf8')
+ return file;
+  
 }
 
 export async function listFiles(){

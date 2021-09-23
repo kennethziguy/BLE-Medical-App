@@ -132,7 +132,7 @@ android {
     }
 
     defaultConfig {
-        applicationId "com.metronome.ecgpatient"
+        applicationId "com.bluetoothapp"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
