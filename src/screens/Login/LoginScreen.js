@@ -15,6 +15,7 @@ import { scale } from 'react-native-size-matters';
 import RNBackgroundFetch from "react-native-background-fetch";
 import {validateEmail} from '../../model/Utils/validators'
 import { SafeAreaView } from 'react-native';
+import { FirebasePushNotificationSingleton } from '../../model/Notifications/FirebasePushNotifications';
 
 
 function Login(props) {
@@ -103,6 +104,8 @@ function Login(props) {
 
                          })
                         // return
+                     }).then(()=>{
+                        return  FirebasePushNotificationSingleton.expireToken()
                      }).catch().finally(()=>{
                         update_auth_state(true,response.session_token);
 
