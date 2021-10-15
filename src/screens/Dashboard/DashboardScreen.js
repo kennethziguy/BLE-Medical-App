@@ -26,7 +26,7 @@ import PushNotificationIOS from '@react-native-community/push-notification-ios';
 import { Platform } from 'react-native';
 import { SafeAreaView } from 'react-native';
 import { BLESignalProcessingBridge } from '../../model/SignalComputation/BLESignalProcessingBridge';
-import { addDeviceDisconnectionListener, addInternetDisconnectionListener, diconnectFromDevice } from '../../model/Utils/DeviceUtils';
+import { addDeviceDisconnectionListener, diconnectFromDevice } from '../../model/Utils/DeviceUtils';
 import NetInfo from "@react-native-community/netinfo";
 import BluetoothStateManager from 'react-native-bluetooth-state-manager';
 import reactotron from 'reactotron-react-native';
@@ -365,7 +365,6 @@ const ECGSignalBridge = store.getState().signalCompuationReducer.ECGSignalComput
     const TilesComponentMemo = memo(TilesComponents)
 
      function HealthDashboardComponent(thisProps){
-         console.log("rerender")
          return(
              <View style={{height:"47.5%",alignSelf:'center',width:"100%"}}>
                 <View style={{flexDirection:"row",marginLeft:scale(60),marginRight:scale(60),alignItems:'center',justifyContent:'center'}}>

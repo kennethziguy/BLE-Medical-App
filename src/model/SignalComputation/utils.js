@@ -132,7 +132,6 @@ export function  derivativeOperator(signal = []){
             Threshold = (0.25 * SPK) + (0.75 * NPK);
       
             if(Math.abs((foundPeaks[i] + 1) - (QRSBuffer[QRSBuffer.length - 1] + 1))  >= 250){
-              console.log("it is greater than or equal to 400")
               SPK = 0.5 * SPK;
               Threshold = (0.25 * SPK) + (0.75 * NPK);
              i = foundPeaks.indexOf(QRSBuffer[QRSBuffer.length - 1] );

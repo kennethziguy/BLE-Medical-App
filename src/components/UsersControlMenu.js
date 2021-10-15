@@ -18,7 +18,6 @@ function UsersControlMenu(props) {
     const userManager = new MainUserManagement(props.userProfile)
     const remoteUserManager = new RemoteUserManagement(props.remoteUser)
 
-    console.log("props.remoteUser",Object.keys(props.userProfile))
     const profilePicture = props.profilePicture;
     const selectedProvider = props.selectedProvider;
     const selectedProviderImg = props.selectedProviderImg;

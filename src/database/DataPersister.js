@@ -39,7 +39,6 @@ export class DataPersister {
         BackgroundTimer.runBackgroundTimer(()=>{
             console.log('persist_current_batch')
             if(this.raw_ecg_list.length > 0 && this.localDb instanceof TempLocalDatabase){
-                console.log("we are saving the data into the database");
                 var ecg_data_to_save = "";
                 var imu_data_to_save = "";
                 var sop_data_to_save = "";
