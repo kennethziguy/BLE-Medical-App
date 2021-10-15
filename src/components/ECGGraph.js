@@ -84,7 +84,11 @@ function ECGGraph(props){
               ECGSignalBridge.displayStreamedECGData(BLESignalProcessingBridgeConstants.BASELINE).forEach(ele=>{
                 tempData.push(ele);
               })
-            }
+            }else if(BLESignalProcessingBridgeConstants.WAVELETS === signalType){
+              ECGSignalBridge.displayStreamedECGData(BLESignalProcessingBridgeConstants.WAVELETS).forEach(ele=>{
+                tempData.push(ele);
+              })
+            } 
 
               setGraphData(tempData);
            }

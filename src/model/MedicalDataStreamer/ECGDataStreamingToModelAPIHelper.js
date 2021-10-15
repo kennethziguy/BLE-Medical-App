@@ -1,4 +1,3 @@
-import { ma } from "moving-averages";
 import { streamDataToCLoudModel } from "../SignalComputation/BLESignalProcessingBridge"
 
 export const ECGDataStreamingToModelAPIHelper = (function(){
@@ -12,9 +11,8 @@ export const ECGDataStreamingToModelAPIHelper = (function(){
         stream_ecg_to_model_api: (raw_ecg)=>{
 
             if(rawDataForModel.length >= TOTAL_DATA_POINT){
-                const smoothed_data = ma(rawDataForModel,10)
 
-                streamDataToCLoudModel(smoothed_data)
+                streamDataToCLoudModel(rawDataForModel)
                 rawDataForModel.length = 0;
                 rawDataForModel.push(...raw_ecg)
 

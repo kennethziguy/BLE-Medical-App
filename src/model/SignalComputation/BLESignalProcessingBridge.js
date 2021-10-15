@@ -7,6 +7,7 @@ import { apply_highpass_butterworth_filter, apply_SG_Smoothing } from '../ECGUti
 import { cartoonyArray } from './cartoonyList';
 import { store } from '../../redux';
 import { ECGMedicalDataStreamerClass } from '../MedicalDataStreamer';
+import { DiscreteWaveletForECGNoiseRemoval } from './DiscreteWaveletForECGNoiseRemoval';
 // This constant makes sure that values fall within the range 
 //of values of the graph
 
@@ -16,7 +17,8 @@ export const BLESignalProcessingBridgeConstants = {
     RAW_SIGNAL:0,
     CARTOONY : 1,
     SMOOTHING: 2,
-    BASELINE:3
+    BASELINE:3,
+    WAVELETS:4
 }
 
 //Timer constants
@@ -88,7 +90,7 @@ export class BLESignalProcessingBridge{
          
                     // console.log("this.data5secondsCartoony",this.data5secondsCartoony.length)
               
-                    const filteredSignal = this.data5seconds.filter((v)=>v<4000)
+                    const filteredSignal = DiscreteWaveletForECGNoiseRemoval.discreteNoiseCancellation(this.data5seconds.filter((v)=>v<4000))
                     const preprocessedSignal = movingWindow(squaringFunction(derivativeOperator(highPass(lowPass(filteredSignal)))),30);
 
                     const detectedQRS = findQRSComplexes(preprocessedSignal);
@@ -327,6 +329,8 @@ export class BLESignalProcessingBridge{
             return  this.cartoony5secondsSignals
         }else if(display === BLESignalProcessingBridgeConstants.BASELINE){
             return this.removingBaselineWander()
+        }else if(display === BLESignalProcessingBridgeConstants.WAVELETS){
+            return DiscreteWaveletForECGNoiseRemoval.discreteNoiseCancellation(this.remove4000Above())
         }
      }
 
@@ -339,6 +343,8 @@ export class BLESignalProcessingBridge{
             return this.createCartoonECGWithDataTwo(signal)
         }else if(display === BLESignalProcessingBridgeConstants.BASELINE){
             return this.removingBaselineWanderWithData(signal)
+        }else if( display === BLESignalProcessingBridgeConstants.WAVELETS){
+            return DiscreteWaveletForECGNoiseRemoval.discreteNoiseCancellation(signal)
         }
      }
 
