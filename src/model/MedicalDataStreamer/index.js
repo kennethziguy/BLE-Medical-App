@@ -1,4 +1,5 @@
 import {} from 'react-native'
+import reactotron from 'reactotron-react-native';
 import {Manager,io,Socket} from 'socket.io-client'
 import { store } from '../../redux';
 import { ENDPOINT } from './endpoint';
@@ -10,7 +11,6 @@ export class ECGMedicalDataStreamerClass{
     #connected
     #assID
     constructor(assID,userProfile){
-        console.log("MMMMMMMMMMMMMMMMMMMMMMMMMM",userProfile)
         this.#assID = assID;
         this.#socket = io(ENDPOINT + SENSORS_DATA_NAMESPACE,{
             query:{
@@ -53,12 +53,13 @@ export class ECGMedicalDataStreamerClass{
             this.#socket.emit("trigger_model",{
              data:rawECG,
              associationID:this.#assID,
-             user_profile:JSON.stringify(store.getState().userDataStorageObject.userProfile)
+             user_profile:JSON.stringify(store.getState().userDataStorageObject.userProfile),
+             sampling_rate:`${store.getState().userDataStorageObject.deviceInformation.sample_rate}`
           })
         }else{
              throw new Error("Socket was not initialized")
          }
-     }
+     } 
 
      getStreamedECGDataFromCloud(callback){
         if(this.#socket){
