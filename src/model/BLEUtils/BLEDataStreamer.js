@@ -46,13 +46,6 @@ export const BLEDataStreamer = (function(){
            WindowDiscreteWaveletNoiseRemoval.buffer_raw_ecg_for_window_discrete_wavelet(arr[0])
            CartoonyWindowDiscreteWavelet.buffer_raw_ecg_for_cartoony_window_discrete_wavelet(arr[0])
            raw_ecg_signal.length = 0
-
-        
-    
-           
-    
-       
-
     })
 
 

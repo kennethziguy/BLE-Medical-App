@@ -9,6 +9,7 @@ import BluetoothStateManager from 'react-native-bluetooth-state-manager';
 import { store } from "../../redux";
 import { ECGMedicalDataStreamerClass } from "../MedicalDataStreamer";
 import { setUserSocket } from "../../redux/actions/userSocketActions/actions";
+import { DataPersister } from "../../database/DataPersister";
 
 const BleManagerModule = NativeModules.BleManager;
 
@@ -64,6 +65,7 @@ setUserSocket(null)
           setConnectedDevice(-1)
           deviceIsConnected(false)
           isCollectingDeviceData(false)
+          DataPersister.stop_persisting_raw_ecg_signal()
         }).catch((err)=>{
           console.log("Disconnecting the device error",err)
           deviceIsConnected(true)

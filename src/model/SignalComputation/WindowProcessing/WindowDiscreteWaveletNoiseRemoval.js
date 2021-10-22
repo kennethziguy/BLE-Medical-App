@@ -25,7 +25,6 @@ export const WindowDiscreteWaveletNoiseRemoval = (function(){
                     wavelet_buffered_ecg.splice(0,RAW_ECG_BUFFER_LENGTH);
                 }
 
-                console.log("wavelet_buffered_ecg",wavelet_buffered_ecg.length)
 
                 // empty the 
                 raw_ecg_buffer.length = 0;

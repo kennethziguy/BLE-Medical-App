@@ -261,7 +261,8 @@ function triggerBLEToDiscover(granted){
                       diconnectFromDevice(props.connectedDevice.id);
                       ShareDataCollector.init_share_data_list();
                       ECGDataStreamingToModelAPIHelper.stopECGDataStreamingToAIModel()
-                      CartoonyWindowDiscreteWavelet.resetWindowCartoomyWavelet()
+                      CartoonyWindowDiscreteWavelet.resetWindowCartoomyWavelet();
+                      
                     }}
                     />}
             </View>

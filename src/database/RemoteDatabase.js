@@ -15,6 +15,7 @@ const endpoint = Endpoints.BASE_URL + Endpoints.BATCH_ENDPOINT;
 
   
     export function save_batch(token = "",batch = {}){ 
+
       if(Platform.OS === "android"){
         uploadDataFromAndroid(token,batch)
         
@@ -25,7 +26,7 @@ const endpoint = Endpoints.BASE_URL + Endpoints.BATCH_ENDPOINT;
     }
 
 function uploadDataFromAndroid(token = "",batch = {}){
-  
+
     return get_user_notifications(token).then(()=>{
       return NativeApiModule.ingestMedicalData(endpoint,token,JSON.stringify(batch)).then((result)=>{
         console.log("Native api call response",result)
@@ -38,6 +39,7 @@ function uploadDataFromAndroid(token = "",batch = {}){
 
 
   function uploadDataFromIOS(token = "",batch = {}){
+
     return get_user_notifications(token).then(()=>{
       let ajax=new XMLHttpRequest();
        ajax.open("POST",Endpoints.BASE_URL + Endpoints.BATCH_ENDPOINT,true)
