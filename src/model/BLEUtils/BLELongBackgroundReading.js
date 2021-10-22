@@ -1,7 +1,6 @@
 import EventEmitter from 'events';
 import BackgroundService from 'react-native-background-actions';
 import { DataPersister } from '../../database/DataPersister';
-import BackgroundTimer from "react-native-background-timer"
 import { TempLocalDatabase } from '../../database/TempLocalDatabase';
 import {convertBinaryToInt} from './BinaryToInt';
 import {generate_sequence_id} from '../../apis/centrePatient/CentrePatient'
@@ -144,7 +143,6 @@ export class BLELongBackgroundTask {
                   return BleManager.disconnect(this.deviceID)
               }).then(()=>{
                  DataPersister.stop_persisting_raw_ecg_signal();
-                 BackgroundTimer.stopBackgroundTimer()
                  BleManagerModule.removeAllListeners("BleManagerDidUpdateValueForCharacteristic");
                  BleManagerModule.removeAllListeners("BleManagerDisconnectPeripheral");
                  BleManagerModule.removeAllListeners("BleManagerDiscoverPeripheral");
@@ -165,7 +163,6 @@ export class BLELongBackgroundTask {
                  return BleManager.disconnect(this.deviceID)
              }).then(()=>{
                 DataPersister.stop_persisting_raw_ecg_signal();
-                BackgroundTimer.stopBackgroundTimer()
                 BleManagerModule.removeAllListeners("BleManagerDidUpdateValueForCharacteristic");
                 BleManagerModule.removeAllListeners("BleManagerDisconnectPeripheral");
                 BleManagerModule.removeAllListeners("BleManagerDiscoverPeripheral");

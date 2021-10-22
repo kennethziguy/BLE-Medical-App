@@ -1,4 +1,3 @@
-import BackgroundTimer from 'react-native-background-timer';
 import {TempLocalDatabase} from './TempLocalDatabase';
 import {save_batch} from './RemoteDatabase';
 

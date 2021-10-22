@@ -1,7 +1,6 @@
 import { Platform,NativeEventEmitter,NativeModules } from "react-native";
 import BleManager from 'react-native-ble-manager';
 import BackgroundService from 'react-native-background-actions';
-import BackgroundTimer from "react-native-background-timer"
 import {deviceIsConnected,isCollectingDeviceData,setConnectedDevice} from '../../redux/actions/DeviceActions/actions';
 import NetInfo from "@react-native-community/netinfo";
 import Reactotron from "reactotron-react-native";
@@ -36,7 +35,7 @@ setUserSocket(null)
         bleManagerEmitter.removeAllListeners("BleManagerDiscoverPeripheral");
        return BackgroundService.stop()
       }).then(()=>{
-        return BackgroundTimer.stopBackgroundTimer()
+        return 
       }).then(()=>{
          NativeApiModule.stopService();
          return
@@ -59,7 +58,7 @@ setUserSocket(null)
           bleManagerEmitter.removeAllListeners("BleManagerDiscoverPeripheral");
           return BackgroundService.stop()
         }).then(()=>{
-          return BackgroundTimer.stopBackgroundTimer()
+          return 
 
         }).then(()=>{
           setConnectedDevice(-1)
@@ -83,7 +82,7 @@ export function addDeviceDisconnectionListener(unsubscribeInternetListener,unsub
       unsubscribeInternetListener()
       unsubscribeBluetoothListener.remove()
          BackgroundService.stop().then(()=>{
-            BackgroundTimer.stopBackgroundTimer()
+            
           return
          }).then(()=>{
           if(Platform.OS === "android"){
