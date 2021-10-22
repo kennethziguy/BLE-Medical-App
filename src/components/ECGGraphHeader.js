@@ -49,7 +49,8 @@ import {connect} from 'react-redux';
             "Raw",
             "Cartoony",
             "Smoothing",
-            "Baseline"
+            "Baseline",
+            "Wavelet"
             ]}
           horizontal= {true}
           renderItem={renderItem}

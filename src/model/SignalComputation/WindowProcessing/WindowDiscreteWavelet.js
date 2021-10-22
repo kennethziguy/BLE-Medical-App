@@ -1,0 +1,28 @@
+import wt from 'discrete-wavelets';
+
+export const WindowDiscreteWavelet = {
+    discreteNoiseCancellation:(signal = [])=>{
+        var coeffs = wt.wavedec(signal, 'db2');
+
+
+        const newCoefResult = coeffs.map((v,i)=>{
+     
+              if(i === 0 || i >= 4){
+                 for(let n = 0; n < v.length; n++){
+                     v[n] = 0
+                 }
+     
+     
+     
+                 return v
+             }
+     
+            
+             
+             return v
+         })
+    
+    var reconstructedSignal = wt.waverec(newCoefResult, 'db2');
+    return reconstructedSignal
+    }
+}

@@ -9,6 +9,8 @@ import { scale } from 'react-native-size-matters';
 import { chooseSignalComputation } from '../redux/actions/SignalComputation/actions';
 import { store } from '../redux';
 import { BLELongBackgroundTask } from '../model/BLEUtils/BLELongBackgroundReading';
+import { WindowDiscreteWaveletNoiseRemoval } from '../model/SignalComputation/WindowProcessing/WindowDiscreteWaveletNoiseRemoval';
+import { CartoonyWindowDiscreteWavelet } from '../model/SignalComputation/WindowProcessing/CartoonyWindowDiscreteWavelet';
 
   //reset the streaming buffer
   const ECGSignalBridge = store.getState().signalCompuationReducer.ECGSignalComputationBridge;
@@ -69,13 +71,10 @@ function ECGGraph(props){
                 tempData.push(ele);
               })
 
-              // graphRef.current.setNativeProps({
-              //   data:ECGSignalBridge.displayStreamedECGData(BLESignalProcessingBridgeConstants.RAW_SIGNAL)
-              // })
             }else if (BLESignalProcessingBridgeConstants.CARTOONY === signalType){
-             ECGSignalBridge.displayStreamedECGData(BLESignalProcessingBridgeConstants.CARTOONY).forEach(ele=>{
-                tempData.push(ele);
-              })
+            CartoonyWindowDiscreteWavelet.getWindowCartoony().forEach(ele=>{
+                  tempData.push(ele);
+                })
             }else if(BLESignalProcessingBridgeConstants.SMOOTHING === signalType){
               ECGSignalBridge.displayStreamedECGData(BLESignalProcessingBridgeConstants.SMOOTHING).forEach(ele=>{
                 tempData.push(ele);
@@ -85,7 +84,8 @@ function ECGGraph(props){
                 tempData.push(ele);
               })
             }else if(BLESignalProcessingBridgeConstants.WAVELETS === signalType){
-              ECGSignalBridge.displayStreamedECGData(BLESignalProcessingBridgeConstants.WAVELETS).forEach(ele=>{
+              
+              WindowDiscreteWaveletNoiseRemoval.getWindowDiscreteWaveletResult().forEach(ele=>{
                 tempData.push(ele);
               })
             } 

@@ -23,6 +23,7 @@ import { ECGMedicalDataStreamer, ECGMedicalDataStreamerClass } from '../../model
 import { get_user_profile, update_user_profile_for_push_notification } from '../../apis/userprofile/Profile';
 import { ShareDataCollector } from '../../model/ShareData/ShareDataCollector';
 import { ECGDataStreamingToModelAPIHelper } from '../../model/MedicalDataStreamer/ECGDataStreamingToModelAPIHelper';
+import { CartoonyWindowDiscreteWavelet } from '../../model/SignalComputation/WindowProcessing/CartoonyWindowDiscreteWavelet';
 
 const BleManagerModule = NativeModules.BleManager;
 const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
@@ -260,7 +261,7 @@ function triggerBLEToDiscover(granted){
                       diconnectFromDevice(props.connectedDevice.id);
                       ShareDataCollector.init_share_data_list();
                       ECGDataStreamingToModelAPIHelper.stopECGDataStreamingToAIModel()
-
+                      CartoonyWindowDiscreteWavelet.resetWindowCartoomyWavelet()
                     }}
                     />}
             </View>

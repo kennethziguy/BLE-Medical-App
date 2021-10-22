@@ -2,6 +2,8 @@
 import { store } from "../../redux";
 import { ECGDataStreamingToModelAPIHelper } from "../MedicalDataStreamer/ECGDataStreamingToModelAPIHelper";
 import { ShareDataCollector } from "../ShareData/ShareDataCollector";
+import { CartoonyWindowDiscreteWavelet } from "../SignalComputation/WindowProcessing/CartoonyWindowDiscreteWavelet";
+import { WindowDiscreteWaveletNoiseRemoval } from "../SignalComputation/WindowProcessing/WindowDiscreteWaveletNoiseRemoval";
 import { BLELongBackgroundTask } from "./BLELongBackgroundReading";
 
 export const BLEDataStreamer = (function(){
@@ -41,6 +43,8 @@ export const BLEDataStreamer = (function(){
     
            ShareDataCollector.collect_10_seconds_of_raw(arr[0])
 
+           WindowDiscreteWaveletNoiseRemoval.buffer_raw_ecg_for_window_discrete_wavelet(arr[0])
+           CartoonyWindowDiscreteWavelet.buffer_raw_ecg_for_cartoony_window_discrete_wavelet(arr[0])
            raw_ecg_signal.length = 0
 
         
