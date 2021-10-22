@@ -28,8 +28,7 @@ export const ECGDataStreamingToModelAPIHelper = (function(){
 
             if(timerState === TIMER_ENDED){
                 rawDataForModel.push(...raw_ecg)        
-                reactotron.log("rawDataForModel.length",rawDataForModel.length)
-                streamDataToCLoudModel(rawDataForModel)
+                streamDataToCLoudModel(rawDataForModel.filter((v)=>v<4000))
                 rawDataForModel.length = 0;
 
                 timer = setTimeout(()=>timerState = TIMER_ENDED,5000)
@@ -37,8 +36,7 @@ export const ECGDataStreamingToModelAPIHelper = (function(){
             }else{
                 if(timerState === TIMER_ENDED){
                     rawDataForModel.push(...raw_ecg)
-                    reactotron.log("rawDataForModel.length",rawDataForModel.length)   
-                    streamDataToCLoudModel(rawDataForModel)
+                    streamDataToCLoudModel(rawDataForModel.filter((v)=>v<4000))
                     rawDataForModel.length = 0;
     
                     timer = setTimeout(()=>timerState = TIMER_ENDED,5000)
