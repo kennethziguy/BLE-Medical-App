@@ -3,6 +3,7 @@ import { store } from "../../redux";
 import { ECGDataStreamingToModelAPIHelper } from "../MedicalDataStreamer/ECGDataStreamingToModelAPIHelper";
 import { ShareDataCollector } from "../ShareData/ShareDataCollector";
 import { CartoonyWindowDiscreteWavelet } from "../SignalComputation/WindowProcessing/CartoonyWindowDiscreteWavelet";
+import { WindowDiscreteWavelet } from "../SignalComputation/WindowProcessing/WindowDiscreteWavelet";
 import { WindowDiscreteWaveletNoiseRemoval } from "../SignalComputation/WindowProcessing/WindowDiscreteWaveletNoiseRemoval";
 import { BLELongBackgroundTask } from "./BLELongBackgroundReading";
 
@@ -34,9 +35,10 @@ export const BLEDataStreamer = (function(){
     
             BLELongBackgroundTask.streamECGDataToCloud({
                 raw_ecg:ECGSignalBridge.getStreamedECGSignal(),
-               cartoony_ecg:ECGSignalBridge.cartoony5secondsSignals,
+               cartoony_ecg:CartoonyWindowDiscreteWavelet.getWindowCartoony(),
                Heart_Rate:ECGSignalBridge.HeartRate,
-               Heart_Rate_Variability:ECGSignalBridge.HeartRateVariability
+               Heart_Rate_Variability:ECGSignalBridge.HeartRateVariability,
+               window_wavelet:WindowDiscreteWaveletNoiseRemoval.getWindowDiscreteWaveletResult()
            })
     
            ECGDataStreamingToModelAPIHelper.stream_ecg_to_model_api(arr[0])

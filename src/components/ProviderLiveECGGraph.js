@@ -70,6 +70,11 @@ function ProviderLiveECGGraph(props){
               ECGSignalBridge.removingBaselineWanderWithData(raw_ecg).forEach(ele=>{
                 tempData.push(ele);
               })
+            }else if(BLESignalProcessingBridgeConstants.WAVELETS === signalType){
+              const {window_wavelet} = patientStreamedData;
+              ECGSignalBridge.removingBaselineWanderWithData(window_wavelet).forEach(ele=>{
+                tempData.push(ele);
+              })
             }
 
               setGraphData(tempData);

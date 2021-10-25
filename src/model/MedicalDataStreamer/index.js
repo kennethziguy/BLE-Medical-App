@@ -37,10 +37,10 @@ export class ECGMedicalDataStreamerClass{
             });
     }
 
-    StreamECGDataToCloud(rawECG = []){
+    StreamECGDataToCloud(dataToStream = {}){
         if(this.#socket){
             this.#socket.volatile.emit("ecg_0",{
-             data:rawECG,
+             data:dataToStream,
              associationID:this.#assID,
           })
         }else{

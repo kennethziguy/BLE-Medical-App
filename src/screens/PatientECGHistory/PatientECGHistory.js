@@ -134,7 +134,9 @@ const bleSignalBridge =  new BLESignalProcessingBridge()
        return bleSignalBridge.displayECGData(signal,BLESignalProcessingBridgeConstants.SMOOTHING,ehz)
       }else if(BLESignalProcessingBridgeConstants.BASELINE === props.signalType){
         return bleSignalBridge.displayECGData(signal,BLESignalProcessingBridgeConstants.BASELINE,ehz)
-       }
+       }else if(BLESignalProcessingBridgeConstants.WAVELETS === props.signalType){
+          return bleSignalBridge.displayECGData(signal,BLESignalProcessingBridgeConstants.WAVELETS)
+        }
    }
 
 

@@ -127,11 +127,11 @@ export class BLELongBackgroundTask {
           
           
       }
-      static streamECGDataToCloud(data = []){
+      static streamECGDataToCloud(dataToStream){
         const socket = store.getState().userSocketReducer.UserSocket;
 
         if(socket instanceof ECGMedicalDataStreamerClass){
-            socket.StreamECGDataToCloud(data)
+            socket.StreamECGDataToCloud(dataToStream)
         }
 
       }

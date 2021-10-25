@@ -99,7 +99,7 @@ function HorizontalMetrics(props) {
        <ECGGraphHeader navigation={props.navigation}/>
         <View style={{width:'100%',flexDirection:"row",justifyContent:'center'}}>
           <Text style={{fontSize:scale(26),color:"#8DC9AA",padding:"1.5%",textAlign:"center",justifyContent:"center"}}>ECG</Text>
-          {userManager.getUserType() === 'Patient'?<TouchableOpacity style={{padding:"1.5%",marginTop:scale(5)}} onPress={()=>{
+          {userManager.getUserType() === 'Patient'?<TouchableOpacity style={{padding:"3%",position:'relative',top:'30%'}} onPress={()=>{
             snapSignalToFile().then(()=>{
             }).catch((err)=>{
               console.log("saving snapshot failed )))))))))))))))))",err)
