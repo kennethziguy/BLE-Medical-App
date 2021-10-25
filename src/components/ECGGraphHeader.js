@@ -11,6 +11,7 @@ import { RemoteUserManagement } from '../model/UserManagement/RemoteUserManageme
 import {store_user_information,store_profile_picture, set_selected_provider_img} from '../redux/actions/UserDataStorageActions/actions'
 import {get_remote_user_data} from '../redux/actions/RemoteUserData/actions'
 import {connect} from 'react-redux';
+import { set_push_notification_data } from '../redux/actions/firebasePushNotificationsActions/actions';
 
  function ECGGraphHeader(props) {
     const [profilePicture,setProfilePicture] = useState(props.profilePicture)
@@ -67,18 +68,19 @@ import {connect} from 'react-redux';
                  />
                 :
                  <>
-                   <Avatar
+                   <Avatar 
                     rounded
                     source={typeof profilePicture === "string" && profilePicture.length > 0?{uri:"data:image/png;base64," + profilePicture}:require("../assets/icons/dummy_profile_pic.png")}
                     containerStyle={{marginTop:scale(20)}}
                     size='medium'
                         />
-                  <Avatar 
+                      {props.push_notification_action === "provider_watching"?
+                      <Avatar 
                       rounded
                       source={typeof providerImg === "string" && providerImg.length > 0?{uri:"data:image/png;base64," + providerImg}:require("../assets/icons/doctor.png")}
                       containerStyle={{marginTop:scale(20),marginStart:scale(-20)}}
                       size='medium'
-                      />
+                      />:<></>}
                  </> 
                }
             </View>
@@ -91,7 +93,8 @@ const mapStateToProps = state =>({
     remoteUser: state.remoteUserObject.currentRemoteUser,
     profilePicture: state.userDataStorageObject.profilePicture,
     selectedProviderImg:state.providerReducer.selectedProviderImg,
-    signalType:state.signalCompuationReducer.signalType
+    signalType:state.signalCompuationReducer.signalType,
+    push_notification_action:state.firebasePushNotificationDataReducer.push_notification_action,
 
   })
   export default connect(mapStateToProps,{
@@ -99,6 +102,7 @@ const mapStateToProps = state =>({
     get_remote_user_data,
     store_profile_picture,
     set_selected_provider_img,
-    chooseSignalComputation
+    chooseSignalComputation,
+    set_push_notification_data
   }
     )(ECGGraphHeader);

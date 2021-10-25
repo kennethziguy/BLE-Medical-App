@@ -47,7 +47,7 @@ function UsersControlMenu(props) {
                         rounded
                         source={ selectedProviderImg === undefined || selectedProviderImg === null || selectedProviderImg === "" || selectedProviderImg.length === 0? require("../assets/icons/doctor.png"):{uri:"data:image/png;base64," + selectedProviderImg}}
                         size={scale(50)}
-                        containerStyle={{marginTop:scale(10)}}
+                        containerStyle={{}}
                     />:<></>}
                     </View>
                     
