@@ -1,0 +1,1 @@
+export const SNAPSHOT_TO_DRIVE = "/snapshot_to_drive"

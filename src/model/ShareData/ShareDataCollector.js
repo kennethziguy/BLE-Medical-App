@@ -1,6 +1,7 @@
 export const ShareDataCollector = (function(){
     let Ten_Seconds_Data = [];
     let timerState = 0;
+    let sequence_id = null;
 
     return{
         collect_10_seconds_of_raw: (data = [])=>{
@@ -22,10 +23,17 @@ export const ShareDataCollector = (function(){
         init_share_data_list: ()=>{
             Ten_Seconds_Data.length = 0;
              timerState = 0;
+             sequence_id = null;
 
         },
         get_current_10_sec_data:()=>{
             return Ten_Seconds_Data
+        },
+        setSequenceID:(id)=>{
+            sequence_id = id
+        },
+        getSequenceID:()=>{
+            return sequence_id
         }
         
 

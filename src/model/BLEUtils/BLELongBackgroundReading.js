@@ -38,6 +38,7 @@ export class BLELongBackgroundTask {
               generate_sequence_id(token).then((sequence_id)=>{
 
                  if(sequence_id !== null){
+                     ShareDataCollector.setSequenceID(sequence_id)
                      //get parameters for background task 
                      DataPersister.init_data_persister(token,deviceID)
                      DataPersister.init_dataPersister_storage_bucket(new TempLocalDatabase(sequence_id,deviceInformation,appVersion))

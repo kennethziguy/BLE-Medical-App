@@ -2,6 +2,9 @@ import moment from 'moment';
 import { Platform } from 'react-native';
 import RNFS from 'react-native-fs';
 import Share from 'react-native-share'
+import { uploadSnapshotData } from '../../apis/snapshot/snapshotAPI';
+import { uploadSnapshotDataToDrive } from '../../apis/snapshot/snapshotDriveAPI';
+import { store } from '../../redux';
 import { SavedDataFile } from './SavedDataFile';
 import { ShareDataCollector } from './ShareDataCollector';
 
@@ -22,8 +25,36 @@ export async function snapSignalToFile() {
  await RNFS.mkdir(mainDirectory);
  // write the file
  const file =  await RNFS.writeFile(path, `${signal}`, 'utf8')
+
+ //store the data in our database
+ //  await uploadSnapshotData(store.getState().authRespObject.token,signal);
+
+ //store the data in google drive
+ await snap_ecg_to_drive(signal)
+
  return file;
   
+}
+
+ async function snap_ecg_to_drive(signal = []){
+   //get sequence ID
+  const sequenceID = ShareDataCollector.getSequenceID();
+  //Create Folder name and username
+  const {first_name,last_name} = store.getState().userDataStorageObject.userProfile;
+  const folderName = `${first_name} ${last_name}__${sequenceID}`;
+  const username = `${first_name} ${last_name}`
+
+  console.log("first_name >>>>>>>>>>>>>>>>>>>>>>>>>>",folderName)
+
+  //Get User's time
+  const currentDay = new Date();
+  const usersTime = moment(currentDay).format('MMMM DD,YYYY h:mm:ss a')
+
+  //snapshot window of data
+  const windSnapshot = "10 seconds";
+
+ await uploadSnapshotDataToDrive(signal,folderName,username,usersTime,windSnapshot)
+
 }
 
 export async function listFiles(){
