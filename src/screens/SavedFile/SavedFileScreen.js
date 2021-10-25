@@ -18,7 +18,7 @@ import LoadingShimmer from '../../components/LoadingShimmer'
 import { ECGMedicalDataStreamer, ECGMedicalDataStreamerClass } from '../../model/MedicalDataStreamer'
 import {Button,} from 'react-native-elements'
 import { store } from '../../redux'
-import { deleteCurrentFile, listFiles, shareDataFile } from '../../model/ShareData/SnapPVC'
+import { deleteCurrentFile, listFiles, readCurrentFile, shareDataFile } from '../../model/ShareData/SnapPVC'
 import { Icon } from 'react-native-elements'
 
  function SavedFilesScreen(props) {
@@ -84,6 +84,23 @@ import { Icon } from 'react-native-elements'
                                     
                                 }}
                                 />
+                                 <Icon
+                                  name='eye'
+                                  type='entypo'
+                                  color='#5B9880'
+                                  size={scale(25)}
+                                  iconStyle={{padding:scale(5)}}
+                                  style={{flex:1,margin:scale(5),color:'white',justifyContent:"center",textAlignVertical:"center",textAlign:"center",}}
+                                  onPress={()=>{
+                                    readCurrentFile(item.getFilePath()).then((data)=>{
+                                      props.navigation.navigate("ViewDataSnapshotsScreen",{data:data})
+                                    }).catch((err)=>{
+                                      console.log("file mmmm",err)
+                                    })
+                                      
+                                      
+                                  }}
+                                  />
                         </View>
                      </ListItem.Content>
                  </ListItem>

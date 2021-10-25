@@ -92,3 +92,14 @@ export async function deleteCurrentFile(filepath){
     console.log(err.message);
   });
 }
+
+export async function readCurrentFile(filepath){
+  return RNFS.readFile(filepath).then((data) => {
+     return data
+   })
+   // `unlink` will throw an error, if the item to unlink does not exist
+   .catch((err) => {
+     console.log(err.message);
+   });
+ 
+ }

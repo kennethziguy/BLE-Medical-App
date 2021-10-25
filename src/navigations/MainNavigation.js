@@ -29,6 +29,7 @@ import AddAreaOfService from '../screens/AddAreaOfService';
 import ProviderStreamingScreen from '../screens/ProviderStreaming/ProviderStreamingScreen';
 import SavedFileScreen from '../screens/SavedFile/SavedFileScreen';
 import { FirebasePushNotificationSingleton } from '../model/Notifications/FirebasePushNotifications';
+import ViewDataSnapshotsScreen from '../screens/ViewDataSnapshots/ViewDataSnapshotsScreen';
 
 const Stack = createStackNavigator();
 
@@ -87,6 +88,7 @@ const Stack = createStackNavigator();
       LockOrientationToPortrait();
 
     },[])
+    
     return(
         <Stack.Navigator headerMode="none"  >
             {props.dataUploadCeased === true?<Stack.Screen name="FailedDataUploadScreen" component={FailedDataUploadScreen}/>:<Stack.Screen name="DashboardScreens" component={DashboardNavigations}/>}
@@ -100,6 +102,7 @@ const Stack = createStackNavigator();
              <Stack.Screen name="PatientHistoryScreen" component={PatientHistoryScreen} /> 
              <Stack.Screen name="EmergencyInformationScreen" component={EmergencyInformationScreen} />  
              <Stack.Screen name="SavedFileScreen" component={SavedFileScreen} />  
+             <Stack.Screen name="ViewDataSnapshotsScreen" component={ViewDataSnapshotsScreen} /> 
         </Stack.Navigator>
     )
   }
