@@ -27,7 +27,7 @@ export async function snapSignalToFile() {
  const file =  await RNFS.writeFile(path, `${signal}`, 'utf8')
 
  //store the data in our database
- //  await uploadSnapshotData(store.getState().authRespObject.token,signal);
+  await uploadSnapshotData(store.getState().authRespObject.token,signal);
 
  //store the data in google drive
  await snap_ecg_to_drive(signal)
