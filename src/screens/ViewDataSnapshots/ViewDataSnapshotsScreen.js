@@ -8,10 +8,9 @@ import Animated from 'react-native-reanimated';
 import { scale } from 'react-native-size-matters';
 import { chooseSignalComputation } from '../../redux/actions/SignalComputation/actions';
 import { store } from '../../redux';
-import { ECGMedicalDataStreamer,ECGMedicalDataStreamerClass } from '../../model/MedicalDataStreamer';
 import { LockOrientationInLandscape, LockOrientationToPortrait } from '../ScreenOrientations';
 import ECGGraphHeader from '../../components/ECGGraphHeader';
-
+import {getSnapshotData, getSnapshotIDs} from '../../apis/snapshot/snapshotAPI'
   //reset the streaming buffer
   const {height} = Dimensions.get('screen');
 
@@ -28,9 +27,8 @@ function ViewDataSnapshotsScreen(props){
     useEffect(() => {
 
         const subscribe = props.navigation.addListener('focus', () => {
-          
           LockOrientationInLandscape().then().catch().finally(()=>{
-            let eventArray = props.route.params.data.split(",")
+            let eventArray = props.route.params.data
 
             eventArray = eventArray.map((v)=>parseInt(v)).filter((v)=>v<4000)
             updateUI(eventArray)
@@ -48,7 +46,7 @@ function ViewDataSnapshotsScreen(props){
       }, [props.navigation]);
 
       useEffect(()=>{
-        let eventArray = props.route.params.data.split(",")
+        let eventArray = props.route.params.data
 
         eventArray = eventArray.map((v)=>parseInt(v)).filter((v)=>v<4000)
         updateUI(eventArray)
@@ -63,9 +61,6 @@ function ViewDataSnapshotsScreen(props){
                 tempData.push(ele);
               })
 
-              // graphRef.current.setNativeProps({
-              //   data:ECGSignalBridge.displayStreamedECGData(BLESignalProcessingBridgeConstants.RAW_SIGNAL)
-              // })
             }else if (BLESignalProcessingBridgeConstants.CARTOONY === signalType){
 
               ECGSignalBridge.displayECGData(eventData,BLESignalProcessingBridgeConstants.CARTOONY).forEach(ele=>{

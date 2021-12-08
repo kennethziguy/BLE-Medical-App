@@ -2,11 +2,12 @@ import moment from 'moment';
 import { Platform } from 'react-native';
 import RNFS from 'react-native-fs';
 import Share from 'react-native-share'
-import { uploadSnapshotData } from '../../apis/snapshot/snapshotAPI';
+import { getSnapshotData, getSnapshotIDs, uploadSnapshotData } from '../../apis/snapshot/snapshotAPI';
 import { uploadSnapshotDataToDrive } from '../../apis/snapshot/snapshotDriveAPI';
 import { store } from '../../redux';
 import { SavedDataFile } from './SavedDataFile';
 import { ShareDataCollector } from './ShareDataCollector';
+import { Snapshot } from './Snapshot';
 
 const mainDirectory = RNFS.DocumentDirectoryPath + '/centre';
 
@@ -16,23 +17,19 @@ export async function snapSignalToFile() {
     const currentDay = new Date();
     const today =  moment(currentDay).format("MMMM DD,YYYY")
     const time = moment(currentDay).format('h_mm_ss')
+    const full_time = moment(currentDay).format('MMMM DD,YYYY hh:mm:ss a')
  
  // create a path you want to write to
  // :warning: on iOS, you cannot write into `RNFS.MainBundlePath`,
  // but `RNFS.DocumentDirectoryPath` exists on both platforms and is writable
- var path = mainDirectory + `/${time}.txt`;
- 
- await RNFS.mkdir(mainDirectory);
- // write the file
- const file =  await RNFS.writeFile(path, `${signal}`, 'utf8')
+
 
  //store the data in our database
-  await uploadSnapshotData(store.getState().authRespObject.token,signal);
+  await uploadSnapshotData(store.getState().authRespObject.token,signal,full_time);
 
  //store the data in google drive
  await snap_ecg_to_drive(signal)
 
- return file;
   
 }
 
@@ -44,8 +41,6 @@ export async function snapSignalToFile() {
   const folderName = `${first_name} ${last_name}__${sequenceID}`;
   const username = `${first_name} ${last_name}`
 
-  console.log("first_name >>>>>>>>>>>>>>>>>>>>>>>>>>",folderName)
-
   //Get User's time
   const currentDay = new Date();
   const usersTime = moment(currentDay).format('MMMM DD,YYYY h:mm:ss a')
@@ -55,6 +50,17 @@ export async function snapSignalToFile() {
 
  await uploadSnapshotDataToDrive(signal,folderName,username,usersTime,windSnapshot)
 
+}
+
+export async function listSnapshots(){
+  const snap_metadata = await getSnapshotIDs(store.getState().authRespObject.token);
+  const snapList = []
+  if(snap_metadata){
+    for(const snap_id in snap_metadata){
+        snapList.push(new Snapshot(snap_id,snap_metadata[`${snap_id}`].ingest_time))
+    }
+  }
+  return snapList;
 }
 
 export async function listFiles(){
@@ -71,21 +77,30 @@ export async function listFiles(){
   
 }
 
-export async function shareDataFile(filepath,date,time){
-  const message = `This data was collected on ${date} at ${time}`;
+export async function shareDataFile(snapID,date){
+ const data = await  readCurrentSnapshot(snapID);
+ if(Array.isArray(data) && data.length > 0){
+  const time = moment(date).format('MMMM_DD_YYYY_hh_mm_ss_a')
+  var path = mainDirectory + `/${time}.txt`;
+  
+  await RNFS.mkdir(mainDirectory);
+  // write the file
+    await RNFS.writeFile(path, `${data}`, 'utf8')
+   const message = `This data was collected on ${time}`;
+ 
+         await Share.open({
+             url:Platform.OS === "android"?`file://${path}`:path,
+             title:message
+         });
+         await deleteCurrentFile(path)
+ }
 
-        const shareResponse = await Share.open({
-            url:Platform.OS === "android"?`file://${filepath}`:filepath,
-            title:message
-        });
-      
-       return shareResponse.success
 }
 
 export async function deleteCurrentFile(filepath){
     return RNFS.unlink(filepath)
   .then(() => {
-    console.log('FILE DELETED');
+    console.log('FILE DELETED',filepath);
   })
   // `unlink` will throw an error, if the item to unlink does not exist
   .catch((err) => {
@@ -102,4 +117,10 @@ export async function readCurrentFile(filepath){
      console.log(err.message);
    });
  
+ }
+
+ export async function readCurrentSnapshot(snapID){
+    const data = await getSnapshotData(store.getState().authRespObject.token,snapID)
+
+    return data
  }

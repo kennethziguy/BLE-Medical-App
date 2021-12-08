@@ -18,8 +18,9 @@ import LoadingShimmer from '../../components/LoadingShimmer'
 import { ECGMedicalDataStreamer, ECGMedicalDataStreamerClass } from '../../model/MedicalDataStreamer'
 import {Button,} from 'react-native-elements'
 import { store } from '../../redux'
-import { deleteCurrentFile, listFiles, readCurrentFile, shareDataFile } from '../../model/ShareData/SnapPVC'
+import { deleteCurrentFile, listFiles, listSnapshots, readCurrentFile, readCurrentSnapshot, shareDataFile } from '../../model/ShareData/SnapPVC'
 import { Icon } from 'react-native-elements'
+import LoadingSpinner from '../../components/LoadingSpinner'
 
  function SavedFilesScreen(props) {
     const remoteUserManager= new RemoteUserManagement(props.remoteUser)
@@ -31,21 +32,21 @@ import { Icon } from 'react-native-elements'
     const [isPatientStreaming,setIsPatientStreaming] = useState(true)
 
     useEffect(()=>{
-        listFiles().then((files)=>{
-            setBiometrics(files.sort((a, b) => b.getDateInTimestamp() - a.getDateInTimestamp()))
-            setLoadingData(false)
-            if(refreshingData === true){
-              setIsrefreshing(false)
-            }
-        }).catch(()=>{
-            setBiometrics([])
-        })
+
+        listSnapshots().then((snapshots)=>{
+          setBiometrics(snapshots.sort((a, b) => b.convert_ingest_time_to_timestamp() - a.convert_ingest_time_to_timestamp()))
+          setLoadingData(false)
+          if(refreshingData === true){
+            setIsrefreshing(false)
+          }
+      }).catch(()=>{
+          setBiometrics([])
+      })
  
        
     },[props.navigation,refreshingData,loadingData])
     
   
-
     
 
     function renderElement({item,i}){
@@ -53,7 +54,7 @@ import { Icon } from 'react-native-elements'
         return(
                  <ListItem  key={i} bottomDivider containerStyle={{margin:scale(5),backgroundColor:"#DBE2E9",borderRadius:scale(10)}}> 
                      <ListItem.Content >
-                     <ListItem.Title numberOfLines={1} style={{fontSize:scale(20),fontWeight:'900'}} allowFontScaling={true} adjustsFontSizeToFit={true}>On {item.getDateOfCreation()} at {item.getTimeOfCreation()}</ListItem.Title>
+                     <ListItem.Title numberOfLines={1} style={{fontSize:scale(20),fontWeight:'900'}} allowFontScaling={true} adjustsFontSizeToFit={true}>On {item.get_ingest_time()}</ListItem.Title>
                         <View style={{flexDirection:'row',justifyContent:'flex-end',paddingLeft:scale(10)}}>
                             <Icon
                                 name='delete'
@@ -63,9 +64,9 @@ import { Icon } from 'react-native-elements'
                                 iconStyle={{padding:scale(5)}}
                                 style={{flex:1,margin:scale(5),color:'white',justifyContent:"center",textAlignVertical:"center",textAlign:"center",}}
                                 onPress={()=>{
-                                    deleteCurrentFile(item.getFilePath()).finally(()=>{
-                                        setLoadingData(true)
-                                    })
+                                    // deleteCurrentFile(item.getFilePath()).finally(()=>{
+                                    //     setLoadingData(true)
+                                    // })
                                     
                                 }}
                                 />
@@ -77,7 +78,7 @@ import { Icon } from 'react-native-elements'
                                 iconStyle={{padding:scale(5)}}
                                 style={{flex:1,margin:scale(5),color:'white',justifyContent:"center",textAlignVertical:"center",textAlign:"center",}}
                                 onPress={()=>{
-                                    shareDataFile(item.getFilePath(),item.getDateOfCreation(),item.getTimeOfCreation()).then((sucess)=>{
+                                    shareDataFile(item.get_snap_id(),item.convert_ingest_time_to_timestamp()).then((sucess)=>{
                                     }).finally(()=>{
                                         setLoadingData(true)
                                     })
@@ -92,12 +93,14 @@ import { Icon } from 'react-native-elements'
                                   iconStyle={{padding:scale(5)}}
                                   style={{flex:1,margin:scale(5),color:'white',justifyContent:"center",textAlignVertical:"center",textAlign:"center",}}
                                   onPress={()=>{
-                                    readCurrentFile(item.getFilePath()).then((data)=>{
+                                    readCurrentSnapshot(item.get_snap_id()).then((data)=>{
                                       props.navigation.navigate("ViewDataSnapshotsScreen",{data:data})
+                                      setHasSelectedABatch(false)
                                     }).catch((err)=>{
-                                      console.log("file mmmm",err)
+                                      console.log("SNAPSHOT ERROR mmmm",err)
                                     })
-                                      
+                                   
+                                      setHasSelectedABatch(true)
                                       
                                   }}
                                   />
@@ -117,7 +120,7 @@ import { Icon } from 'react-native-elements'
       }
     return (
         <View style={{flex:1,backgroundColor:"#000000"}}>
-          <SafeAreaView style={{flex:1}}>
+          {hasSelectedABatch?<LoadingSpinner/>:<SafeAreaView style={{flex:1}}>
             <CentreAIBack navigation ={props.navigation}/>
             <View style={{flexDirection:'row',width:'90%',alignSelf:'center',justifyContent:'center',alignContent:'center',alignItems:'center'}}>
               <Text numberOfLines={1} adjustsFontSizeToFit={true} style={{color:"white",width:"60%",fontSize:scale(24),textAlign:"right",alignSelf:"center"}}>Saved Data Snapshots</Text>
@@ -126,7 +129,7 @@ import { Icon } from 'react-native-elements'
                   data={biometrics}
                   onRefresh={()=>{
                     setIsrefreshing(true)
-                  }}
+                  }} 
                   refreshing={refreshingData}
                   renderItem={renderElement}
                   showsVerticalScrollIndicator={false}
@@ -135,7 +138,7 @@ import { Icon } from 'react-native-elements'
                   ListEmptyComponent={loadingData === true?<LoadingShimmer/>:<NoBiometricsComponent/>}
                     />
                    
-            </SafeAreaView>
+            </SafeAreaView>}
             
         </View>
     )
