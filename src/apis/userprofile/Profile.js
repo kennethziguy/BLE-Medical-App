@@ -22,7 +22,6 @@ import RNFetchBlob from 'rn-fetch-blob';
           return response.json()
         })
           .then((json) => {
-            console.log("api }}}}}}}}}}}}}}}}}}}}}}}}}}}}}} user profile",json)
 
               if(json){
                 const {ass_id} = json

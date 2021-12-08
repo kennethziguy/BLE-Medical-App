@@ -22,7 +22,7 @@ import { Platform } from 'react-native';
     useEffect(()=>{
 
         if(userManager.getUserType() === "Patient" && Object.keys(props.selectedProvider).length > 0){
-            console.log("Navigation token:::::::::::::::::::::::::::::",props.selectedProvider)
+            // console.log("Navigation token:::::::::::::::::::::::::::::",props.selectedProvider)
             update_selected_provider(props.session_token,props.selectedProvider.country,props.selectedProvider.zip_code,props.selectedProvider.aos_id)
         }
         if(props.auth_state === false){

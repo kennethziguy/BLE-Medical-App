@@ -89,7 +89,6 @@ export const DataPersister = (()=>{
            
       },
       stop_persisting_raw_ecg_signal(){
-          console.log("Stopping background task one")
           if(batchTimer)clearInterval(batchTimer)
           
       }

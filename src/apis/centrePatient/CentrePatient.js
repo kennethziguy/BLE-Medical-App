@@ -240,7 +240,7 @@ export function get_user_biometrics(session_token = ""){
     
      return response.json()
    }).then((json) => {
-        console.log("Centre Provider API:get_user_biometrics response",json)
+        // console.log("Centre Provider API:get_user_biometrics response",json)
      if(json.response_status === 'ok'){
          return Object.values(json.bios);
      }else{
@@ -274,7 +274,7 @@ export function list_user_biometrics_parts(session_token = "",sequenceId = ""){
     
      return response.json()
    }).then((json) => {
-        console.log("Centre Provider API:list_user_biometrics_parts response",json)
+        // console.log("Centre Provider API:list_user_biometrics_parts response",json)
      if(json.response_status === 'ok'){
          return Object.values(json.bio_parts);
      }else{
@@ -310,7 +310,7 @@ export function list_user_biometrics_parts(session_token = "",sequenceId = ""){
     
      return response.json()
    }).then((json) => {
-        console.log("Centre Provider API:download_biometrics_part response",json)
+        // console.log("Centre Provider API:download_biometrics_part response",json)
   
     return json.raw_bio_part;
    }).catch((err) => {

@@ -18,7 +18,6 @@ export class RemoteNotifications{
   
     // (required) Called when a remote is received or opened, or local notification is opened
     onNotification: function (notification) {
-      console.log("Remote NOTIFICATION:", notification);
   
      
       // (required) Called when a remote is received or opened, or local notification is opened

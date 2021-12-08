@@ -116,7 +116,7 @@ const Tab = createBottomTabNavigator();
 function DashboardNavigations(prop) {
   const userManager = new MainUserManagement(prop.userProfile)
 
-  console.log("DashboardNavigations: prop.deviceIsConnected",prop.isDeviceConnected)
+  // console.log("DashboardNavigations: prop.deviceIsConnected",prop.isDeviceConnected)
     return (
     <Tab.Navigator  initialRouteName="Dashboard"
     tabBar={props =>{

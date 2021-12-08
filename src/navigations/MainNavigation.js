@@ -59,7 +59,7 @@ const Stack = createStackNavigator();
     FirebasePushNotificationSingleton.requestUserPermission().then(()=>{
        FirebasePushNotificationSingleton.listenForIncomingNotifications()
     }).catch((err)=>{
-      alert(err)
+      console.log(err)
     })
   },[])
   function ProviderScreens(){
