@@ -1,45 +1,72 @@
-import {} from 'react-native'
 import reactotron from 'reactotron-react-native';
-import {Manager,io,Socket} from 'socket.io-client'
+import {io,Socket} from 'socket.io-client'
+import { patient_is_recording, patient_stopped_liveview, provider_is_watching, provider_stopped_montoring } from '../../apis/LiveViewNotifications/notification';
 import { store } from '../../redux';
-import { ENDPOINT } from './endpoint';
-import { SENSORS_DATA_NAMESPACE } from './namespaces';
-
+import { setUserConnectionIDSocket } from '../../redux/actions/userSocketActions/actions';
+import { generateUniqueID } from '../Utils/IDGenerator';
+import { BASEURL } from './BASEURL';
+import { CENTRE_NAMESPACE } from './namespaces';
+ 
 export class ECGMedicalDataStreamerClass{
 
     #socket;
     #connected
     #assID
+    #user_profile
     constructor(assID,userProfile){
         this.#assID = assID;
-        this.#socket = io(ENDPOINT + SENSORS_DATA_NAMESPACE,{
+        const uniqueConnectionID = generateUniqueID();
+        this.#user_profile = userProfile
+        this.#socket = io(BASEURL + CENTRE_NAMESPACE,{
             query:{
                 room:assID,
-                user_profile:JSON.stringify(userProfile)
             },
-            
-        });
-        this.connectSocket()
+          transports:['websocket'],
+          upgrade:false,
+        }).compress(true);
+        this.connectSocket(uniqueConnectionID)
     }
 
-    connectSocket(){
-         
-        this.#socket.on("connect_error",(err)=>{
-            this.#connected = false;
-            console.log("COnnection err ++++++",err)
-        })
-        
-        this.#socket.on("connect",()=>{
-                
-                console.log("socket.id: " + this.#socket.id);
-                this.#connected = true;
-                
-            });
+    connectSocket(connectionID){
+         if(this.#socket instanceof Socket){
+             //https://stackoverflow.com/questions/24224287/list-of-socket-io-events
+            this.#socket.on("connect_error",(err)=>{
+                this.#connected = false;
+                console.log("COnnection err ++++++",JSON.stringify(err))
+            })
+
+            this.#socket.on("error",(err)=>{
+                this.#connected = false;
+                console.log(",,,,,,,,,,,,,,,,,,socket error",err)
+            })
+            
+            this.#socket.on("connect",async ()=>{
+                const {user_type} = this.#user_profile ;
+                const UserSocketConnectionID = store.getState().userSocketReducer.UserSocketConnectionID;
+                reactotron.logImportant("user_type === 'patient' &&  UserSocketConnectionID === null",user_type === 'patient' &&  UserSocketConnectionID === null)
+                   if(user_type === 'patient' &&  UserSocketConnectionID === null)
+                            await patient_is_recording(this.#user_profile)
+                    else
+                            await provider_is_watching(this.#user_profile)
+                   
+                    
+                   setUserConnectionIDSocket(connectionID)
+
+                });
+
+            
+                this.#socket.on('ping',(data)=>{
+                    this.#socket.emit('pong', {beat: store.getState().userDataStorageObject.userProfile.first_name});
+                      
+                });
+               
+         }
+      
     }
 
     StreamECGDataToCloud(dataToStream = {}){
         if(this.#socket){
-            this.#socket.volatile.emit("ecg_0",{
+            this.#socket.volatile.compress(true).emit("ecg_0",{
              data:dataToStream,
              associationID:this.#assID,
           })
@@ -64,7 +91,9 @@ export class ECGMedicalDataStreamerClass{
      getStreamedECGDataFromCloud(callback){
         if(this.#socket){
 
-            this.#socket.on(this.#assID,({data})=>{
+            this.#socket.volatile.on(this.#assID,({data})=>{
+                this.#socket.receiveBuffer = [];
+                this.#socket.sendBuffer = [];
              callback(data)
          })
         }else{
@@ -82,28 +111,32 @@ export class ECGMedicalDataStreamerClass{
             throw new Error("Socket was not initialized")
         }
      }
-     listenForPatientDataUploadState(callback){
-        if(this.#socket){
- 
-            this.#socket.on("patient_is_uploading_to_provider",({isUploading})=>{
-                callback(isUploading)
-            })
-        }else{
-            throw new Error("Socket was not initialized")
-        }
-     }
-
+    
      releaseAllSocketResources(){
-        if(this.#socket){
+        if(this.#socket instanceof Socket && this.#socket){
             this.#socket.offAny();
             this.#socket.disconnect()
             this.#socket = undefined;
+            setUserConnectionIDSocket(null)
+
+            const {user_type} = this.#user_profile;
+
+            if(user_type === 'patient'){
+                patient_stopped_liveview(this.#user_profile).catch()
+            }else{
+                provider_stopped_montoring(this.#user_profile).catch()
+            }
+
         }
 
      }
      disconnectFromSocket(){
-        this.#socket.offAny();
-        this.#socket.disconnect()
+         if(this.#socket instanceof Socket){
+            this.#socket.offAny();
+            this.#socket.disconnect()
+            setUserConnectionIDSocket(null)
+         } 
+     
      }
 
      setAssociationID(assID){

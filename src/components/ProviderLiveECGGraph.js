@@ -9,7 +9,8 @@ import { scale } from 'react-native-size-matters';
 import { chooseSignalComputation } from '../redux/actions/SignalComputation/actions';
 import { store } from '../redux';
 import { BLELongBackgroundTask } from '../model/BLEUtils/BLELongBackgroundReading';
-import { ECGMedicalDataStreamer,ECGMedicalDataStreamerClass } from '../model/MedicalDataStreamer';
+import { ECGMedicalDataStreamerClass } from '../model/MedicalDataStreamer/index';
+import { SocketHelperSingleton } from '../model/MedicalDataStreamer/SocketHelper';
 
   //reset the streaming buffer
 
@@ -24,7 +25,7 @@ function ProviderLiveECGGraph(props){
 
     //Hooks
       useEffect(() => {
-        const userSocket =  store.getState().userSocketReducer.UserSocket;
+        const userSocket =  SocketHelperSingleton.getServerSocketSingleton();
         if(userSocket instanceof ECGMedicalDataStreamerClass){
             userSocket.getStreamedECGDataFromCloud((data)=>{
                 updateUI(data)

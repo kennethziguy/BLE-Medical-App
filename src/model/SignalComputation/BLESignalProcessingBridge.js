@@ -6,8 +6,10 @@ import {ma} from 'moving-averages'
 import { apply_highpass_butterworth_filter, apply_SG_Smoothing } from '../ECGUtils/ECGFilters';
 import { cartoonyArray } from './cartoonyList';
 import { store } from '../../redux';
-import { ECGMedicalDataStreamerClass } from '../MedicalDataStreamer';
+import { ECGMedicalDataStreamerClass } from '../MedicalDataStreamer/index';
 import { DiscreteWaveletForECGNoiseRemoval } from './DiscreteWaveletForECGNoiseRemoval';
+import { SocketHelperSingleton } from '../MedicalDataStreamer/SocketHelper';
+import { apply_FIR_bandpass_filter } from './FIRFilter/bandpassCoeffs';
 // This constant makes sure that values fall within the range 
 //of values of the graph
 
@@ -89,8 +91,9 @@ export class BLESignalProcessingBridge{
         if(this.data5secondsTimerStateCartoony === TimerEnded){
          
                     // console.log("this.data5secondsCartoony",this.data5secondsCartoony.length)
-              
                     const filteredSignal = DiscreteWaveletForECGNoiseRemoval.discreteNoiseCancellation(this.data5seconds.filter((v)=>v<4000))
+                    // const filteredSignal =  apply_FIR_bandpass_filter(this.data5seconds.filter((v)=>v<4000))
+
                     const preprocessedSignal = movingWindow(squaringFunction(derivativeOperator(highPass(lowPass(filteredSignal)))),30);
 
                     const detectedQRS = findQRSComplexes(preprocessedSignal);
@@ -286,7 +289,7 @@ export class BLESignalProcessingBridge{
 
     removingBaselineWander(){
         const filtered = this.remove4000Above()
-        return ECGUtils.removeBaselineWander(filtered).filter((v)=> isNaN(v) === false)
+        return apply_FIR_bandpass_filter(filtered)
 
     }
     removingBaselineWanderWithData(signal = []){
@@ -361,7 +364,7 @@ export class BLESignalProcessingBridge{
 }
 
 export function streamDataToCLoudModel(data = []){
-    const modelSocket = store.getState().userSocketReducer.UserSocket;
+    const modelSocket = SocketHelperSingleton.getServerSocketSingleton();
 
     if(modelSocket instanceof ECGMedicalDataStreamerClass){
         modelSocket.streamECGDataToAIModel(data)

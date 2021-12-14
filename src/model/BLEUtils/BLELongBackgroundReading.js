@@ -9,10 +9,12 @@ import { setConnectedDevice,deviceIsConnected } from '../../redux/actions/Device
 import { NativeModules, NativeEventEmitter,AppState } from "react-native";
 import BleManager from 'react-native-ble-manager' 
 import { store } from '../../redux';
-import { ECGMedicalDataStreamer, ECGMedicalDataStreamerClass } from '../MedicalDataStreamer';
+import {  ECGMedicalDataStreamerClass } from '../MedicalDataStreamer/index';
 import { BLESignalProcessingBridge, streamDataToCLoudModel, TimerEnded } from '../SignalComputation/BLESignalProcessingBridge';
 import { ShareDataCollector } from '../ShareData/ShareDataCollector';
 import {  BLEDataStreamer } from './BLEDataStreamer';
+import { SocketHelperSingleton } from '../MedicalDataStreamer/SocketHelper';
+import { WindowECGHealthMetrics } from '../SignalComputation/WindowProcessing/HealthMetrics';
  
 const BleManagerModule = NativeModules.BleManager;
 
@@ -57,12 +59,14 @@ export class BLELongBackgroundTask {
                                if(characteristic.toLowerCase() === "2c40e8d3-c84f-4528-9261-81a40fdcc8b7".toLowerCase()){
                                 const raw_signal =  convertBinaryToInt(value);
                                 if(Array.isArray(raw_signal) && raw_signal.length > 0){
-                                    DataPersister.collect_raw_signal({type:"ECG",data:raw_signal})
-                                    BLEDataStreamer.collectRawECG(raw_signal)
-
+                                
                                     if(AppState.currentState === "active"){
                                         this.BLEemitter.emit(this.ECG_MONITORING,{raw_signal:raw_signal}) 
                                    }
+                                   DataPersister.collect_raw_signal({type:"ECG",data:raw_signal})
+                                   BLEDataStreamer.collectRawECG(raw_signal)
+                                   WindowECGHealthMetrics.collect_raw_ecg_for_metrics(raw_signal)
+                                   
                                           
                                 }
                                 
@@ -128,7 +132,7 @@ export class BLELongBackgroundTask {
           
       }
       static streamECGDataToCloud(dataToStream){
-        const socket = store.getState().userSocketReducer.UserSocket;
+        const socket = SocketHelperSingleton.getServerSocketSingleton();
 
         if(socket instanceof ECGMedicalDataStreamerClass){
             socket.StreamECGDataToCloud(dataToStream)

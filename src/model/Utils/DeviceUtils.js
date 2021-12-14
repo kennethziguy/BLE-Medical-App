@@ -6,9 +6,9 @@ import NetInfo from "@react-native-community/netinfo";
 import Reactotron from "reactotron-react-native";
 import BluetoothStateManager from 'react-native-bluetooth-state-manager';
 import { store } from "../../redux";
-import { ECGMedicalDataStreamerClass } from "../MedicalDataStreamer";
-import { setUserSocket } from "../../redux/actions/userSocketActions/actions";
+import { ECGMedicalDataStreamerClass } from "../MedicalDataStreamer/index";
 import { DataPersister } from "../../database/DataPersister";
+import { SocketHelperSingleton } from "../MedicalDataStreamer/SocketHelper";
 
 const BleManagerModule = NativeModules.BleManager;
 
@@ -17,11 +17,11 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
 export const diconnectFromDevice = (deviceID)=>{
 //Reset the signal computation 
 store.getState().signalCompuationReducer.ECGSignalComputationBridge.resetStreamedECGSignal()
-const socket =  store.getState().userSocketReducer.UserSocket;
+const socket =  SocketHelperSingleton.getServerSocketSingleton();
 
 if(socket instanceof ECGMedicalDataStreamerClass){
 socket.releaseAllSocketResources()
-setUserSocket(null)
+SocketHelperSingleton.setServerSingletion(null)
  
 }
     if(Platform.OS === 'android'){
@@ -93,7 +93,7 @@ export function addDeviceDisconnectionListener(unsubscribeInternetListener,unsub
           }
           return 
          }).catch((err)=>{
-          Reactotron.logImportant("Error occurred after disconnected listener: " + JSON.stringify(err))
+          // Reactotron.logImportant("Error occurred after disconnected listener: " + JSON.stringify(err))
          }).finally(()=>{
           bleManagerEmitter.removeAllListeners("BleManagerDidUpdateValueForCharacteristic");
           bleManagerEmitter.removeAllListeners("BleManagerDisconnectPeripheral");

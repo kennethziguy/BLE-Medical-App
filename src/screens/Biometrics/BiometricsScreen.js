@@ -16,11 +16,12 @@ import CentreAIBack from '../../components/CentreAIBack'
 import { convertTimestampsToDays, convertTimestampsToHours, convertTimestampsToMinutes, convertTimestampsToSeconds } from '../../model/Utils/Tools'
 import LoadingShimmer from '../../components/LoadingShimmer'
 import LoadingSpinner from '../../components/LoadingSpinner'
-import { ECGMedicalDataStreamer, ECGMedicalDataStreamerClass } from '../../model/MedicalDataStreamer'
+import {  ECGMedicalDataStreamerClass } from '../../model/MedicalDataStreamer/index'
 import {Button,} from 'react-native-elements'
 import { store } from '../../redux'
-import { setUserSocket } from '../../redux/actions/userSocketActions/actions'
 import { add_patient_recording_associationID, remove_patient_recording_associationID } from '../../redux/actions/firebasePushNotificationsActions/actions'
+import { SocketHelperSingleton } from '../../model/MedicalDataStreamer/SocketHelper'
+import { generateUniqueID } from '../../model/Utils/IDGenerator'
  function BiometricsScreen(props) {
     const remoteUserManager= new RemoteUserManagement(props.remoteUser)
     
@@ -50,12 +51,12 @@ import { add_patient_recording_associationID, remove_patient_recording_associati
    
     useEffect(()=>{
       const unsubscribe = props.navigation.addListener('focus', () => {
-        const userSocket = store.getState().userSocketReducer.UserSocket;
+        const userSocket = SocketHelperSingleton.getServerSocketSingleton()
 
         if(userSocket instanceof ECGMedicalDataStreamerClass){
           userSocket.disconnectFromSocket()
           userSocket.releaseAllSocketResources()
-          setUserSocket(null)
+          SocketHelperSingleton.setServerSingletion(null)
         }
         // do something
       });
@@ -70,7 +71,7 @@ import { add_patient_recording_associationID, remove_patient_recording_associati
       const minutes = parseInt(Math.abs(item.end_time - item.start_time) / (1000 * 60) % 60)
       const seconds = parseInt(Math.abs(item.end_time - item.start_time)/1000 % 60)
         return(
-                 <ListItem  key={i} bottomDivider containerStyle={{margin:scale(5),backgroundColor:"#DBE2E9",borderRadius:scale(10)}}
+                 <ListItem key={i} bottomDivider containerStyle={{margin:scale(5),backgroundColor:"#DBE2E9",borderRadius:scale(10)}}
                  onPress={()=>{
                   //  console.log("hasSelectedABatch",hasSelectedABatch)
                   list_user_biometrics_parts(props.token,item.sequence_id,item.ass_id).then((bio_parts)=>{
@@ -116,7 +117,7 @@ import { add_patient_recording_associationID, remove_patient_recording_associati
                       title="Live ECG"
                       titleStyle={{color:"white",fontSize:scale(16)}}
                       onPress={()=>{
-                                const userSocket = store.getState().userSocketReducer.UserSocket;
+                                const userSocket = SocketHelperSingleton.getServerSocketSingleton();
 
                                 if(userSocket instanceof ECGMedicalDataStreamerClass)userSocket.disconnectFromSocket()
 
@@ -128,7 +129,7 @@ import { add_patient_recording_associationID, remove_patient_recording_associati
                                   const {notification_ids} = profile
                                   providerProfile["patient_noti_ids"] = notification_ids
 
-                                  setUserSocket(new ECGMedicalDataStreamerClass(ass_id,providerProfile))
+                                  SocketHelperSingleton.setServerSingletion(new ECGMedicalDataStreamerClass(ass_id,providerProfile))
               
                                 props.navigation.navigate("DashboardScreens") 
                                 setHasSelectedABatch(false)

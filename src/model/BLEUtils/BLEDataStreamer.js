@@ -5,6 +5,7 @@ import { ShareDataCollector } from "../ShareData/ShareDataCollector";
 import { CartoonyWindowDiscreteWavelet } from "../SignalComputation/WindowProcessing/CartoonyWindowDiscreteWavelet";
 import { WindowDiscreteWavelet } from "../SignalComputation/WindowProcessing/WindowDiscreteWavelet";
 import { WindowDiscreteWaveletNoiseRemoval } from "../SignalComputation/WindowProcessing/WindowDiscreteWaveletNoiseRemoval";
+import { WindowECGHealthMetrics } from "../SignalComputation/WindowProcessing/HealthMetrics";
 import { BLELongBackgroundTask } from "./BLELongBackgroundReading";
 
 export const BLEDataStreamer = (function(){
@@ -36,8 +37,8 @@ export const BLEDataStreamer = (function(){
             BLELongBackgroundTask.streamECGDataToCloud({
                 raw_ecg:ECGSignalBridge.getStreamedECGSignal(),
                cartoony_ecg:CartoonyWindowDiscreteWavelet.getWindowCartoony(),
-               Heart_Rate:ECGSignalBridge.HeartRate,
-               Heart_Rate_Variability:ECGSignalBridge.HeartRateVariability,
+               Heart_Rate:WindowECGHealthMetrics.get_health_metrics().heart_rate,
+               Heart_Rate_Variability:WindowECGHealthMetrics.get_health_metrics().heart_rate_variability,
                window_wavelet:WindowDiscreteWaveletNoiseRemoval.getWindowDiscreteWaveletResult()
            })
     

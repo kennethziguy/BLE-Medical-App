@@ -1,17 +1,17 @@
 import * as userSocketTypes from "../actions/userSocketActions/types";
 
 const stateObject = {
-    UserSocket: null,
+    UserSocketConnectionID: null,
 
 }
 
 export  const userSocketReducer = (state = stateObject,action)=>{
 
     switch(action.type){
-        case userSocketTypes.SET_USER_SOCKET:
+        case userSocketTypes.SET_USER_CONNECTION_ID_SOCKET:
             const currentState = {
-                UserSocket:action.newSocket,
-            }
+                UserSocketConnectionID:action.newConnectionID,
+            } 
             
             state = currentState;
             break;
