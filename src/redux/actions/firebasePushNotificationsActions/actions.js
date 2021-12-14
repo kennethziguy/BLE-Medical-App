@@ -36,3 +36,14 @@ export const remove_patient_recording_associationID = (ass_id) => {
 
 }
 
+export const update_device_token = (deviceToken) => {
+   
+    store.dispatch({
+        type: actions.DEVICE_PUSH_NOTIFICATION_TOKEN,
+        deviceToken:deviceToken,
+    })
+
+
+}
+
+

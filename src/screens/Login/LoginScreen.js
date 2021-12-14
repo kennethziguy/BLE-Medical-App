@@ -16,6 +16,7 @@ import RNBackgroundFetch from "react-native-background-fetch";
 import {validateEmail} from '../../model/Utils/validators'
 import { SafeAreaView } from 'react-native';
 import { FirebasePushNotificationSingleton } from '../../model/Notifications/FirebasePushNotifications';
+import reactotron from 'reactotron-react-native';
 
 
 function Login(props) {
@@ -104,12 +105,16 @@ function Login(props) {
 
                          })
                         // return
-                     }).then(()=>{
-                        return  FirebasePushNotificationSingleton.expireToken()
-                     }).catch().finally(()=>{
+                     }).then(()=>{ 
+                        return  FirebasePushNotificationSingleton.signinExpireToken(response.session_token)
+                     }).catch((err)=>{
+                         reactotron.error('2222222222222222222222______ Login error',err)
+                     }).finally(()=>{
                         update_auth_state(true,response.session_token);
 
                         setIsLoading(false);
+                        return FirebasePushNotificationSingleton.requestUserPermission()
+
                      })
                      
                     

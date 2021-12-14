@@ -30,6 +30,8 @@ import ProviderStreamingScreen from '../screens/ProviderStreaming/ProviderStream
 import SavedFileScreen from '../screens/SavedFile/SavedFileScreen';
 import { FirebasePushNotificationSingleton } from '../model/Notifications/FirebasePushNotifications';
 import ViewDataSnapshotsScreen from '../screens/ViewDataSnapshots/ViewDataSnapshotsScreen';
+import reactotron from 'reactotron-react-native';
+import { store } from '../redux';
 
 const Stack = createStackNavigator();
 
@@ -54,14 +56,13 @@ const Stack = createStackNavigator();
 
   }, []);
 
-  useEffect(()=>{
-   
-    FirebasePushNotificationSingleton.requestUserPermission().then(()=>{
-       FirebasePushNotificationSingleton.listenForIncomingNotifications()
-    }).catch((err)=>{
-      console.log(err)
-    })
-  },[])
+  useEffect( ()=>{
+    const foregroundUnsubscribe =   FirebasePushNotificationSingleton.listenForegroundNotifications()
+
+    const tokenUnsubscribe = foregroundUnsubscribe[0];
+    const onMessageUnsubscribe = foregroundUnsubscribe[1]
+    return ()=>{tokenUnsubscribe();onMessageUnsubscribe()}
+  })
   function ProviderScreens(){
     useEffect(()=>{
       LockOrientationToPortrait();
