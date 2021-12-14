@@ -18,12 +18,14 @@ import { SafeAreaView } from 'react-native';
 import CentreAIBack from '../../components/CentreAIBack';
 import { diconnectFromDevice, isBluetoothOn } from '../../model/Utils/DeviceUtils';
 import { store } from '../../redux';
-import {setUserSocket} from '../../redux/actions/userSocketActions/actions'
-import { ECGMedicalDataStreamer, ECGMedicalDataStreamerClass } from '../../model/MedicalDataStreamer';
+import { ECGMedicalDataStreamerClass } from '../../model/MedicalDataStreamer/index';
 import { get_user_profile, update_user_profile_for_push_notification } from '../../apis/userprofile/Profile';
 import { ShareDataCollector } from '../../model/ShareData/ShareDataCollector';
 import { ECGDataStreamingToModelAPIHelper } from '../../model/MedicalDataStreamer/ECGDataStreamingToModelAPIHelper';
 import { CartoonyWindowDiscreteWavelet } from '../../model/SignalComputation/WindowProcessing/CartoonyWindowDiscreteWavelet';
+import { SocketHelperSingleton } from '../../model/MedicalDataStreamer/SocketHelper';
+import { WindowECGHealthMetrics } from '../../model/SignalComputation/WindowProcessing/HealthMetrics';
+import reactotron from 'reactotron-react-native';
 
 const BleManagerModule = NativeModules.BleManager;
 const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
@@ -146,16 +148,16 @@ function triggerBLEToDiscover(granted){
       }
 
       function disconnectSocket(){
-        const socket = store.getState().userSocketReducer.UserSocket;
+        const socket = SocketHelperSingleton.getServerSocketSingleton();
         if(socket instanceof ECGMedicalDataStreamerClass){
           socket.releaseAllSocketResources();
-          setUserSocket(null)
+          SocketHelperSingleton.setServerSingletion(null)
         }
       }
 
 
       function notifyProviderDataUploadEnded(){
-        const socket = store.getState().userSocketReducer.UserSocket;
+        const socket = SocketHelperSingleton.getServerSocketSingleton();
         if(socket instanceof ECGMedicalDataStreamerClass){
           setTimeout(()=>disconnectSocket(),500)
 
@@ -223,12 +225,12 @@ function triggerBLEToDiscover(granted){
                               }
                             
                           }).then(()=>{
-                           return get_user_profile(props.token)
-                          }).then((profile)=>{    
+                            return get_user_profile(props.token)
+                          }).then((profile)=>{  
                             return update_user_profile_for_push_notification(profile,props.token).then(()=>{
                               const {ass_id} = profile;
                               if(ass_id !== undefined ){
-                                setUserSocket(new ECGMedicalDataStreamerClass(ass_id,profile))
+                                SocketHelperSingleton.setServerSingletion(new ECGMedicalDataStreamerClass(ass_id,profile))
                                }
                             })
                           }).then(()=>{
@@ -262,6 +264,7 @@ function triggerBLEToDiscover(granted){
                       ShareDataCollector.init_share_data_list();
                       ECGDataStreamingToModelAPIHelper.stopECGDataStreamingToAIModel()
                       CartoonyWindowDiscreteWavelet.resetWindowCartoomyWavelet();
+                      WindowECGHealthMetrics.reset()
                       
                     }}
                     />}
