@@ -1,22 +1,19 @@
 import {Buffer} from 'buffer';  
-import { Base64 } from 'js-base64';
-import { string } from 'mathjs';
 
 
 
-export const convertBinaryToInt = (base64)=>{
+export const convertBinaryToInt = (rawBuffer)=>{
 
-  // console.log("convertBinaryToInt",new Buffer.from(base64).toString());
- if(typeof base64 === 'object'){
-  const binaryBuf = Buffer.from(base64,'base64');
+ if(Array.isArray(rawBuffer) && rawBuffer.length > 0){
+  const binaryBuf = Buffer.from(rawBuffer,'base64');
 
   const ecgArrayValues = binaryBuf.toString("utf8").split(",");
+
   var resultRawECGArray = [];
   ecgArrayValues.forEach((ecg)=>{
-    if(isNumeric(ecg) === true){
-      resultRawECGArray.push(parseInt(ecg))
-    }
 
+    if(isNumeric(ecg) === true)
+        resultRawECGArray.push(parseInt(ecg))
   })
   return resultRawECGArray;
  }
