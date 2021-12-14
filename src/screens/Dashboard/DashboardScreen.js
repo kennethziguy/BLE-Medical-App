@@ -32,7 +32,9 @@ import BluetoothStateManager from 'react-native-bluetooth-state-manager';
 import reactotron from 'reactotron-react-native';
 import CentreAIBack from '../../components/CentreAIBack'
 import { store } from '../../redux';
-import { ECGMedicalDataStreamerClass } from '../../model/MedicalDataStreamer';
+import { ECGMedicalDataStreamerClass } from '../../model/MedicalDataStreamer/index';
+import { SocketHelperSingleton } from '../../model/MedicalDataStreamer/SocketHelper';
+import { WindowECGHealthMetrics } from '../../model/SignalComputation/WindowProcessing/HealthMetrics';
 
 const {height,width,fontScale} = Dimensions.get('screen')
 const BleManagerModule = NativeModules.BleManager;
@@ -113,11 +115,11 @@ const ECGSignalBridge = store.getState().signalCompuationReducer.ECGSignalComput
     
             update_device_information(deviceInfo)
             }else if(userManager.getUserType() === "Patient" && props.connectedToDevice === false){
-                console.log("Dashboard: bleManagerEmitter before",bleManagerEmitter)
+                // console.log("Dashboard: bleManagerEmitter before",bleManagerEmitter)
                 bleManagerEmitter.removeAllListeners("BleManagerDidUpdateValueForCharacteristic");
                 bleManagerEmitter.removeAllListeners("BleManagerDisconnectPeripheral");
                 bleManagerEmitter.removeAllListeners("BleManagerDiscoverPeripheral"); 
-                console.log("Dashboard: bleManagerEmitter after",bleManagerEmitter) 
+                // console.log("Dashboard: bleManagerEmitter after",bleManagerEmitter) 
                 BLESignalProcessingBridge.BLESignalProcessingEvent.emit(BLESignalProcessingBridge.RESET_STREAMING)
 
             }
@@ -189,10 +191,10 @@ const ECGSignalBridge = store.getState().signalCompuationReducer.ECGSignalComput
             const raw_signal_callback = (emittedData)=>{
                 //   updateUI(emittedData.raw_signal)
                 hrRef.current.setNativeProps({
-                    text:`${ECGSignalBridge.getHeartRate()=== -1?'...':ECGSignalBridge.getHeartRate()}`
+                    text:`${WindowECGHealthMetrics.get_health_metrics().heart_rate=== -1?'...':WindowECGHealthMetrics.get_health_metrics().heart_rate}`
                 })
                 hrvRef.current.setNativeProps({
-                    text:`${ECGSignalBridge.getHeartRateVariability() === -1?'...':ECGSignalBridge.getHeartRateVariability()}`
+                    text:`${WindowECGHealthMetrics.get_health_metrics().heart_rate_variability === -1?'...':WindowECGHealthMetrics.get_health_metrics().heart_rate_variability }`
                 })
                 
               }
@@ -227,7 +229,7 @@ const ECGSignalBridge = store.getState().signalCompuationReducer.ECGSignalComput
                     raw_signal_Listener.removeAllListeners() 
                  }
         }else if(userManager.getUserType() === 'Provider'){
-          const socket =   store.getState().userSocketReducer.UserSocket;
+          const socket =  SocketHelperSingleton.getServerSocketSingleton();
 
           if(socket instanceof ECGMedicalDataStreamerClass){
              
@@ -245,20 +247,7 @@ const ECGSignalBridge = store.getState().signalCompuationReducer.ECGSignalComput
                  
                 })
   
-                socket.listenForPatientDataUploadState((state)=>{
-                      if(state === false){
-                        try{
-                            hrRef.current.setNativeProps({
-                                text:`0`
-                            })
-    
-                            hrvRef.current.setNativeProps({
-                                text:`0`
-                            })
-                        }catch(err){}
-                          
-                      }
-                })
+                
             
              }
         }

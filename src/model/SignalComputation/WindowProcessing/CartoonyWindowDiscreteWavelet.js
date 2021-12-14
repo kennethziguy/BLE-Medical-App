@@ -2,6 +2,7 @@ import { WindowDiscreteWavelet } from "./WindowDiscreteWavelet";
 import {ECGUtils} from '../utils'
 import { CARTOONY_DATA } from "./cartoonyOriginal";
 
+
 export const CartoonyWindowDiscreteWavelet= (function(){
 
     const RAW_ECG_BUFFER_LENGTH = 297;
@@ -10,6 +11,7 @@ export const CartoonyWindowDiscreteWavelet= (function(){
 
 
     const cartoony_wavelet_buffered_ecg = [];
+    const cartoony = []
 
     //timer
     // 0 = timer has not yet began
@@ -21,13 +23,68 @@ export const CartoonyWindowDiscreteWavelet= (function(){
 
     let timer = TIMER_OFF;
 
-    return{
-        buffer_raw_ecg_for_cartoony_window_discrete_wavelet: (raw_ecg)=>{
+    let cartoony_interval_timer = null;
 
+    var cartoony_wavelet_buffer_length = null;
+
+    let summary_of_data_points_added_to_cartoony = 0;
+
+    function get_cartoony_data_points_unit(cartoony_9mill_data){
+        return ((33/RAW_ECG_BUFFER_LENGTH) * cartoony_9mill_data).toFixed(0)
+    }
+
+    return{
+        set_cartoony_wavelet_buffer_length:(state)=>{
+            cartoony_wavelet_buffer_length = state
+        },
+        buffer_raw_ecg_for_cartoony_window_discrete_wavelet: (raw_ecg)=>{
+            
             if(timer === TIMER_OFF){
-                setTimeout(()=>timer = TIMER_ENDED,5000)
+                cartoony_interval_timer =  setTimeout(()=>timer = TIMER_ENDED,5000)
                 timer = TIMER_BEGUN;
             }
+            const current_raw_buffer_length = (raw_ecg_buffer.length/33).toFixed()
+            // console.log("current_raw_buffer_length length",current_raw_buffer_length)
+
+            if( current_raw_buffer_length % 3 === 0){
+
+
+                    //check if the wavelet cartoony buffer is empty to set the rate of change of data
+                    if(parseInt(current_raw_buffer_length) === 3 ){
+
+                        const length = Math.ceil(cartoony_wavelet_buffered_ecg.length/3)
+                        cartoony_wavelet_buffer_length = length;
+                    }
+
+                  
+
+                    if(cartoony_wavelet_buffered_ecg.length > 0){
+                        const data = cartoony_wavelet_buffered_ecg.splice(0,cartoony_wavelet_buffer_length);
+                        cartoony.push(...data);
+                        summary_of_data_points_added_to_cartoony = data.length
+                    }else{
+                        const no_ecg_list = new Array(cartoony_wavelet_buffer_length).fill(1801.6666666666667);
+                        cartoony.push(...no_ecg_list)
+
+                        summary_of_data_points_added_to_cartoony = no_ecg_list.length
+                    }
+
+                    //Remove as many data points that were added to the cartoony array
+                    if(timer === TIMER_ENDED){
+                        
+
+                        cartoony.splice(0,summary_of_data_points_added_to_cartoony)
+                    }
+
+                    if(parseInt(current_raw_buffer_length) === 9){
+                        cartoony_wavelet_buffer_length = null;
+                    }
+                    // console.log(`current_raw_buffer_length: ${current_raw_buffer_length}, cartoony_wavelet_buffered_ecg: ${cartoony_wavelet_buffered_ecg.length}, cartoony_wavelet_buffer_length: ${cartoony_wavelet_buffer_length}`)
+
+                //   console.log(`current_raw_buffer_length: ${current_raw_buffer_length}, cartoony_wavelet_buffered_ecg: ${cartoony_wavelet_buffer_length}`)
+              
+            }
+           
 
             if(raw_ecg_buffer.length >= RAW_ECG_BUFFER_LENGTH){
                 
@@ -56,22 +113,15 @@ export const CartoonyWindowDiscreteWavelet= (function(){
                         
                     }
                     // Add the resultant qrs result found to the buffer for visualization
-                    if(timer === TIMER_ENDED){
-                        cartoony_wavelet_buffered_ecg.splice(0,resultant.length)
-                        cartoony_wavelet_buffered_ecg.push(...resultant);
-                    }else{
+                    
                         cartoony_wavelet_buffered_ecg.push(...resultant); 
-                    }
+                    
                 }else{
                     resultant.push(...dataSpace);
                     resultant.push(...CARTOONY_DATA);
                     const noQRSList = new Array(resultant.length).fill(1801.6666666666667);
-                    if(timer === TIMER_ENDED){
-                        cartoony_wavelet_buffered_ecg.splice(0,noQRSList.length)
-                        cartoony_wavelet_buffered_ecg.push(...noQRSList)
-                    }else{
-                        cartoony_wavelet_buffered_ecg.push(...noQRSList)
-                    }
+                    cartoony_wavelet_buffered_ecg.push(...noQRSList)
+                    
                     
                 }
 
@@ -86,14 +136,25 @@ export const CartoonyWindowDiscreteWavelet= (function(){
                 raw_ecg_buffer.push(...raw_ecg)
             }
 
+  
+
         },
         getWindowCartoony:()=>{
-            return cartoony_wavelet_buffered_ecg
+            return cartoony
         },
         resetWindowCartoomyWavelet:()=>{
             cartoony_wavelet_buffered_ecg.length = 0;
+            cartoony.length = 0;
             raw_ecg_buffer.length = 0;
             timer = TIMER_OFF;
+            summary_of_data_points_added_to_cartoony = 0;
+            cartoony_wavelet_buffer_length = null;
+            if(cartoony_interval_timer){
+                clearTimeout(cartoony_interval_timer)
+                cartoony_interval_timer = null;
+            }
+
+
         }
     }
 })()

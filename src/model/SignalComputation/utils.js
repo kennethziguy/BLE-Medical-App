@@ -582,18 +582,20 @@ export const ECGUtils = {
     },
     subtractSignalXFromY(y = [],x = []){
         const result = []
-      
-        for(let i = 0; i < y.length; i++){
-            result.push((typeof y[i] === "number"? y[i] : 0) - (typeof y[i] === "number" ? x[i]:0) )
-        }
-      
+
+         //Make the longest array to be the length of the loop
+    const length = y.length === x.length? y.length : (y.length > x.length ? y.length : x.length );
+
+    for(let i = 0; i < length; i++){
+        result.push((typeof y[i] === "number" && !isNaN(y[i]) ? y[i] : 0) - (typeof x[i] === "number" && !isNaN(x[i]) ? x[i]:0) )
+    }
     return result
     },
     addSignalYtoX(y = [],x = []){
         const result = []
       
           for(let i = 0; i < y.length; i++){
-            result.push((typeof y[i] === "number"? y[i] : 0) + (typeof y[i] === "number" ? x[i]:0) )
+            result.push((typeof y[i] === "number" && !isNaN(y[i]) ? y[i] : 0) + (typeof x[i] === "number" && !isNaN(x[i]) ? x[i]:0) )
         }
           
         
