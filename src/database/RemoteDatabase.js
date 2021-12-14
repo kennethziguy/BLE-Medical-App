@@ -30,7 +30,6 @@ function uploadDataFromAndroid(token = "",batch = {}){
     return get_user_notifications(token).then(()=>{
       return NativeApiModule.ingestMedicalData(endpoint,token,JSON.stringify(batch)).then((result)=>{
         console.log("Native api call response",result)
-        Reactotron.logImportant("Native api call response" + JSON.stringify(result))
       }).catch((err)=>console.log("########################################### ingest failed",err))
     })
 }
