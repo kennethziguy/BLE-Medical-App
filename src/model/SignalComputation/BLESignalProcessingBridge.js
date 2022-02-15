@@ -335,7 +335,7 @@ export class BLESignalProcessingBridge{
             return this.removingBaselineWander()
         }else if(display === BLESignalProcessingBridgeConstants.WAVELETS){
             return DiscreteWaveletForECGNoiseRemoval.discreteNoiseCancellation(this.remove4000Above())
-        }
+        } 
      }
 
      displayECGData(signal = [],display = BLESignalProcessingBridgeConstants.RAW_SIGNAL,ehz = 333.333){
@@ -344,6 +344,7 @@ export class BLESignalProcessingBridge{
         }else if(display === BLESignalProcessingBridgeConstants.SMOOTHING){
             return this.movingAverageSmoothingWithData(signal)
         }else if (display === BLESignalProcessingBridgeConstants.CARTOONY){
+
             return this.createCartoonECGWithDataTwo(signal)
         }else if(display === BLESignalProcessingBridgeConstants.BASELINE){
             return this.removingBaselineWanderWithData(signal)
