@@ -62,3 +62,5 @@ buck-out/
 # Expo
 .expo/*
 web-build/
+
+/AuthKey_72TZ8BYX98.p8

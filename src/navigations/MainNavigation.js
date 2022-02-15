@@ -20,7 +20,7 @@ import BiometricsScreen from '../screens/Biometrics/BiometricsScreen';
 import PatientBiometricsScreen from '../screens/Biometrics/PatientBiometricsScreen';
 import ChooseProviderScreen from '../screens/ChooseProvider/ChooseProviderScreen';
 import ProviderServiceRequestScreen from '../screens/RequestScreens/ProviderServiceRequestScreen';
-import PatientHistoryScreen from '../screens/PatientECGHistory/PatientECGHistory'
+import PatientECGHistory from '../screens/PatientECGHistory/PatientECGHistory'
 import {  update_auth_state } from '../redux/actions/AuthActions/authActions';
 import { download_patient_provider_profile_img, get_patient_provider_profile } from '../apis/centrePatient/CentrePatient';
 import EmergencyInformationScreen from "../screens/ProfileScreens/EmergencyInformationScreen";
@@ -100,7 +100,7 @@ const Stack = createStackNavigator();
              <Stack.Screen name="ECGScreen" component={ECGScreen} /> 
              <Stack.Screen name="ChooseProviderScreen" component={ChooseProviderScreen} />
              <Stack.Screen name="PatientBiometricsScreen" component={PatientBiometricsScreen} /> 
-             <Stack.Screen name="PatientHistoryScreen" component={PatientHistoryScreen} /> 
+             <Stack.Screen name="PatientECGHistory" component={PatientECGHistory} /> 
              <Stack.Screen name="EmergencyInformationScreen" component={EmergencyInformationScreen} />  
              <Stack.Screen name="SavedFileScreen" component={SavedFileScreen} />  
              <Stack.Screen name="ViewDataSnapshotsScreen" component={ViewDataSnapshotsScreen} /> 

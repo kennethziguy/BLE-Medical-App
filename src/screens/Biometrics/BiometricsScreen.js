@@ -1,7 +1,6 @@
 import React,{useState,useEffect} from 'react'
 import { View, Text,FlatList,Animated,SafeAreaView,TouchableOpacity } from 'react-native'
-import CentreAI from '../../components/CentreAI'
-import {Avatar,ListItem} from 'react-native-elements'
+import {ListItem} from 'react-native-elements'
 import { get_patient_biometrics, list_patients_for_provider, list_user_biometrics_parts } from '../../apis/centreProvider/CentreProvider'
 import { RemoteUserManagement } from '../../model/UserManagement/RemoteUserManagement'
 import {connect} from 'react-redux'
@@ -9,27 +8,23 @@ import {get_remote_user_data} from '../../redux/actions/RemoteUserData/actions'
 import {update_auth_state} from '../../redux/actions/AuthActions/authActions'
 import moment from 'moment'
 import { update_patient_biometric_parts } from '../../redux/actions/BiometricsActions/actions'
-import LinearGradient from 'react-native-linear-gradient';
-import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder'
 import { scale } from 'react-native-size-matters'
 import CentreAIBack from '../../components/CentreAIBack'
 import { convertTimestampsToDays, convertTimestampsToHours, convertTimestampsToMinutes, convertTimestampsToSeconds } from '../../model/Utils/Tools'
 import LoadingShimmer from '../../components/LoadingShimmer'
 import LoadingSpinner from '../../components/LoadingSpinner'
-import {  ECGMedicalDataStreamerClass } from '../../model/MedicalDataStreamer/index'
-import {Button,} from 'react-native-elements'
-import { store } from '../../redux'
+import { ECGMedicalDataStreamerClass } from '../../model/MedicalDataStreamer/index'
+import { Button,} from 'react-native-elements'
 import { add_patient_recording_associationID, remove_patient_recording_associationID } from '../../redux/actions/firebasePushNotificationsActions/actions'
 import { SocketHelperSingleton } from '../../model/MedicalDataStreamer/SocketHelper'
-import { generateUniqueID } from '../../model/Utils/IDGenerator'
- function BiometricsScreen(props) {
+
+function BiometricsScreen(props) {
     const remoteUserManager= new RemoteUserManagement(props.remoteUser)
     
     const [biometrics,setBiometrics] = useState([])
     const [loadingData,setLoadingData] = useState(true)
     const [refreshingData,setIsrefreshing] = useState(false)
     const [hasSelectedABatch,setHasSelectedABatch] = useState(false);
-    const [isPatientStreaming,setIsPatientStreaming] = useState(true)
 
     useEffect(()=>{
         get_patient_biometrics(props.token,remoteUserManager.getAssociationId()).then((bios)=>{
@@ -44,8 +39,6 @@ import { generateUniqueID } from '../../model/Utils/IDGenerator'
 
         })
 
-        
-       
     },[props.navigation,refreshingData])
     
    
@@ -66,10 +59,7 @@ import { generateUniqueID } from '../../model/Utils/IDGenerator'
 
   
     function renderElement({item,i}){
-     const days = parseInt((item.end_time - item.start_time)/(1000 * 60 * 60 * 24))
-      const hours = parseInt(Math.abs(item.end_time - item.start_time)/(1000 * 60 * 60) % 24)
-      const minutes = parseInt(Math.abs(item.end_time - item.start_time) / (1000 * 60) % 60)
-      const seconds = parseInt(Math.abs(item.end_time - item.start_time)/1000 % 60)
+   
         return(
                  <ListItem key={i} bottomDivider containerStyle={{margin:scale(5),backgroundColor:"#DBE2E9",borderRadius:scale(10)}}
                  onPress={()=>{

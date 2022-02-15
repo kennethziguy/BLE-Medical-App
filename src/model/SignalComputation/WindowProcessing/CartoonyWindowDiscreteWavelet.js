@@ -145,7 +145,7 @@ export const CartoonyWindowDiscreteWavelet= (function(){
         resetWindowCartoomyWavelet:()=>{
             cartoony_wavelet_buffered_ecg.length = 0;
             cartoony.length = 0;
-            raw_ecg_buffer.length = 0;
+            raw_ecg_buffer.length = 0,raw_ecg_buffer = new Array(RAW_ECG_BUFFER_LENGTH);
             timer = TIMER_OFF;
             summary_of_data_points_added_to_cartoony = 0;
             cartoony_wavelet_buffer_length = null;

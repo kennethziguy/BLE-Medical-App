@@ -289,7 +289,8 @@ export class BLESignalProcessingBridge{
 
     removingBaselineWander(){
         const filtered = this.remove4000Above()
-        return apply_FIR_bandpass_filter(filtered)
+        
+        return ECGUtils.removeBaselineWander(filtered).filter((v)=> isNaN(v) === false)
 
     }
     removingBaselineWanderWithData(signal = []){
@@ -334,7 +335,7 @@ export class BLESignalProcessingBridge{
             return this.removingBaselineWander()
         }else if(display === BLESignalProcessingBridgeConstants.WAVELETS){
             return DiscreteWaveletForECGNoiseRemoval.discreteNoiseCancellation(this.remove4000Above())
-        }
+        } 
      }
 
      displayECGData(signal = [],display = BLESignalProcessingBridgeConstants.RAW_SIGNAL,ehz = 333.333){
@@ -343,6 +344,7 @@ export class BLESignalProcessingBridge{
         }else if(display === BLESignalProcessingBridgeConstants.SMOOTHING){
             return this.movingAverageSmoothingWithData(signal)
         }else if (display === BLESignalProcessingBridgeConstants.CARTOONY){
+
             return this.createCartoonECGWithDataTwo(signal)
         }else if(display === BLESignalProcessingBridgeConstants.BASELINE){
             return this.removingBaselineWanderWithData(signal)
@@ -363,10 +365,3 @@ export class BLESignalProcessingBridge{
     }
 }
 
-export function streamDataToCLoudModel(data = []){
-    const modelSocket = SocketHelperSingleton.getServerSocketSingleton();
-
-    if(modelSocket instanceof ECGMedicalDataStreamerClass){
-        modelSocket.streamECGDataToAIModel(data)
-    }
-}
