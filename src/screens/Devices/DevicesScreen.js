@@ -21,11 +21,11 @@ import { store } from '../../redux';
 import { ECGMedicalDataStreamerClass } from '../../model/MedicalDataStreamer/index';
 import { get_user_profile, update_user_profile_for_push_notification } from '../../apis/userprofile/Profile';
 import { ShareDataCollector } from '../../model/ShareData/ShareDataCollector';
-import { ECGDataStreamingToModelAPIHelper } from '../../model/MedicalDataStreamer/ECGDataStreamingToModelAPIHelper';
 import { CartoonyWindowDiscreteWavelet } from '../../model/SignalComputation/WindowProcessing/CartoonyWindowDiscreteWavelet';
 import { SocketHelperSingleton } from '../../model/MedicalDataStreamer/SocketHelper';
 import { WindowECGHealthMetrics } from '../../model/SignalComputation/WindowProcessing/HealthMetrics';
 import reactotron from 'reactotron-react-native';
+import { ECGBatchCollector } from '../../model/MedicalDataStreamer/DataCollector/ECG/BatchCollector';
 
 const BleManagerModule = NativeModules.BleManager;
 const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
@@ -262,7 +262,7 @@ function triggerBLEToDiscover(granted){
                     onPress={()=>{
                       diconnectFromDevice(props.connectedDevice.id);
                       ShareDataCollector.init_share_data_list();
-                      ECGDataStreamingToModelAPIHelper.stopECGDataStreamingToAIModel()
+                      ECGBatchCollector.stopECGDataStreamingToAIModel()
                       CartoonyWindowDiscreteWavelet.resetWindowCartoomyWavelet();
                       WindowECGHealthMetrics.reset()
                       

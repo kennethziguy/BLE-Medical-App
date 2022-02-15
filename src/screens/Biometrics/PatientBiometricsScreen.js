@@ -32,25 +32,15 @@ function PatientBiometricsScreen(props) {
 
     function renderElement({item,i}){
       
-      const days = parseInt((item.end_time - item.start_time)/(1000 * 60 * 60 * 24))
-      const hours = parseInt(Math.abs(item.end_time - item.start_time)/(1000 * 60 * 60) % 24)
-      const minutes = parseInt(Math.abs(item.end_time - item.start_time) / (1000 * 60) % 60)
-      const seconds = parseInt(Math.abs(item.end_time - item.start_time)/1000 % 60)
         return(
                  <ListItem  key={i} bottomDivider containerStyle={{margin:scale(5),backgroundColor:"#DBE2E9",borderRadius:scale(10)}}
                  onPress={()=>{
-                   
-                     
                     list_user_biometrics_parts(props.token,item.sequence_id,).then((bio_parts)=>{
-                        // console.log("bio_parts",bio_parts)
-                        // update_patient_biometric_parts(Object.values(bio_parts))
-                        props.navigation.navigate("PatientHistoryScreen",{bioparts: bio_parts,token:props.token})
+                        props.navigation.navigate("PatientECGHistory",{bioparts: bio_parts,token:props.token})
                         setHasSelectedABatch(false)
-
                     })
                     setHasSelectedABatch(true)
-
-                 }}> 
+                  }}> 
                      <ListItem.Content >
                      <ListItem.Title style={{fontSize:scale(20),fontWeight:'900'}}>{moment(item.start_time).format('dddd Do YYYY')}</ListItem.Title>
                      <ListItem.Subtitle style={{fontSize:scale(16)}} allowFontScaling={true} numberOfLines={1} adjustsFontSizeToFit={true}>Start Time: {moment(item.start_time).format('MMMM Do YYYY, h:mm:ss a')}</ListItem.Subtitle>
@@ -65,9 +55,7 @@ function PatientBiometricsScreen(props) {
      function NoBiometricsComponent(){
         return(
           <View style={{flex:1,alignItems:"center",justifyContent:"center",alignSelf:"center",margin:scale(10),marginTop:"55%"}}>
-                           <Text style={{color:"grey",fontSize:scale(24),textAlign:"center",alignSelf:"center",marginBottom:scale(10)}}>There is no medical data recorded</Text>
-
-             
+              <Text style={{color:"grey",fontSize:scale(24),textAlign:"center",alignSelf:"center",marginBottom:scale(10)}}>There is no medical data recorded</Text>
           </View>
         )
       }

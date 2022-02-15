@@ -4,7 +4,6 @@ import { get_user_profile, update_user_profile, update_user_profile_for_push_not
 import { store } from '../../redux';
 import { add_patient_recording_associationID, reinitialize_push_notification_data, remove_patient_recording_associationID, set_push_notification_data, update_device_token } from '../../redux/actions/firebasePushNotificationsActions/actions';
 import { store_user_information } from '../../redux/actions/UserDataStorageActions/actions';
-import { SocketHelperSingleton } from '../MedicalDataStreamer/SocketHelper';
 import { RemoteNotifications } from './RemoteNotifications';
 
 
@@ -70,15 +69,8 @@ export var FirebasePushNotificationSingleton = (function(){
                   notification_ids.push(token)
 
                   updateUserNotificationIDs(notification_ids,authToken,remoteUserProfile,userProfile).catch((err)=>{
-                    // reactotron.logImportant('QQQQQQQQQQQQQQQQQQQQ______The updateUserNotificationIDs error',err)
-
                   })
                 }
-
-
-               
-              //  reactotron.logImportant('QQQQQQQQQQQQQQQQQQQQ______The requestUserPermission',token)
-
                update_device_token(token)
 
               }catch(err){

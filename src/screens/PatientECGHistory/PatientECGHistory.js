@@ -9,7 +9,7 @@ import NextSequenceIcon from '../../components/NextSequenceIcon'
 import PrevSequenceIcon from '../../components/PrevSequenceIcon'
 import moment from 'moment';
 import { LineChart } from 'react-native-svg-charts'
-import {Divider,Avatar,ListItem,Card} from 'react-native-elements'
+import {ListItem} from 'react-native-elements'
 import {MainUserManagement} from "../../model/UserManagement/MainUserManagement"
 import {scale} from 'react-native-size-matters'
 import { BLESignalProcessingBridge, BLESignalProcessingBridgeConstants } from '../../model/SignalComputation/BLESignalProcessingBridge';
@@ -22,7 +22,6 @@ import {ECGUtils} from "../../model/SignalComputation/utils";
 import { chooseSignalComputation } from '../../redux/actions/SignalComputation/actions';
 import ECGGraphHeader from '../../components/ECGGraphHeader';
 
-const {height} = Dimensions.get('screen');
 const bleSignalBridge =  new BLESignalProcessingBridge()
 
  function PatientECGHistory(props) {
@@ -139,6 +138,7 @@ const bleSignalBridge =  new BLESignalProcessingBridge()
         }
    }
 
+   const {height,width} = Dimensions.get('screen');
 
 
     return (
@@ -177,15 +177,17 @@ const bleSignalBridge =  new BLESignalProcessingBridge()
                    <Animated.ScrollView 
                    horizontal={true}
                     showsHorizontalScrollIndicator={false} 
-                   
+                   pinchGestureEnabled={true}
                     showsHorizontalScrollIndicator={true}
                     indicatorStyle='white'
                     style={{
-                      transform:[{scale:scaleGraph}]
+                      transform:[{scale:scaleGraph,
+                       }],
+                      
                     }}
                    >
                    <LineChart
-                              style={{ alignSelf:"center",width:height * 2,borderLeftWidth:scale(2),borderBottomWidth:scale(2),borderColor:"white"}}
+                              style={{ alignSelf:"center",width:height * 1.6,borderLeftWidth:scale(2),borderBottomWidth:scale(2),borderColor:"white"}}
                               data={graphDataSections.length > 0 ?processSignal(graphDataSections[graphDataSectionN]):[]}
                               svg={{ 
                                   stroke: '#8DC9AA',

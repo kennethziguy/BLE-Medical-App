@@ -1,12 +1,12 @@
 //This collector is used to collect raw data directly from the device events
 import { store } from "../../redux";
-import { ECGDataStreamingToModelAPIHelper } from "../MedicalDataStreamer/ECGDataStreamingToModelAPIHelper";
 import { ShareDataCollector } from "../ShareData/ShareDataCollector";
 import { CartoonyWindowDiscreteWavelet } from "../SignalComputation/WindowProcessing/CartoonyWindowDiscreteWavelet";
 import { WindowDiscreteWavelet } from "../SignalComputation/WindowProcessing/WindowDiscreteWavelet";
 import { WindowDiscreteWaveletNoiseRemoval } from "../SignalComputation/WindowProcessing/WindowDiscreteWaveletNoiseRemoval";
 import { WindowECGHealthMetrics } from "../SignalComputation/WindowProcessing/HealthMetrics";
 import { BLELongBackgroundTask } from "./BLELongBackgroundReading";
+import { ECGBatchCollector } from "../MedicalDataStreamer/DataCollector/ECG/BatchCollector";
 
 export const BLEDataStreamer = (function(){
     let raw_ecg_signal = [];
@@ -42,7 +42,7 @@ export const BLEDataStreamer = (function(){
                window_wavelet:WindowDiscreteWaveletNoiseRemoval.getWindowDiscreteWaveletResult()
            })
     
-           ECGDataStreamingToModelAPIHelper.stream_ecg_to_model_api(arr[0])
+           ECGBatchCollector.stream_ecg_to_model_api(arr[0])
     
            ShareDataCollector.collect_10_seconds_of_raw(arr[0])
 

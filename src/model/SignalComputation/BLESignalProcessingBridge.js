@@ -289,7 +289,8 @@ export class BLESignalProcessingBridge{
 
     removingBaselineWander(){
         const filtered = this.remove4000Above()
-        return apply_FIR_bandpass_filter(filtered)
+        
+        return ECGUtils.removeBaselineWander(filtered).filter((v)=> isNaN(v) === false)
 
     }
     removingBaselineWanderWithData(signal = []){
@@ -363,10 +364,3 @@ export class BLESignalProcessingBridge{
     }
 }
 
-export function streamDataToCLoudModel(data = []){
-    const modelSocket = SocketHelperSingleton.getServerSocketSingleton();
-
-    if(modelSocket instanceof ECGMedicalDataStreamerClass){
-        modelSocket.streamECGDataToAIModel(data)
-    }
-}

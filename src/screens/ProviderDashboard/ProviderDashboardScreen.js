@@ -21,9 +21,7 @@ import { SafeAreaView } from 'react-native'
 import PushNotificationIOS from '@react-native-community/push-notification-ios';
 import { StackActions } from '@react-navigation/native';
 import {acceptPatientRequestEvent,ACCEPT_REQUEST_EVENT} from '../../model/Utils/ProviderEvents'
-import { store } from '../../redux'
-import { ECGMedicalDataStreamerClass } from '../../model/MedicalDataStreamer'
-import { setUserSocket } from '../../redux/actions/userSocketActions/actions'
+
 
 
 const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient)

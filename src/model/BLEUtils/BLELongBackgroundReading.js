@@ -10,7 +10,6 @@ import { NativeModules, NativeEventEmitter,AppState } from "react-native";
 import BleManager from 'react-native-ble-manager' 
 import { store } from '../../redux';
 import {  ECGMedicalDataStreamerClass } from '../MedicalDataStreamer/index';
-import { BLESignalProcessingBridge, streamDataToCLoudModel, TimerEnded } from '../SignalComputation/BLESignalProcessingBridge';
 import { ShareDataCollector } from '../ShareData/ShareDataCollector';
 import {  BLEDataStreamer } from './BLEDataStreamer';
 import { SocketHelperSingleton } from '../MedicalDataStreamer/SocketHelper';
