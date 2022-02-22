@@ -13,7 +13,7 @@ import {MainUserManagement} from "../../model/UserManagement/MainUserManagement"
 import {RemoteUserManagement} from "../../model/UserManagement/RemoteUserManagement"
 import {  isCollectingDeviceData, setConnectedDevice} from '../../redux/actions/DeviceActions/actions';
 import { ECGToolBoxCalculator } from '../../model/ECGUtils/ECGToolBoxCalculator';
-import { BackgroundSensorDataReader, BLELongBackgroundTask } from '../../model/BLEUtils/BLELongBackgroundReading';
+import { BackgroundSensorDataReader, BLELongBackgroundTask } from '../../model/BLEUtils/BackgroundSensorDataReader';
 import UsersControlMenu from '../../components/UsersControlMenu';
 import CentreAI from '../../components/CentreAI';
 import {  update_internet_state } from '../../redux/actions/AppState/actions';

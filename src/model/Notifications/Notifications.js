@@ -1,6 +1,6 @@
 import PushNotificationIOS from "@react-native-community/push-notification-ios";
 import PushNotification from "react-native-push-notification";
-import { BLELongBackgroundTask } from "../BLEUtils/BLELongBackgroundReading";
+import { BLELongBackgroundTask } from "../BLEUtils/BackgroundSensorDataReader";
 
 export class Notifications{
 

@@ -7,7 +7,7 @@ import {  update_device_information} from '../../redux/actions/UserDataStorageAc
 import {addDevice,deviceIsConnected,isCollectingDeviceData,setConnectedDevice} from '../../redux/actions/DeviceActions/actions';
 import  * as Permissions from 'expo-permissions';
 import BLEDevicesListComponent from '../../components/BLEDevicesList';
-import { BackgroundSensorDataReader, BLELongBackgroundTask } from '../../model/BLEUtils/BLELongBackgroundReading';
+import { BackgroundSensorDataReader, BLELongBackgroundTask } from '../../model/BLEUtils/BackgroundSensorDataReader';
 import CentreAI from '../../components/CentreAI';
 import {  update_internet_state } from '../../redux/actions/AppState/actions';
 import NoInternetModal from '../../components/NoInternetModal';

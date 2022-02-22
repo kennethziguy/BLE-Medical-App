@@ -5,7 +5,7 @@ import { CartoonyWindowDiscreteWavelet } from "../SignalComputation/WindowProces
 import { WindowDiscreteWavelet } from "../SignalComputation/WindowProcessing/WindowDiscreteWavelet";
 import { WindowDiscreteWaveletNoiseRemoval } from "../SignalComputation/WindowProcessing/WindowDiscreteWaveletNoiseRemoval";
 import { WindowECGHealthMetrics } from "../SignalComputation/WindowProcessing/HealthMetrics";
-import { BackgroundSensorDataReader } from "./BLELongBackgroundReading";
+import { BackgroundSensorDataReader } from "./BackgroundSensorDataReader";
 
 export const BLEDataStreamer = (function(){
     let raw_ecg_signal = [];
