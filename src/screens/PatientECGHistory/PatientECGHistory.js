@@ -22,7 +22,6 @@ import {ECGUtils} from "../../model/SignalComputation/utils";
 import { chooseSignalComputation } from '../../redux/actions/SignalComputation/actions';
 import ECGGraphHeader from '../../components/ECGGraphHeader';
 
-const bleSignalBridge =  new BLESignalProcessingBridge()
 
  function PatientECGHistory(props) {
 
@@ -38,7 +37,6 @@ const bleSignalBridge =  new BLESignalProcessingBridge()
     const [sequencePart,setSequencePart] = useState(biometricParts[biometricNPart])
     const [profilePicture,setProfilePicture] = useState(props.profilePicture)
     const [providerImg,setProviderImg] = useState(props.providerImg);
-    const [displayedData,setDisplayed] = useState(BLESignalProcessingBridgeConstants.RAW_SIGNAL);
    
     const [scaleGraph,setScaleGraph] = useState(new Animated.Value(1))
 
@@ -125,17 +123,8 @@ const bleSignalBridge =  new BLESignalProcessingBridge()
     const start = new Date(sequencePart.start_time)
     start.setSeconds(start.getSeconds() + 5)
     const ehz = ECGUtils.estimate_hz(sequencePart.start_time,start.getTime(),signal.length)
-      if(BLESignalProcessingBridgeConstants.RAW_SIGNAL === props.signalType){
-        return bleSignalBridge.displayECGData(signal,BLESignalProcessingBridgeConstants.RAW_SIGNAL,ehz)
-      }else if (BLESignalProcessingBridgeConstants.CARTOONY === props.signalType){
-        return bleSignalBridge.displayECGData(signal,BLESignalProcessingBridgeConstants.CARTOONY,ehz);
-      }else if(BLESignalProcessingBridgeConstants.SMOOTHING === props.signalType){
-       return bleSignalBridge.displayECGData(signal,BLESignalProcessingBridgeConstants.SMOOTHING,ehz)
-      }else if(BLESignalProcessingBridgeConstants.BASELINE === props.signalType){
-        return bleSignalBridge.displayECGData(signal,BLESignalProcessingBridgeConstants.BASELINE,ehz)
-       }else if(BLESignalProcessingBridgeConstants.WAVELETS === props.signalType){
-          return bleSignalBridge.displayECGData(signal,BLESignalProcessingBridgeConstants.WAVELETS)
-        }
+    return BLESignalProcessingBridge.getInstance().displayECGData(signal,ehz)
+
    }
 
    const {height,width} = Dimensions.get('screen');

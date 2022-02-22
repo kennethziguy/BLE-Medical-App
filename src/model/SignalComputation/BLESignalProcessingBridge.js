@@ -10,6 +10,8 @@ import { ECGMedicalDataStreamerClass } from '../MedicalDataStreamer/index';
 import { DiscreteWaveletForECGNoiseRemoval } from './DiscreteWaveletForECGNoiseRemoval';
 import { SocketHelperSingleton } from '../MedicalDataStreamer/SocketHelper';
 import { apply_FIR_bandpass_filter } from './FIRFilter/bandpassCoeffs';
+import { CartoonyWindowDiscreteWavelet } from './WindowProcessing/CartoonyWindowDiscreteWavelet';
+import { ObserverList } from '../Utils/ObserverList';
 // This constant makes sure that values fall within the range 
 //of values of the graph
 
@@ -27,341 +29,389 @@ export const BLESignalProcessingBridgeConstants = {
 export const NoTimerSet = -1;
 export const TimerBegan = 0;
 export const TimerEnded = 1;
-export class BLESignalProcessingBridge{
-    //Event names
-    static RESET_STREAMING = "Streaming reset";
+export  const BLESignalProcessingBridge = (function() {
+    var instance;
+
+    function init(){
+         
+         const observerList = new ObserverList()
    
 
-    //variables
-    static BLESignalProcessingEvent = new EventEmitter();
-    data5seconds
-    data5secondsCartoony
+        //variables
+        var data5secondsCartoony
 
-    constructor(){
-        this.data5seconds = [];        
-        this.data5secondsTimerState = NoTimerSet;
+        
+        var data5seconds = [];        
+        var data5secondsTimerState = NoTimerSet;
 
-        this.data5secondsCartoony = [];   
-        this.data5secondsTimerStateCartoony = NoTimerSet;
-        this.cartoony5secondsSignals = []     
-        this.cartoony5secondsTimerState = NoTimerSet;
-        this.cartoonyBuffer = [];
+        var data5secondsCartoony = [];   
+        var data5secondsTimerStateCartoony = NoTimerSet;
+        var cartoony5secondsSignals= []     
+        var cartoony5secondsTimerState = NoTimerSet;
+        var cartoonyBuffer= [];
 
 
-        //Timers Variables 
-        this.timer5seconds =  null;
-        this.timer5secondsCartoony = null;
+            //Timers Variables 
+            var  timer5seconds =  null;
+            var timer5secondsCartoony = null;
 
-        //QRS buffer
-        this.QRSBuffer = []
+            //QRS buffer
+            var QRSBuffer = []
 
-        //Heart rate and heart rate variability
-        this.HeartRate = -1;
-        this.HeartRateVariability = -1;
+            //Heart rate and heart rate variability
+            var HeartRate = -1;
+            var HeartRateVariability = -1;
 
 
-    }
-  
+        
+    
 
-    //This method collects 3 seconds of ecg signal and streams it
-    streamFiveSecondsOfECGSignal(data = []){
-        if(this.data5secondsTimerState === NoTimerSet){
-            this.data5secondsTimerState = TimerBegan;
-            this.timer5seconds  = setTimeout(()=>this.data5secondsTimerState = TimerEnded,5000)
-        }
+        //This method collects 3 seconds of ecg signal and streams it
+        function streamFiveSecondsOfECGSignal(data = []){
+            if(data5secondsTimerState === NoTimerSet){
+                data5secondsTimerState = TimerBegan;
+                timer5seconds  = setTimeout(()=>data5secondsTimerState = TimerEnded,5000)
+            }
+            
+
+            if(data5secondsTimerState === TimerEnded){
+                // console.log("new data",data)
+                data5seconds.splice(0,data.length)
+                data5seconds.push(...data);
+            }else{
+                data5seconds.push(...data);
+            } 
         
 
-        if(this.data5secondsTimerState === TimerEnded){
-            // console.log("new data",data)
-            this.data5seconds.splice(0,data.length)
-            this.data5seconds.push(...data);
-        }else{
-            this.data5seconds.push(...data);
-        } 
-     
-
-    }
-    streamOneSecondsOfECGSignalForCartoony(data = []){
-
-        if(this.data5secondsTimerStateCartoony === NoTimerSet){
-            this.data5secondsTimerStateCartoony = TimerBegan;
-            this.timer5secondsCartoony = setTimeout(()=>this.data5secondsTimerStateCartoony = TimerEnded,5000)
         }
-        this.data5secondsCartoony.push(...data);
-        if(this.data5secondsTimerStateCartoony === TimerEnded){
-         
-                    // console.log("this.data5secondsCartoony",this.data5secondsCartoony.length)
-                    const filteredSignal = DiscreteWaveletForECGNoiseRemoval.discreteNoiseCancellation(this.data5seconds.filter((v)=>v<4000))
-                    // const filteredSignal =  apply_FIR_bandpass_filter(this.data5seconds.filter((v)=>v<4000))
+       function streamOneSecondsOfECGSignalForCartoony(data = []){
 
-                    const preprocessedSignal = movingWindow(squaringFunction(derivativeOperator(highPass(lowPass(filteredSignal)))),30);
+            if(data5secondsTimerStateCartoony === NoTimerSet){
+                data5secondsTimerStateCartoony = TimerBegan;
+                timer5secondsCartoony = setTimeout(()=>data5secondsTimerStateCartoony = TimerEnded,5000)
+            }
+            data5secondsCartoony.push(...data);
+            if(data5secondsTimerStateCartoony === TimerEnded){
+            
+                        // console.log("data5secondsCartoony",data5secondsCartoony.length)
+                        const filteredSignal = DiscreteWaveletForECGNoiseRemoval.discreteNoiseCancellation(data5seconds.filter((v)=>v<4000))
+                        // const filteredSignal =  apply_FIR_bandpass_filter(data5seconds.filter((v)=>v<4000))
 
-                    const detectedQRS = findQRSComplexes(preprocessedSignal);
-                   this.QRSBuffer.length = 0;
+                        const preprocessedSignal = movingWindow(squaringFunction(derivativeOperator(highPass(lowPass(filteredSignal)))),30);
 
-                    this.QRSBuffer.push(...detectedQRS);
+                        const detectedQRS = findQRSComplexes(preprocessedSignal);
+                    QRSBuffer.length = 0;
 
+                        QRSBuffer.push(...detectedQRS);
+
+                        
+
+                        preprocessedSignal.forEach((v,i)=>{
+                            if(detectedQRS.includes(i)){
+                                
+                                cartoonyBuffer.push(...cartoonyArray)
+                                
+                            }else{
+                                cartoonyBuffer.push(1.5984)
+                            }
+                        })
                     
-
-                    preprocessedSignal.forEach((v,i)=>{
-                        if(detectedQRS.includes(i)){
-                            
-                            this.cartoonyBuffer.push(...cartoonyArray)
-                            
-                        }else{
-                            this.cartoonyBuffer.push(1.5984)
-                        }
-                    })
-                   
-                this.data5secondsTimerStateCartoony = NoTimerSet;
-                this.data5secondsCartoony.length = 0;
-            
-            
-                this.extractECGData();
-
-        }else{
-            for(let i = 0; i < data.length; i++){
-                this.cartoonyBuffer.push(1.5984)
-            }
-        }
-
-        //Add signal to the display signal array
-        if(this.cartoonyBuffer.length > 0){
-            const bufferedData = this.cartoonyBuffer.splice(0,data.length);
-            this.cartoony5secondsSignals.push(...bufferedData);
-            if(this.data5secondsTimerState === TimerEnded){
-                this.cartoony5secondsSignals.splice(0,bufferedData.length)
-            }
-            
-        }else{
-           
-                this.cartoony5secondsSignals.push(1.5984)
-                if(this.data5secondsTimerState === TimerEnded){
-                    this.cartoony5secondsSignals.splice(0,1)
-                }
-            
-            
-        }
-        // console.log(`this.cartoony5secondsSignals length: ${this.cartoony5secondsSignals.length},original length: ${this.data5seconds.length}`)  
-    }
-
-     extractECGData(){
-         if(this.QRSBuffer.length === 0){
-            this.HeartRate = -1;
-            this.HeartRateVariability = -1;
-          }else if(this.QRSBuffer.length >= 2){
-            const RRIntervals = [];
-            this.QRSBuffer.forEach((current,i)=>{
-                let next = this.QRSBuffer[i + 1];
-                if(!isNaN(next) && next !== undefined)RRIntervals.push(Math.abs(next - current))
-            })
-            this.HeartRate = ECGUtils.calculateHR(mean(RRIntervals))
-            this.HeartRateVariability = ECGUtils.calculateHRV(this.QRSBuffer)
-
-        
-       
-      }else{
-        this.HeartRate = -1;
-        this.HeartRateVariability = -1;
-      }
-     }
-
-    //returns the 3 seconds of raw ecg signal
-    getStreamedECGSignal(){
-        return this.remove4000Above();
-    }
-
-    getFilteredRawData(signal = []){
-        return this.remove4000AboveWithData(signal);
-    }
-    
-    resetStreamedECGSignal(){
-        //Timers reset
-        clearTimeout(this.timer5seconds)
-        clearTimeout(this.timer5secondsCartoony)
-        this.timer5seconds =  null;
-        this.timer5secondsCartoony = null;
-
-        this.data5seconds = [];        
-        this.data5secondsTimerState = NoTimerSet;
-        this.data5secondsCartoony = [];   
-        this.data5secondsTimerStateCartoony = NoTimerSet;
-        this.cartoony5secondsSignals = []     
-        this.cartoony5secondsTimerState = NoTimerSet;
-        this.cartoonyBuffer = [];
-        this.QRSBuffer = []
-
-        //Heart rate and heart rate variability
-        this.HeartRate = -1;
-        this.HeartRateVariability = -1;
-    }
-
-    
-     get_streamed_butterworth_highpass_filtered_ecg_signal(){
-       
-         return ECGUtils.normalize(apply_highpass_butterworth_filter(this.data5seconds));
-     }
-
-     get_streamed_SG_smoothed_ecg_signal(){
-         return apply_SG_Smoothing(this.data5seconds);
-     }
-
-     createCartoonECG(){
-        const filtered = this.remove4000Above()
-
-       
-        return ECGUtils.detectCartoony(filtered);
-     }
-     createCartoonECGWithData(signal = [],ehz = 333.33333){
-        const filtered = this.remove4000AboveWithData(signal)
-       
-        return ECGUtils.detectCartoony(filtered,Math.ceil(ehz/2));
-     }
-
-     createCartoonECGWithDataTwo(signal = []){
-        
-        const preprocessedSignal = movingWindow(squaringFunction(derivativeOperator(highPass(lowPass(signal.filter((v)=>v<4000))))),30);
-        const detectedQRS = findQRSComplexes(preprocessedSignal);
-        const result = []
-        preprocessedSignal.forEach((v,i)=>{
-            if(detectedQRS.includes(i)){
+                    data5secondsTimerStateCartoony = NoTimerSet;
+                    data5secondsCartoony.length = 0;
                 
-                result.push(...cartoonyArray)
+                
+                    extractECGData();
+
+            }else{
+                for(let i = 0; i < data.length; i++){
+                    cartoonyBuffer.push(1.5984)
+                }
+            }
+
+            //Add signal to the display signal array
+            if(cartoonyBuffer.length > 0){
+                const bufferedData = cartoonyBuffer.splice(0,data.length);
+                cartoony5secondsSignals.push(...bufferedData);
+                if(data5secondsTimerState === TimerEnded){
+                    cartoony5secondsSignals.splice(0,bufferedData.length)
+                }
                 
             }else{
-                result.push(1.5984)
-            }
-        })
-                    
-        return result;
-     }
-
-
-     get_butterworth_highpass_filtered_ecg_signal( signal = []){
-       
-        return this.normalize(apply_highpass_butterworth_filter(signal));
-    }
-
-    get_SG_smoothed_ecg_signal(signal = []){
-        return apply_SG_Smoothing(signal);
-    }
-
-    replaceForFilteredArray(filtered_array = [],objArray){
-        const result =  objArray.map((ecgTimeObj,index)=>{
             
-              ecgTimeObj.y = filtered_array[index];
-            return ecgTimeObj;
-        })
-
-       
-        return result;
-    }
-    
-    highpassFilter(){
-        const filtered = this.remove4000Above()
-
-        const highpassResult = ECGUtils.highpassFilter(filtered)
-        const meanValue = mean(filtered);
-        const maResult = ma(highpassResult.filter((value)=>{
-            return value > (0.95 * meanValue)
-        }),10)
-        return maResult.filter((v)=>{
-           return typeof v === "number"
-        })
-        
-    }
-    movingAverageSmoothing(){
-        const filtered = this.remove4000Above()
-
-        return ma(filtered,10).filter((v)=>{
-           return typeof v === "number"
-        })
-        
-    }
-    movingAverageSmoothingWithData(signal = []){
-        const filtered = this.remove4000AboveWithData(signal)
-
-        return ma(filtered,10).filter((v)=>{
-           return typeof v === "number"
-        })
-        
-    }
-
-    removingBaselineWander(){
-        const filtered = this.remove4000Above()
-        
-        return ECGUtils.removeBaselineWander(filtered).filter((v)=> isNaN(v) === false)
-
-    }
-    removingBaselineWanderWithData(signal = []){
-        const filtered = this.remove4000AboveWithData(signal)
-        return ECGUtils.removeBaselineWander(filtered).filter((v)=> isNaN(v) === false)
-    }
-    highpassFilterWithData(signal = []){
-        const filtered = this.remove4000AboveWithData(signal)
-
-        const highpassResult = ECGUtils.highpassFilter(filtered)
-        const meanValue = mean(filtered);
-        const maResult  =  ma(highpassResult.filter((value)=>{
-            return value > (meanValue *3 )
-        }),5)
-        
-        return maResult.filter((v)=>{
-            return typeof v === "number"
-        })
-        
-    }
-
-
-    remove4000Above(){
-       return this.data5seconds.filter((value)=>{  //Removes the 4095 values
-            return value < 4000
-        })
-    }
-    remove4000AboveWithData(signal = []){
-        return signal.filter((value)=>{  //Removes the 4095 values
-             return value < 4000
-         })
-     }
-
-     displayStreamedECGData(display = BLESignalProcessingBridgeConstants.RAW_SIGNAL){
-        if(display === BLESignalProcessingBridgeConstants.RAW_SIGNAL){
-            return this.getStreamedECGSignal()
-        }else if(display === BLESignalProcessingBridgeConstants.SMOOTHING){
-            return this.movingAverageSmoothing()
-        }else if (display === BLESignalProcessingBridgeConstants.CARTOONY){
-            return  this.cartoony5secondsSignals
-        }else if(display === BLESignalProcessingBridgeConstants.BASELINE){
-            return this.removingBaselineWander()
-        }else if(display === BLESignalProcessingBridgeConstants.WAVELETS){
-            return DiscreteWaveletForECGNoiseRemoval.discreteNoiseCancellation(this.remove4000Above())
-        } 
-     }
-
-     displayECGData(signal = [],display = BLESignalProcessingBridgeConstants.RAW_SIGNAL,ehz = 333.333){
-        if(display === BLESignalProcessingBridgeConstants.RAW_SIGNAL){
-            return this.getFilteredRawData(signal)
-        }else if(display === BLESignalProcessingBridgeConstants.SMOOTHING){
-            return this.movingAverageSmoothingWithData(signal)
-        }else if (display === BLESignalProcessingBridgeConstants.CARTOONY){
-
-            return this.createCartoonECGWithDataTwo(signal)
-        }else if(display === BLESignalProcessingBridgeConstants.BASELINE){
-            return this.removingBaselineWanderWithData(signal)
-        }else if( display === BLESignalProcessingBridgeConstants.WAVELETS){
-            return DiscreteWaveletForECGNoiseRemoval.discreteNoiseCancellation(signal)
+                    cartoony5secondsSignals.push(1.5984)
+                    if(data5secondsTimerState === TimerEnded){
+                        cartoony5secondsSignals.splice(0,1)
+                    }
+                
+                
+            }
+            // console.log(`cartoony5secondsSignals length: ${cartoony5secondsSignals.length},original length: ${data5seconds.length}`)  
         }
-     }
 
-      getHeartRate(){
-          return this.QRSBuffer.length === 0? -1:this.HeartRate;
-      }
-      getHeartRateVariability(){
-        //   console.log("this.HeartRateVariability",this.HeartRateVariability)
-        return this.QRSBuffer.length === 0? -1:this.HeartRateVariability;
+        function extractECGData(){
+            if(QRSBuffer.length === 0){
+                HeartRate = -1;
+                HeartRateVariability = -1;
+            }else if(QRSBuffer.length >= 2){
+                const RRIntervals = [];
+                QRSBuffer.forEach((current,i)=>{
+                    let next = QRSBuffer[i + 1];
+                    if(!isNaN(next) && next !== undefined)RRIntervals.push(Math.abs(next - current))
+                })
+                HeartRate = ECGUtils.calculateHR(mean(RRIntervals))
+                HeartRateVariability = ECGUtils.calculateHRV(QRSBuffer)
+
+            
+        
+        }else{
+            HeartRate = -1;
+            HeartRateVariability = -1;
+        }
+        }
+
+        //returns the 3 seconds of raw ecg signal
+       function getStreamedECGSignal(){
+            return remove4000Above();
+        }
+
+        function getFilteredRawData(signal = []){
+            return remove4000AboveWithData(signal);
+        }
+        
+        function resetStreamedECGSignal(){
+            //Timers reset
+            clearTimeout(timer5seconds)
+            clearTimeout(timer5secondsCartoony)
+
+            timer5seconds =  null;
+            timer5secondsCartoony = null;
+
+            data5seconds = [];        
+            data5secondsTimerState = NoTimerSet;
+            data5secondsCartoony = [];   
+            data5secondsTimerStateCartoony = NoTimerSet;
+           cartoony5secondsSignals= []     
+            cartoony5secondsTimerState = NoTimerSet;
+            cartoonyBuffer= [];
+            QRSBuffer = []
+            
+
+            //Heart rate and heart rate variability
+            HeartRate = -1;
+            HeartRateVariability = -1;
+
+        }
+
+        
+       function get_streamed_butterworth_highpass_filtered_ecg_signal(){
+        
+            return ECGUtils.normalize(apply_highpass_butterworth_filter(data5seconds));
+        }
+
+       function get_streamed_SG_smoothed_ecg_signal(){
+            return apply_SG_Smoothing(data5seconds);
+        }
+
+        function createCartoonECG(){
+            const filtered = remove4000Above()
+
+        
+            return ECGUtils.detectCartoony(filtered);
+        }
+        function createCartoonECGWithData(signal = [],ehz = 333.33333){
+            const filtered = remove4000AboveWithData(signal)
+        
+            return ECGUtils.detectCartoony(filtered,Math.ceil(ehz/2));
+        }
+
+        function createCartoonECGWithDataTwo(signal = []){
+            
+            const preprocessedSignal = movingWindow(squaringFunction(derivativeOperator(highPass(lowPass(signal.filter((v)=>v<4000))))),30);
+            const detectedQRS = findQRSComplexes(preprocessedSignal);
+            const result = []
+            preprocessedSignal.forEach((v,i)=>{
+                if(detectedQRS.includes(i)){
+                    
+                    result.push(...cartoonyArray)
+                    
+                }else{
+                    result.push(1.5984)
+                }
+            })
+                        
+            return result;
+        }
+
+
+       function get_butterworth_highpass_filtered_ecg_signal( signal = []){
+        
+            return normalize(apply_highpass_butterworth_filter(signal));
+        }
+
+       function get_SG_smoothed_ecg_signal(signal = []){
+            return apply_SG_Smoothing(signal);
+        }
+
+       function replaceForFilteredArray(filtered_array = [],objArray){
+            const result =  objArray.map((ecgTimeObj,index)=>{
+                
+                ecgTimeObj.y = filtered_array[index];
+                return ecgTimeObj;
+            })
+
+        
+            return result;
+        }
+        
+        function highpassFilter(){
+            const filtered = remove4000Above()
+
+            const highpassResult = ECGUtils.highpassFilter(filtered)
+            const meanValue = mean(filtered);
+            const maResult = ma(highpassResult.filter((value)=>{
+                return value > (0.95 * meanValue)
+            }),10)
+            return maResult.filter((v)=>{
+            return typeof v === "number"
+            })
+            
+        }
+        function movingAverageSmoothing(){
+            const filtered = remove4000Above()
+
+            return ma(filtered,10).filter((v)=>{
+            return typeof v === "number"
+            })
+            
+        }
+        function movingAverageSmoothingWithData(signal = []){
+            const filtered = remove4000AboveWithData(signal)
+
+            return ma(filtered,10).filter((v)=>{
+            return typeof v === "number"
+            })
+            
+        }
+
+       function removingBaselineWander(){
+            const filtered = remove4000Above()
+            
+            return ECGUtils.removeBaselineWander(filtered).filter((v)=> isNaN(v) === false)
+
+        }
+       function removingBaselineWanderWithData(signal = []){
+            const filtered = remove4000AboveWithData(signal)
+            return ECGUtils.removeBaselineWander(filtered).filter((v)=> isNaN(v) === false)
+        }
+        function highpassFilterWithData(signal = []){
+            const filtered = remove4000AboveWithData(signal)
+
+            const highpassResult = ECGUtils.highpassFilter(filtered)
+            const meanValue = mean(filtered);
+            const maResult  =  ma(highpassResult.filter((value)=>{
+                return value > (meanValue *3 )
+            }),5)
+            
+            return maResult.filter((v)=>{
+                return typeof v === "number"
+            })
+            
+        }
+
+
+        function remove4000Above(){
+        return data5seconds.filter((value)=>{  //Removes the 4095 values
+                return value < 4000
+            })
+        }
+        function remove4000AboveWithData(signal = []){
+            return signal.filter((value)=>{  //Removes the 4095 values
+                return value < 4000
+            })
+        }
+
+       function displayStreamedECGData(){
+           const display = store.getState().signalCompuationReducer.signalType
+            if(display === BLESignalProcessingBridgeConstants.RAW_SIGNAL){
+                return getStreamedECGSignal()
+            }else if(display === BLESignalProcessingBridgeConstants.SMOOTHING){
+                return movingAverageSmoothing()
+            }else if (display === BLESignalProcessingBridgeConstants.CARTOONY){
+                return  CartoonyWindowDiscreteWavelet.getInstance().getWindowCartoony()
+            }else if(display === BLESignalProcessingBridgeConstants.BASELINE){
+                return removingBaselineWander()
+            }else if(display === BLESignalProcessingBridgeConstants.WAVELETS){
+                return DiscreteWaveletForECGNoiseRemoval.discreteNoiseCancellation(remove4000Above())
+            } 
+        }
+
+        function displayECGData(signal = [],ehz = 333.333){
+            const display = store.getState().signalCompuationReducer.signalType
+            if(display === BLESignalProcessingBridgeConstants.RAW_SIGNAL){
+                return getFilteredRawData(signal)
+            }else if(display === BLESignalProcessingBridgeConstants.SMOOTHING){
+                return movingAverageSmoothingWithData(signal)
+            }else if (display === BLESignalProcessingBridgeConstants.CARTOONY){
+
+                return createCartoonECGWithDataTwo(signal)
+            }else if(display === BLESignalProcessingBridgeConstants.BASELINE){
+                return removingBaselineWanderWithData(signal)
+            }else if( display === BLESignalProcessingBridgeConstants.WAVELETS){
+                return DiscreteWaveletForECGNoiseRemoval.discreteNoiseCancellation(signal)
+            }
+        }
+
+      
+
+        function NotifyObservers(){
+            const promises = []
+            for(let i = 0;i < observerList.count();i ++){
+                promises.push(new Promise((resolve,reject)=>{
+                    observerList.get(i).BLESignalProcessingBridgeUpdate({
+                        data:displayStreamedECGData(),
+                        signalType:store.getState().signalCompuationReducer.signalType
+                    })
+                    resolve()
+                }))
+            }
+            Promise.race(promises).then().catch()
+        }
+        
+    return{
+        update:(data)=>{
+            streamFiveSecondsOfECGSignal(data)
+            NotifyObservers()
+
+        },
+        reset:()=>{
+                resetStreamedECGSignal()
+
+        },
+        addObserver:(context)=>{
+            observerList.add(context)
+        },
+        removeObserver:(context)=>{
+            observerList.removeAt(observerList.indexOf(context,0))
+        },
+        displayECGData:(signal = [],ehz = 333.333)=>{
+            displayECGData(signal,ehz)
+        },
+        movingAverageSmoothingWithData:(signal)=>{
+           return movingAverageSmoothingWithData(signal)
+        },
+        removingBaselineWanderWithData:(signal)=>{
+            return removingBaselineWanderWithData(signal)
+        }
     }
-    getCurrent5sRawData(){
-        return this.data5seconds;
     }
-}
+   return{
+       getInstance:()=>{
+           if(!instance){
+               instance = init()
+           }
+
+           return instance
+       }
+   }
+})()
 

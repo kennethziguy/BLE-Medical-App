@@ -25,7 +25,6 @@ import BleManager from 'react-native-ble-manager';
 import PushNotificationIOS from '@react-native-community/push-notification-ios';
 import { Platform } from 'react-native';
 import { SafeAreaView } from 'react-native';
-import { BLESignalProcessingBridge } from '../../model/SignalComputation/BLESignalProcessingBridge';
 import { addDeviceDisconnectionListener, diconnectFromDevice } from '../../model/Utils/DeviceUtils';
 import NetInfo from "@react-native-community/netinfo";
 import BluetoothStateManager from 'react-native-bluetooth-state-manager';
@@ -119,7 +118,6 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
                 bleManagerEmitter.removeAllListeners("BleManagerDisconnectPeripheral");
                 bleManagerEmitter.removeAllListeners("BleManagerDiscoverPeripheral"); 
                 // console.log("Dashboard: bleManagerEmitter after",bleManagerEmitter) 
-                BLESignalProcessingBridge.BLESignalProcessingEvent.emit(BLESignalProcessingBridge.RESET_STREAMING)
 
             }
        }

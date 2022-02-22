@@ -28,7 +28,6 @@ import { snapSignalToFile } from '../../model/ShareData/SnapPVC';
 import { store } from '../../redux';
 
 
-const bleSignalBridge =  new BLESignalProcessingBridge()
 
 
 
@@ -112,7 +111,7 @@ function HorizontalMetrics(props) {
         <View style={{flex:10,width:"100%",margin:scale(5)}}>
           {
             userManager.getUserType() === "Provider" || userManager.getUserType() === "Nurse"?
-            <ProviderECGGraph navigation={props.navigation} selectedFilter={selectedFilter} bleSignalBridge={bleSignalBridge} /> :<ECGChart  navigation={props.navigation} token={props.token} selectedFilter={selectedFilter} />
+            <ProviderECGGraph navigation={props.navigation} selectedFilter={selectedFilter} /> :<ECGChart  navigation={props.navigation} token={props.token} selectedFilter={selectedFilter} />
           }
         </View>
         </ScrollView>

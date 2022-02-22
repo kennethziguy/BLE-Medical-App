@@ -17,7 +17,7 @@ import moment from 'moment';
 import { PinchGestureHandler, State } from 'react-native-gesture-handler'
 import { scale } from 'react-native-size-matters';
 import { ECGUtils } from '../model/SignalComputation/utils';
-import { BLESignalProcessingBridgeConstants } from '../model/SignalComputation/BLESignalProcessingBridge';
+import { BLESignalProcessingBridge, BLESignalProcessingBridgeConstants } from '../model/SignalComputation/BLESignalProcessingBridge';
 import { chooseSignalComputation } from '../redux/actions/SignalComputation/actions';
 
 
@@ -26,7 +26,6 @@ const {height} = Dimensions.get("screen");
 function ProviderECGGraph(props){
 
     const totalSequenceParts = props.biometricParts.length;
-    const bleSignalBridge = props.bleSignalBridge;
     const selectedFilter = props.selectedFilter;
     // const displayedData= props.displayedData
   
@@ -102,18 +101,10 @@ function ProviderECGGraph(props){
         const start = new Date(sequencePart.start_time)
         start.setSeconds(start.getSeconds() + 5)
         const ehz = ECGUtils.estimate_hz(sequencePart.start_time,start.getTime(),signal.length)
-        if(BLESignalProcessingBridgeConstants.RAW_SIGNAL === props.signalType){
-          return bleSignalBridge.displayECGData(signal,BLESignalProcessingBridgeConstants.RAW_SIGNAL,ehz)
-        }else if (BLESignalProcessingBridgeConstants.CARTOONY === props.signalType){
-          return bleSignalBridge.displayECGData(signal,BLESignalProcessingBridgeConstants.CARTOONY,ehz);
-        }else if(BLESignalProcessingBridgeConstants.SMOOTHING === props.signalType){
-         return bleSignalBridge.displayECGData(signal,BLESignalProcessingBridgeConstants.SMOOTHING,ehz)
-        }else if(BLESignalProcessingBridgeConstants.BASELINE === props.signalType){
-            return bleSignalBridge.displayECGData(signal,BLESignalProcessingBridgeConstants.BASELINE,ehz)
-        }else if(BLESignalProcessingBridgeConstants.WAVELETS === props.signalType){
-            return bleSignalBridge.displayECGData(signal,BLESignalProcessingBridgeConstants.WAVELETS)
-          }
+        BLESignalProcessingBridge.getInstance().displayECGData(signal,ehz)
+
      }
+
     return(
         <View style={{flex:1}}>
            <SafeAreaView style={{flex:1}}>

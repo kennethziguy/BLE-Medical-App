@@ -15,7 +15,6 @@ import {getSnapshotData, getSnapshotIDs} from '../../apis/snapshot/snapshotAPI'
   const {height} = Dimensions.get('screen');
 
 
-  const ECGSignalBridge = store.getState().signalCompuationReducer.ECGSignalComputationBridge;
 function ViewDataSnapshotsScreen(props){
   //Variables
   const graphRef = useRef();
@@ -62,24 +61,9 @@ function ViewDataSnapshotsScreen(props){
               })
 
             }else if (BLESignalProcessingBridgeConstants.CARTOONY === signalType){
-
-              ECGSignalBridge.displayECGData(eventData,BLESignalProcessingBridgeConstants.CARTOONY).forEach(ele=>{
-                tempData.push(ele);
-              })
-            }else if(BLESignalProcessingBridgeConstants.SMOOTHING === signalType){
-              ECGSignalBridge.movingAverageSmoothingWithData(eventData).forEach(ele=>{
-                tempData.push(ele);
-              })
-            }else if(BLESignalProcessingBridgeConstants.BASELINE === signalType){
-              ECGSignalBridge.removingBaselineWanderWithData(eventData).forEach(ele=>{
-                tempData.push(ele);
-              })
-            }else if(BLESignalProcessingBridgeConstants.WAVELETS === signalType){
-               
-                ECGSignalBridge.displayECGData(eventData,BLESignalProcessingBridgeConstants.WAVELETS).forEach(ele=>{
-                  tempData.push(ele);
-                })
-              }
+              BLESignalProcessingBridge.getInstance().displayECGData(eventData,333.333)
+             
+            }
 
               setGraphData(tempData);
            }

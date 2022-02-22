@@ -63,17 +63,17 @@ function ProviderLiveECGGraph(props){
               })
             }else if(BLESignalProcessingBridgeConstants.SMOOTHING === signalType){
               const {raw_ecg} = patientStreamedData;
-              ECGSignalBridge.movingAverageSmoothingWithData(raw_ecg).forEach(ele=>{
+              BLESignalProcessingBridge.getInstance().movingAverageSmoothingWithData(raw_ecg).forEach(ele=>{
                 tempData.push(ele);
               })
             }else if(BLESignalProcessingBridgeConstants.BASELINE === signalType){
               const {raw_ecg} = patientStreamedData;
-              ECGSignalBridge.removingBaselineWanderWithData(raw_ecg).forEach(ele=>{
+              BLESignalProcessingBridge.getInstance().removingBaselineWanderWithData(raw_ecg).forEach(ele=>{
                 tempData.push(ele);
               })
             }else if(BLESignalProcessingBridgeConstants.WAVELETS === signalType){
               const {window_wavelet} = patientStreamedData;
-              ECGSignalBridge.removingBaselineWanderWithData(window_wavelet).forEach(ele=>{
+              BLESignalProcessingBridge.getInstance().removingBaselineWanderWithData(window_wavelet).forEach(ele=>{
                 tempData.push(ele);
               })
             }

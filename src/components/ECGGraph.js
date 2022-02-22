@@ -19,69 +19,37 @@ function ECGGraph(props){
    // States
    const [graphData,setGraphData] = useState([]);
    const [scaleGraph,setScaleGraph] = useState(new Animated.Value(1))
-  //  const [raw_signal_Listener,setSignalListener] = useState(BLELongBackgroundTask.BLEemitter);
 
     //Hooks
       useEffect(() => {
-        
-        const raw_signal_callback = (emittedData)=>{
-        
-            updateUI(emittedData.raw_signal)
-          
-        }
-        
-       
-        
+      
         const subscribeFocus = props.navigation.addListener("focus",()=>{
           //Listen for ECG data
+          BLESignalProcessingBridge.getInstance().addObserver(this)
 
          })
         const unsubscribeBlur = props.navigation.addListener("blur",()=>{
           //Stop listening for ecg data
+          BLESignalProcessingBridge.getInstance().removeObserver(this)
+
          })
     
-         
-         //reset the streaming buffer
-       
-      
     
         return ()=>{
           unsubscribeBlur,
           subscribeFocus
         };
       }, [props.navigation]);
+
+      this.BLESignalProcessingBridgeUpdate = ({data,signalType})=>{
+        const tempData = [];  
+        data.forEach(ele=>{
+          tempData.push(ele);
+        })
+        setGraphData(tempData);
+
+      }
      
-        function updateUI(){
-    
-          let signalType = store.getState().signalCompuationReducer.signalType
-            const tempData = [];  
-            if(BLESignalProcessingBridgeConstants.RAW_SIGNAL === signalType){
-             
-              ECGSignalBridge.displayStreamedECGData(BLESignalProcessingBridgeConstants.RAW_SIGNAL).forEach(ele=>{
-                tempData.push(ele);
-              })
-
-            }else if (BLESignalProcessingBridgeConstants.CARTOONY === signalType){
-            CartoonyWindowDiscreteWavelet.getInstance().getWindowCartoony().forEach(ele=>{
-                  tempData.push(ele);
-                })
-            }else if(BLESignalProcessingBridgeConstants.SMOOTHING === signalType){
-              ECGSignalBridge.displayStreamedECGData(BLESignalProcessingBridgeConstants.SMOOTHING).forEach(ele=>{
-                tempData.push(ele);
-              })
-            }else if(BLESignalProcessingBridgeConstants.BASELINE === signalType){
-              ECGSignalBridge.displayStreamedECGData(BLESignalProcessingBridgeConstants.BASELINE).forEach(ele=>{
-                tempData.push(ele);
-              })
-            }else if(BLESignalProcessingBridgeConstants.WAVELETS === signalType){
-              
-              WindowDiscreteWaveletNoiseRemoval.getInstance().getProcessedValues().forEach(ele=>{
-                tempData.push(ele);
-              })
-            } 
-
-              setGraphData(tempData);
-           }
 
       
 

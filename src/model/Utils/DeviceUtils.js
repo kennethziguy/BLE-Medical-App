@@ -16,7 +16,6 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
 
 export const diconnectFromDevice = (deviceID)=>{
 //Reset the signal computation 
-store.getState().signalCompuationReducer.ECGSignalComputationBridge.resetStreamedECGSignal()
 const socket =  SocketHelperSingleton.getServerSocketSingleton();
 
 if(socket instanceof ECGMedicalDataStreamerClass){
