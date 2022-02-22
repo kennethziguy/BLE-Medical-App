@@ -17,6 +17,7 @@ import { WindowECGHealthMetrics } from '../SignalComputation/WindowProcessing/He
 import { SensorDataObserversSubject } from './SensorDataObserversSubject';
 import { ECGFiveSecondsBatchCollector } from '../MedicalDataStreamer/DataCollector/ECG/ECGFiveSecondsBatchCollector';
 import { WindowDiscreteWaveletNoiseRemoval } from '../SignalComputation/WindowProcessing/WindowDiscreteWaveletNoiseRemoval';
+import { CartoonyWindowDiscreteWavelet } from '../SignalComputation/WindowProcessing/CartoonyWindowDiscreteWavelet';
  
 const BleManagerModule = NativeModules.BleManager;
 
@@ -59,6 +60,8 @@ export const BackgroundSensorDataReader = (()=>{
         ECGSensorObsersers.push(ECGFiveSecondsBatchCollector.getInstance())
         ECGSensorObsersers.push(ShareECGSnapshot.getInstance())
         ECGSensorObsersers.push(WindowDiscreteWaveletNoiseRemoval.getInstance())
+        ECGSensorObsersers.push(CartoonyWindowDiscreteWavelet.getInstance())
+
     }
     function eliminateECGLeadsObservers(){
         for(let i = 0; i < ECGSensorObsersers.length;i++){
