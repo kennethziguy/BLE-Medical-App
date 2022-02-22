@@ -149,7 +149,6 @@ export const BackgroundSensorDataReader = (()=>{
                           
                        }
                        DataPersister.collect_raw_signal({type:"ECG",data:raw_signal})
-                    //    BLEDataStreamer.collectRawECG(raw_signal)
                            
                     }
                     
