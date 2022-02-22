@@ -34,7 +34,7 @@ export const BLEDataStreamer = (function(){
     
             BackgroundSensorDataReader.streamECGDataToCloud({
                 raw_ecg:ECGSignalBridge.getStreamedECGSignal(),
-               cartoony_ecg:CartoonyWindowDiscreteWavelet.getWindowCartoony(),
+               cartoony_ecg:CartoonyWindowDiscreteWavelet.getInstance().getWindowCartoony(),
                Heart_Rate:WindowECGHealthMetrics.get_health_metrics().heart_rate,
                Heart_Rate_Variability:WindowECGHealthMetrics.get_health_metrics().heart_rate_variability,
                window_wavelet:WindowDiscreteWaveletNoiseRemoval.getWindowDiscreteWaveletResult()
@@ -42,7 +42,6 @@ export const BLEDataStreamer = (function(){
     
     
 
-           CartoonyWindowDiscreteWavelet.buffer_raw_ecg_for_cartoony_window_discrete_wavelet(arr[0])
            raw_ecg_signal.length = 0
     })
 

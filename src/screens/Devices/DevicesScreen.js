@@ -20,7 +20,6 @@ import { diconnectFromDevice, isBluetoothOn } from '../../model/Utils/DeviceUtil
 import { store } from '../../redux';
 import { ECGMedicalDataStreamerClass } from '../../model/MedicalDataStreamer/index';
 import { get_user_profile, update_user_profile_for_push_notification } from '../../apis/userprofile/Profile';
-import { CartoonyWindowDiscreteWavelet } from '../../model/SignalComputation/WindowProcessing/CartoonyWindowDiscreteWavelet';
 import { SocketHelperSingleton } from '../../model/MedicalDataStreamer/SocketHelper';
 import { WindowECGHealthMetrics } from '../../model/SignalComputation/WindowProcessing/HealthMetrics';
 import reactotron from 'reactotron-react-native';
@@ -260,7 +259,6 @@ function triggerBLEToDiscover(granted){
                     onPress={async ()=>{
                      await BackgroundSensorDataReader.stopReadingSensorsData()
                       diconnectFromDevice(props.connectedDevice.id);
-                      CartoonyWindowDiscreteWavelet.resetWindowCartoomyWavelet();
                       WindowECGHealthMetrics.reset()
                       
                     }}

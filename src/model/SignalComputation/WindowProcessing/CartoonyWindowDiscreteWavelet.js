@@ -5,7 +5,10 @@ import { CARTOONY_DATA } from "./cartoonyOriginal";
 
 export const CartoonyWindowDiscreteWavelet= (function(){
 
-    const RAW_ECG_BUFFER_LENGTH = 297;
+    var instance;
+
+    function init(){
+        const RAW_ECG_BUFFER_LENGTH = 297;
     let raw_ecg_buffer = new Array(RAW_ECG_BUFFER_LENGTH);
 
 
@@ -34,10 +37,7 @@ export const CartoonyWindowDiscreteWavelet= (function(){
     }
 
     return{
-        set_cartoony_wavelet_buffer_length:(state)=>{
-            cartoony_wavelet_buffer_length = state
-        },
-        buffer_raw_ecg_for_cartoony_window_discrete_wavelet: (raw_ecg)=>{
+        update: (raw_ecg)=>{
             
             if(timer === TIMER_OFF){
                 cartoony_interval_timer =  setTimeout(()=>timer = TIMER_ENDED,5000)
@@ -142,10 +142,11 @@ export const CartoonyWindowDiscreteWavelet= (function(){
         getWindowCartoony:()=>{
             return cartoony
         },
-        resetWindowCartoomyWavelet:()=>{
+        reset:()=>{
             cartoony_wavelet_buffered_ecg.length = 0;
             cartoony.length = 0;
-            raw_ecg_buffer.length = 0,raw_ecg_buffer = new Array(RAW_ECG_BUFFER_LENGTH);
+            raw_ecg_buffer.length = 0;
+            raw_ecg_buffer = new Array(RAW_ECG_BUFFER_LENGTH);
             timer = TIMER_OFF;
             summary_of_data_points_added_to_cartoony = 0;
             cartoony_wavelet_buffer_length = null;
@@ -155,6 +156,17 @@ export const CartoonyWindowDiscreteWavelet= (function(){
             }
 
 
+        }
+    }
+    }
+
+    return{
+        getInstance:()=>{
+            if(!instance){
+                instance = init()
+            }
+
+            return instance
         }
     }
 })()

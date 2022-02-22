@@ -62,7 +62,7 @@ function ECGGraph(props){
               })
 
             }else if (BLESignalProcessingBridgeConstants.CARTOONY === signalType){
-            CartoonyWindowDiscreteWavelet.getWindowCartoony().forEach(ele=>{
+            CartoonyWindowDiscreteWavelet.getInstance().getWindowCartoony().forEach(ele=>{
                   tempData.push(ele);
                 })
             }else if(BLESignalProcessingBridgeConstants.SMOOTHING === signalType){
