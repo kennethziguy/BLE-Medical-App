@@ -2,7 +2,11 @@ import { WindowDiscreteWavelet } from "./WindowDiscreteWavelet";
 import {ECGUtils} from '../utils'
 import { CARTOONY_DATA } from "./cartoonyOriginal";
 
-
+/**
+ * This class is an observer to the ecg data 
+ * It is responsible for transforming the raw data to a cartoony version of the ecg
+ * using window discrete wavelet 
+ */
 export const CartoonyWindowDiscreteWavelet= (function(){
 
     var instance;
