@@ -61,6 +61,7 @@ export const BackgroundSensorDataReader = (()=>{
         ECGSensorObsersers.push(ShareECGSnapshot.getInstance())
         ECGSensorObsersers.push(WindowDiscreteWaveletNoiseRemoval.getInstance())
         ECGSensorObsersers.push(CartoonyWindowDiscreteWavelet.getInstance())
+        ECGSensorObsersers.push(WindowECGHealthMetrics.getInstance())
 
     }
     function eliminateECGLeadsObservers(){
@@ -149,9 +150,8 @@ export const BackgroundSensorDataReader = (()=>{
                         if(AppState.currentState === "active"){
                           
                        }
-                    //    DataPersister.collect_raw_signal({type:"ECG",data:raw_signal})
+                       DataPersister.collect_raw_signal({type:"ECG",data:raw_signal})
                     //    BLEDataStreamer.collectRawECG(raw_signal)
-                    //    WindowECGHealthMetrics.collect_raw_ecg_for_metrics(raw_signal)
                            
                     }
                     

@@ -259,7 +259,6 @@ function triggerBLEToDiscover(granted){
                     onPress={async ()=>{
                      await BackgroundSensorDataReader.stopReadingSensorsData()
                       diconnectFromDevice(props.connectedDevice.id);
-                      WindowECGHealthMetrics.reset()
                       
                     }}
                     />}

@@ -40,7 +40,6 @@ const {height,width,fontScale} = Dimensions.get('screen')
 const BleManagerModule = NativeModules.BleManager;
 
 const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
-// const ECGSignalBridge = store.getState().signalCompuationReducer.ECGSignalComputationBridge;
 
  function DashboardScreen(props) {
     const userManager = new MainUserManagement(props.userProfile)
@@ -191,10 +190,10 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
             const raw_signal_callback = (emittedData)=>{
                 //   updateUI(emittedData.raw_signal)
                 hrRef.current.setNativeProps({
-                    text:`${WindowECGHealthMetrics.get_health_metrics().heart_rate=== -1?'...':WindowECGHealthMetrics.get_health_metrics().heart_rate}`
+                    text:`${WindowECGHealthMetrics.getInstance().get_health_metrics().heart_rate=== -1?'...':WindowECGHealthMetrics.getInstance().get_health_metrics().heart_rate}`
                 })
                 hrvRef.current.setNativeProps({
-                    text:`${WindowECGHealthMetrics.get_health_metrics().heart_rate_variability === -1?'...':WindowECGHealthMetrics.get_health_metrics().heart_rate_variability }`
+                    text:`${WindowECGHealthMetrics.getInstance().get_health_metrics().heart_rate_variability === -1?'...':WindowECGHealthMetrics.getInstance().get_health_metrics().heart_rate_variability }`
                 })
                 
               }
@@ -218,15 +217,11 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
                 
               }
               
-              // Add your events here
-                //   raw_signal_Listener.on(BLELongBackgroundTask.ECG_MONITORING,raw_signal_callback)
-                //   raw_signal_Listener.on(BLELongBackgroundTask.MOVEMENT_MONITORING,raw_imu)
-                //   raw_signal_Listener.on(BLELongBackgroundTask.SOP_MONITORING,raw_sop)
+      
         
         
                  
                  return()=>{
-                    // raw_signal_Listener.removeAllListeners() 
                  }
         }else if(userManager.getUserType() === 'Provider'){
           const socket =  SocketHelperSingleton.getServerSocketSingleton();
