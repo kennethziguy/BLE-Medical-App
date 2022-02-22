@@ -33,4 +33,7 @@ export class ObserverList {
     removeAt(index) {
         this.observerList.splice(index, 1);
     }
+    empty(){
+        this.observerList.length = 0
+    }
 }

@@ -4,6 +4,7 @@ import { apply_FIR_bandpass_filter, apply_FIR_highpass_filter, apply_FIR_lowpass
 import { derivativeOperator, ECGUtils, findQRSComplexes, highPass, lowPass, movingWindow, squaringFunction } from "../utils";
 import { WindowDiscreteWavelet } from "./WindowDiscreteWavelet";
 import {mean} from 'mathjs'
+import { ObserverList } from "../../Utils/ObserverList";
 
 /**
  * This class is an observer to the ECG Leads sensors
@@ -14,6 +15,8 @@ export const WindowECGHealthMetrics = (function(){
     var instance;
     
     function init(){
+        const observerList = new ObserverList()
+
         const RAW_ECG_BUFFER_LENGTH = 660;
         let raw_ecg_buffer = new Array(RAW_ECG_BUFFER_LENGTH);
     
@@ -39,6 +42,19 @@ export const WindowECGHealthMetrics = (function(){
                 heart_rate_variability = -1;
             }
     
+        }
+function  get_health_metrics(){
+    return {
+        heart_rate:heart_rate,
+        heart_rate_variability:heart_rate_variability
+    }
+}
+        function notifyHealthMetricsObservers(){
+            for(let i = 0;i <observerList.count();i++){
+                        observerList.get(i).WindowECGHealthMetricsUpdate(get_health_metrics())
+                        
+                    }
+            
         }
     
         return{
@@ -73,20 +89,23 @@ export const WindowECGHealthMetrics = (function(){
                 }else{
                     raw_ecg_buffer.push(...raw_ecg)
                 }
+                notifyHealthMetricsObservers()
     
             },
-            get_health_metrics:()=>{
-                return {
-                    heart_rate:heart_rate,
-                    heart_rate_variability:heart_rate_variability
-                }
-            },
+           
             reset:()=>{
                 heart_rate = -1;
                 heart_rate_variability = -1;
                 raw_ecg_buffer.length = 0;
                 raw_ecg_buffer = new Array(RAW_ECG_BUFFER_LENGTH);
-            }
+                observerList.empty()
+            },
+            addObserver:(context)=>{
+                observerList.add(context)
+            },
+            removeObserver:(context)=>{
+                observerList.removeAt(observerList.indexOf(context,0))
+            }   
         }
     }
 

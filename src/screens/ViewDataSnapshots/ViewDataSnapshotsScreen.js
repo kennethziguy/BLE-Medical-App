@@ -60,7 +60,7 @@ function ViewDataSnapshotsScreen(props){
                 tempData.push(ele);
               })
 
-            }else if (BLESignalProcessingBridgeConstants.CARTOONY === signalType){
+            }else {
               BLESignalProcessingBridge.getInstance().displayECGData(eventData,333.333)
              
             }

@@ -394,7 +394,7 @@ export  const BLESignalProcessingBridge = (function() {
             observerList.removeAt(observerList.indexOf(context,0))
         },
         displayECGData:(signal = [],ehz = 333.333)=>{
-            displayECGData(signal,ehz)
+           return displayECGData(signal,ehz)
         },
         movingAverageSmoothingWithData:(signal)=>{
            return movingAverageSmoothingWithData(signal)

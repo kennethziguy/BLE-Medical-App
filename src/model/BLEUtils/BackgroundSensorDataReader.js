@@ -4,17 +4,13 @@ import { DataPersister } from '../../database/DataPersister';
 import { TempLocalDatabase } from '../../database/TempLocalDatabase';
 import {convertBinaryToInt} from './BinaryToInt';
 import {generate_sequence_id} from '../../apis/centrePatient/CentrePatient'
-import { Notifications } from '../Notifications/Notifications';
 import { setConnectedDevice,deviceIsConnected } from '../../redux/actions/DeviceActions/actions';
 import { NativeModules, NativeEventEmitter,AppState } from "react-native";
 import BleManager from 'react-native-ble-manager' 
-import { store } from '../../redux';
 import {  ECGMedicalDataStreamerClass } from '../MedicalDataStreamer/index';
 import { ShareECGSnapshot } from '../ShareData/ShareECGSnapshot';
-import {  BLEDataStreamer } from './BLEDataStreamer';
 import { SocketHelperSingleton } from '../MedicalDataStreamer/SocketHelper';
 import { WindowECGHealthMetrics } from '../SignalComputation/WindowProcessing/HealthMetrics';
-import { SensorDataObserversSubject } from './SensorDataObserversSubject';
 import { ECGFiveSecondsBatchCollector } from '../MedicalDataStreamer/DataCollector/ECG/ECGFiveSecondsBatchCollector';
 import { WindowDiscreteWaveletNoiseRemoval } from '../SignalComputation/WindowProcessing/WindowDiscreteWaveletNoiseRemoval';
 import { CartoonyWindowDiscreteWavelet } from '../SignalComputation/WindowProcessing/CartoonyWindowDiscreteWavelet';

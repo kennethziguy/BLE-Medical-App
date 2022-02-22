@@ -112,13 +112,6 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
            deviceInfo[Buffer.from(Sample_Rate,'base64').toString().split(":")[0]] =  Buffer.from(Sample_Rate,'base64').toString().split(":")[1]
     
             update_device_information(deviceInfo)
-            }else if(userManager.getUserType() === "Patient" && props.connectedToDevice === false){
-                // console.log("Dashboard: bleManagerEmitter before",bleManagerEmitter)
-                bleManagerEmitter.removeAllListeners("BleManagerDidUpdateValueForCharacteristic");
-                bleManagerEmitter.removeAllListeners("BleManagerDisconnectPeripheral");
-                bleManagerEmitter.removeAllListeners("BleManagerDiscoverPeripheral"); 
-                // console.log("Dashboard: bleManagerEmitter after",bleManagerEmitter) 
-
             }
        }
        )()
@@ -185,70 +178,24 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
   
     useEffect(() => {
         if(userManager.getUserType() === 'Patient'){
-            const raw_signal_callback = (emittedData)=>{
-                //   updateUI(emittedData.raw_signal)
-                hrRef.current.setNativeProps({
-                    text:`${WindowECGHealthMetrics.getInstance().get_health_metrics().heart_rate=== -1?'...':WindowECGHealthMetrics.getInstance().get_health_metrics().heart_rate}`
-                })
-                hrvRef.current.setNativeProps({
-                    text:`${WindowECGHealthMetrics.getInstance().get_health_metrics().heart_rate_variability === -1?'...':WindowECGHealthMetrics.getInstance().get_health_metrics().heart_rate_variability }`
-                })
-                
-              }
-        
-              const raw_imu = (emittedData)=>{
-                movementRef.current.setNativeProps({
-                    text:'' + emittedData.motion_vectors.ax
-                })
-              }
-        
-              const raw_sop = (emittedData)=>{
-                
-               
-                oxRef.current.setNativeProps({
-                    text:'' + emittedData.sop_vectors.OX
-                })
-              }
+           
         
               if(Platform.OS === "ios"){
                 PushNotificationIOS.requestPermissions().then().catch()
                 
               }
               
-      
-        
-        
-                 
-                 return()=>{
-                 }
-        }else if(userManager.getUserType() === 'Provider'){
-          const socket =  SocketHelperSingleton.getServerSocketSingleton();
-
-          if(socket instanceof ECGMedicalDataStreamerClass){
-             
-                socket.getStreamedECGDataFromCloud((data)=>{
-                    const {Heart_Rate,Heart_Rate_Variability} = data;
-                        try{
-                            hrRef.current.setNativeProps({
-                                text:`${Heart_Rate=== -1?'...':Heart_Rate}`
-                            })
-                            hrvRef.current.setNativeProps({
-                                text:`${Heart_Rate_Variability=== -1?'...':Heart_Rate_Variability}`
-                            })
-                        }catch(err){}
-                    
-                 
-                })
-  
                 
+        }else if(userManager.getUserType() === 'Provider'){
+         
             
-             }
+             
         }
     }, [props.navigation]);
    
   
 
-    
+       
      
 
      function FirstComponent(thisProps){
@@ -309,6 +256,62 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
      const FirstComponentMemo = memo(FirstComponent)
 
      function TilesComponents(thisProps){
+         useEffect(()=>{
+            if(userManager.getUserType() === 'Patient'){
+                WindowECGHealthMetrics.getInstance().addObserver(this)
+                  const raw_imu = (emittedData)=>{
+                    movementRef.current.setNativeProps({
+                        text:'' + emittedData.motion_vectors.ax
+                    })
+                  }
+            
+                  const raw_sop = (emittedData)=>{
+                    
+                   
+                    oxRef.current.setNativeProps({
+                        text:'' + emittedData.sop_vectors.OX
+                    })
+                  }
+            
+                
+                     return()=>{
+                        WindowECGHealthMetrics.getInstance().removeObserver(this)
+                     }
+            }else if(userManager.getUserType() === 'Provider'){
+                const socket =  SocketHelperSingleton.getServerSocketSingleton();
+      
+                if(socket instanceof ECGMedicalDataStreamerClass){
+                   
+                      socket.getStreamedECGDataFromCloud((data)=>{
+                          const {Heart_Rate,Heart_Rate_Variability} = data;
+                              try{
+                                  hrRef.current.setNativeProps({
+                                      text:`${Heart_Rate=== -1?'...':Heart_Rate}`
+                                  })
+                                  hrvRef.current.setNativeProps({
+                                      text:`${Heart_Rate_Variability=== -1?'...':Heart_Rate_Variability}`
+                                  })
+                              }catch(err){}
+                          
+                       
+                      })
+        
+                      
+                  
+                   }
+              }
+         })
+
+        if(userManager.getUserType() === 'Patient'){
+            this.WindowECGHealthMetricsUpdate= (data)=>{
+                hrRef.current.setNativeProps({
+                    text:`${data.heart_rate === -1?'...':data.heart_rate}`
+                })
+                hrvRef.current.setNativeProps({
+                    text:`${data.heart_rate_variability === -1?'...':data.heart_rate_variability }`
+                })
+            }
+        }
         return(
             <View style={{height:"100%"}}>
 

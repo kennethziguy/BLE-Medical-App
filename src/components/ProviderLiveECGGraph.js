@@ -15,7 +15,6 @@ import { SocketHelperSingleton } from '../model/MedicalDataStreamer/SocketHelper
   //reset the streaming buffer
 
 
-  const ECGSignalBridge = store.getState().signalCompuationReducer.ECGSignalComputationBridge;
 function ProviderLiveECGGraph(props){
   //Variables
   const graphRef = useRef();

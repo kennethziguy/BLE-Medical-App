@@ -35,8 +35,6 @@ export const BLEDataStreamer = (function(){
             BackgroundSensorDataReader.streamECGDataToCloud({
                 raw_ecg:ECGSignalBridge.getStreamedECGSignal(),
                cartoony_ecg:CartoonyWindowDiscreteWavelet.getInstance().getWindowCartoony(),
-               Heart_Rate:WindowECGHealthMetrics.getInstance().get_health_metrics().heart_rate,
-               Heart_Rate_Variability:WindowECGHealthMetrics.getInstance().get_health_metrics().heart_rate_variability,
                window_wavelet:WindowDiscreteWaveletNoiseRemoval.getWindowDiscreteWaveletResult()
            })
     
