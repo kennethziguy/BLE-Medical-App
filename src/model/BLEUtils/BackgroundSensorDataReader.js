@@ -72,10 +72,14 @@ export const BackgroundSensorDataReader = (()=>{
     }
 
     function updateECGLeadsObservers(data){
+        const promises = []
         for(let i = 0; i < ECGSensorObsersers.length;i++){
+           promises.push( new Promise((resolve,reject)=>{
             ECGSensorObsersers[i].update(data)
+            resolve()
+        }))
         }
-
+        Promise.race(promises).then().catch()
     }
     
    
