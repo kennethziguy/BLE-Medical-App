@@ -5,7 +5,7 @@ import { TempLocalDatabase } from '../../database/TempLocalDatabase';
 import {convertBinaryToInt} from './BinaryToInt';
 import {generate_sequence_id} from '../../apis/centrePatient/CentrePatient'
 import { setConnectedDevice,deviceIsConnected } from '../../redux/actions/DeviceActions/actions';
-import { NativeModules, NativeEventEmitter,AppState } from "react-native";
+import { NativeModules, NativeEventEmitter, } from "react-native";
 import BleManager from 'react-native-ble-manager' 
 import {  ECGMedicalDataStreamerClass } from '../MedicalDataStreamer/index';
 import { ShareECGSnapshot } from '../ShareData/ShareECGSnapshot';
@@ -38,8 +38,10 @@ export const BackgroundSensorDataReader = (()=>{
        let SOP2DataEvents = null;
 
 
-    //ECG data observers list
-    const ECGSensorObsersers = []
+    // Sensors data observers list
+    const ECGSensorObsersers = [];
+    const IMUSensorObservers = [];
+    const SOP2SensorObservers = []
 
     //Initialization
     function init(id){
@@ -50,7 +52,7 @@ export const BackgroundSensorDataReader = (()=>{
     }
 
     /**
-     * This method is responsible for adding observers to the ECG data 
+     * These methods are responsible for adding,notifying,deleting observers to the ECG data 
      * coming from the sensors
      */
     function initECGLeadsObservers(){
@@ -73,16 +75,65 @@ export const BackgroundSensorDataReader = (()=>{
     function updateECGLeadsObservers(data){
         const promises = []
         for(let i = 0; i < ECGSensorObsersers.length;i++){
-           promises.push( new Promise((resolve,reject)=>{
-            ECGSensorObsersers[i].update(data)
-            resolve()
-        }))
+           promises.push(async function run(){
+             ECGSensorObsersers[i].update(data);
+           })
         }
-        Promise.race(promises).then().catch()
+        Promise.race(promises.map((fn,i)=>fn())).then().catch()
+    }
+    
+     /**
+     * These methods are responsible for adding,notifying,deleting observers to the IMU data 
+     * from the IMU sensor
+     */
+      function initIMUSensorObservers(){
+       
+
+    }
+    function eliminateIMUSensorsObservers(){
+        for(let i = 0; i < IMUSensorObservers.length;i++){
+            IMUSensorObservers[i].reset()
+        }
+
+        IMUSensorObservers.length = 0
+    }
+
+    function updateIMUSensorsObservers(data){
+        const promises = []
+        for(let i = 0; i < IMUSensorObservers.length;i++){
+           promises.push(async function run(){
+            IMUSensorObservers[i].update(data);
+           })
+        }
+        Promise.race(promises.map((fn,i)=>fn())).then().catch()
     }
     
    
+    /**
+     * These methods are responsible for adding,notifying,deleting observers to the SPO2 data 
+     * from the SPO2 sensor
+     */
+        function initSPO2SensorObservers(){
+            
 
+        }
+        function eliminateSPO2SensorsObservers(){
+            for(let i = 0; i < IMUSensorObservers.length;i++){
+                IMUSensorObservers[i].reset()
+            }
+
+            IMUSensorObservers.length = 0
+        }
+
+        function updateSPO2SensorsObservers(data){
+            const promises = []
+            for(let i = 0; i < IMUSensorObservers.length;i++){
+            promises.push(async function run(){
+                IMUSensorObservers[i].update(data);
+            })
+            }
+            Promise.race(promises.map((fn,i)=>fn())).then().catch()
+        }
     
     function readSOP2SensorData(rawSOPDataListener){
         rawSOPDataListener.then(()=>{
@@ -100,8 +151,8 @@ export const BackgroundSensorDataReader = (()=>{
                             let vectorArray = vectorKeyValue.split(":")
                             finalVector[vectorArray[0]] = parseFloat(vectorArray[1])
                         })
-                            if(AppState.currentState === "active"){
-                            }
+                        updateSPO2SensorsObservers(finalVector)
+                            
                     }
                 });
           }).catch((err)=>{
@@ -125,8 +176,8 @@ export const BackgroundSensorDataReader = (()=>{
                             let vectorArray = vectorKeyValue.split(":")
                             finalVector[vectorArray[0]] = parseFloat(vectorArray[1])
                         })
-                        if(AppState.currentState === "active"){
-                        }
+                        updateIMUSensorsObservers(finalVector)
+                        
                         
                     } 
                    
@@ -145,9 +196,6 @@ export const BackgroundSensorDataReader = (()=>{
                     const raw_signal =  convertBinaryToInt(value);
                     if(Array.isArray(raw_signal) && raw_signal.length > 0){
                         updateECGLeadsObservers(raw_signal)
-                        if(AppState.currentState === "active"){
-                          
-                       }
                        DataPersister.collect_raw_signal({type:"ECG",data:raw_signal})
                            
                     }
@@ -193,6 +241,8 @@ export const BackgroundSensorDataReader = (()=>{
 
                 //Attach observers to the each sensor
                 initECGLeadsObservers()
+                initIMUSensorObservers()
+                initSPO2SensorObservers()
                  
                 //Read data off the sensors
                 readECGLeadsData(rawECGDataListener)
@@ -258,10 +308,12 @@ export const BackgroundSensorDataReader = (()=>{
 
             // SensorDataObserversSubject.removeAllObservers()
             eliminateECGLeadsObservers()
+            eliminateIMUSensorsObservers()
+            eliminateSPO2SensorsObservers()
            
 
            }catch(err){
-               console.log('BackgroundSensorDataReader',JSON.stringify(err))
+               console.log('BackgroundSensorDataReader',err)
            }
         },
 
