@@ -13,7 +13,7 @@ import {MainUserManagement} from "../../model/UserManagement/MainUserManagement"
 import {RemoteUserManagement} from "../../model/UserManagement/RemoteUserManagement"
 import {  isCollectingDeviceData, setConnectedDevice} from '../../redux/actions/DeviceActions/actions';
 import { ECGToolBoxCalculator } from '../../model/ECGUtils/ECGToolBoxCalculator';
-import { BLELongBackgroundTask } from '../../model/BLEUtils/BLELongBackgroundReading';
+import { BackgroundSensorDataReader, BLELongBackgroundTask } from '../../model/BLEUtils/BLELongBackgroundReading';
 import UsersControlMenu from '../../components/UsersControlMenu';
 import CentreAI from '../../components/CentreAI';
 import {  update_internet_state } from '../../redux/actions/AppState/actions';
@@ -40,7 +40,7 @@ const {height,width,fontScale} = Dimensions.get('screen')
 const BleManagerModule = NativeModules.BleManager;
 
 const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
-const ECGSignalBridge = store.getState().signalCompuationReducer.ECGSignalComputationBridge;
+// const ECGSignalBridge = store.getState().signalCompuationReducer.ECGSignalComputationBridge;
 
  function DashboardScreen(props) {
     const userManager = new MainUserManagement(props.userProfile)
@@ -48,7 +48,7 @@ const ECGSignalBridge = store.getState().signalCompuationReducer.ECGSignalComput
     const [visible, setVisible] = useState(false);
     const [ECGToolBox,setECGToolBox] = useState(new ECGToolBoxCalculator());
     const [connectedDevice,setConnectedDevice] = useState(props.connectedDevice)
-    const [raw_signal_Listener,setSignalListener] = useState(BLELongBackgroundTask.BLEemitter);
+    // const [raw_signal_Listener,setSignalListener] = useState(BLELongBackgroundTask.BLEemitter);
     const [noInternetConnection,setNoInternetConnection] = useState(!props.hasInternet)
     const [helpMessageVisible,setHelpMessageVisible] = useState(false)
     const [state,setState] = useState(false);
@@ -176,11 +176,11 @@ const ECGSignalBridge = store.getState().signalCompuationReducer.ECGSignalComput
                 const {NativeApiModule} = NativeModules;
                 NativeApiModule.startService(()=>{
                     addDeviceDisconnectionListener(internetListener,subscription)
-                    return BLELongBackgroundTask.readECGSignalInBackground(props.token,props.deviceInformation,props.appVersion,props.connectedDevice.id).then().catch()
+                    return BackgroundSensorDataReader.readECGSignalInBackground(props.token,props.deviceInformation,props.appVersion,props.connectedDevice.id).then().catch()
                 })
            }else if(Platform.OS === "ios"){
             addDeviceDisconnectionListener(internetListener,subscription)
-            BLELongBackgroundTask.readECGSignalInBackground(props.token,props.deviceInformation,props.appVersion,props.connectedDevice.id).then().catch()
+            BackgroundSensorDataReader.readECGSignalInBackground(props.token,props.deviceInformation,props.appVersion,props.connectedDevice.id).then().catch()
            }
           isCollectingDeviceData(true)
         }
@@ -219,14 +219,14 @@ const ECGSignalBridge = store.getState().signalCompuationReducer.ECGSignalComput
               }
               
               // Add your events here
-                  raw_signal_Listener.on(BLELongBackgroundTask.ECG_MONITORING,raw_signal_callback)
-                  raw_signal_Listener.on(BLELongBackgroundTask.MOVEMENT_MONITORING,raw_imu)
-                  raw_signal_Listener.on(BLELongBackgroundTask.SOP_MONITORING,raw_sop)
+                //   raw_signal_Listener.on(BLELongBackgroundTask.ECG_MONITORING,raw_signal_callback)
+                //   raw_signal_Listener.on(BLELongBackgroundTask.MOVEMENT_MONITORING,raw_imu)
+                //   raw_signal_Listener.on(BLELongBackgroundTask.SOP_MONITORING,raw_sop)
         
         
                  
                  return()=>{
-                    raw_signal_Listener.removeAllListeners() 
+                    // raw_signal_Listener.removeAllListeners() 
                  }
         }else if(userManager.getUserType() === 'Provider'){
           const socket =  SocketHelperSingleton.getServerSocketSingleton();

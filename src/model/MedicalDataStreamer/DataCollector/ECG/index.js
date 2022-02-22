@@ -1,7 +1,6 @@
 import { store } from "../../../../redux";
 import { generateUniqueID } from "../../../Utils/IDGenerator";
 import { BatchCollectorObserverSubjectSingleton } from "./BatchCollectorObserver";
-
 class ObserverList {
     constructor() {
         this.observerList = [];

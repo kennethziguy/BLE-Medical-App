@@ -5,8 +5,7 @@ import { CartoonyWindowDiscreteWavelet } from "../SignalComputation/WindowProces
 import { WindowDiscreteWavelet } from "../SignalComputation/WindowProcessing/WindowDiscreteWavelet";
 import { WindowDiscreteWaveletNoiseRemoval } from "../SignalComputation/WindowProcessing/WindowDiscreteWaveletNoiseRemoval";
 import { WindowECGHealthMetrics } from "../SignalComputation/WindowProcessing/HealthMetrics";
-import { BLELongBackgroundTask } from "./BLELongBackgroundReading";
-import { ECGBatchCollector } from "../MedicalDataStreamer/DataCollector/ECG/BatchCollector";
+import { BackgroundSensorDataReader } from "./BLELongBackgroundReading";
 
 export const BLEDataStreamer = (function(){
     let raw_ecg_signal = [];
@@ -34,7 +33,7 @@ export const BLEDataStreamer = (function(){
             ECGSignalBridge.streamOneSecondsOfECGSignalForCartoony(arr[0])
     
     
-            BLELongBackgroundTask.streamECGDataToCloud({
+            BackgroundSensorDataReader.streamECGDataToCloud({
                 raw_ecg:ECGSignalBridge.getStreamedECGSignal(),
                cartoony_ecg:CartoonyWindowDiscreteWavelet.getWindowCartoony(),
                Heart_Rate:WindowECGHealthMetrics.get_health_metrics().heart_rate,
@@ -42,7 +41,6 @@ export const BLEDataStreamer = (function(){
                window_wavelet:WindowDiscreteWaveletNoiseRemoval.getWindowDiscreteWaveletResult()
            })
     
-           ECGBatchCollector.stream_ecg_to_model_api(arr[0])
     
            ShareDataCollector.collect_10_seconds_of_raw(arr[0])
 

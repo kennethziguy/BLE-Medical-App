@@ -7,7 +7,7 @@ import {  update_device_information} from '../../redux/actions/UserDataStorageAc
 import {addDevice,deviceIsConnected,isCollectingDeviceData,setConnectedDevice} from '../../redux/actions/DeviceActions/actions';
 import  * as Permissions from 'expo-permissions';
 import BLEDevicesListComponent from '../../components/BLEDevicesList';
-import { BLELongBackgroundTask } from '../../model/BLEUtils/BLELongBackgroundReading';
+import { BackgroundSensorDataReader, BLELongBackgroundTask } from '../../model/BLEUtils/BLELongBackgroundReading';
 import CentreAI from '../../components/CentreAI';
 import {  update_internet_state } from '../../redux/actions/AppState/actions';
 import NoInternetModal from '../../components/NoInternetModal';
@@ -25,7 +25,6 @@ import { CartoonyWindowDiscreteWavelet } from '../../model/SignalComputation/Win
 import { SocketHelperSingleton } from '../../model/MedicalDataStreamer/SocketHelper';
 import { WindowECGHealthMetrics } from '../../model/SignalComputation/WindowProcessing/HealthMetrics';
 import reactotron from 'reactotron-react-native';
-import { ECGBatchCollector } from '../../model/MedicalDataStreamer/DataCollector/ECG/BatchCollector';
 
 const BleManagerModule = NativeModules.BleManager;
 const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
@@ -259,10 +258,9 @@ function triggerBLEToDiscover(granted){
                     shadowOpacity:0.1,shadowRadius:scale(2) ,elevation:scale(2),marginTop:scale(20)}}
                     title="Disconnect"
                     titleStyle={{color:"black"}}
-                    onPress={()=>{
+                    onPress={async ()=>{
+                     await BackgroundSensorDataReader.stopReadingSensorsData()
                       diconnectFromDevice(props.connectedDevice.id);
-                      ShareDataCollector.init_share_data_list();
-                      ECGBatchCollector.stopECGDataStreamingToAIModel()
                       CartoonyWindowDiscreteWavelet.resetWindowCartoomyWavelet();
                       WindowECGHealthMetrics.reset()
                       

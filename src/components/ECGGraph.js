@@ -13,13 +13,13 @@ import { WindowDiscreteWaveletNoiseRemoval } from '../model/SignalComputation/Wi
 import { CartoonyWindowDiscreteWavelet } from '../model/SignalComputation/WindowProcessing/CartoonyWindowDiscreteWavelet';
 
   //reset the streaming buffer
-  const ECGSignalBridge = store.getState().signalCompuationReducer.ECGSignalComputationBridge;
+  // const ECGSignalBridge = store.getState().signalCompuationReducer.ECGSignalComputationBridge;
 
   //reset the streaming buffer
-  const ecgStreamingBufferEvent = ()=>{
-    ECGSignalBridge.resetStreamedECGSignal()
-  }
-   BLESignalProcessingBridge.BLESignalProcessingEvent.on(BLESignalProcessingBridge.RESET_STREAMING,ecgStreamingBufferEvent);
+  // const ecgStreamingBufferEvent = ()=>{
+  //   ECGSignalBridge.resetStreamedECGSignal()
+  // }
+  //  BLESignalProcessingBridge.BLESignalProcessingEvent.on(BLESignalProcessingBridge.RESET_STREAMING,ecgStreamingBufferEvent);
 
 function ECGGraph(props){
   //Variables
@@ -27,7 +27,7 @@ function ECGGraph(props){
    // States
    const [graphData,setGraphData] = useState([]);
    const [scaleGraph,setScaleGraph] = useState(new Animated.Value(1))
-   const [raw_signal_Listener,setSignalListener] = useState(BLELongBackgroundTask.BLEemitter);
+  //  const [raw_signal_Listener,setSignalListener] = useState(BLELongBackgroundTask.BLEemitter);
 
     //Hooks
       useEffect(() => {
@@ -42,12 +42,12 @@ function ECGGraph(props){
         
         const subscribeFocus = props.navigation.addListener("focus",()=>{
           //Listen for ECG data
-            raw_signal_Listener.on(BLELongBackgroundTask.ECG_MONITORING,raw_signal_callback)
+            // raw_signal_Listener.on(BLELongBackgroundTask.ECG_MONITORING,raw_signal_callback)
 
          })
         const unsubscribeBlur = props.navigation.addListener("blur",()=>{
           //Stop listening for ecg data
-            raw_signal_Listener.removeListener(BLELongBackgroundTask.ECG_MONITORING,raw_signal_callback)
+            // raw_signal_Listener.removeListener(BLELongBackgroundTask.ECG_MONITORING,raw_signal_callback)
          })
     
          
