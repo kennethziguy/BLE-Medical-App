@@ -6,9 +6,7 @@ import {ma} from 'moving-averages'
 import { apply_highpass_butterworth_filter, apply_SG_Smoothing } from '../ECGUtils/ECGFilters';
 import { cartoonyArray } from './cartoonyList';
 import { store } from '../../redux';
-import { ECGMedicalDataStreamerClass } from '../MedicalDataStreamer/index';
 import { DiscreteWaveletForECGNoiseRemoval } from './DiscreteWaveletForECGNoiseRemoval';
-import { SocketHelperSingleton } from '../MedicalDataStreamer/SocketHelper';
 import { apply_FIR_bandpass_filter } from './FIRFilter/bandpassCoeffs';
 import { CartoonyWindowDiscreteWavelet } from './WindowProcessing/CartoonyWindowDiscreteWavelet';
 import { ObserverList } from '../Utils/ObserverList';
@@ -401,6 +399,9 @@ export  const BLESignalProcessingBridge = (function() {
         },
         removingBaselineWanderWithData:(signal)=>{
             return removingBaselineWanderWithData(signal)
+        },
+        getStreamedECGSignal:()=>{
+           return getStreamedECGSignal()
         }
     }
     }

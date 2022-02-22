@@ -105,7 +105,10 @@ function  get_health_metrics(){
             },
             removeObserver:(context)=>{
                 observerList.removeAt(observerList.indexOf(context,0))
-            }   
+            } ,
+            get_health_metrics:()=>{
+                return get_health_metrics()
+            }  
         }
     }
 

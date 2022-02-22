@@ -7,14 +7,13 @@ import {generate_sequence_id} from '../../apis/centrePatient/CentrePatient'
 import { setConnectedDevice,deviceIsConnected } from '../../redux/actions/DeviceActions/actions';
 import { NativeModules, NativeEventEmitter, } from "react-native";
 import BleManager from 'react-native-ble-manager' 
-import {  ECGMedicalDataStreamerClass } from '../MedicalDataStreamer/index';
 import { ShareECGSnapshot } from '../ShareData/ShareECGSnapshot';
-import { SocketHelperSingleton } from '../MedicalDataStreamer/SocketHelper';
 import { WindowECGHealthMetrics } from '../SignalComputation/WindowProcessing/HealthMetrics';
 import { ECGFiveSecondsBatchCollector } from '../MedicalDataStreamer/DataCollector/ECG/ECGFiveSecondsBatchCollector';
 import { WindowDiscreteWaveletNoiseRemoval } from '../SignalComputation/WindowProcessing/WindowDiscreteWaveletNoiseRemoval';
 import { CartoonyWindowDiscreteWavelet } from '../SignalComputation/WindowProcessing/CartoonyWindowDiscreteWavelet';
 import { BLESignalProcessingBridge } from '../SignalComputation/BLESignalProcessingBridge';
+import { ECGLiveView } from '../MedicalDataStreamer';
  
 const BleManagerModule = NativeModules.BleManager;
 
@@ -56,12 +55,15 @@ export const BackgroundSensorDataReader = (()=>{
      * coming from the sensors
      */
     function initECGLeadsObservers(){
-        ECGSensorObsersers.push(ECGFiveSecondsBatchCollector.getInstance())
         ECGSensorObsersers.push(ShareECGSnapshot.getInstance())
         ECGSensorObsersers.push(WindowDiscreteWaveletNoiseRemoval.getInstance())
         ECGSensorObsersers.push(CartoonyWindowDiscreteWavelet.getInstance())
         ECGSensorObsersers.push(WindowECGHealthMetrics.getInstance())
         ECGSensorObsersers.push(BLESignalProcessingBridge.getInstance())
+        ECGSensorObsersers.push(ECGFiveSecondsBatchCollector.getInstance())
+        //Always trigger this batch collector last
+        ECGSensorObsersers.push(ECGLiveView.getInstance())
+
 
     }
     function eliminateECGLeadsObservers(){
@@ -79,7 +81,7 @@ export const BackgroundSensorDataReader = (()=>{
              ECGSensorObsersers[i].update(data);
            })
         }
-        Promise.race(promises.map((fn,i)=>fn())).then().catch()
+        Promise.all(promises.map((fn,i)=>fn())).then().catch()
     }
     
      /**
@@ -250,13 +252,8 @@ export const BackgroundSensorDataReader = (()=>{
                 readSOP2SensorData(rawSOPDataListener)
             }     
       },
-      streamECGDataToCloud(dataToStream){
-        const socket = SocketHelperSingleton.getServerSocketSingleton();
-
-        if(socket instanceof ECGMedicalDataStreamerClass){
-            socket.StreamECGDataToCloud(dataToStream)
-        }
-      },
+     
+     
       notificationForStoppingECGBackgroundCollection(){
         if(isReadingECGData === true){
            return BackgroundService.stop().then(()=>{

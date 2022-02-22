@@ -13,10 +13,9 @@ import CentreAIBack from '../../components/CentreAIBack'
 import { convertTimestampsToDays, convertTimestampsToHours, convertTimestampsToMinutes, convertTimestampsToSeconds } from '../../model/Utils/Tools'
 import LoadingShimmer from '../../components/LoadingShimmer'
 import LoadingSpinner from '../../components/LoadingSpinner'
-import { ECGMedicalDataStreamerClass } from '../../model/MedicalDataStreamer/index'
+import { ECGLiveView } from '../../model/MedicalDataStreamer/index'
 import { Button,} from 'react-native-elements'
 import { add_patient_recording_associationID, remove_patient_recording_associationID } from '../../redux/actions/firebasePushNotificationsActions/actions'
-import { SocketHelperSingleton } from '../../model/MedicalDataStreamer/SocketHelper'
 
 function BiometricsScreen(props) {
     const remoteUserManager= new RemoteUserManagement(props.remoteUser)
@@ -44,12 +43,11 @@ function BiometricsScreen(props) {
    
     useEffect(()=>{
       const unsubscribe = props.navigation.addListener('focus', () => {
-        const userSocket = SocketHelperSingleton.getServerSocketSingleton()
+        const userSocket = ECGLiveView.getInstance()
 
-        if(userSocket instanceof ECGMedicalDataStreamerClass){
+        if(!userSocket){
           userSocket.disconnectFromSocket()
           userSocket.releaseAllSocketResources()
-          SocketHelperSingleton.setServerSingletion(null)
         }
         // do something
       });
@@ -107,9 +105,9 @@ function BiometricsScreen(props) {
                       title="Live ECG"
                       titleStyle={{color:"white",fontSize:scale(16)}}
                       onPress={()=>{
-                                const userSocket = SocketHelperSingleton.getServerSocketSingleton();
+                                const userSocket = ECGLiveView.getInstance();
 
-                                if(userSocket instanceof ECGMedicalDataStreamerClass)userSocket.disconnectFromSocket()
+                                if(!userSocket)userSocket.disconnectFromSocket()
 
                                 const {providerProfile,ass_id} = props.route.params
                                  list_patients_for_provider(props.token).then((patients)=>{
@@ -118,8 +116,8 @@ function BiometricsScreen(props) {
                                   })
                                   const {notification_ids} = profile
                                   providerProfile["patient_noti_ids"] = notification_ids
-
-                                  SocketHelperSingleton.setServerSingletion(new ECGMedicalDataStreamerClass(ass_id,providerProfile))
+                                  
+                                  ECGLiveView.getInstance().initialize(ass_id,providerProfile)
               
                                 props.navigation.navigate("DashboardScreens") 
                                 setHasSelectedABatch(false)

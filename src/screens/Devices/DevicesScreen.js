@@ -18,11 +18,9 @@ import { SafeAreaView } from 'react-native';
 import CentreAIBack from '../../components/CentreAIBack';
 import { diconnectFromDevice, isBluetoothOn } from '../../model/Utils/DeviceUtils';
 import { store } from '../../redux';
-import { ECGMedicalDataStreamerClass } from '../../model/MedicalDataStreamer/index';
+import { ECGLiveView } from '../../model/MedicalDataStreamer/index';
 import { get_user_profile, update_user_profile_for_push_notification } from '../../apis/userprofile/Profile';
-import { SocketHelperSingleton } from '../../model/MedicalDataStreamer/SocketHelper';
-import { WindowECGHealthMetrics } from '../../model/SignalComputation/WindowProcessing/HealthMetrics';
-import reactotron from 'reactotron-react-native';
+
 
 const BleManagerModule = NativeModules.BleManager;
 const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
@@ -145,17 +143,16 @@ function triggerBLEToDiscover(granted){
       }
 
       function disconnectSocket(){
-        const socket = SocketHelperSingleton.getServerSocketSingleton();
-        if(socket instanceof ECGMedicalDataStreamerClass){
+        const socket = ECGLiveView.getInstance();
+        if(!socket){
           socket.releaseAllSocketResources();
-          SocketHelperSingleton.setServerSingletion(null)
         }
       }
 
 
       function notifyProviderDataUploadEnded(){
-        const socket = SocketHelperSingleton.getServerSocketSingleton();
-        if(socket instanceof ECGMedicalDataStreamerClass){
+        const socket = ECGLiveView.getInstance();
+        if(!socket){
           setTimeout(()=>disconnectSocket(),500)
 
         }
@@ -227,7 +224,7 @@ function triggerBLEToDiscover(granted){
                             return update_user_profile_for_push_notification(profile,props.token).then(()=>{
                               const {ass_id} = profile;
                               if(ass_id !== undefined ){
-                                SocketHelperSingleton.setServerSingletion(new ECGMedicalDataStreamerClass(ass_id,profile))
+                                ECGLiveView.getInstance().initialize(ass_id,profile)
                                }
                             })
                           }).then(()=>{

@@ -2,144 +2,197 @@ import {io,Socket,} from 'socket.io-client'
 import { patient_is_recording, patient_stopped_liveview, provider_is_watching, provider_stopped_montoring } from '../../apis/LiveViewNotifications/notification';
 import { store } from '../../redux';
 import { setUserConnectionIDSocket } from '../../redux/actions/userSocketActions/actions';
+import { BLESignalProcessingBridge } from '../SignalComputation/BLESignalProcessingBridge';
+import { CartoonyWindowDiscreteWavelet } from '../SignalComputation/WindowProcessing/CartoonyWindowDiscreteWavelet';
+import { WindowECGHealthMetrics } from '../SignalComputation/WindowProcessing/HealthMetrics';
+import { WindowDiscreteWaveletNoiseRemoval } from '../SignalComputation/WindowProcessing/WindowDiscreteWaveletNoiseRemoval';
 import { generateUniqueID } from '../Utils/IDGenerator';
 import { BASEURL } from './BASEURL';
-import { FormatModelData } from './DataCollector/ECG';
 import { CENTRE_NAMESPACE } from './namespaces';
  
-export class ECGMedicalDataStreamerClass{
-
-    #socket
-    #assID
-    #user_profile
-    #modelFormat
+export const  ECGLiveView = (function(){
+    var instance;
+    function init(){
+        var socket;
+        var assID;
+        var user_profile;
     
-    constructor(assID,userProfile){
-        this.#assID = assID;
-        const uniqueConnectionID = generateUniqueID();
-        
-        this.#user_profile = userProfile;
-        const {user_type} = this.#user_profile;
     
-        this.#socket = io(BASEURL + CENTRE_NAMESPACE,{
-            query:{
-                assoc_id:assID,
-                user_type:user_type,
-                user_profile:JSON.stringify(this.#user_profile)
-            },
-            path: "/centre/liveview/",
-        }).compress(true);
-
-        this.connectSocket(uniqueConnectionID)
-
-      if(user_type === 'patient'){
-        this.#modelFormat = new FormatModelData()
-        this.#modelFormat.addFormattedDataObervser(this)
-      }
-        
-    }
-
-    connectSocket(connectionID){
-         if(this.#socket instanceof Socket){
-             //https://stackoverflow.com/questions/24224287/list-of-socket-io-events
-            this.#socket.on("connect_error",(err)=>{
-                console.log("COnnection err ++++++",JSON.stringify(err))
-            })
-
-            
-            this.#socket.on("connect",async ()=>{
-                this.#socket.sendBuffer = []
-                this.#socket.receiveBuffer = []
+       function connectSocket(connectionID){
+             if(socket instanceof Socket){
+                 //https://stackoverflow.com/questions/24224287/list-of-socket-io-events
+                socket.on("connect_error",(err)=>{
+                    console.log("COnnection err ++++++",JSON.stringify(err))
+                })
+    
                 
-                const {user_type} = this.#user_profile ;              
-                
-
-                const UserSocketConnectionID = store.getState().userSocketReducer.UserSocketConnectionID;
-
-                   if(user_type === 'patient' &&  UserSocketConnectionID === null)
-                            await patient_is_recording(this.#user_profile)
-                    else
-                            await provider_is_watching(this.#user_profile)
-                   
+                socket.on("connect",async ()=>{
+                    socket.sendBuffer = []
+                    socket.receiveBuffer = []
                     
-                   setUserConnectionIDSocket(connectionID)
-
-                });
-
-         }
-      
-    }
+                    const {user_type} = user_profile ;              
+                    
     
-   
-
-    StreamECGDataToCloud(dataToStream = {}){
-        if(this.#socket){
-            this.#socket.compress(true).emit('patient_streaming', {
-                      data:dataToStream,
-                      assoc_id:this.#assID,
-                   })
-            
-        }
-     }
-
-     update(data){
-        this.streamECGDataToAIModel(data)
-    }
-     streamECGDataToAIModel(data){
-        if(this.#socket){ 
-                // Emit the data to all models
-                this.#socket.emit("trigger_model",data);
-            
-            
-        }
-     } 
- 
-     getStreamedECGDataFromCloud(callback){
-        if(this.#socket){
-            this.#socket.on('ecg_viewing',({data})=>{
-                callback(data) 
-            })
-        }
-     }
-  
+                    const UserSocketConnectionID = store.getState().userSocketReducer.UserSocketConnectionID;
     
-     releaseAllSocketResources(){
-        if(this.#socket instanceof Socket && this.#socket){
-            this.#socket.offAny();
-            this.#socket.disconnect()
-            this.#socket = undefined;
-            setUserConnectionIDSocket(null)
-
-            const {user_type} = this.#user_profile;
-
-            if(user_type === 'patient'){
-                patient_stopped_liveview(this.#user_profile).catch()
-            }else{
-                provider_stopped_montoring(this.#user_profile).catch()
+                       if(user_type === 'patient' &&  UserSocketConnectionID === null)
+                                await patient_is_recording(user_profile)
+                        else
+                                await provider_is_watching(user_profile)
+                       
+                        
+                       setUserConnectionIDSocket(connectionID)
+    
+                    });
+    
+             }
+          
+        }
+        
+       
+    
+       function feedProviderLivewView(dataToStream = {}){
+            if(socket instanceof Socket){
+                socket.volatile.compress(true).emit('patient_streaming', {
+                          data:dataToStream,
+                          assoc_id:assID,
+                       })
             }
 
-        }
+         }
+    
+        
+         function feedModel(data){
+            if(socket instanceof Socket){ 
 
-     }
-     disconnectFromSocket(){
-         if(this.#socket instanceof Socket){
-            this.#socket.offAny();
-            this.#socket.disconnect()
-            setUserConnectionIDSocket(null)
+                    // Emit the data to all models
+                 socket.emit("trigger_model",data);
+            }
          } 
-         if(this.#modelFormat)this.#modelFormat.resets()
-     }
+     
+       
+      function disconnectFromSocket(){
+       
+        if(socket instanceof Socket){
+           socket.offAny();
+           socket.disconnect()
+           socket = undefined;
+           setUserConnectionIDSocket(null)
+           const {user_type} = user_profile;
 
-     setAssociationID(assID){
-         this.#assID = assID;
-         this.#socket.offAny();
-         this.#socket.disconnect()
-         this.#socket = io(ENDPOINT + SENSORS_DATA_NAMESPACE,{
-            query:{
-                room:assID
+           if(user_type === 'patient'){
+               patient_stopped_liveview(user_profile).catch()
+           }else{
+               provider_stopped_montoring(user_profile).catch()
+           }
+        } 
+    }
+        
+         
+    
+       
+        return{
+            initialize:(assID,userProfile)=>{
+                assID = assID;
+                const uniqueConnectionID = generateUniqueID();
+                
+                user_profile = userProfile;
+                const {user_type} = user_profile;
+            
+                socket = io(BASEURL + CENTRE_NAMESPACE,{
+                    query:{
+                        assoc_id:assID,
+                        user_type:user_type,
+                        user_profile:JSON.stringify(user_profile)
+                    },
+                    path: "/centre/liveview/",
+                }).compress(true);
+        
+                connectSocket(uniqueConnectionID)
+        
+           
+                
             },
-        });
-        this.#modelFormat.resets()
-         this.connectSocket()
-     }
-}
+            updateAIModel:(data)=>{
+                feedModel(data)
+            },
+            update:(data)=>{// it is an observer to the ECG sensor
+                const liveViewData = {
+                    raw_ecg:BLESignalProcessingBridge.getInstance().getStreamedECGSignal(),
+                    cartoony_ecg:CartoonyWindowDiscreteWavelet.getInstance().getWindowCartoony(),
+                    Heart_Rate:WindowECGHealthMetrics.getInstance().get_health_metrics().heart_rate,
+                    Heart_Rate_Variability:WindowECGHealthMetrics.getInstance().get_health_metrics().heart_rate_variability,
+                    window_wavelet:WindowDiscreteWaveletNoiseRemoval.getInstance().getProcessedValues()
+                }
+                feedProviderLivewView(liveViewData)
+            },
+            reset:()=>{
+                disconnectFromSocket() 
+
+            }
+            ,
+            setAssociationID:(assID)=>{
+                assID = assID;
+                socket.offAny();
+                socket.disconnect()
+                socket = io(ENDPOINT + SENSORS_DATA_NAMESPACE,{
+                   query:{
+                       room:assID
+                   },
+               });
+                connectSocket()
+            },
+            disconnectFromSocket(){
+       
+                if(socket instanceof Socket){
+                   socket.offAny();
+                   socket.disconnect()
+                   socket = undefined;
+                   setUserConnectionIDSocket(null)
+                   const {user_type} = user_profile;
+        
+                   if(user_type === 'patient'){
+                       patient_stopped_liveview(user_profile).catch()
+                   }else{
+                       provider_stopped_montoring(user_profile).catch()
+                   }
+                } 
+            },
+            releaseAllSocketResources:()=>{
+                if(socket instanceof Socket && socket){
+                    socket.offAny();
+                    socket.disconnect()
+                    socket = undefined;
+                    setUserConnectionIDSocket(null)
+        
+                    const {user_type} = user_profile;
+        
+                    if(user_type === 'patient'){
+                        patient_stopped_liveview(user_profile).catch()
+                    }else{
+                        provider_stopped_montoring(user_profile).catch()
+                    }
+        
+                }
+        
+             },
+             getStreamedECGDataFromCloud:(callback)=>{
+                if(socket){
+                    socket.on('ecg_viewing',({data})=>{
+                        callback(data) 
+                    })
+                }
+             }
+
+        }
+    }
+    return{
+        getInstance:()=>{
+            if(!instance){
+                instance = init()
+            }
+
+            return instance;
+        }
+    }
+})()

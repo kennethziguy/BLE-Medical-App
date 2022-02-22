@@ -31,8 +31,7 @@ import BluetoothStateManager from 'react-native-bluetooth-state-manager';
 import reactotron from 'reactotron-react-native';
 import CentreAIBack from '../../components/CentreAIBack'
 import { store } from '../../redux';
-import { ECGMedicalDataStreamerClass } from '../../model/MedicalDataStreamer/index';
-import { SocketHelperSingleton } from '../../model/MedicalDataStreamer/SocketHelper';
+import { ECGLiveView } from '../../model/MedicalDataStreamer/index';
 import { WindowECGHealthMetrics } from '../../model/SignalComputation/WindowProcessing/HealthMetrics';
 
 const {height,width,fontScale} = Dimensions.get('screen')
@@ -278,9 +277,9 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
                         WindowECGHealthMetrics.getInstance().removeObserver(this)
                      }
             }else if(userManager.getUserType() === 'Provider'){
-                const socket =  SocketHelperSingleton.getServerSocketSingleton();
+                const socket = ECGLiveView.getInstance()
       
-                if(socket instanceof ECGMedicalDataStreamerClass){
+                if(!socket){
                    
                       socket.getStreamedECGDataFromCloud((data)=>{
                           const {Heart_Rate,Heart_Rate_Variability} = data;

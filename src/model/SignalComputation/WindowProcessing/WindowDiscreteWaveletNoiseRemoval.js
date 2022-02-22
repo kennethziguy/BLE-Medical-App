@@ -46,7 +46,7 @@ export const WindowDiscreteWaveletNoiseRemoval = (function(){
             },
             getProcessedValues:()=>{
                 return wavelet_buffered_ecg.filter((v,i)=>{
-                    typeof v ==='number'
+                    return typeof v ==='number'
                 })
             },
             reset:()=>{
