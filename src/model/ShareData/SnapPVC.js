@@ -6,14 +6,14 @@ import { getSnapshotData, getSnapshotIDs, uploadSnapshotData } from '../../apis/
 import { uploadSnapshotDataToDrive } from '../../apis/snapshot/snapshotDriveAPI';
 import { store } from '../../redux';
 import { SavedDataFile } from './SavedDataFile';
-import { ShareDataCollector } from './ShareDataCollector';
+import { ShareECGSnapshot } from './ShareECGSnapshot';
 import { Snapshot } from './Snapshot';
 
 const mainDirectory = RNFS.DocumentDirectoryPath + '/centre';
 
 export async function snapSignalToFile() {
-  let signal = ShareDataCollector.get_current_10_sec_data()
-
+  let signal = ShareECGSnapshot.getInstance().get_current_10_sec_data()
+  console.log('signal',signal)
     const currentDay = new Date();
     const today =  moment(currentDay).format("MMMM DD,YYYY")
     const time = moment(currentDay).format('h_mm_ss')
@@ -35,7 +35,7 @@ export async function snapSignalToFile() {
 
  async function snap_ecg_to_drive(signal = []){
    //get sequence ID
-  const sequenceID = ShareDataCollector.getSequenceID();
+  const sequenceID = ShareECGSnapshot.getInstance().getSequenceID();
   //Create Folder name and username
   const {first_name,last_name} = store.getState().userDataStorageObject.userProfile;
   const folderName = `${first_name} ${last_name}__${sequenceID}`;

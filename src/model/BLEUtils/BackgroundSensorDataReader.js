@@ -56,7 +56,7 @@ export const BackgroundSensorDataReader = (()=>{
      */
     function initECGLeadsObservers(){
         ECGSensorObsersers.push(ECGFiveSecondsBatchCollector.getInstance())
-        // ECGSensorObsersers.push(ShareECGSnapshot.getInstance())
+        ECGSensorObsersers.push(ShareECGSnapshot.getInstance())
     }
     function eliminateECGLeadsObservers(){
         for(let i = 0; i < ECGSensorObsersers.length;i++){

@@ -1,6 +1,5 @@
 //This collector is used to collect raw data directly from the device events
 import { store } from "../../redux";
-import { ShareDataCollector } from "../ShareData/ShareDataCollector";
 import { CartoonyWindowDiscreteWavelet } from "../SignalComputation/WindowProcessing/CartoonyWindowDiscreteWavelet";
 import { WindowDiscreteWavelet } from "../SignalComputation/WindowProcessing/WindowDiscreteWavelet";
 import { WindowDiscreteWaveletNoiseRemoval } from "../SignalComputation/WindowProcessing/WindowDiscreteWaveletNoiseRemoval";
@@ -42,7 +41,6 @@ export const BLEDataStreamer = (function(){
            })
     
     
-           ShareDataCollector.collect_10_seconds_of_raw(arr[0])
 
            WindowDiscreteWaveletNoiseRemoval.buffer_raw_ecg_for_window_discrete_wavelet(arr[0])
            CartoonyWindowDiscreteWavelet.buffer_raw_ecg_for_cartoony_window_discrete_wavelet(arr[0])
