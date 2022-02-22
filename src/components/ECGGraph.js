@@ -12,18 +12,10 @@ import { BLELongBackgroundTask } from '../model/BLEUtils/BackgroundSensorDataRea
 import { WindowDiscreteWaveletNoiseRemoval } from '../model/SignalComputation/WindowProcessing/WindowDiscreteWaveletNoiseRemoval';
 import { CartoonyWindowDiscreteWavelet } from '../model/SignalComputation/WindowProcessing/CartoonyWindowDiscreteWavelet';
 
-  //reset the streaming buffer
-  // const ECGSignalBridge = store.getState().signalCompuationReducer.ECGSignalComputationBridge;
-
-  //reset the streaming buffer
-  // const ecgStreamingBufferEvent = ()=>{
-  //   ECGSignalBridge.resetStreamedECGSignal()
-  // }
-  //  BLESignalProcessingBridge.BLESignalProcessingEvent.on(BLESignalProcessingBridge.RESET_STREAMING,ecgStreamingBufferEvent);
+ 
 
 function ECGGraph(props){
   //Variables
-  const graphRef = useRef();
    // States
    const [graphData,setGraphData] = useState([]);
    const [scaleGraph,setScaleGraph] = useState(new Animated.Value(1))
@@ -42,12 +34,10 @@ function ECGGraph(props){
         
         const subscribeFocus = props.navigation.addListener("focus",()=>{
           //Listen for ECG data
-            // raw_signal_Listener.on(BLELongBackgroundTask.ECG_MONITORING,raw_signal_callback)
 
          })
         const unsubscribeBlur = props.navigation.addListener("blur",()=>{
           //Stop listening for ecg data
-            // raw_signal_Listener.removeListener(BLELongBackgroundTask.ECG_MONITORING,raw_signal_callback)
          })
     
          
@@ -85,7 +75,7 @@ function ECGGraph(props){
               })
             }else if(BLESignalProcessingBridgeConstants.WAVELETS === signalType){
               
-              WindowDiscreteWaveletNoiseRemoval.getWindowDiscreteWaveletResult().forEach(ele=>{
+              WindowDiscreteWaveletNoiseRemoval.getInstance().getProcessedValues().forEach(ele=>{
                 tempData.push(ele);
               })
             } 
@@ -128,7 +118,6 @@ function ECGGraph(props){
                     {transform: [{ rotate: '-90deg'}]}
                 ]}>mVolts</Text>
                     <LineChart
-                        ref={graphRef}
                         style={{ flex:5,height: "100%",alignSelf:"center", backgroundColor: 'black',borderLeftWidth:scale(2),borderBottomWidth:scale(2),borderColor:"grey"}}
                         data={graphData}
                         svg={{ 
