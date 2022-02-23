@@ -14,13 +14,7 @@ const BleManagerModule = NativeModules.BleManager;
 const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
 
 export const diconnectFromDevice = (deviceID)=>{
-//Reset the signal computation 
-const socket =  ECGLiveView.getInstance();
 
-if(!socket){
-socket.releaseAllSocketResources()
- 
-}
     if(Platform.OS === 'android'){
       const {NativeApiModule} = NativeModules;
 

@@ -2,10 +2,9 @@ import React,{useRef} from 'react';
 import {connect} from 'react-redux';
 import { Text, FlatList,Dimensions } from 'react-native';
 import { TouchableOpacity } from 'react-native-gesture-handler';
-import {setConnectedDevice,addDevice, deviceIsConnected} from '../redux/actions/DeviceActions/actions';
+import {setConnectedDevice,addDevice, deviceIsConnected} from '../../../redux/actions/DeviceActions/actions';
 import { scale } from 'react-native-size-matters';
-import  {diconnectFromDevice} from '../model/Utils/DeviceUtils'
-import { store } from '../redux';
+import  {diconnectFromDevice} from '../../../model/Utils/DeviceUtils'
 
 function BLEDevicesList(props){
   const ListRef = useRef(null);
@@ -54,7 +53,7 @@ function BLEDevicesList(props){
 
     const renderItem = ({ item, index }) => (
 
-      <TouchableOpacity style={{flex:1,borderBottomColor:"black",
+      <TouchableOpacity  style={{flex:1,borderBottomColor:"black",
           padding:scale(10),margin:scale(10),backgroundColor:index === props.selectedIndex?"#8DC9AA":"#FFFFFF",borderRadius:scale(10)}}
       onPress={()=>{
         if(props.selectedIndex === parseInt(index) ){

@@ -76,6 +76,17 @@ export const deviceReducer = (state = stateObject,action)=>{
                         state = isCollectingDeviceData;
                         break;
              
+            case deviceActions.REMOVE_ALL_DEVICES:
+                    const resetAllDevices= {
+                            devices: [],
+                            connectedDevice:state.connectedDevice,
+                            selectedIndex:state.selectedIndex,
+                            isDeviceConnected:state.isDeviceConnected,
+                            isCollectingData:state.isCollectingData
+                        }
+                            state = resetAllDevices;
+                            break;
+                 
                 
         default:
             return state;

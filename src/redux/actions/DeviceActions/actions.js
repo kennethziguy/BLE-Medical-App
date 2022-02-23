@@ -9,6 +9,13 @@ export const addDevice = (newDevice)=>{
         
     })
 }
+export const removeAllDevices = ()=>{
+
+    store.dispatch({
+        type: actions.REMOVE_ALL_DEVICES,
+        
+    })
+}
 
 export const setConnectedDevice = (index)=>{
     store.dispatch({

@@ -2,8 +2,7 @@ import React,{useState,useEffect,useRef,memo,} from 'react'
 import { View, Text,Image
     ,NativeModules, NativeEventEmitter,
     TouchableOpacity,TextInput,
-    Dimensions,
-    PixelRatio,StyleSheet } from 'react-native'
+    Dimensions,StyleSheet } from 'react-native'
 import {Divider,Overlay,Button} from 'react-native-elements'
 import {connect} from 'react-redux';
 import { has_data_upload_ceased_due_internet, store_user_information, update_device_information} from '../../redux/actions/UserDataStorageActions/actions'
@@ -12,8 +11,7 @@ import {get_remote_user_data} from '../../redux/actions/RemoteUserData/actions'
 import {MainUserManagement} from "../../model/UserManagement/MainUserManagement"
 import {RemoteUserManagement} from "../../model/UserManagement/RemoteUserManagement"
 import {  isCollectingDeviceData, setConnectedDevice} from '../../redux/actions/DeviceActions/actions';
-import { ECGToolBoxCalculator } from '../../model/ECGUtils/ECGToolBoxCalculator';
-import { BackgroundSensorDataReader, BLELongBackgroundTask } from '../../model/BLEUtils/BackgroundSensorDataReader';
+import { BackgroundSensorDataReader, } from '../../model/BLEUtils/BackgroundSensorDataReader';
 import UsersControlMenu from '../../components/UsersControlMenu';
 import CentreAI from '../../components/CentreAI';
 import {  update_internet_state } from '../../redux/actions/AppState/actions';
@@ -28,22 +26,17 @@ import { SafeAreaView } from 'react-native';
 import { addDeviceDisconnectionListener, diconnectFromDevice } from '../../model/Utils/DeviceUtils';
 import NetInfo from "@react-native-community/netinfo";
 import BluetoothStateManager from 'react-native-bluetooth-state-manager';
-import reactotron from 'reactotron-react-native';
 import CentreAIBack from '../../components/CentreAIBack'
-import { store } from '../../redux';
 import { ECGLiveView } from '../../model/MedicalDataStreamer/index';
 import { WindowECGHealthMetrics } from '../../model/SignalComputation/WindowProcessing/HealthMetrics';
 
 const {height,width,fontScale} = Dimensions.get('screen')
-const BleManagerModule = NativeModules.BleManager;
 
-const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
 
  function DashboardScreen(props) {
     const userManager = new MainUserManagement(props.userProfile)
     const remoteUserManager= new RemoteUserManagement(props.remoteUser)
     const [visible, setVisible] = useState(false);
-    const [ECGToolBox,setECGToolBox] = useState(new ECGToolBoxCalculator());
     const [connectedDevice,setConnectedDevice] = useState(props.connectedDevice)
     // const [raw_signal_Listener,setSignalListener] = useState(BLELongBackgroundTask.BLEemitter);
     const [noInternetConnection,setNoInternetConnection] = useState(!props.hasInternet)
@@ -81,10 +74,6 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
     
     
 
-    const [metrics,setMetrics] = useState({
-        heartRate:ECGToolBox.getHeartRate(),
-        heartRateVariability: ECGToolBox.getHeartRateVariability()
-    })
     const currentDay = new Date();
 
     const [dates,setDates] = useState([

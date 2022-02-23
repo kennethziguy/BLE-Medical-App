@@ -5,7 +5,6 @@ import { setUserConnectionIDSocket } from '../../redux/actions/userSocketActions
 import { BLESignalProcessingBridge } from '../SignalComputation/BLESignalProcessingBridge';
 import { CartoonyWindowDiscreteWavelet } from '../SignalComputation/WindowProcessing/CartoonyWindowDiscreteWavelet';
 import { WindowECGHealthMetrics } from '../SignalComputation/WindowProcessing/HealthMetrics';
-import { WindowDiscreteWaveletNoiseRemoval } from '../SignalComputation/WindowProcessing/WindowDiscreteWaveletNoiseRemoval';
 import { generateUniqueID } from '../Utils/IDGenerator';
 import { BASEURL } from './BASEURL';
 import { CENTRE_NAMESPACE } from './namespaces';

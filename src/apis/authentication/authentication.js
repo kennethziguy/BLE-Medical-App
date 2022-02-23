@@ -4,6 +4,7 @@ import {update_auth_state} from '../../redux/actions/AuthActions/authActions'
 import { get_user_notifications } from '../userprofile/Profile';
 import {} from '@react-native-community/netinfo'
 import { FirebasePushNotificationSingleton } from '../../model/Notifications/FirebasePushNotifications';
+import { removeAllDevices } from '../../redux/actions/DeviceActions/actions';
 
 
 
@@ -76,10 +77,12 @@ export const login = (loginInput = {username:"",password:""}) => {
              console.log("logout response",json)
                 if(json.response_status === "ok" || json.response_status === "unknown session"){
                   update_auth_state(false,"")
+                  removeAllDevices()
                   return {logout_succeeded:true,previous_token:logoutInput.session_token}
-                }
-                else
+                }else{
                   return {logout_succeeded:false,previous_token:logoutInput.session_token}
+
+                }
                 
           })
           .catch((err) => {

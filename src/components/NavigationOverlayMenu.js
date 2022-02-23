@@ -10,9 +10,6 @@ import {deviceIsConnected, setConnectedDevice} from '../redux/actions/DeviceActi
 import RNBackgroundFetch from "react-native-background-fetch";
 import { scale } from 'react-native-size-matters';
 import { diconnectFromDevice } from '../model/Utils/DeviceUtils';
-import { FirebasePushNotificationSingleton } from '../model/Notifications/FirebasePushNotifications';
-const BleManagerModule = NativeModules.BleManager;
-const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
 
  function NavigationOverlayMenu(props) {
     const [navigation,setNavigation] = useState(props.navigation)

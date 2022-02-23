@@ -4,11 +4,10 @@ import {Button } from 'react-native-elements';
 import {update_auth_state} from "../../redux/actions/AuthActions/authActions"
 import {connect} from 'react-redux';
 import {  update_device_information} from '../../redux/actions/UserDataStorageActions/actions'
-import {addDevice,deviceIsConnected,isCollectingDeviceData,setConnectedDevice} from '../../redux/actions/DeviceActions/actions';
+import {addDevice,deviceIsConnected,setConnectedDevice} from '../../redux/actions/DeviceActions/actions';
 import  * as Permissions from 'expo-permissions';
-import BLEDevicesListComponent from '../../components/BLEDevicesList';
-import { BackgroundSensorDataReader, BLELongBackgroundTask } from '../../model/BLEUtils/BackgroundSensorDataReader';
-import CentreAI from '../../components/CentreAI';
+import BLEDevicesListComponent from './component/BLEDevicesList';
+import { BackgroundSensorDataReader, } from '../../model/BLEUtils/BackgroundSensorDataReader';
 import {  update_internet_state } from '../../redux/actions/AppState/actions';
 import NoInternetModal from '../../components/NoInternetModal';
 import BleManager2 from 'react-native-ble-manager';
@@ -38,7 +37,7 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
     const [reloadMainComponent,setReloadMainComponent] = useState(false)
     const [newDevice,setNewDevice] = useState(props.connectedDevice)
     const toast = useToast();
-const {ass_id} = store.getState().userDataStorageObject.userProfile
+    const {ass_id} = store.getState().userDataStorageObject.userProfile
     
     // alert("we are in devices screnn")
     useEffect(() => {
@@ -147,19 +146,7 @@ function triggerBLEToDiscover(granted){
         if(!socket){
           socket.releaseAllSocketResources();
         }
-      }
-
-
-      function notifyProviderDataUploadEnded(){
-        const socket = ECGLiveView.getInstance();
-        if(!socket){
-          setTimeout(()=>disconnectSocket(),500)
-
-        }
-      }
-
-
-      
+      }      
       
     return (
         <View style={{flex:1,backgroundColor:"black"}} onStartShouldSetResponderCapture={()=>setScrollViewEnabled(true)}>
