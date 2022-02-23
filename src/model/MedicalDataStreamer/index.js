@@ -16,6 +16,7 @@ export const  ECGLiveView = (function(){
         var socket;
         var assID;
         var user_profile;
+        let ass_id;
     
     
        function connectSocket(connectionID){
@@ -42,7 +43,6 @@ export const  ECGLiveView = (function(){
                        
                         
                        setUserConnectionIDSocket(connectionID)
-    
                     });
     
              }
@@ -92,26 +92,21 @@ export const  ECGLiveView = (function(){
     
        
         return{
-            initialize:(assID,userProfile)=>{
-                assID = assID;
+            initialize:(id,userProfile)=>{
                 const uniqueConnectionID = generateUniqueID();
-                
                 user_profile = userProfile;
                 const {user_type} = user_profile;
-            
                 socket = io(BASEURL + CENTRE_NAMESPACE,{
                     query:{
-                        assoc_id:assID,
+                        assoc_id:id,
                         user_type:user_type,
                         user_profile:JSON.stringify(user_profile)
                     },
                     path: "/centre/liveview/",
                 }).compress(true);
-        
                 connectSocket(uniqueConnectionID)
-        
-           
-                
+                assID = `${id}`;
+
             },
             updateAIModel:(data)=>{
                 feedModel(data)
@@ -122,7 +117,6 @@ export const  ECGLiveView = (function(){
                     cartoony_ecg:CartoonyWindowDiscreteWavelet.getInstance().getWindowCartoony(),
                     Heart_Rate:WindowECGHealthMetrics.getInstance().get_health_metrics().heart_rate,
                     Heart_Rate_Variability:WindowECGHealthMetrics.getInstance().get_health_metrics().heart_rate_variability,
-                    window_wavelet:WindowDiscreteWaveletNoiseRemoval.getInstance().getProcessedValues()
                 }
                 feedProviderLivewView(liveViewData)
             },
@@ -131,13 +125,13 @@ export const  ECGLiveView = (function(){
 
             }
             ,
-            setAssociationID:(assID)=>{
-                assID = assID;
+            setAssociationID:(id)=>{
+                assID = id;
                 socket.offAny();
                 socket.disconnect()
                 socket = io(ENDPOINT + SENSORS_DATA_NAMESPACE,{
                    query:{
-                       room:assID
+                       room:id
                    },
                });
                 connectSocket()
@@ -177,12 +171,14 @@ export const  ECGLiveView = (function(){
         
              },
              getStreamedECGDataFromCloud:(callback)=>{
-                if(socket){
-                    socket.on('ecg_viewing',({data})=>{
+                if(socket instanceof Socket){
+                    socket.volatile.on('ecg_viewing',({data})=>{
+                        socket.sendBuffer = []
+                        socket.receiveBuffer = []                        
                         callback(data) 
                     })
                 }
-             }
+             },
 
         }
     }

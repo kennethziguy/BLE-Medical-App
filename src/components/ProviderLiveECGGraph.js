@@ -22,15 +22,10 @@ function ProviderLiveECGGraph(props){
 
     //Hooks
       useEffect(() => {
-        const userSocket =  ECGLiveView.getInstance();
-        if(!userSocket ){
-            userSocket.getStreamedECGDataFromCloud((data)=>{
-                updateUI(data)
-              })
-        }else{
-            props.navigation.goBack()
-        }
-      
+        ECGLiveView.getInstance().getStreamedECGDataFromCloud((data)=>{
+          updateUI(data)
+        })
+       
        
       
     
@@ -44,7 +39,7 @@ function ProviderLiveECGGraph(props){
             let signalType = store.getState().signalCompuationReducer.signalType
             const tempData = [];  
             if(BLESignalProcessingBridgeConstants.RAW_SIGNAL === signalType){
-             const {raw_ecg} = patientStreamedData
+             const {raw_ecg} = patientStreamedData;
              raw_ecg.forEach(ele=>{
                 tempData.push(ele);
               })
@@ -69,8 +64,8 @@ function ProviderLiveECGGraph(props){
                 tempData.push(ele);
               })
             }else if(BLESignalProcessingBridgeConstants.WAVELETS === signalType){
-              const {window_wavelet} = patientStreamedData;
-              BLESignalProcessingBridge.getInstance().removingBaselineWanderWithData(window_wavelet).forEach(ele=>{
+              const {raw_ecg} = patientStreamedData
+             raw_ecg.forEach(ele=>{
                 tempData.push(ele);
               })
             }

@@ -11,7 +11,6 @@ import {connect} from 'react-redux';
 import {BLESignalProcessingBridge, BLESignalProcessingBridgeConstants} from '../../model/SignalComputation/BLESignalProcessingBridge'
 import { setConnectedDevice } from '../../redux/actions/DeviceActions/actions'
 import ECGChart from '../../components/ECGGraph';
-import ProviderECGGraph from '../../components/ProviderECGGraph'
 import {Divider,Avatar,ListItem} from 'react-native-elements'
 import {store_user_information,store_profile_picture, set_selected_provider_img} from '../../redux/actions/UserDataStorageActions/actions'
 import {get_remote_user_data} from '../../redux/actions/RemoteUserData/actions'

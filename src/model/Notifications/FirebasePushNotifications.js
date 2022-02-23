@@ -81,7 +81,6 @@ export var FirebasePushNotificationSingleton = (function(){
           listenForBackgroundNotifications:()=>{
 
               messaging().setBackgroundMessageHandler(async remoteMessage => {
-                console.log("$$$$$$$$$$$$$$$$$$$ setBackgroundMessageHandler",remoteMessage)
                 FirebasePushNotificationSingleton.storeNotificationData(remoteMessage.data)
               });
 

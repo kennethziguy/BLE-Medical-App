@@ -101,7 +101,7 @@ function ProviderECGGraph(props){
         const start = new Date(sequencePart.start_time)
         start.setSeconds(start.getSeconds() + 5)
         const ehz = ECGUtils.estimate_hz(sequencePart.start_time,start.getTime(),signal.length)
-        BLESignalProcessingBridge.getInstance().displayECGData(signal,ehz)
+        return  BLESignalProcessingBridge.getInstance().displayECGData(signal,ehz)
 
      }
 

@@ -277,11 +277,8 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
                         WindowECGHealthMetrics.getInstance().removeObserver(this)
                      }
             }else if(userManager.getUserType() === 'Provider'){
-                const socket = ECGLiveView.getInstance()
       
-                if(!socket){
-                   
-                      socket.getStreamedECGDataFromCloud((data)=>{
+                   ECGLiveView.getInstance().getStreamedECGDataFromCloud((data)=>{
                           const {Heart_Rate,Heart_Rate_Variability} = data;
                               try{
                                   hrRef.current.setNativeProps({
@@ -295,9 +292,9 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
                        
                       })
         
-                      
+                     
                   
-                   }
+                   
               }
          })
 

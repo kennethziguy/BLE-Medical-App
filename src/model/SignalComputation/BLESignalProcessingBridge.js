@@ -1,13 +1,10 @@
-import {min,max, mean} from 'mathjs';
-import {RunningNormer} from '../BLEUtils/RunningNormer';
-import {EventEmitter} from 'events'
+import {mean} from 'mathjs';
 import {derivativeOperator, ECGUtils, findQRSComplexes, highPass, lowPass, movingWindow, squaringFunction} from './utils'
 import {ma} from 'moving-averages'
 import { apply_highpass_butterworth_filter, apply_SG_Smoothing } from '../ECGUtils/ECGFilters';
 import { cartoonyArray } from './cartoonyList';
 import { store } from '../../redux';
 import { DiscreteWaveletForECGNoiseRemoval } from './DiscreteWaveletForECGNoiseRemoval';
-import { apply_FIR_bandpass_filter } from './FIRFilter/bandpassCoeffs';
 import { CartoonyWindowDiscreteWavelet } from './WindowProcessing/CartoonyWindowDiscreteWavelet';
 import { ObserverList } from '../Utils/ObserverList';
 // This constant makes sure that values fall within the range 

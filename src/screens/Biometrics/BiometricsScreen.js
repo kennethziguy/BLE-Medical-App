@@ -43,12 +43,9 @@ function BiometricsScreen(props) {
    
     useEffect(()=>{
       const unsubscribe = props.navigation.addListener('focus', () => {
-        const userSocket = ECGLiveView.getInstance()
+       ECGLiveView.getInstance().reset()
 
-        if(!userSocket){
-          userSocket.disconnectFromSocket()
-          userSocket.releaseAllSocketResources()
-        }
+       
         // do something
       });
   
@@ -85,7 +82,7 @@ function BiometricsScreen(props) {
      function NoBiometricsComponent(){
         return(
           <View style={{flex:1,alignItems:"center",justifyContent:"center",alignSelf:"center",margin:scale(10),marginTop:"55%"}}>
-              <Text style={{color:"grey",fontSize:scale(24),textAlign:"center",alignSelf:"center",marginBottom:scale(10)}}>Patient {remoteUserManager.getRemoteUser_firstName} {remoteUserManager.getRemoteUser_lastName()} has no medical data recorded</Text>
+              <Text style={{color:"grey",fontSize:scale(24),textAlign:"center",alignSelf:"center",marginBottom:scale(10)}}>Patient {remoteUserManager.getRemoteUser_firstName()} {remoteUserManager.getRemoteUser_lastName()} has no medical data recorded</Text>
               <Text style={{color:"grey",fontSize:scale(14),textAlign:"center",alignSelf:"center",marginBottom:scale(10)}}>Request medical data</Text>
              
           </View>
@@ -96,7 +93,7 @@ function BiometricsScreen(props) {
            {hasSelectedABatch === true?<LoadingSpinner/>:<SafeAreaView style={{flex:1}}>
             <CentreAIBack navigation ={props.navigation}/>
             <View style={{flexDirection:'row',width:'90%',alignSelf:'center',justifyContent:'center',alignContent:'center',alignItems:'center'}}>
-              <Text numberOfLines={1} adjustsFontSizeToFit={true} style={{color:"white",width:"60%",fontSize:scale(24),textAlign:"right",alignSelf:"center"}}>{remoteUserManager.getRemoteUser_firstName} {remoteUserManager.getRemoteUser_lastName()} Biometrics</Text>
+              <Text numberOfLines={1} adjustsFontSizeToFit={true} style={{color:"white",width:"60%",fontSize:scale(24),textAlign:"right",alignSelf:"center"}}>{remoteUserManager.getRemoteUser_firstName()} {remoteUserManager.getRemoteUser_lastName()} Biometrics</Text>
               {props.provider_patient_recording_list.includes(props.remoteUser.ass_id)?<Button 
                       TouchableComponent={TouchableOpacity}
                       buttonStyle={{backgroundColor:"#E8615A",width:"65%",marginLeft:"1%", height:scale(52),borderRadius:scale(10),elevation:scale(200),alignItems:"center",justifyContent:'center',
