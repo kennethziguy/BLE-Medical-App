@@ -15,7 +15,9 @@ export const  ECGLiveView = (function(){
         var socket;
         var assID;
         var user_profile;
-        let ass_id;
+        var provider_in_liveview;
+        var patient_in_liveview;
+
     
     
        function connectSocket(connectionID){
@@ -35,13 +37,20 @@ export const  ECGLiveView = (function(){
     
                     const UserSocketConnectionID = store.getState().userSocketReducer.UserSocketConnectionID;
     
-                       if(user_type === 'patient' &&  UserSocketConnectionID === null)
+                       if(user_type === 'patient' &&  UserSocketConnectionID === null && patient_in_liveview === false)
                                 await patient_is_recording(user_profile)
-                        else
+                        else if(user_type === 'provider' &&  UserSocketConnectionID === null && provider_in_liveview === false)
                                 await provider_is_watching(user_profile)
                        
                         
                        setUserConnectionIDSocket(connectionID)
+
+                       if(socket instanceof Socket){
+                            socket.io.on('ping', function(data) {
+                                console.log('server ping')
+                                socket.io.emit('pong',{})
+                            })
+                        }
                     });
     
              }
@@ -85,6 +94,8 @@ export const  ECGLiveView = (function(){
                provider_stopped_montoring(user_profile).catch()
            }
         } 
+        patient_in_liveview = false;
+        provider_in_liveview = false;
     }
         
          
@@ -92,6 +103,7 @@ export const  ECGLiveView = (function(){
        
         return{
             initialize:(id,userProfile)=>{
+                disconnectFromSocket()
                 const uniqueConnectionID = generateUniqueID();
                 user_profile = userProfile;
                 const {user_type} = user_profile;
@@ -106,6 +118,14 @@ export const  ECGLiveView = (function(){
                 connectSocket(uniqueConnectionID)
                 assID = `${id}`;
 
+                if(user_type === 'patient'){
+                    patient_in_liveview = true;
+                    provider_in_liveview = false;
+                }else{
+                    patient_in_liveview = false;
+                    provider_in_liveview = true;
+                }
+                
             },
             updateAIModel:(data)=>{
                 feedModel(data)
@@ -137,36 +157,10 @@ export const  ECGLiveView = (function(){
             },
             disconnectFromSocket(){
        
-                if(socket instanceof Socket){
-                   socket.offAny();
-                   socket.disconnect()
-                   socket = undefined;
-                   setUserConnectionIDSocket(null)
-                   const {user_type} = user_profile;
-        
-                   if(user_type === 'patient'){
-                       patient_stopped_liveview(user_profile).catch()
-                   }else{
-                       provider_stopped_montoring(user_profile).catch()
-                   }
-                } 
+                disconnectFromSocket()
             },
             releaseAllSocketResources:()=>{
-                if(socket instanceof Socket && socket){
-                    socket.offAny();
-                    socket.disconnect()
-                    socket = undefined;
-                    setUserConnectionIDSocket(null)
-        
-                    const {user_type} = user_profile;
-        
-                    if(user_type === 'patient'){
-                        patient_stopped_liveview(user_profile).catch()
-                    }else{
-                        provider_stopped_montoring(user_profile).catch()
-                    }
-        
-                }
+                disconnectFromSocket()
         
              },
              getStreamedECGDataFromCloud:(callback)=>{
@@ -177,7 +171,7 @@ export const  ECGLiveView = (function(){
                         callback(data) 
                     })
                 }
-             },
+             }
 
         }
     }
