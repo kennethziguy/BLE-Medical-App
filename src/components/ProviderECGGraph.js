@@ -139,7 +139,6 @@ function ProviderECGGraph(props){
                 >
                 <Animated.ScrollView  
                    horizontal={true}
-                    showsHorizontalScrollIndicator={false} 
                     showsHorizontalScrollIndicator={true}
                     indicatorStyle='white'
                     style={{
