@@ -7,7 +7,7 @@ import {connect} from 'react-redux';
 import { store_user_information} from '../../redux/actions/UserDataStorageActions/actions'
 import {logout} from '../../apis/authentication/authentication'
 import {update_auth_state} from '../../redux/actions/AuthActions/authActions'
-import {get_remote_user_data} from '../../redux/actions/RemoteUserData/actions'
+import {get_remote_user_data, provider_change_liveview} from '../../redux/actions/RemoteUserData/actions'
 import CentreAI from '../../components/CentreAI'
 import UsersControlMenu from '../../components/UsersControlMenu';
 import { update_internet_state } from '../../redux/actions/AppState/actions';
@@ -21,6 +21,7 @@ import { SafeAreaView } from 'react-native'
 import PushNotificationIOS from '@react-native-community/push-notification-ios';
 import { StackActions } from '@react-navigation/native';
 import {acceptPatientRequestEvent,ACCEPT_REQUEST_EVENT} from '../../model/Utils/ProviderEvents'
+import { store } from '../../redux'
 
 
 
@@ -199,6 +200,17 @@ function ProviderDashboardScreen(props) {
     const toggleOverlayHelpMessage = () => {
       setHelpMessageVisible(false);
     };
+    function hasProviderChangedLiveView(previousPatient,new_assID){
+      try{
+          //notify socket if a different patient was selected
+          const {ass_id} = previousPatient
+       provider_change_liveview(ass_id !== new_assID)
+      }catch(err){
+        provider_change_liveview(true)
+      }
+
+
+    }
 
     function renderElement({item,i}){
        return(
@@ -210,9 +222,9 @@ function ProviderDashboardScreen(props) {
                     const providerProfile = props.userProfile;
                   
                     props.navigation.navigate("BiometricsScreen",{"providerProfile":providerProfile,"ass_id":ass_id})
-                  
+                  store.getState().remoteUserObject.currentRemoteUser
 
-                 
+                  hasProviderChangedLiveView(store.getState().remoteUserObject.currentRemoteUser,ass_id)
                     get_remote_user_data(item)
 
                 }}> 

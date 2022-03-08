@@ -19,7 +19,7 @@ import { add_patient_recording_associationID, remove_patient_recording_associati
 
 function BiometricsScreen(props) {
     const remoteUserManager= new RemoteUserManagement(props.remoteUser)
-    
+     
     const [biometrics,setBiometrics] = useState([])
     const [loadingData,setLoadingData] = useState(true)
     const [refreshingData,setIsrefreshing] = useState(false)
@@ -44,8 +44,6 @@ function BiometricsScreen(props) {
     useEffect(()=>{
       const unsubscribe = props.navigation.addListener('focus', () => {
        ECGLiveView.getInstance().reset()
-
-       
         // do something
       });
   

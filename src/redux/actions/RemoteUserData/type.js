@@ -1,1 +1,3 @@
-export const REMOTE_USER_DATA = "remote user data";
+export const REMOTE_USER_DATA = "REMOTE_USER_DATA";
+export const PROVIDER_CHANGE_LIVEVIEW = "PROVIDER_CHANGE_LIVEVIEW";
+

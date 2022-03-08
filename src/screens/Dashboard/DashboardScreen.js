@@ -154,11 +154,11 @@ const {height,width,fontScale} = Dimensions.get('screen')
                 const {NativeApiModule} = NativeModules;
                 NativeApiModule.startService(()=>{
                     addDeviceDisconnectionListener(internetListener,subscription)
-                    return BackgroundSensorDataReader.readECGSignalInBackground(props.token,props.deviceInformation,props.appVersion,props.connectedDevice.id).then().catch()
+                    return BackgroundSensorDataReader.getInstance().readECGSignalInBackground(props.token,props.deviceInformation,props.appVersion,props.connectedDevice.id).then().catch()
                 })
            }else if(Platform.OS === "ios"){
             addDeviceDisconnectionListener(internetListener,subscription)
-            BackgroundSensorDataReader.readECGSignalInBackground(props.token,props.deviceInformation,props.appVersion,props.connectedDevice.id).then().catch()
+            BackgroundSensorDataReader.getInstance().readECGSignalInBackground(props.token,props.deviceInformation,props.appVersion,props.connectedDevice.id).then().catch()
            }
           isCollectingDeviceData(true)
         }

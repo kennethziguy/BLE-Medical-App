@@ -8,10 +8,25 @@ import BluetoothStateManager from 'react-native-bluetooth-state-manager';
 import { store } from "../../redux";
 import { ECGLiveView } from "../MedicalDataStreamer/index";
 import { DataPersister } from "../../database/DataPersister";
+import { BackgroundSensorDataReader } from "../BLEUtils/BackgroundSensorDataReader";
 
 const BleManagerModule = NativeModules.BleManager;
 
 const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
+
+const observerList = [];
+
+function addDeviceConnectionObservers(){
+  observerList.push(ECGLiveView.getInstance())
+  observerList.push(BackgroundSensorDataReader.getInstance())
+
+}
+function notifyObservers(){
+  for(let i = 0;i <observerList.length; i++){
+    observerList[i].BleManagerDisconnectPeripheral()
+  }
+  observerList.length = 0
+}
 
 export const diconnectFromDevice = (deviceID)=>{
 
@@ -67,10 +82,12 @@ export const diconnectFromDevice = (deviceID)=>{
 }
 
 export function addDeviceDisconnectionListener(unsubscribeInternetListener,unsubscribeBluetoothListener){
-  
+  addDeviceConnectionObservers()
+
   bleManagerEmitter.addListener('BleManagerDisconnectPeripheral',(data) => {
     if (data.peripheral ) { 
       unsubscribeInternetListener()
+      notifyObservers()
       unsubscribeBluetoothListener.remove()
          BackgroundService.stop().then(()=>{
             
@@ -92,6 +109,7 @@ export function addDeviceDisconnectionListener(unsubscribeInternetListener,unsub
           setConnectedDevice(-1)
           deviceIsConnected(false)
           isCollectingDeviceData(false)
+
          })
          
        

@@ -7,10 +7,7 @@ import { LineChart } from 'react-native-svg-charts'
 import Animated from 'react-native-reanimated';
 import { scale } from 'react-native-size-matters';
 import { chooseSignalComputation } from '../redux/actions/SignalComputation/actions';
-import { store } from '../redux';
-import { BLELongBackgroundTask } from '../model/BLEUtils/BackgroundSensorDataReader';
-import { WindowDiscreteWaveletNoiseRemoval } from '../model/SignalComputation/WindowProcessing/WindowDiscreteWaveletNoiseRemoval';
-import { CartoonyWindowDiscreteWavelet } from '../model/SignalComputation/WindowProcessing/CartoonyWindowDiscreteWavelet';
+
 
  
 

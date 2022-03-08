@@ -241,7 +241,7 @@ function triggerBLEToDiscover(granted){
                     title="Disconnect"
                     titleStyle={{color:"black"}}
                     onPress={async ()=>{
-                     await BackgroundSensorDataReader.stopReadingSensorsData()
+                     await BackgroundSensorDataReader.getInstance().stopReadingSensorsData()
                       diconnectFromDevice(props.connectedDevice.id);
                       
                     }}

@@ -1,6 +1,7 @@
 import {io,Socket,} from 'socket.io-client'
 import { patient_is_recording, patient_stopped_liveview, provider_is_watching, provider_stopped_montoring } from '../../apis/LiveViewNotifications/notification';
 import { store } from '../../redux';
+import { provider_change_liveview } from '../../redux/actions/RemoteUserData/actions';
 import { setUserConnectionIDSocket } from '../../redux/actions/userSocketActions/actions';
 import { BLESignalProcessingBridge } from '../SignalComputation/BLESignalProcessingBridge';
 import { CartoonyWindowDiscreteWavelet } from '../SignalComputation/WindowProcessing/CartoonyWindowDiscreteWavelet';
@@ -15,7 +16,6 @@ export const  ECGLiveView = (function(){
         var socket;
         var assID;
         var user_profile;
-        var provider_in_liveview;
         var patient_in_liveview;
 
     
@@ -37,21 +37,35 @@ export const  ECGLiveView = (function(){
     
                     const UserSocketConnectionID = store.getState().userSocketReducer.UserSocketConnectionID;
     
-                       if(user_type === 'patient' &&  UserSocketConnectionID === null && patient_in_liveview === false)
-                                await patient_is_recording(user_profile)
-                        else if(user_type === 'provider' &&  UserSocketConnectionID === null && provider_in_liveview === false)
-                                await provider_is_watching(user_profile)
+                       if(user_type === 'patient' &&  UserSocketConnectionID === null && patient_in_liveview === false){
+                        await patient_is_recording(user_profile)
+
+                       }else if(user_type === 'provider' &&  UserSocketConnectionID === null && store.getState().remoteUserObject.differentLiveView === true){
+                            await provider_is_watching(user_profile)
+                            provider_change_liveview(false)
+                        }
                        
                         
                        setUserConnectionIDSocket(connectionID)
 
                        if(socket instanceof Socket){
                             socket.io.on('ping', function(data) {
-                                console.log('server ping')
+                                console.log('server ping',user_type)
                                 socket.io.emit('pong',{})
                             })
                         }
+
+                       if(socket instanceof Socket){
+                        socket.on("disconnect",(reason)=>{
+                            console.log('disconnection messsage',reason)
+                            if(reason === 'transport close'){
+                                
+                            }
+
+                        })
+                       }
                     });
+
     
              }
           
@@ -95,7 +109,6 @@ export const  ECGLiveView = (function(){
            }
         } 
         patient_in_liveview = false;
-        provider_in_liveview = false;
     }
         
          
@@ -114,16 +127,15 @@ export const  ECGLiveView = (function(){
                         user_profile:JSON.stringify(user_profile)
                     },
                     path: "/centre/liveview/",
+                    timeout:50000
                 }).compress(true);
                 connectSocket(uniqueConnectionID)
                 assID = `${id}`;
 
                 if(user_type === 'patient'){
                     patient_in_liveview = true;
-                    provider_in_liveview = false;
                 }else{
                     patient_in_liveview = false;
-                    provider_in_liveview = true;
                 }
                 
             },
@@ -171,7 +183,11 @@ export const  ECGLiveView = (function(){
                         callback(data) 
                     })
                 }
-             }
+             },
+             BleManagerDisconnectPeripheral:()=>{
+                 disconnectFromSocket()
+             },
+             
 
         }
     }

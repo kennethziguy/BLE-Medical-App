@@ -12,7 +12,6 @@ import {MainUserManagement} from '../model/UserManagement/MainUserManagement'
 import { registerCustomIconType,Divider,Icon } from 'react-native-elements';
 import Heartbottomnavigation from '../assets/icons/HeartbottomnavigationIcon'
 import CompanyIcon from '../assets/icons/CompanyIcon';
-import { BLELongBackgroundTask } from '../model/BLEUtils/BackgroundSensorDataReader';
 import { scale } from 'react-native-size-matters';
 
 // MaterialCommunityIcons: chart-timeline-variant
