@@ -64,3 +64,4 @@ buck-out/
 web-build/
 
 /AuthKey_72TZ8BYX98.p8
+.env
