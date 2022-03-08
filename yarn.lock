@@ -1296,6 +1296,11 @@
   "resolved" "https://registry.npmjs.org/@bcoe/v8-coverage/-/v8-coverage-0.2.3.tgz"
   "version" "0.2.3"
 
+"@bugfender/rn-bugfender@^1.1.5":
+  "integrity" "sha512-DzzfAoqDDjN14b5tp7c/dUfnbXAKZIOfcIXWagXLuodJZ6YVam3FHcDXogJt+686ky+2YbUKs8aPAgPMZoQvWw=="
+  "resolved" "https://registry.npmjs.org/@bugfender/rn-bugfender/-/rn-bugfender-1.1.5.tgz"
+  "version" "1.1.5"
+
 "@callstack/react-theme-provider@^3.0.5":
   "integrity" "sha512-Iec+ybWN0FvNj87sD3oWo/49edGUP0UOSdMnzCJEFJIDYr992ECIuOV89burAAh2/ibPCxgLiK6dmgv2mO/8Tg=="
   "resolved" "https://registry.npmjs.org/@callstack/react-theme-provider/-/react-theme-provider-3.0.5.tgz"
