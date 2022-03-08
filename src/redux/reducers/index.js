@@ -9,6 +9,7 @@ import {biometricPartsReducer} from './biometricsReducer'
 import { signalcomputationReducer } from './signalcomputationReducer';
 import { userSocketReducer } from './userSocketReducer';
 import { firebasePushNotificationReducer } from './firebasePushNotificationReducer';
+import { myPatientReducer } from '../ProviderRedux/Patient/reducers/myPatientReducer';
 export const combinedReducers = combineReducers({
     devicesObject: deviceReducer,
     authRespObject:authReducer,
@@ -19,5 +20,6 @@ export const combinedReducers = combineReducers({
     providerReducer:providerReducer,
     signalCompuationReducer:signalcomputationReducer,
     userSocketReducer:userSocketReducer,
-    firebasePushNotificationDataReducer:firebasePushNotificationReducer
+    firebasePushNotificationDataReducer:firebasePushNotificationReducer,
+    myPatientReducer:myPatientReducer
 })

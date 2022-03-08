@@ -32,6 +32,7 @@ import { FirebasePushNotificationSingleton } from '../model/Notifications/Fireba
 import ViewDataSnapshotsScreen from '../screens/ViewDataSnapshots/ViewDataSnapshotsScreen';
 import reactotron from 'reactotron-react-native';
 import { store } from '../redux';
+import MyPatientProfileScreen from '../screens/Provider/PatientProfile';
 
 const Stack = createStackNavigator();
 
@@ -79,7 +80,8 @@ const Stack = createStackNavigator();
           <Stack.Screen name="BiometricsScreen" component={BiometricsScreen} />   
           <Stack.Screen name="ProviderServiceRequestScreen" component={ProviderServiceRequestScreen} />  
           <Stack.Screen name="AddAreaOfServiceScreen" component={AddAreaOfService} options={{title:'',headerRight:true,headerStyle:{backgroundColor:"rgba(0,0,0,0)"}}}/>     
-          <Stack.Screen name="ProviderStreamingScreen" component={ProviderStreamingScreen} />       
+          <Stack.Screen name="ProviderStreamingScreen" component={ProviderStreamingScreen} />
+          <Stack.Screen name="MyPatientProfileScreen" component={MyPatientProfileScreen} />         
       </Stack.Navigator>
     )
   }

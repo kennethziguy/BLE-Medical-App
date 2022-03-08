@@ -22,6 +22,7 @@ import PushNotificationIOS from '@react-native-community/push-notification-ios';
 import { StackActions } from '@react-navigation/native';
 import {acceptPatientRequestEvent,ACCEPT_REQUEST_EVENT} from '../../model/Utils/ProviderEvents'
 import { store } from '../../redux'
+import { updateMyPatientProfile } from '../../redux/ProviderRedux/Patient/actions/actions'
 
 
 
@@ -147,11 +148,6 @@ function ProviderDashboardScreen(props) {
       setVisible(!visible);
     };
 
-    
-
-
-
-    
     useEffect(()=>{
 
       getProviderPatient()
@@ -220,8 +216,14 @@ function ProviderDashboardScreen(props) {
                   const {ass_id} = item;
                     
                     const providerProfile = props.userProfile;
-                  
-                    props.navigation.navigate("BiometricsScreen",{"providerProfile":providerProfile,"ass_id":ass_id})
+                    updateMyPatientProfile({
+                      patientProfile:providerProfile,
+                      ass_id:ass_id,
+                      profile_picture:item.profile_picture 
+                    })
+                    // props.navigation.navigate("BiometricsScreen",{"providerProfile":providerProfile,"ass_id":ass_id})
+                    props.navigation.navigate("MyPatientProfileScreen")
+
                   store.getState().remoteUserObject.currentRemoteUser
 
                   hasProviderChangedLiveView(store.getState().remoteUserObject.currentRemoteUser,ass_id)

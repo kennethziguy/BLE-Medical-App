@@ -1,0 +1,1 @@
+export const CHOOSE_PATIENT = "CHOOSE_PATIENT";
