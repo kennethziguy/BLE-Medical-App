@@ -9,7 +9,7 @@ import { MyPatient } from '../../../../model/UserManagement/MyPatientProfile'
 import { TouchableOpacity } from 'react-native-gesture-handler'
 import { connect } from 'react-redux'
 import { updateMyPatientProfile } from '../../../../redux/ProviderRedux/Patient/actions/actions'
-
+import { alignSelf } from 'styled-system'
 function MyPatientProfileScreen(props) {
   const [items, setItems] = useState([
     {  code: '#025259',title:'HISTORY',screen:'BiometricsScreen' },
@@ -46,23 +46,67 @@ function MyPatientProfileScreen(props) {
     )
   }
  
+  function MyPatientMenu(){
+    const menuIcons = [
+      {
+        source: require("../../../../assets/icons/chatting.png"),
+        type:'message'
+      },
+      {
+        source: require("../../../../assets/icons/report.png"),
+        type:'reports'
+      },
+      {
+        source: require("../../../../assets/icons/draft.png"),
+        type:'notes'
+      }
+    ]
+    return(
+      <View style={{flex:1,alignSelf:'center',flexDirection:'row',alignItems:'center',justifyContent:'center',width:'100%',alignContent:'center'}}>
+          {
+            menuIcons.map((v,i)=>{
+              return(
+                  <TouchableOpacity style={{padding:'5%'}}>
+                      <View style={{alignItems:'center'}}>
+                              <Avatar 
+                          source={v.source}
+                          containerStyle={{}}
+
+                          size='small'
+                          avatarStyle={{
+                            resizeMode:'contain',
+                            flex:1
+                          }}
+                      
+                        
+                        />    
+                        <Text style={{color:'white',fontSize:scale(12),textAlign:'center',width:'100%'}}>{v.type}</Text>
+                      </View>
+                  </TouchableOpacity>
+              )
+            })
+          }
+           
+      </View>
+    )
+  }
   return (
     <View style={{flex:1,backgroundColor:"#000000"}}>
            <SafeAreaView style={{flex:1,alignItems:'center'}} >
            <CentreAIBack navigation ={props.navigation}/>
 
-              <View style={{flex:0.6,alignItems:'center',width:'100%'}}>
-               <Avatar 
-                      rounded
-                      source={typeof patient.getProfilePicture() === "string" &&  patient.getProfilePicture().length > 0?{uri:"data:image/png;base64," +  patient.getProfilePicture()}:require("../../../../assets/icons/dummy_profile_pic.png")}
-                      containerStyle={{}}
-                      size='large'
-                      />    
-                <View style={{marginTop:'4%',flex:1,alignItems:'center'}}>
-                  <Text style={{color:'white',fontSize:scale(20),fontWeight:'900'}}>{`${patient.getFirstName()}`} {`${patient.getLastName()}`}</Text>       
-                    <Text style={{color:'white',marginTop:scale(5),fontSize:scale(16)}}>{`${patient.getCountryName()},${patient.getZipcode()}`}</Text>       
-                </View>
-
+              <View style={{flex:0.6,alignItems:'center',width:'100%',marginTop:'-7%'}}>
+                <Avatar 
+                        rounded
+                        source={typeof patient.getProfilePicture() === "string" &&  patient.getProfilePicture().length > 0?{uri:"data:image/png;base64," +  patient.getProfilePicture()}:require("../../../../assets/icons/dummy_profile_pic.png")}
+                        containerStyle={{}}
+                        size='large'
+                        />    
+                  <View style={{marginTop:'4%',flex:1,alignItems:'center'}}>
+                    <Text style={{color:'white',fontSize:scale(20),fontWeight:'900'}}>{`${patient.getFirstName()}`} {`${patient.getLastName()}`}</Text>       
+                      <Text style={{color:'white',marginTop:scale(5),fontSize:scale(16)}}>{`${patient.getCountryName()},${patient.getZipcode()}`}</Text>       
+                  </View>
+                  <MyPatientMenu/>
                 </View>
               <GridParent/>
             </SafeAreaView>
