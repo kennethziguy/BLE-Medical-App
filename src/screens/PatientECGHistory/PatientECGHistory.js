@@ -165,7 +165,6 @@ import ECGGraphHeader from '../../components/ECGGraphHeader';
                 >
                    <Animated.ScrollView 
                    horizontal={true}
-                    showsHorizontalScrollIndicator={false} 
                    pinchGestureEnabled={true}
                     showsHorizontalScrollIndicator={true}
                     indicatorStyle='white'

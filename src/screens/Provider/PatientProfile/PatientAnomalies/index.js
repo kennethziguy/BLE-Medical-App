@@ -12,21 +12,38 @@ import { scale } from 'react-native-size-matters'
 import { ECGUtils } from '../../../../model/SignalComputation/utils'
 import moment from 'moment'
 import { TouchableOpacity } from 'react-native-gesture-handler'
+import LoadingShimmer from '../../../../components/LoadingShimmer'
 
 
  function MyPatientAnomaliesScreen(props) {
      const [listOfAnomalies,setListOfAnomalies] = useState([])
+     const [loadingData,setLoadingData] = useState(true)
+     const [refreshingData,setIsrefreshing] = useState(false)
     const patient = new MyPatient()
     useEffect(()=>{
         providerRequestModeltriggers(patient.getAssID(),props.token).then((result)=>{
             const {model_data} = result;
             // console.log('Object.keys(model_data)',Object.values(model_data))
            setListOfAnomalies(Object.values(model_data))
+           setLoadingData(false)
+           if(refreshingData === true){
+            setIsrefreshing(false)
+          }
 
         }).catch((err)=>{
             console.log('MyPatientAnomaliesScreen',err)
         })
-    },[props.navigation])
+    },[props.navigation,refreshingData])
+
+    function NoAnomalies(){
+        return(
+          <View style={{flex:1,alignItems:"center",justifyContent:"center",alignSelf:"center",margin:scale(10),marginTop:"55%"}}>
+              <Text style={{color:"grey",fontSize:scale(24),textAlign:"center",alignSelf:"center",marginBottom:scale(10)}}>No Anomalies has been detected</Text>
+              <Text style={{color:"grey",fontSize:scale(14),textAlign:"center",alignSelf:"center",marginBottom:scale(10)}}>Healthy patient</Text>
+             
+          </View>
+        )
+      }
     const generateColor = () => {
         const colors = ['#F2668B','#025E73','#011F26','#026873','#03A688','#593E25','#F2C12E','#024959']
       const min = 0;
@@ -72,7 +89,13 @@ import { TouchableOpacity } from 'react-native-gesture-handler'
                     <FlatGrid
         itemDimension={scale(120)}
         data={listOfAnomalies}
+        refreshing={refreshingData}
+        onRefresh={()=>{
+            setIsrefreshing(true)
+          }}
         initialNumToRender={10}
+        ListEmptyComponent={loadingData === true?<LoadingShimmer/>:<NoAnomalies/>}
+
         renderItem={({ item }) => (
             
         <MemoItem item={item}/>

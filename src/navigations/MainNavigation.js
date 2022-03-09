@@ -35,6 +35,7 @@ import { store } from '../redux';
 import MyPatientProfileScreen from '../screens/Provider/PatientProfile/Profile';
 import MyPatientAnomaliesScreen from '../screens/Provider/PatientProfile/PatientAnomalies';
 import MyPatientTrendsScreen from '../screens/Provider/PatientProfile/PatientTrends';
+import FocusAnomalyScreen from '../screens/Provider/PatientProfile/FocusAnomalyScreen';
 
 
 const Stack = createStackNavigator();
@@ -86,7 +87,9 @@ const Stack = createStackNavigator();
           <Stack.Screen name="ProviderStreamingScreen" component={ProviderStreamingScreen} />
           <Stack.Screen name="MyPatientProfileScreen" component={MyPatientProfileScreen} />        
           <Stack.Screen name="MyPatientAnomaliesScreen" component={MyPatientAnomaliesScreen} />         
-          <Stack.Screen name="MyPatientTrendsScreen" component={MyPatientTrendsScreen} />         
+          <Stack.Screen name="MyPatientTrendsScreen" component={MyPatientTrendsScreen} />     
+          <Stack.Screen name="FocusAnomalyScreen" component={FocusAnomalyScreen} />         
+    
 
  
       </Stack.Navigator>
