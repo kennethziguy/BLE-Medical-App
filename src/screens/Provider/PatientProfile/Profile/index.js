@@ -14,8 +14,8 @@ function MyPatientProfileScreen(props) {
   const [items, setItems] = useState([
     {  code: '#025259',title:'HISTORY',screen:'BiometricsScreen' },
     { code: '#007172',title: 'ANOMALIES',screen:'MyPatientAnomaliesScreen'},
-    {  code: '#F29325',title:'TRENDS',screen:'TrendsScreen' },
-    { code: '#D94F04',title:'LIVEVIEW',screen:"LiveView" },
+    {  code: '#F29325',title:'TRENDS',screen:'MyPatientTrendsScreen' },
+    { code: '#D94F04',title:'LIVEVIEW',screen:"DashboardScreens" },
    
   ]);
   const patient = new MyPatient(props.myPatientProfile)

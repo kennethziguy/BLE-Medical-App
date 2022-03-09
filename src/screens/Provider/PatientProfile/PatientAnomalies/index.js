@@ -29,8 +29,10 @@ import { TouchableOpacity } from 'react-native-gesture-handler'
     },[props.navigation])
     const generateColor = () => {
         const colors = ['#F2668B','#025E73','#011F26','#026873','#03A688','#593E25','#F2C12E','#024959']
-      
-        return colors[ Math.floor(Math.random() * colors.length)];
+      const min = 0;
+      const max = colors.length - 1
+      const random = Math.floor(Math.random() * (max - min + 1) ) + min
+        return colors[random];
       };
       
 
@@ -38,7 +40,6 @@ import { TouchableOpacity } from 'react-native-gesture-handler'
 
         function Item (itemProps){
             const first5Seconds = ECGUtils.get_values_collected_at_time_x_in_number_batch(itemProps.item.signal,5,10)
-
             return (
                <TouchableOpacity onPress={()=>{
                    props.navigation.navigate('FocusAnomalyScreen',{
@@ -85,7 +86,7 @@ import { TouchableOpacity } from 'react-native-gesture-handler'
     <View style={{flex:1,backgroundColor:"#000000"}}>
            <SafeAreaView style={{flex:1,alignItems:'center'}} >
                <CentreAIBack navigation={props.navigation}/>
-               <Text allowFontScaling={true} numberOfLines={1} style={{textAlign:'center',fontSize:scale(24),fontWeight:'bold',padding:scale(10),marginBottom:'3%',backgroundColor:'#025E73',color:'white',borderRadius:scale(15)}}>Heart Anomalies</Text>
+               <Text allowFontScaling={true} numberOfLines={1} style={{textAlign:'center',fontSize:scale(24),fontWeight:'bold',padding:scale(10),marginBottom:'3%',color:'white',borderRadius:scale(15)}}>Heart Anomalies</Text>
                <AnomaliesGrid/>
                </SafeAreaView>
     </View>

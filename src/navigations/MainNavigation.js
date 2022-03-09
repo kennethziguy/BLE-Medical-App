@@ -34,6 +34,8 @@ import reactotron from 'reactotron-react-native';
 import { store } from '../redux';
 import MyPatientProfileScreen from '../screens/Provider/PatientProfile/Profile';
 import MyPatientAnomaliesScreen from '../screens/Provider/PatientProfile/PatientAnomalies';
+import MyPatientTrendsScreen from '../screens/Provider/PatientProfile/PatientTrends';
+
 
 const Stack = createStackNavigator();
 
@@ -84,6 +86,8 @@ const Stack = createStackNavigator();
           <Stack.Screen name="ProviderStreamingScreen" component={ProviderStreamingScreen} />
           <Stack.Screen name="MyPatientProfileScreen" component={MyPatientProfileScreen} />        
           <Stack.Screen name="MyPatientAnomaliesScreen" component={MyPatientAnomaliesScreen} />         
+          <Stack.Screen name="MyPatientTrendsScreen" component={MyPatientTrendsScreen} />         
+
  
       </Stack.Navigator>
     )
