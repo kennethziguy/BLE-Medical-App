@@ -33,6 +33,7 @@ import ViewDataSnapshotsScreen from '../screens/ViewDataSnapshots/ViewDataSnapsh
 import reactotron from 'reactotron-react-native';
 import { store } from '../redux';
 import MyPatientProfileScreen from '../screens/Provider/PatientProfile/Profile';
+import MyPatientAnomaliesScreen from '../screens/Provider/PatientProfile/PatientAnomalies';
 
 const Stack = createStackNavigator();
 
@@ -81,7 +82,9 @@ const Stack = createStackNavigator();
           <Stack.Screen name="ProviderServiceRequestScreen" component={ProviderServiceRequestScreen} />  
           <Stack.Screen name="AddAreaOfServiceScreen" component={AddAreaOfService} options={{title:'',headerRight:true,headerStyle:{backgroundColor:"rgba(0,0,0,0)"}}}/>     
           <Stack.Screen name="ProviderStreamingScreen" component={ProviderStreamingScreen} />
-          <Stack.Screen name="MyPatientProfileScreen" component={MyPatientProfileScreen} />         
+          <Stack.Screen name="MyPatientProfileScreen" component={MyPatientProfileScreen} />        
+          <Stack.Screen name="MyPatientAnomaliesScreen" component={MyPatientAnomaliesScreen} />         
+ 
       </Stack.Navigator>
     )
   }

@@ -13,7 +13,7 @@ import { updateMyPatientProfile } from '../../../../redux/ProviderRedux/Patient/
 function MyPatientProfileScreen(props) {
   const [items, setItems] = useState([
     {  code: '#025259',title:'HISTORY',screen:'BiometricsScreen' },
-    { code: '#007172',title: 'ANOMALIES',screen:'AnomaliesScreen'},
+    { code: '#007172',title: 'ANOMALIES',screen:'MyPatientAnomaliesScreen'},
     {  code: '#F29325',title:'TRENDS',screen:'TrendsScreen' },
     { code: '#D94F04',title:'LIVEVIEW',screen:"LiveView" },
    
