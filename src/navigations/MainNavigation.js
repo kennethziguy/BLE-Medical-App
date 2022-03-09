@@ -32,7 +32,7 @@ import { FirebasePushNotificationSingleton } from '../model/Notifications/Fireba
 import ViewDataSnapshotsScreen from '../screens/ViewDataSnapshots/ViewDataSnapshotsScreen';
 import reactotron from 'reactotron-react-native';
 import { store } from '../redux';
-import MyPatientProfileScreen from '../screens/Provider/PatientProfile';
+import MyPatientProfileScreen from '../screens/Provider/PatientProfile/Profile';
 
 const Stack = createStackNavigator();
 

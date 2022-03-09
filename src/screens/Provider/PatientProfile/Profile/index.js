@@ -1,14 +1,14 @@
 import { View, Text,SafeAreaView,StyleSheet, Pressable } from 'react-native'
 import React, { useEffect, useState } from 'react'
-import CentreAIBack from '../../../components/CentreAIBack'
-import { store } from '../../../redux'
+import CentreAIBack from '../../../../components/CentreAIBack'
+import { store } from '../../../../redux'
 import {Divider,Avatar,ListItem} from 'react-native-elements'
 import { FlatGrid } from 'react-native-super-grid';
 import { scale } from 'react-native-size-matters'
-import { MyPatient } from '../../../model/UserManagement/MyPatientProfile'
+import { MyPatient } from '../../../../model/UserManagement/MyPatientProfile'
 import { TouchableOpacity } from 'react-native-gesture-handler'
 import { connect } from 'react-redux'
-import { updateMyPatientProfile } from '../../../redux/ProviderRedux/Patient/actions/actions'
+import { updateMyPatientProfile } from '../../../../redux/ProviderRedux/Patient/actions/actions'
 
 function MyPatientProfileScreen(props) {
   const [items, setItems] = useState([
@@ -54,7 +54,7 @@ function MyPatientProfileScreen(props) {
               <View style={{flex:0.6,alignItems:'center',width:'100%'}}>
                <Avatar 
                       rounded
-                      source={typeof patient.getProfilePicture() === "string" &&  patient.getProfilePicture().length > 0?{uri:"data:image/png;base64," +  patient.getProfilePicture()}:require("../../../assets/icons/dummy_profile_pic.png")}
+                      source={typeof patient.getProfilePicture() === "string" &&  patient.getProfilePicture().length > 0?{uri:"data:image/png;base64," +  patient.getProfilePicture()}:require("../../../../assets/icons/dummy_profile_pic.png")}
                       containerStyle={{}}
                       size='large'
                       />    
