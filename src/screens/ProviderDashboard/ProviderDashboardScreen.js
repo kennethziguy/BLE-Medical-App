@@ -216,11 +216,7 @@ function ProviderDashboardScreen(props) {
                   const {ass_id} = item;
                     
                     const providerProfile = props.userProfile;
-                    updateMyPatientProfile({
-                      patientProfile:providerProfile,
-                      ass_id:ass_id,
-                      profile_picture:item.profile_picture 
-                    })
+                   
                     // props.navigation.navigate("BiometricsScreen",{"providerProfile":providerProfile,"ass_id":ass_id})
                     props.navigation.navigate("MyPatientProfileScreen")
 
@@ -228,6 +224,11 @@ function ProviderDashboardScreen(props) {
 
                   hasProviderChangedLiveView(store.getState().remoteUserObject.currentRemoteUser,ass_id)
                     get_remote_user_data(item)
+                    updateMyPatientProfile({
+                      patientProfile:item.profile,
+                      ass_id:ass_id,
+                      profile_picture:item.profile_picture 
+                    })
 
                 }}> 
                     <Avatar source={item.profile_picture === undefined || item.profile_picture.length === 0 ?require("../../assets/icons/dummy_profile_pic.png"):{uri:"data:image/png;base64," + item.profile_picture}} rounded={true} size='medium' />
