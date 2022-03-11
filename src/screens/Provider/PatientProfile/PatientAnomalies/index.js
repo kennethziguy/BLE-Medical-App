@@ -36,7 +36,6 @@ import {RadioButton} from 'react-native-paper'
         providerRequestModeltriggers(patient.getAssID(),props.token).then((result)=>{
             const {model_data} = result;
             const data = Object.values(model_data)
-            
             //store model labels
             for(let i = 0; i < data.length; i++){
               if( !filters.includes(capitalizeFirstLetter(data[i].rhythm.toLowerCase())) ){
@@ -45,7 +44,6 @@ import {RadioButton} from 'react-native-paper'
 
             }
             setFilters([...filters])
-            // console.log('Object.keys(model_data)',Object.keys(model_data))
            setFilteredAnomaliesList([...data])
            setAnomaliesList([...data])
            setLoadingData(false)
@@ -97,12 +95,15 @@ import {RadioButton} from 'react-native-paper'
 
         function Item (itemProps){
             const first5Seconds = ECGUtils.get_values_collected_at_time_x_in_number_batch([...itemProps.item.signal],5,10)
+            const dateArray = itemProps.item.time.split(' ')
+            const dateMinArray = dateArray[1].split(':')
+            const itemDate =  moment(`${dateArray[0]} ${dateMinArray[0]}:${dateMinArray[1]}:${dateMinArray[2]}`).format('MMMM Do YYYY, h:mm:ss a')
             return (
                <TouchableOpacity onPress={()=>{
                    props.navigation.navigate('FocusAnomalyScreen',{
                        anamoly:itemProps.item
                    })
-               }}>
+               }} style={{paddingTop:scale(10),paddingBottom:scale(10)}}>
                     <View style={{height:scale(140),backgroundColor:`${generateColor()}`}}>
 
                     <LineChart
@@ -117,6 +118,7 @@ import {RadioButton} from 'react-native-paper'
 
                     </View>
                     </LineChart>
+                    <Text numberOfLines={1} allowFontScaling={true} style={{color:'white',fontWeight:'bold',fontSize:scale(9),textAlign:'center'}}>{itemDate}</Text>
 
                 </View>
                </TouchableOpacity>
