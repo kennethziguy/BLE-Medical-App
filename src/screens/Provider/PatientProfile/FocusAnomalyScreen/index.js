@@ -25,7 +25,7 @@ const {height,width} = Dimensions.get('screen');
     useEffect(()=>{
       const range = get_pvc_pred_ranges(anamoly.signal,anamoly.pvc_pred)
       const labelList = anamoly.signal.map((v,i)=>getGraphLabel(range,i))
-      console.log('labelList',labelList)
+      console.log('labelList',anamoly.signal.length)
       setLabelRange(labelList) 
 
     },[props.signalType])
@@ -146,7 +146,7 @@ const {height,width} = Dimensions.get('screen');
           >
             <View style={{flex:1}}>
             <LineChart
-                     style={{ alignSelf:"center",width:height * 1.6,height:'90%',borderLeftWidth:scale(2),borderBottomWidth:scale(2),borderColor:"white",alignSelf:"center"}}
+                     style={{ alignSelf:"center",width:height * 2,height:'90%',borderLeftWidth:scale(2),borderBottomWidth:scale(2),borderColor:"white",alignSelf:"center"}}
                      data={processSignal(anamoly.signal)}
                      svg={{ 
                          stroke: '#8DC9AA',
