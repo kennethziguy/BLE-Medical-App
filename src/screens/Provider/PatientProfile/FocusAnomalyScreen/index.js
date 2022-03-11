@@ -146,7 +146,7 @@ const {height,width} = Dimensions.get('screen');
           >
             <View style={{flex:1}}>
             <LineChart
-                     style={{ alignSelf:"center",width:height * 2,height:'90%',borderLeftWidth:scale(2),borderBottomWidth:scale(2),borderColor:"white",alignSelf:"center"}}
+                     style={{ alignSelf:"center",width:height * 2.5,height:'90%',borderLeftWidth:scale(2),borderBottomWidth:scale(2),borderColor:"white",alignSelf:"center"}}
                      data={processSignal(anamoly.signal)}
                      svg={{ 
                          stroke: '#8DC9AA',
@@ -160,11 +160,11 @@ const {height,width} = Dimensions.get('screen');
                     formatLabel={(value, index) => {
                       // console.log(index)
 
-                     return labelRange[index]
+                     return labelRange[value]
                     }}
                     
                     contentInset={{ left: scale(12), right: scale(0) }}
-                    svg={{ fontSize: scale(12), fill: '#FFA6BA',fillOpacity:1,fontWeight:'700' }}
+                    svg={{ fontSize: scale(12), fill: '#E3A69F',fillOpacity:1,fontWeight:'700' }}
 
                 />
             </View>
