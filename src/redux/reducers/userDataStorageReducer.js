@@ -23,7 +23,7 @@ const stateObject = {
         hardware:"unknown",
         manufacturer:"NUMBERONE AI"
     },
-    appVersion:"5.2.1",
+    appVersion:"5.3.0",
     selectedProvider:{},
     dataUploadCeased:false
 }
