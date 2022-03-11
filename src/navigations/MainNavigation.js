@@ -116,6 +116,10 @@ const Stack = createStackNavigator();
              <Stack.Screen name="EmergencyInformationScreen" component={EmergencyInformationScreen} />  
              <Stack.Screen name="SavedFileScreen" component={SavedFileScreen} />  
              <Stack.Screen name="ViewDataSnapshotsScreen" component={ViewDataSnapshotsScreen} /> 
+             <Stack.Screen name="MyPatientAnomaliesScreen" component={MyPatientAnomaliesScreen} />  
+             <Stack.Screen name="FocusAnomalyScreen" component={FocusAnomalyScreen} />         
+       
+
         </Stack.Navigator>
     )
   }

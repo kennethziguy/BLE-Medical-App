@@ -142,6 +142,14 @@ import { diconnectFromDevice } from '../model/Utils/DeviceUtils';
     }}>
         <Text style={{fontSize:scale(22),padding:scale(8),color:"white"}}>Data Snapshots</Text>
     </TouchableOpacity>:<></> }
+    {userManager.getUserType() === "Patient"?
+    <TouchableOpacity onPress={()=>{
+        props.navigation.navigate('MyPatientAnomaliesScreen')
+        props.setVisible(false);
+
+    }}>
+        <Text style={{fontSize:scale(22),padding:scale(8),color:"white"}}>Anomalies</Text>
+    </TouchableOpacity>:<></> }
     <Divider style={{height:scale(2),marginRight:"70%",marginTop:scale(5)}}/>
 
     <TouchableOpacity onPress={()=>{

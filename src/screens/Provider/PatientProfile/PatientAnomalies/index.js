@@ -16,6 +16,9 @@ import LoadingShimmer from '../../../../components/LoadingShimmer'
 import {Avatar,Button} from 'react-native-elements'
 import SlidingUpPanel from 'rn-sliding-up-panel';
 import {RadioButton} from 'react-native-paper'
+import { MainUserManagement } from '../../../../model/UserManagement/MainUserManagement'
+import { get_user_profile, get_user_profile_assID } from '../../../../apis/userprofile/Profile'
+import { store } from '../../../../redux'
 
  function MyPatientAnomaliesScreen(props) {
   const defaultFilter = capitalizeFirstLetter('All'.toLowerCase())
@@ -27,33 +30,30 @@ import {RadioButton} from 'react-native-paper'
      const [filters,setFilters] = useState([defaultFilter])
      const [selectedFilter,setSelectedFilter] = useState(defaultFilter)
 
-
+ 
     const patient = new MyPatient()
 
     let slidingPannelRef = useRef()
 
     useEffect(()=>{
-        providerRequestModeltriggers(patient.getAssID(),props.token).then((result)=>{
-            const {model_data} = result;
-            const data = Object.values(model_data)
-            //store model labels
-            for(let i = 0; i < data.length; i++){
-              if( !filters.includes(capitalizeFirstLetter(data[i].rhythm.toLowerCase())) ){
-                filters.push( capitalizeFirstLetter(data[i].rhythm.toLowerCase()) )
-              }
-
-            }
-            setFilters([...filters])
-           setFilteredAnomaliesList([...data])
-           setAnomaliesList([...data])
-           setLoadingData(false)
-           if(refreshingData === true){
-            setIsrefreshing(false)
-          }
-
+      const mainUserManagemnt = new MainUserManagement(store.getState().userDataStorageObject.userProfile)
+      const isProvider = mainUserManagemnt.getUserType() === 'Provider'?true:false
+      if(isProvider){
+          providerRequestModeltriggers(patient.getAssID(),props.token).then((result)=>{
+            updateTheUIWithResul(result)
         }).catch((err)=>{
             console.log('MyPatientAnomaliesScreen',err)
         })
+      }else{
+          get_user_profile_assID(props.token).then((ass_id)=>{
+          return providerRequestModeltriggers(ass_id).then((result)=>{
+              updateTheUIWithResul(result)
+          }).catch((err)=>{
+              console.log('MyPatientAnomaliesScreen',err)
+          })
+        })
+      }
+        
     },[props.navigation,refreshingData])
 
     useEffect(()=>{
@@ -78,6 +78,27 @@ import {RadioButton} from 'react-native-paper'
              
           </View>
         )
+      }
+      function updateTheUIWithResul(result){
+        const {model_data} = result;
+        const data = Object.values(model_data)
+        //store model labels
+        for(let i = 0; i < data.length; i++){
+          if( !filters.includes(capitalizeFirstLetter(data[i].rhythm.toLowerCase())) ){
+            filters.push( capitalizeFirstLetter(data[i].rhythm.toLowerCase()) )
+          }
+
+        }
+        setFilters([...filters])
+      setFilteredAnomaliesList([...data])
+      setAnomaliesList([...data])
+      setLoadingData(false)
+
+      if(refreshingData === true){
+        setIsrefreshing(false)
+      }
+
+
       }
     const generateColor = () => {
         const colors = ['#F2668B','#025E73','#011F26','#026873','#03A688','#593E25','#F2C12E','#024959']
@@ -236,9 +257,11 @@ import {RadioButton} from 'react-native-paper'
 
 const mapStateToProps = state=>({
 token: state.authRespObject.token,
-myPatientProfile:state.myPatientReducer.myPatientProfile
+myPatientProfile:state.myPatientReducer.myPatientProfile,
+
 })
 export default connect(mapStateToProps,{
     update_auth_state,
-    updateMyPatientProfile
+    updateMyPatientProfile,
+
 })(MyPatientAnomaliesScreen)

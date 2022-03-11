@@ -46,6 +46,41 @@ import RNFetchBlob from 'rn-fetch-blob';
 }
 
 
+export function get_user_profile_assID(session_token= ""){
+  if(session_token.length > 0){
+    return get_user_notifications(session_token).then(()=>{
+      return fetch(BASE_URL + ProfileAPI.GET_USER_PROFILE_ENDPOINT, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+          'N1-Session-Token': session_token,
+          'Cache-Control': 'no-cache'
+        },
+      }).then((response) => {
+        
+        return response.json()
+      })
+        .then((json) => {
+
+            if(json){
+              const {ass_id} = json
+            
+              return ass_id
+            }else{
+              return {};
+            }
+        
+        })
+        .catch((err) => {
+          // console.log.console.log('Login Failed', 'Some error occured, please retry');
+          console.log(err);
+          return {}
+        });
+    })
+  }
+}
+
+
 export function update_user_profile(profile = {},session_token= ""){
   if(session_token.length > 0){
     return  get_user_notifications(session_token).then(()=>{
