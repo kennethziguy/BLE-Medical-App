@@ -1,6 +1,6 @@
 import { View, Text,SafeAreaView, Dimensions,Animated } from 'react-native'
 import CentreAIBack from '../../../../components/CentreAIBack'
-import React,{useEffect,useState,useRef} from 'react';
+import React,{useEffect,useState,useRef, useCallback, useMemo} from 'react';
 import {BLESignalProcessingBridge, BLESignalProcessingBridgeConstants} from '../../../../model/SignalComputation/BLESignalProcessingBridge'
 import { PinchGestureHandler, } from 'react-native-gesture-handler';
 import {connect} from 'react-redux';
@@ -53,53 +53,54 @@ const {height,width} = Dimensions.get('screen');
 
       
 
-        function processSignal(signal = []){
+       const processSignal  = useCallback((signal = [])=>{
         
-            return BLESignalProcessingBridge.getInstance().displayECGData(signal,333.333)
-        
+        return BLESignalProcessingBridge.getInstance().displayECGData(signal,333.333)
+    
+      },[anamoly.signal,props.signalType])
+      
+       const get_pvc_pred_ranges = useCallback( function get_pvc_pred_ranges(list = [],predictions = []){
+
+        const numberOfPointsPerLabels = Math.ceil(list.length/predictions.length)
+        let min = 0;
+        let max = numberOfPointsPerLabels - 1;
+        const result = [];
+         for(let i=0; i < predictions.length; i++){
+              result.push({
+                min:min,
+                max:max,
+                prediction: predictions[i]
+              })
+              min = max + 1;
+              max = min + numberOfPointsPerLabels
           }
-        function get_pvc_pred_ranges(list = [],predictions = []){
+            return result;
+        },[anamoly.signal,anamoly.pvc_pred])
 
-          const numberOfPointsPerLabels = Math.ceil(list.length/predictions.length)
-          let min = 0;
-          let max = numberOfPointsPerLabels - 1;
-          const result = [];
-           for(let i=0; i < predictions.length; i++){
-                result.push({
-                  min:min,
-                  max:max,
-                  prediction: predictions[i]
-                })
-                min = max + 1;
-                max = min + numberOfPointsPerLabels
-            }
-              return result;
-          }
+        const getGraphLabel =   useCallback(function getGraphLabel(labelRange = [],index){
+          let result = []
+          for(let i = 0;i < labelRange.length;++i){
+              const middlePoint = Math.ceil(mean([labelRange[i].max,labelRange[i].min ]))
+              let middlePoints =  range(middlePoint,(middlePoint + labelRange[i].prediction.length) - 1,true )
+              if(index >= labelRange[i].min && index <= labelRange[i].max ){
+                if((index === labelRange[i].min || index === labelRange[i].max)){
 
-          function getGraphLabel(labelRange,index){
-            let result = []
-            for(let i = 0;i < labelRange.length;++i){
-                const middlePoint = Math.ceil(mean([labelRange[i].max,labelRange[i].min ]))
-                let middlePoints =  range(middlePoint,(middlePoint + labelRange[i].prediction.length) - 1,true )
-                if(index >= labelRange[i].min && index <= labelRange[i].max ){
-                  if((index === labelRange[i].min || index === labelRange[i].max)){
+                    result = '|'
+                  }else if( middlePoints.toArray().includes(index) ) {
 
-                      result = '|'
-                    }else if( middlePoints.toArray().includes(index) ) {
-
-                      result =  middlePoint === index?labelRange[i].prediction:null;
-                  }else {
-                    result = null
-                  }
-
-                return result
-                }else{
-                  continue;
+                    result =  middlePoint === index?labelRange[i].prediction:null;
+                }else {
+                  result = null
                 }
 
-            }
-            return result
+              return result
+              }else{
+                continue;
+              }
+
           }
+          return result
+        },[labelRange])
           
           function getIndexGrid(index){
               if(index % 160 === 0){
