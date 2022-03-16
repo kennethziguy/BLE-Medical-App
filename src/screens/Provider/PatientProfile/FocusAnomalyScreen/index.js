@@ -4,7 +4,7 @@ import React,{useEffect,useState,useRef} from 'react';
 import {BLESignalProcessingBridge, BLESignalProcessingBridgeConstants} from '../../../../model/SignalComputation/BLESignalProcessingBridge'
 import { PinchGestureHandler, } from 'react-native-gesture-handler';
 import {connect} from 'react-redux';
-import { LineChart,XAxis,AreaChart } from 'react-native-svg-charts'
+import { LineChart,XAxis,AreaChart,Grid, YAxis } from 'react-native-svg-charts'
 import { scale } from 'react-native-size-matters';
 import { chooseSignalComputation } from '../../../../redux/actions/SignalComputation/actions';
 import ECGGraphHeader from '../../../../components/ECGGraphHeader';
@@ -15,6 +15,7 @@ import PrevPartIcon from '../../../../components/PrevPartIcon'
 import NextPartIcon from '../../../../components/NextPartIcon';
 import { LockOrientationInLandscape, LockOrientationToPortrait } from '../../../ScreenOrientations';
 import { mean, range } from 'mathjs';
+import { G, Line } from 'react-native-svg'
 
 const {height,width} = Dimensions.get('screen');
 
@@ -25,14 +26,13 @@ const {height,width} = Dimensions.get('screen');
     useEffect(()=>{
       const range = get_pvc_pred_ranges(anamoly.signal,anamoly.pvc_pred)
       const labelList = anamoly.signal.map((v,i)=>getGraphLabel(range,i))
-      console.log('labelList',anamoly.signal.length)
+      console.log('labelList',anamoly.signal)
       setLabelRange(labelList) 
 
     },[props.signalType])
 
     useEffect(() => {
 
-        // console.log("biometricParts",biometricParts)
         const subscribe = props.navigation.addListener('focus', () => {
          
 
@@ -81,13 +81,11 @@ const {height,width} = Dimensions.get('screen');
             for(let i = 0;i < labelRange.length;++i){
                 const middlePoint = Math.ceil(mean([labelRange[i].max,labelRange[i].min ]))
                 let middlePoints =  range(middlePoint,(middlePoint + labelRange[i].prediction.length) - 1,true )
-                // console.log(i)
                 if(index >= labelRange[i].min && index <= labelRange[i].max ){
                   if((index === labelRange[i].min || index === labelRange[i].max)){
 
                       result = '|'
                     }else if( middlePoints.toArray().includes(index) ) {
-                      // console.log(`i:${i},index:${index},max:${labelRange[i].max},min:${labelRange[i].min},middlePoint:${middlePoint},middlePoints:${middlePoints},result:${result}`)
 
                       result =  middlePoint === index?labelRange[i].prediction:null;
                   }else {
@@ -98,10 +96,41 @@ const {height,width} = Dimensions.get('screen');
                 }else{
                   continue;
                 }
-               
 
             }
             return result
+          }
+          
+          function getIndexGrid(index){
+              if(index % 160 === 0){
+                return 'EXTRA 1 SECOND'
+              }else if(index % 32 === 0 && index % 160 !== 0){
+
+                return 'EXTRA 100 MS'
+              }else{
+                return 'NONE'
+              }
+          }
+
+          function CustomGrid ({ x, y, data, ticks }) { 
+            return(
+              <G>
+                
+                {// Horizontal grid
+                ticks.map((v,tick) =>{
+                  return tick % 5 === 0?<Line key={tick} x1={'0%'} x2={'100%'} y1={y(v)} y2={y(v)} stroke={'white'} strokeOpacity={0.2} strokeWidth={scale(3)}/>:
+                  <Line key={tick} x1={'0%'} x2={'100%'} y1={y(v)} y2={y(v)} stroke={'white'} strokeOpacity={0.09} strokeWidth={scale(1)}/>
+
+                }
+                )}
+                {// Vertical grid
+              data.map((v, index) => {
+                return getIndexGrid(index) === 'EXTRA 1 SECOND'?<Line key={index} y1={'0%'} y2={'100%'} x1={x(index)} x2={x(index)} stroke={'white'} strokeOpacity={0.2} strokeWidth={scale(3)} />:
+                getIndexGrid(index) === 'EXTRA 100 MS'?<Line key={index} y1={'0%'} y2={'100%'} x1={x(index)} x2={x(index)} stroke={'white'} strokeOpacity={0.09} strokeWidth={scale(1)} />:<></>
+
+                })}
+            </G>
+            )
           }
   return ( 
     <View style={{flex:1,backgroundColor:"black"}}>
@@ -145,20 +174,28 @@ const {height,width} = Dimensions.get('screen');
            }}
           >
             <View style={{flex:1}}>
+           
             <LineChart
-                     style={{ alignSelf:"center",width:height * 2.5,height:'90%',borderLeftWidth:scale(2),borderBottomWidth:scale(2),borderColor:"white",alignSelf:"center"}}
+                     style={{ alignSelf:"center",width:height * 4,height:'90%',borderLeftWidth:scale(2),borderBottomWidth:scale(2),borderColor:"white",alignSelf:"center"}}
                      data={processSignal(anamoly.signal)}
                      svg={{ 
                          stroke: '#8DC9AA',
                          scale:0,
+                         strokeOpacity:10,
+                         
                      }}
-                     
-                   />
+                     animate={false}
+                     animationDuration={1000}
+                     numberOfTicks={50}
+                   >
+                     <CustomGrid />
+                    
+                   
+              </LineChart>
             <XAxis
                     style={{ marginHorizontal: scale(-10) }}
                     data={labelRange}
                     formatLabel={(value, index) => {
-                      // console.log(index)
 
                      return labelRange[value]
                     }}
@@ -167,6 +204,7 @@ const {height,width} = Dimensions.get('screen');
                     svg={{ fontSize: scale(12), fill: '#E3A69F',fillOpacity:1,fontWeight:'700' }}
 
                 />
+                
             </View>
           </Animated.ScrollView>
           </PinchGestureHandler>
