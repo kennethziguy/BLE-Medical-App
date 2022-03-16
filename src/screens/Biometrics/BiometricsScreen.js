@@ -40,7 +40,7 @@ function BiometricsScreen(props) {
 
     },[props.navigation,refreshingData])
     
-   
+    console.log('WOOWWWWWWWWWW',',,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,')
     useEffect(()=>{
       const unsubscribe = props.navigation.addListener('focus', () => {
        ECGLiveView.getInstance().reset()

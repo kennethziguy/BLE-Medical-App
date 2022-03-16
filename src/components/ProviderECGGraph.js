@@ -19,6 +19,7 @@ import { scale } from 'react-native-size-matters';
 import { ECGUtils } from '../model/SignalComputation/utils';
 import { BLESignalProcessingBridge, BLESignalProcessingBridgeConstants } from '../model/SignalComputation/BLESignalProcessingBridge';
 import { chooseSignalComputation } from '../redux/actions/SignalComputation/actions';
+import ECGPaperScale from './ECGPaperScale';
 
 
 const {height} = Dimensions.get("screen");
@@ -114,50 +115,9 @@ function ProviderECGGraph(props){
                 <Text style={{color:"white",alignSelf:"center",marginLeft:scale(10),marginRight:scale(10),fontSize:scale(12),fontWeight:"bold",backgroundColor:"#404CCC",padding:scale(5),borderRadius:scale(10)}}>Part: {graphDataSectionN+ 1}/{graphDataSections.length}</Text>
             </View>
             <View style={{flex:2}}>
-               <View style={{flexDirection:"row",flex:1}}>
-                <Text style={[
-                    {color:"white",textAlign:"center",justifyContent:"center",height:scale(20),marginTop:"1%"},
-                    {transform: [{ rotate: '-90deg'}]}
-                   
-                ]}>mVolts</Text>
-             <PinchGestureHandler
-                onGestureEvent={Animated.event(
-                      [
-                        {
-                          nativeEvent: { scale: scaleGraph }
-                        }
-                      ],
-                      {
-                        useNativeDriver: true
-                      }
-                    )}
-                onHandlerStateChange={(event)=>{
-                  if (event.nativeEvent.oldState === State.ACTIVE) {
-                      
-                    }
-                }}
-                >
-                <Animated.ScrollView  
-                   horizontal={true}
-                    showsHorizontalScrollIndicator={true}
-                    indicatorStyle='white'
-                    style={{
-                      transform:[{scale:scaleGraph}]
-                    }}
-                    >
-                    <LineChart
-                            style={{ alignSelf:"center",width:height,borderLeftWidth:scale(2),borderBottomWidth:scale(2),borderColor:"white"}}
-                            data={graphDataSections.length > 0 ?processSignal(graphDataSections[graphDataSectionN]):[]}
-                            svg={{ 
-                                stroke: '#8DC9AA' ,
-                                scale:0,
-                                
-                            }}
-                           />
-                            
-                </Animated.ScrollView>
-                </PinchGestureHandler>  
-               </View>
+              
+               <ECGPaperScale data={graphDataSections.length > 0 ?processSignal(graphDataSections[graphDataSectionN]):[]} height={height}/>
+
                <Text style={{color:"white",textAlign:"center",marginRight:scale(30),justifyContent:"flex-end"}}>Time(ms)</Text>
                 <View style={{flexDirection:"row",alignSelf:"center",marginTop:scale(10),marginRight:scale(30)}} >
                 

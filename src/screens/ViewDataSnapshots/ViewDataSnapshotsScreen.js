@@ -11,6 +11,8 @@ import { store } from '../../redux';
 import { LockOrientationInLandscape, LockOrientationToPortrait } from '../ScreenOrientations';
 import ECGGraphHeader from '../../components/ECGGraphHeader';
 import {getSnapshotData, getSnapshotIDs} from '../../apis/snapshot/snapshotAPI'
+import ECGPaperScale from '../../components/ECGPaperScale';
+import { SafeAreaView } from 'react-native-safe-area-context';
   //reset the streaming buffer
   const {height} = Dimensions.get('screen');
 
@@ -74,56 +76,13 @@ function ViewDataSnapshotsScreen(props){
       
     return(
         <View style={{flex:1,backgroundColor:'black'}} key={1}>
-            <ECGGraphHeader navigation={props.navigation}/>
-            <View style={{flex:2}} key={2}>
-            <PinchGestureHandler key={3} 
-            onGestureEvent={Animated.event(
-                [
-                  {
-                    nativeEvent: { scale: scaleGraph }
-                  }
-                ],
-                {
-                  useNativeDriver: true
-                }
-              )}
-          onHandlerStateChange={(event)=>{
-           
-          }}
-            >
-               <Animated.ScrollView  key={4} 
-                     horizontal={true}
-                     showsHorizontalScrollIndicator={false} 
-                    
-                     showsHorizontalScrollIndicator={true}
-                     indicatorStyle='white'
-                     style={{
-                       transform:[{scale:scaleGraph}]
-                     }}
+           <SafeAreaView style={{flex:1}}>
+           <ECGGraphHeader navigation={props.navigation}/>
+            <ECGPaperScale data={graphData} height={height}/>
+            <Text key={6} style={{color:"white",textAlign:"right",marginRight:scale(30),alignSelf:"center"}}>Time(ms)</Text>
+
+           </SafeAreaView>
           
-                >
-                <Text  key={5} style={[
-                    {color:"white",textAlign:"center",justifyContent:"center",height:scale(20),marginTop:"10%"},
-                    {transform: [{ rotate: '-90deg'}]}
-                ]}>mVolts</Text>
-                
-                    <LineChart
-                        ref={graphRef}
-                        style={{ flex:5,width:height * 2, backgroundColor: 'black',borderLeftWidth:scale(2),borderBottomWidth:scale(2),borderColor:"grey"}}
-                        data={graphData}
-                        svg={{ 
-                            stroke: '#8DC9AA' ,
-                            scale:0,
-                            
-                        }}
-                        
-                        contentInset={{ top: scale(20), bottom: scale(20) }} />
-                
-                   
-                </Animated.ScrollView>
-               </PinchGestureHandler>
-               <Text key={6} style={{color:"white",textAlign:"right",marginRight:scale(30),alignSelf:"center"}}>Time(ms)</Text>
-            </View>
              
            
         </View>

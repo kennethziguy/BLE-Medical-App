@@ -21,6 +21,7 @@ import { Pressable,Dimensions } from 'react-native';
 import {ECGUtils} from "../../model/SignalComputation/utils";
 import { chooseSignalComputation } from '../../redux/actions/SignalComputation/actions';
 import ECGGraphHeader from '../../components/ECGGraphHeader';
+import ECGPaperScale from '../../components/ECGPaperScale';
 
 
  function PatientECGHistory(props) {
@@ -39,7 +40,6 @@ import ECGGraphHeader from '../../components/ECGGraphHeader';
     const [providerImg,setProviderImg] = useState(props.providerImg);
    
     const [scaleGraph,setScaleGraph] = useState(new Animated.Value(1))
-
     useEffect(() => {
 
         // console.log("biometricParts",biometricParts)
@@ -142,51 +142,7 @@ import ECGGraphHeader from '../../components/ECGGraphHeader';
                 <Text style={{color:"white",alignSelf:"center",marginLeft:scale(10),marginRight:scale(10),fontSize:scale(12),fontWeight:"bold",backgroundColor:"#404CCC",padding:scale(5),borderRadius:scale(10)}}>Part: {graphDataSectionN+ 1}/{graphDataSections.length}</Text>
             </View>
             <View style={{flex:2,}}>
-               <View style={{flexDirection:"row",flex:1}}>
-                <Text style={[
-                    {color:"white",textAlign:"center",justifyContent:"center",height:scale(30),marginTop:scale(80)},
-                    {transform: [{ rotate: '-90deg'}]}
-                   
-                ]}>mVolts</Text>
-                <PinchGestureHandler
-                onGestureEvent={Animated.event(
-                      [
-                        {
-                          nativeEvent: { scale: scaleGraph }
-                        }
-                      ],
-                      {
-                        useNativeDriver: true
-                      }
-                    )}
-                onHandlerStateChange={(event)=>{
-                 
-                }}
-                >
-                   <Animated.ScrollView 
-                   horizontal={true}
-                   pinchGestureEnabled={true}
-                    showsHorizontalScrollIndicator={true}
-                    indicatorStyle='white'
-                    style={{
-                      transform:[{scale:scaleGraph,
-                       }],
-                      
-                    }}
-                   >
-                   <LineChart
-                              style={{ alignSelf:"center",width:height * 1.6,borderLeftWidth:scale(2),borderBottomWidth:scale(2),borderColor:"white"}}
-                              data={graphDataSections.length > 0 ?processSignal(graphDataSections[graphDataSectionN]):[]}
-                              svg={{ 
-                                  stroke: '#8DC9AA',
-                                  scale:0,
-                                  
-                              }}
-                            />
-                               
-                   </Animated.ScrollView>
-                   </PinchGestureHandler>
-               </View>
+              <ECGPaperScale data={graphDataSections.length > 0 ?processSignal(graphDataSections[graphDataSectionN]):[]} height={height}/>
                <Text style={{color:"white",textAlign:"center",marginRight:scale(30),justifyContent:"flex-end"}}>Time(ms)</Text>
                 <View style={{flexDirection:"row",alignSelf:"center",marginTop:scale(10),marginRight:scale(30)}} >
                 
