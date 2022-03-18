@@ -8,20 +8,29 @@ import moment from 'moment';
 import { scale } from 'react-native-size-matters';
 import { SafeAreaView } from 'react-native';
 import CentreAIBack from '../../components/CentreAIBack';
-import { convertTimestampsToDays, convertTimestampsToHours, convertTimestampsToMinutes, convertTimestampsToSeconds } from '../../model/Utils/Tools';
+import { convertTimestampsToDays, convertTimestampsToHours, convertTimestampsToMinutes, convertTimestampsToSeconds, filterDataByDescendingOrderOfDate } from '../../model/Utils/Tools';
 import LoadingShimmer from '../../components/LoadingShimmer';
 import LoadingSpinner from '../../components/LoadingSpinner';
+import {Avatar,} from 'react-native-elements'
+import { TouchableOpacity } from 'react-native-gesture-handler';
+import DatePicker from 'react-native-date-picker'
 
 function PatientBiometricsScreen(props) {
     const [data,setData] = useState([])
+    const [filteredData,setFilteredData] = useState([])
+
     const [loadingData,setLoadingData] = useState(true)
     const [refreshingData,setIsrefreshing] = useState(false)
     const [hasSelectedABatch,setHasSelectedABatch] = useState(false)
+    const [open, setOpen] = useState(false)
+    const [date, setDate] = useState(new Date())
 
     useEffect(()=>{
      
         get_user_biometrics(props.token).then((result)=>{
-            setData(result.sort((a, b) => b.start_time - a.start_time))
+          const sortedData = result.sort((a, b) => b.start_time - a.start_time)
+            setData(sortedData)
+            setFilteredData(sortedData)
             setLoadingData(false)
             if(refreshingData === true){
               setIsrefreshing(false)
@@ -30,7 +39,12 @@ function PatientBiometricsScreen(props) {
        
     },[props.navigation,refreshingData])
 
-    function renderElement({item,i}){
+    useEffect(()=>{
+      const result = filterDataByDescendingOrderOfDate(data,Date.parse(date))
+      setFilteredData(result)
+    },[date])
+
+    const  renderElement = ({item,i})=>{
       
         return(
                  <ListItem  key={i} bottomDivider containerStyle={{margin:scale(5),backgroundColor:"#DBE2E9",borderRadius:scale(10)}}
@@ -65,9 +79,25 @@ function PatientBiometricsScreen(props) {
           {hasSelectedABatch === true?<LoadingSpinner/>:
             <SafeAreaView style={{flex:1}}>
             <CentreAIBack navigation ={props.navigation}/>
-              <Text style={{fontSize:scale(24),color:"white",alignSelf:"center"}}>Recorded data</Text>
+              <View style={{flexDirection:'row',justifyContent:'center',width:'100%',}}>
+                <Text style={{fontSize:scale(24),color:"white",marginRight:scale(10)}}>Recorded data</Text>
+                  <TouchableOpacity onPress={()=>setOpen(true)}>
+                  <Avatar 
+                                source={require("../../assets/icons/filter.png")}
+                                // containerStyle={{height:'90%'}}
+
+                                size='small'
+                                avatarStyle={{
+                                  resizeMode:'contain',
+                                  marginBottom:scale(5)
+                                  
+                                }}
+                            
+                              />    
+                  </TouchableOpacity>
+              </View>
               <FlatList
-                          data={data}
+                          data={filteredData}
                           refreshing={refreshingData}
                           onRefresh={()=>{
                             setIsrefreshing(true)
@@ -77,6 +107,21 @@ function PatientBiometricsScreen(props) {
                           showsHorizontalScrollIndicator={false}
                           ListEmptyComponent={loadingData === true?<LoadingShimmer/>:<NoBiometricsComponent/>}
                       />
+                     <DatePicker
+                      modal
+                      open={open}
+                      date={date}
+                      onConfirm={(date) => {
+                        setOpen(false)
+                        setDate(date)
+                      }}
+                      onCancel={() => {
+                        setOpen(false)
+                        setFilteredData([...data])
+                      }}
+                      is24hourSource='locale'
+                      mode='date'
+                    />  
             </SafeAreaView>
           }
         </View>
