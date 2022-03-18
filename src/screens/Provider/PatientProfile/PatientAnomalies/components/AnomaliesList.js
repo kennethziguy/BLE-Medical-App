@@ -1,11 +1,12 @@
 import { View, Text } from 'react-native'
 import React, { memo, useMemo,useRef,useEffect,useState } from 'react'
 import { FlatGrid } from 'react-native-super-grid'
-import GridItem from './GridItem'
+import GridItem from './AnomaliesListItem'
 import LoadingShimmer from '../../../../../components/LoadingShimmer'
 import { scale } from 'react-native-size-matters'
 import { generateUniqueID } from '../../../../../model/Utils/IDGenerator'
 import { OrientationListener } from '../../../../ScreenOrientations'
+import { FlatList } from 'react-native-gesture-handler'
 
 export default function AnomaliesGrid({props,filteredAnomaliesList,refreshingData,setIsrefreshing,loadingData}) {
 
@@ -41,26 +42,20 @@ export default function AnomaliesGrid({props,filteredAnomaliesList,refreshingDat
 
 
         return (
-                    <FlatGrid
-        itemDimension={scale(120)}
+                    <FlatList
         data={filteredAnomaliesListMemo}
         refreshing={refreshingDataMemo}
         onRefresh={()=>{
             setIsrefreshing(true)
           }}
         ListEmptyComponent={loadingDataMemo === true?<LoadingShimmer/>:<NoAnomalies/>}
-        horizontal={false}
-          numColumns={1}
 
         renderItem={({ item,index,separators }) =>{
-              console.log('renderItem')
           
             return  <GridItem itemProps={item} props={props} key={index}/>
 
           
         }} 
-        listKey={generateUniqueID()}
-        keyboardShouldPersistTaps={'always'}
         ref={gridRef}
         initialNumToRender={10}
         />

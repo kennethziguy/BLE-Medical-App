@@ -6,21 +6,16 @@ import { update_auth_state } from '../../../../redux/actions/AuthActions/authAct
 import { updateMyPatientProfile } from '../../../../redux/ProviderRedux/Patient/actions/actions'
 import { MyPatient } from '../../../../model/UserManagement/MyPatientProfile'
 import { providerRequestModeltriggers } from '../../../../apis/modelTriggers/modelTriggers'
-import { FlatGrid } from 'react-native-super-grid';
-import { LineChart,Grid } from 'react-native-svg-charts'
 import { scale } from 'react-native-size-matters'
-import { ECGUtils } from '../../../../model/SignalComputation/utils'
-import moment from 'moment'
 import { TouchableOpacity } from 'react-native-gesture-handler'
-import LoadingShimmer from '../../../../components/LoadingShimmer'
 import {Avatar,Button} from 'react-native-elements'
 import SlidingUpPanel from 'rn-sliding-up-panel';
 import {RadioButton} from 'react-native-paper'
 import { MainUserManagement } from '../../../../model/UserManagement/MainUserManagement'
 import { get_user_profile, get_user_profile_assID } from '../../../../apis/userprofile/Profile'
 import { store } from '../../../../redux'
-import GridItem from './components/GridItem'
-import AnomaliesGrid from './components/AnomaliesGrid'
+import AnomaliesGrid from './components/AnomaliesList'
+import moment from 'moment'
 
  function MyPatientAnomaliesScreen(props) {
   const defaultFilter = capitalizeFirstLetter('All'.toLowerCase())
@@ -76,6 +71,17 @@ import AnomaliesGrid from './components/AnomaliesGrid'
       return string.charAt(0).toUpperCase() + string.slice(1);
     }
    
+    function getStringDateTimeStamp(timeString){
+      const dateArray =timeString.split(' ')
+      const dateMinArray = dateArray[1].split(':')
+      const itemDate =  moment(`${dateArray[0]} ${dateMinArray[0]}:${dateMinArray[1]}:${dateMinArray[2]}`).format('MMMM DD YYYY, h:mm:ss a')
+      const result =  Date.parse(itemDate)
+      console.log('result',result)
+      return result
+    }
+    function sortDateByDescendingOrder(data = []){
+    return  data.sort((a, b) =>  getStringDateTimeStamp(b.time) - getStringDateTimeStamp(a.time))
+    } 
       function updateTheUIWithResul(result){
         const {model_data} = result;
         const data = Object.values(model_data)
@@ -87,7 +93,7 @@ import AnomaliesGrid from './components/AnomaliesGrid'
 
         }
         setFilters([...filters])
-      setFilteredAnomaliesList([...data])
+      setFilteredAnomaliesList(sortDateByDescendingOrder([...data]))
       setAnomaliesList([...data])
       setLoadingData(false)
 
