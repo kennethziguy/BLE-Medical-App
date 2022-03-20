@@ -9,7 +9,7 @@ export class AnomalyItemData{
     }
     getLabel(){
        const {label = null} = this.#itemData;
-       return label === null ?this.#itemData.rhythm:label
+       return label === null ?this.#itemData.rhythm === "Normal"?'PVC':this.#itemData.rhythm :label
     }
     getLabelTime(){
         const {time = null} = this.#itemData;

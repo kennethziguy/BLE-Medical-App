@@ -9,30 +9,32 @@ import { providerRequestModeltriggers } from '../../../../apis/modelTriggers/mod
 import { scale } from 'react-native-size-matters'
 import { TouchableOpacity } from 'react-native-gesture-handler'
 import {Avatar,Button} from 'react-native-elements'
-import SlidingUpPanel from 'rn-sliding-up-panel';
 import {RadioButton} from 'react-native-paper'
 import { MainUserManagement } from '../../../../model/UserManagement/MainUserManagement'
 import { get_user_profile, get_user_profile_assID } from '../../../../apis/userprofile/Profile'
 import { store } from '../../../../redux'
 import AnomaliesGrid from './components/AnomaliesList'
 import moment from 'moment'
-import DatePicker from 'react-native-date-picker'
+import FilterLabeledData from './components/Filter'
+import { FilterAnomalyList } from './components/Filter/FilterAnomalyList'
 
 
  function MyPatientAnomaliesScreen(props) {
-  const defaultFilter = capitalizeFirstLetter('All'.toLowerCase())
+  const defaultFilter = capitalizeFirstLetter('ALL')
       
      const [filteredAnomaliesList,setFilteredAnomaliesList] = useState([])
      const [anomaliesList,setAnomaliesList] = useState([])
      const [loadingData,setLoadingData] = useState(true)
      const [refreshingData,setIsrefreshing] = useState(false)
      const [filters,setFilters] = useState([defaultFilter])
-     const [selectedFilter,setSelectedFilter] = useState(defaultFilter)
+     const [selectedFilter,setSelectedFilter] = useState({
+       type:defaultFilter
+     })
+     let slidingPannelRef = useRef()
 
  
     const patient = new MyPatient()
 
-    let slidingPannelRef = useRef()
 
     useEffect(()=>{
       const mainUserManagemnt = new MainUserManagement(store.getState().userDataStorageObject.userProfile)
@@ -56,27 +58,13 @@ import DatePicker from 'react-native-date-picker'
     },[props.navigation,refreshingData])
 
     useEffect(()=>{
-      let result = [];
-      // console.log('original',filteredAnomaliesList.length)
-      if(`${defaultFilter}`.toLowerCase() === `${selectedFilter}`.toLowerCase()){
-        result = [...anomaliesList]
-
-      }else{  
-        for(let i = 0; i < anomaliesList.length; i++){
-          let currentAnamolyType = `${anomaliesList[i].rhythm}`.toUpperCase() 
-          let currentSelectedFilter = `${selectedFilter}`.toUpperCase()
-  
-          if(currentAnamolyType === currentSelectedFilter.toUpperCase()){
-          //  console.log('currentAnamolyType',currentAnamolyType === currentSelectedFilter.toUpperCase())
-            result.push(anomaliesList[i])
-  
-          }
-        }
-      }
-      console.log('Original_MyPatientAnomaliesScreen',result.length)
-
-      setFilteredAnomaliesList(sortDateByDescendingOrder(result))
-    },[selectedFilter])
+      
+      FilterAnomalyList.filter(sortDateByDescendingOrder([...anomaliesList])).then((filteredList)=>{
+        setFilteredAnomaliesList(filteredList)
+      }).catch((err)=>{
+        setFilteredAnomaliesList([])
+      })
+    },[selectedFilter,anomaliesList])
 
     function capitalizeFirstLetter(string) {
       return string.charAt(0).toUpperCase() + string.slice(1);
@@ -98,12 +86,15 @@ import DatePicker from 'react-native-date-picker'
         //store model labels
         for(let i = 0; i < data.length; i++){
           if( !filters.includes(capitalizeFirstLetter(data[i].rhythm.toLowerCase())) ){
-            filters.push( capitalizeFirstLetter(data[i].rhythm.toLowerCase()) )
+            const rythm = data[i].rhythm === 'Normal'? 'PVC':data[i].rhythm 
+            const result = rythm.toUpperCase()
+            if(!filters.includes(result))filters.push(result)
+
           }
 
         }
+        
         setFilters([...filters])
-      setFilteredAnomaliesList(sortDateByDescendingOrder([...data]))
       setAnomaliesList([...data])
       setLoadingData(false)
 
@@ -116,77 +107,7 @@ import DatePicker from 'react-native-date-picker'
   
    
 
-    function FilterLabelledData(){
-      const [checked, setChecked] = useState(selectedFilter);
-      const [date, setDate] = useState(new Date())
-      const [open, setOpen] = useState(false)
     
-
-      return(
-           <SlidingUpPanel ref={slidingPannelRef} allowDragging={false}
-           height={Dimensions.get('screen').height * 0.70}
-           draggableRange={{top:Dimensions.get('screen').height * 0.50,bottom:0}}
-           friction={10}
-           >
-              <View style={{flex:1,backgroundColor:'#0D0D0D'}}>
-                <Text allowFontScaling={true} numberOfLines={1} style={{textAlign:'center',fontSize:scale(20),fontWeight:'bold',padding:scale(10),marginBottom:'3%',color:'white',borderRadius:scale(15)}}>Choose Anomalies</Text>
-
-                <View>
-                      {filters.map((v,i)=>{
-                        return(
-                          <TouchableOpacity style={{flexDirection:'row',width:'90%'}} onPress={() => setChecked(v)}>
-                                <Text allowFontScaling={true} numberOfLines={1} style={{textAlign:'left',fontSize:scale(15),padding:scale(10),
-                                marginBottom:'3%',color:'white',borderRadius:scale(15),width:'70%'}}>{v}</Text>
-
-                             <RadioButton
-                              value={`${v}`}
-                              status={ checked === v ? 'checked' : 'unchecked' }
-                              onPress={() => setChecked(v)}
-                              color='#FAFAFA'
-                              uncheckedColor='white'
-                            />
-                          </TouchableOpacity>
-                        )
-                      })}
-                </View>
-
-               <View style={{flexDirection:'row',justifyContent:'space-around',height:'100%'}}>
-               <Button buttonStyle={{backgroundColor:'grey'}} title='Date' style={{alignSelf:'center',flex:1,padding:'10%',width:'100%'}} containerStyle={{marginTop:'10%',}} onPress={() =>setOpen(true)}/>
-
-                  <Button buttonStyle={{backgroundColor:'#8DC9AA'}}  title='Done' style={{alignSelf:'center',flex:1,padding:'10%',width:'100%'}} containerStyle={{marginTop:'10%'}} onPress={() => {
-                      if(slidingPannelRef.current === undefined)return;
-    
-                      slidingPannelRef.current.hide()
-
-                      setTimeout(()=>{
-                        setSelectedFilter(`${checked}`)
-                        setChecked(`${checked}`)
-
-                      },600)
-                      
-                      
-
-                    }} />
-               </View>
-                 <DatePicker
-                 
-                    style={{height:scale(30)}}
-                    modal
-                    open={open}
-                    date={date}
-                    onConfirm={(date) => {
-                      setOpen(false)
-                      setDate(date)
-                    }}
-                    onCancel={() => {
-                      setOpen(false)
-                    }}
-                  />
-              </View>
-          </SlidingUpPanel>
-       
-      )
-    }
     
   return (
     <View style={{flex:1,backgroundColor:"#000000"}}>
@@ -213,7 +134,7 @@ import DatePicker from 'react-native-date-picker'
                </View>
                <AnomaliesGrid props={props} filteredAnomaliesList={filteredAnomaliesList} 
                         refreshingData={refreshingData} setIsrefreshing={setIsrefreshing} loadingData={loadingData} selectedFilter={selectedFilter}/>
-               <FilterLabelledData/>
+               <FilterLabeledData selectedFilter={selectedFilter} setSelectedFilter={setSelectedFilter} filters={filters} slidingPannelRef={slidingPannelRef}/>
 
               </SafeAreaView>
     </View>
