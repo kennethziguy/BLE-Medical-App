@@ -16,6 +16,8 @@ import { get_user_profile, get_user_profile_assID } from '../../../../apis/userp
 import { store } from '../../../../redux'
 import AnomaliesGrid from './components/AnomaliesList'
 import moment from 'moment'
+import DatePicker from 'react-native-date-picker'
+
 
  function MyPatientAnomaliesScreen(props) {
   const defaultFilter = capitalizeFirstLetter('All'.toLowerCase())
@@ -54,17 +56,26 @@ import moment from 'moment'
     },[props.navigation,refreshingData])
 
     useEffect(()=>{
-      const filtered =  anomaliesList.filter((v,i)=>{
-        if(selectedFilter === defaultFilter){
-          return true;
+      let result = [];
+      // console.log('original',filteredAnomaliesList.length)
+      if(`${defaultFilter}`.toLowerCase() === `${selectedFilter}`.toLowerCase()){
+        result = [...anomaliesList]
 
+      }else{  
+        for(let i = 0; i < anomaliesList.length; i++){
+          let currentAnamolyType = `${anomaliesList[i].rhythm}`.toUpperCase() 
+          let currentSelectedFilter = `${selectedFilter}`.toUpperCase()
+  
+          if(currentAnamolyType === currentSelectedFilter.toUpperCase()){
+          //  console.log('currentAnamolyType',currentAnamolyType === currentSelectedFilter.toUpperCase())
+            result.push(anomaliesList[i])
+  
+          }
         }
-          return capitalizeFirstLetter(v.rhythm.toLowerCase()) === selectedFilter 
+      }
+      console.log('Original_MyPatientAnomaliesScreen',result.length)
 
-        
-
-      })
-      setFilteredAnomaliesList([...filtered])
+      setFilteredAnomaliesList(sortDateByDescendingOrder(result))
     },[selectedFilter])
 
     function capitalizeFirstLetter(string) {
@@ -76,11 +87,10 @@ import moment from 'moment'
       const dateMinArray = dateArray[1].split(':')
       const itemDate =  moment(`${dateArray[0]} ${dateMinArray[0]}:${dateMinArray[1]}:${dateMinArray[2]}`).format('MMMM DD YYYY, h:mm:ss a')
       const result =  Date.parse(itemDate)
-      console.log('result',result)
       return result
     }
-    function sortDateByDescendingOrder(data = []){
-    return  data.sort((a, b) =>  getStringDateTimeStamp(b.time) - getStringDateTimeStamp(a.time))
+    function sortDateByDescendingOrder(unSortedArray = []){
+    return  unSortedArray.sort((a, b) =>  getStringDateTimeStamp(b.time) - getStringDateTimeStamp(a.time))
     } 
       function updateTheUIWithResul(result){
         const {model_data} = result;
@@ -108,10 +118,13 @@ import moment from 'moment'
 
     function FilterLabelledData(){
       const [checked, setChecked] = useState(selectedFilter);
+      const [date, setDate] = useState(new Date())
+      const [open, setOpen] = useState(false)
+    
 
       return(
            <SlidingUpPanel ref={slidingPannelRef} allowDragging={false}
-           height={Dimensions.get('screen').height * 0.80}
+           height={Dimensions.get('screen').height * 0.70}
            draggableRange={{top:Dimensions.get('screen').height * 0.50,bottom:0}}
            friction={10}
            >
@@ -137,20 +150,38 @@ import moment from 'moment'
                       })}
                 </View>
 
-                <Button buttonStyle={{backgroundColor:'#8DC9AA'}} title='Filter' style={{alignSelf:'center',width:'40%',}} containerStyle={{marginTop:'10%'}} onPress={() => {
-                  if(slidingPannelRef.current === undefined)return;
- 
-                  slidingPannelRef.current.hide()
+               <View style={{flexDirection:'row',justifyContent:'space-around',height:'100%'}}>
+               <Button buttonStyle={{backgroundColor:'grey'}} title='Date' style={{alignSelf:'center',flex:1,padding:'10%',width:'100%'}} containerStyle={{marginTop:'10%',}} onPress={() =>setOpen(true)}/>
 
-                  setTimeout(()=>{
-                    setSelectedFilter(`${checked}`)
-                    setChecked(`${checked}`)
+                  <Button buttonStyle={{backgroundColor:'#8DC9AA'}}  title='Done' style={{alignSelf:'center',flex:1,padding:'10%',width:'100%'}} containerStyle={{marginTop:'10%'}} onPress={() => {
+                      if(slidingPannelRef.current === undefined)return;
+    
+                      slidingPannelRef.current.hide()
 
-                  },600)
-                  
-                  
+                      setTimeout(()=>{
+                        setSelectedFilter(`${checked}`)
+                        setChecked(`${checked}`)
 
-                }} />
+                      },600)
+                      
+                      
+
+                    }} />
+               </View>
+                 <DatePicker
+                 
+                    style={{height:scale(30)}}
+                    modal
+                    open={open}
+                    date={date}
+                    onConfirm={(date) => {
+                      setOpen(false)
+                      setDate(date)
+                    }}
+                    onCancel={() => {
+                      setOpen(false)
+                    }}
+                  />
               </View>
           </SlidingUpPanel>
        
@@ -170,8 +201,6 @@ import moment from 'moment'
                   }}>
                       <Avatar 
                               source={require("../../../../assets/icons/filter.png")}
-                              // containerStyle={{height:'90%'}}
-
                               size='small'
                               avatarStyle={{
                                 resizeMode:'contain',
@@ -183,7 +212,7 @@ import moment from 'moment'
                   </TouchableOpacity>
                </View>
                <AnomaliesGrid props={props} filteredAnomaliesList={filteredAnomaliesList} 
-                        refreshingData={refreshingData} setIsrefreshing={setIsrefreshing} loadingData={loadingData}/>
+                        refreshingData={refreshingData} setIsrefreshing={setIsrefreshing} loadingData={loadingData} selectedFilter={selectedFilter}/>
                <FilterLabelledData/>
 
               </SafeAreaView>
