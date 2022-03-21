@@ -14,6 +14,15 @@ export default function GraphList({data}) {
         }}
        horizontal={true}
        style={{flex:1}}
+       initialScrollIndex={0}
+       onScrollToIndexFailed={({index,averageItemLength})=>{
+        setTimeout(()=>{
+          if(FlatListRef.current)FlatListRef.current.scrollToIndex({
+            index:index,
+            animated:true,
+          })
+        },200)
+       }}
       />
   )
 }
