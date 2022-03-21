@@ -112,9 +112,6 @@ export const FilterAnomalyList =(function(){
             else
                 delete activeFilters['time']
 
-        //  console.log('nnnnnnnnnn',activeFilters)
-
-
          return activeFilters
         }
     }

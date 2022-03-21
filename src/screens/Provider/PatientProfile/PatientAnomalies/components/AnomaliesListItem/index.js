@@ -1,5 +1,5 @@
 import { View, Text, Dimensions } from 'react-native'
-import React,{memo, useCallback, useMemo} from 'react'
+import React,{memo, useCallback, useEffect, useMemo, useState} from 'react'
 import moment from 'moment'
 import { ECGUtils } from '../../../../../../model/SignalComputation/utils'
 import { TouchableOpacity } from 'react-native-gesture-handler'
@@ -8,12 +8,13 @@ import { scale } from 'react-native-size-matters'
 import { AnomalyItemData } from './AnomalyItemData'
 
 export default function GridItem({itemProps,props,selectedFilter}) {
-  const itemData = new AnomalyItemData(itemProps)
+  const [itemData,setItemData] = useState(new AnomalyItemData(itemProps))
 
     const labeledAnomaly = useMemo(()=>{
         return itemData.getFirstLabeledData()
       },[itemProps])
 
+      
 
       const generateColor = () => {
         const colors = ['#F2668B','#025E73','#011F26','#026873','#03A688','#593E25','#F2C12E','#024959']
@@ -22,14 +23,16 @@ export default function GridItem({itemProps,props,selectedFilter}) {
       const random = Math.floor(Math.random() * (max - min + 1) ) + min
         return colors[random];
       };
+    
       
+  
    
       function Item(){
           return (
             <TouchableOpacity onPress={()=>{
                 props.navigation.navigate('FocusAnomalyScreen',{
                     anamoly:itemProps,
-                    AnomalyItemData:itemData
+                    AnomalyItemData:itemData.getAllDataPoints()
                 })
             }} style={{paddingTop:scale(10),paddingBottom:scale(10),width:'100%'}}>
                  <View style={{height:scale(140),backgroundColor:`${generateColor()}`}}>

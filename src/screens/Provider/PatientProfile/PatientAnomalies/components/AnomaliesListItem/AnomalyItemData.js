@@ -58,8 +58,48 @@ export class AnomalyItemData{
        this.#labeledRanges.set(key,[...labeledValues.result])
 
     }
-    return result;
+    return result
   }
+    getAllDataPoints(){
+        const result = []
+
+        const {signal} = this.#itemData
+        const values = [...signal];
+        let iterator = this.#labeledRanges.keys();
+        let {value} = iterator.next()
+        let key = value;
+        let hasLabel = key !== undefined?true:false
+        let window = key.max;
+       
+     while(values.length > 0 ){
+
+        const newValues = values.splice(0,window + 1 )
+        if(newValues.length > 99){
+            result.push({
+                label:hasLabel,
+                signal:values.splice(0,window + 1 ),
+                rhythm:this.getLabel()
+            })
+        }
+
+        key = iterator.next().value
+
+        if(key !== undefined){
+            window =  key.max
+            hasLabel =  true
+
+        }else{
+            hasLabel = false
+        }
+        
+     }
+
+
+        return result.filter((v)=>{
+            return v.signal.length > 0
+         });
+    }
+
 }
 
 
