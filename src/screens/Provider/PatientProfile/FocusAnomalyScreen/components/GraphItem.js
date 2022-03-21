@@ -1,5 +1,5 @@
 import { View, Text, Dimensions} from 'react-native'
-import React, { useCallback,useState,useEffect } from 'react'
+import React, { useCallback,useState,useEffect,useRef } from 'react'
 import { LineChart,XAxis } from 'react-native-svg-charts'
 import CustomGrid from './CustomGrid'
 import { BLESignalProcessingBridge } from '../../../../../model/SignalComputation/BLESignalProcessingBridge'
@@ -8,14 +8,17 @@ import { mean, range } from 'mathjs'
 
 const {height,width} = Dimensions.get('screen');
 
-export default function GraphItem({data,index,dataLength}) {
+export default function GraphItem({data,index,dataLength,scrollToIndex,FlatListRef}) {
 
   const {label,signal,rhythm} = data;
   const [labelRange,setLabelRange] = useState([])
+  const chartRef = useRef()
 
   useEffect(()=>{
     // const range = get_pvc_pred_ranges(signal,pvc_pred)
     setLabelRange(getGraphLabel(signal,rhythm)) 
+
+    
 
   },[data])
   const getGraphLabel =   useCallback(function getGraphLabel(signal = [],rhythm ){
@@ -36,29 +39,15 @@ export default function GraphItem({data,index,dataLength}) {
 
     }
 
-    console.log('result',result)
     return result
   },[data])
 
-  const get_pvc_pred_ranges = useCallback( function get_pvc_pred_ranges(list = [],predictions = []){
-
-    const numberOfPointsPerLabels = Math.ceil(list.length/predictions.length)
-    let min = 0;
-    let max = numberOfPointsPerLabels - 1;
-    const result = [];
-     for(let i=0; i < predictions.length; i++){
-          result.push({
-            min:min,
-            max:max,
-            prediction: predictions[i]
-          })
-          min = max + 1;
-          max = min + numberOfPointsPerLabels
-      }
-        return result;
-    },[data])
-
-  console.log(`index:${index} ,dataLength: ${dataLength},signal: ${signal.length}`)
+  if(label === true && FlatListRef.current){
+    FlatListRef.current.scrollToIndex({
+      index:index,
+      animated:true,
+    })
+  }
 
   const processSignal  = useCallback((signal = [])=>{
         
@@ -69,6 +58,7 @@ export default function GraphItem({data,index,dataLength}) {
     <View style={{flex:1}}>
            
     <LineChart
+      ref={chartRef}
              style={[{ alignSelf:"center",width:(height*2.5)/dataLength,height:'90%',alignSelf:"center",borderBottomWidth:scale(2),borderColor:"white",},index === 0?{
               borderLeftWidth:scale(2),
              }:{}]}
