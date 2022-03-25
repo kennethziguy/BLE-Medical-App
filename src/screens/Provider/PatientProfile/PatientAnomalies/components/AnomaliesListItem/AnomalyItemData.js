@@ -100,6 +100,28 @@ export class AnomalyItemData{
          });
     }
 
+    hasBeenReviewed(){
+        const {prov_seen = ''} = this.#itemData
+        return prov_seen.length > 0 ?prov_seen:"Needs Review"
+    }
+
+    getPatientNotesForProvider(){
+        const {pat_notes_for_prov=null} = this.#itemData
+
+
+        return pat_notes_for_prov === null || pat_notes_for_prov === ''?'':pat_notes_for_prov
+    }
+    getProviderNotesForPatient(){
+        const {prov_notes_for_pat=null} = this.#itemData
+
+        return prov_notes_for_pat === null || prov_notes_for_pat === ''?'':prov_notes_for_pat
+    }
+
+    getProviderNotes(){
+        const {prov_notes_for_prov=null} = this.#itemData
+
+        return prov_notes_for_prov === null || prov_notes_for_prov === ''?'':prov_notes_for_prov
+    }
 }
 
 

@@ -58,7 +58,7 @@ export default function AnomaliesGrid({props,filteredAnomaliesList,refreshingDat
         keyExtractor={(item, index) => `${item}` + index}
 
         renderItem={({ item,index }) =>{
-          return <GridItem itemProps={item} props={props} key={index}/>
+          return <GridItem itemProps={item} props={props} key={index} index={index}/>
         }}
         renderSectionHeader={({ section: { title } }) => (
           <Text style={{color:'white',fontSize:scale(18),fontWeight:'bold',opacity:0.7}}>{title}</Text>
