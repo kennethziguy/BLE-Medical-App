@@ -41,7 +41,7 @@ const {height,width} = Dimensions.get('screen');
         },[props.navigation]);
 
         useEffect(()=>{
-          // AnomalyItemData.setHasBeenReviewed().then().catch()
+          AnomalyItemData.setHasBeenReviewed().then().catch()
         },[props.navigation])
 
       
