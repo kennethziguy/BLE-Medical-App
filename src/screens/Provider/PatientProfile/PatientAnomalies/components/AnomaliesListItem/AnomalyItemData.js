@@ -3,16 +3,17 @@ import { updateModeltriggers } from "../../../../../../apis/modelTriggers/modelT
 import { convertToDateTime, convertToTime } from "../../utils";
 import {store} from '../../../../../../redux/index'
 
+const labeledMap = new Map()
 export class AnomalyItemData{
 
     itemData
-    labeledRanges = new Map()
+    labeledRanges 
     assID
 
     constructor(data = {},ID){
         this.itemData = data;
         this.assID = ID;
-        this.labeledRanges = new Map()
+        this.labeledRanges = labeledMap
     }
     getLabel(){
        const {label = null} = this.itemData;
@@ -60,7 +61,7 @@ export class AnomalyItemData{
            rpeak:labeledValues.rpeak,
            max:labeledValues.max
        }
-
+        console.log('mmmmmmm',Object.keys(key))
        
        this.labeledRanges.set(key,[...labeledValues.result])
 
@@ -69,20 +70,35 @@ export class AnomalyItemData{
   }
     getAllDataPoints(){
         const result = []
-
+ 
         const {signal} = this.itemData
         const values = [...signal];
         let iterator = this.labeledRanges.keys();
-        console.log('iterator',iterator)
         let {value} = iterator.next()
-        let key = value;
+
+        let key = value
+
         let hasLabel = key !== undefined?true:false
-        let window = key.max;
+        let window = null
+
+        try{
+            window = key.max
+        }catch(err){
+            window=435
+        }
        
      while(values.length > 0 ){
 
         const newValues = values.splice(0,window + 1 )
-        if(newValues.length > 99){
+        if(newValues.length >= window){
+            result.push({
+                label:hasLabel,
+                signal:values.splice(0,window + 1 ),
+                rhythm:this.getLabel()
+            })
+        }else{
+            const list = values.splice(0,window + 1 );
+            list.fill(0,list.length,Math.abs(window - list.length))
             result.push({
                 label:hasLabel,
                 signal:values.splice(0,window + 1 ),
