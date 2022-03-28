@@ -4,6 +4,7 @@ export const FilterAnomalyList =(function(){
     let anomalyTypeFilter = null;
     let dateFilter = null;
     let timeFilter = null;
+    let isReviewedFilter = null;
 
    
 
@@ -20,7 +21,7 @@ export const FilterAnomalyList =(function(){
             startOfHour:startDate.getTime(),
             endOfHour:endDay.getTime()
         }
-    }
+    } 
 
 
     function getStringDateTimeStamp(timeString){
@@ -34,21 +35,31 @@ export const FilterAnomalyList =(function(){
 
     return {
         filter:async (data = [])=>{
-
+            let result = []
             if(`${anomalyTypeFilter}`.toLocaleLowerCase() === 'All'.toLocaleLowerCase() || anomalyTypeFilter === null){
                 result = [...data]
 
             }else if(anomalyTypeFilter !== null){
                 result =   data.filter((anomaly,index)=>{
-                    let {rhythm=null} = anomaly;
-                    rhythm = rhythm === 'Normal'?'PVC':rhythm
-                    if(typeof rhythm === 'string' && typeof anomalyTypeFilter === 'string' && rhythm.toLocaleLowerCase()  === anomalyTypeFilter.toLocaleLowerCase() )
+                    let {label=null} = anomaly;
+
+                    if(typeof label === 'string' && typeof anomalyTypeFilter === 'string' && label.toLocaleLowerCase()  === anomalyTypeFilter.toLocaleLowerCase() )
                         return true
                     else
                         return false
                 })
             }
-         
+            if(isReviewedFilter !== null && isReviewedFilter.toLocaleLowerCase() !== 'All'.toLocaleLowerCase()){
+                result =   result.filter((anomaly,index)=>{
+                    let {prov_seen="Needs Review"} = anomaly;
+
+
+                    if(typeof prov_seen === 'string' && typeof isReviewedFilter === 'string' && prov_seen.toLocaleLowerCase()  === isReviewedFilter.toLocaleLowerCase() )
+                        return true
+                    else
+                        return false
+                })
+            }
 
             if(!isNaN(new Date(dateFilter).getTime()) && new Date(dateFilter).getTime()  > 0){
 
@@ -83,6 +94,7 @@ export const FilterAnomalyList =(function(){
                         return false
                 })
             }
+            
 
             return result
         },
@@ -96,6 +108,10 @@ export const FilterAnomalyList =(function(){
 
             timeFilter = time
         },
+        setFilterReview:(review)=>{
+            isReviewedFilter = review
+        }
+        ,
         getActiveFilter:()=>{
             let activeFilters = {};
           
@@ -111,6 +127,11 @@ export const FilterAnomalyList =(function(){
                 activeFilters['time'] = timeFilter
             else
                 delete activeFilters['time']
+
+            if(isReviewedFilter !== null)
+                activeFilters['review'] = isReviewedFilter
+            else
+                delete activeFilters['review']
 
          return activeFilters
         }

@@ -122,7 +122,7 @@ import { FilterAnomalyList } from './components/Filter/FilterAnomalyList'
                   <TouchableOpacity style={{alignSelf:'center',}} onPress={()=>{
                     if(slidingPannelRef.current === undefined)return;
 
-                    slidingPannelRef.current.show(Dimensions.get('screen').height)
+                    slidingPannelRef.current.show()
                   }}>
                       <Avatar 
                               source={require("../../../../assets/icons/filter.png")}
@@ -138,7 +138,7 @@ import { FilterAnomalyList } from './components/Filter/FilterAnomalyList'
                </View>
                <AnomaliesGrid props={props} assID={assID} filteredAnomaliesList={filteredAnomaliesList} 
                         refreshingData={refreshingData} setIsrefreshing={setIsrefreshing} loadingData={loadingData} selectedFilter={selectedFilter}/>
-               <FilterLabeledData selectedFilter={selectedFilter} setSelectedFilter={setSelectedFilter} filters={filters} slidingPannelRef={slidingPannelRef}/>
+               <FilterLabeledData navigation={props.navigation} selectedFilter={selectedFilter} setSelectedFilter={setSelectedFilter} filters={filters} slidingPannelRef={slidingPannelRef}/>
               </SafeAreaView>
     </View>
   )

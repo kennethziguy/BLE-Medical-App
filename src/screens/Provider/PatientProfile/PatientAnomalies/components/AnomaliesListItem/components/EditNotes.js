@@ -195,7 +195,7 @@ export default function EditNotes(props){
                 </View>
 
                 
-                  
+                   
 
 
                 <TouchableOpacity    containerStyle={{

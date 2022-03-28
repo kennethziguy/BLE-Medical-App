@@ -18,22 +18,12 @@ export default function GridItem({itemProps,props,selectedFilter,navigation,assI
         return itemData.getFirstLabeledData()
       },[itemProps])
 
-      
-
-      const generateColor = () => {
-        const colors = ['#F2668B','#025E73','#011F26','#026873','#03A688','#593E25','#F2C12E','#024959']
-      const min = 0;
-      const max = colors.length - 1
-      const random = Math.floor(Math.random() * (max - min + 1) ) + min
-        return colors[random];
-      };
-
-      const backgroundColor = generateColor()
+    
     
       function LabeledChart(){
         return(
           <LineChart
-          style={{ height: '80%',paddingLeft:'3%',paddingRight:'3%',width: 0.95 * Dimensions.get('screen').width }}
+          style={{ height: '85%',paddingLeft:'3%',paddingRight:'3%',width: 0.95 * Dimensions.get('screen').width }}
           data={labeledAnomaly}
           svg={{ stroke: '#F2668B',strokeWidth:scale(2) }}
           contentInset={{ top: 20, bottom: 20 }}
