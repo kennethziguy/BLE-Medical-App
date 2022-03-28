@@ -1,9 +1,7 @@
 import { View, Text,SafeAreaView,StyleSheet, Pressable } from 'react-native'
 import React, { useEffect, useState } from 'react'
 import CentreAIBack from '../../../../components/CentreAIBack'
-import { store } from '../../../../redux'
-import {Divider,Avatar,ListItem} from 'react-native-elements'
-import { FlatGrid } from 'react-native-super-grid';
+import {Avatar} from 'react-native-elements'
 import { scale } from 'react-native-size-matters'
 import { MyPatient } from '../../../../model/UserManagement/MyPatientProfile'
 import { TouchableOpacity } from 'react-native-gesture-handler'
@@ -11,38 +9,62 @@ import { connect } from 'react-redux'
 import { updateMyPatientProfile } from '../../../../redux/ProviderRedux/Patient/actions/actions'
 import { alignSelf } from 'styled-system'
 function MyPatientProfileScreen(props) {
-  const [items, setItems] = useState([
-    {  code: '#025259',title:'HISTORY',screen:'BiometricsScreen' },
-    { code: '#007172',title: 'ANOMALIES',screen:'MyPatientAnomaliesScreen'},
-    {  code: '#F29325',title:'TRENDS',screen:'MyPatientTrendsScreen' },
-    { code: '#D94F04',title:'LIVEVIEW',screen:"DashboardScreens" },
-   
-  ]);
+  
   const patient = new MyPatient(props.myPatientProfile)
 
 
   function GridParent(){
 
-    return(
-      <FlatGrid
-      style={{flex:10}}
-      itemDimension={130}
-      scrollEnabled={false}
-      data={items}
-      renderItem={({ item }) => (
-        <TouchableOpacity onPressOut={()=>{
-          props.navigation.navigate(`${item.screen}`)
+    function FirstRow(){
+      return (
+        <View style={{flex:1,width:'90%',flexDirection:'row',marginBottom:scale(4)}}>
+                  <View style={{width:'50%',marginRight:scale(2),backgroundColor:'#025259',borderRadius:scale(4)}}>
+                  <TouchableOpacity style={{height:'100%',width:'100%',justifyContent: 'center', alignItems: 'center',justifyContent:'center',}} onPressOut={()=>props.navigation.navigate('BiometricsScreen')}>
 
-        }}>
-              <View style={[styles.itemContainer, { backgroundColor: item.code }]}>
-              <View style={{flexDirection: 'row',flex:1, justifyContent: 'center', alignItems: 'center'}}>
-                <Text adjustsFontSizeToFit={true} numberOfLines={1} style={{color:'white',fontSize:scale(18),fontWeight:'700'}}>{item.title}</Text>
-              </View>
-          </View>
-        </TouchableOpacity>
-       )
+                      <Text adjustsFontSizeToFit={true} numberOfLines={1} style={{color:'white',fontSize:scale(18),fontWeight:'700'}}>{'HISTORY'}</Text>
+                      </TouchableOpacity>
+
+                  </View>
+
+                  <View style={{width:'50%', marginLeft:scale(2),backgroundColor:'#007172',borderRadius:scale(4)}}>
+                   <TouchableOpacity style={{height:'100%',width:'100%',justifyContent: 'center', alignItems: 'center',justifyContent:'center'}} onPressOut={()=>props.navigation.navigate('MyPatientAnomaliesScreen')}>
+
+                      <Text adjustsFontSizeToFit={true} numberOfLines={1} style={{color:'white',fontSize:scale(18),fontWeight:'700'}}>{'ANOMALIES'}</Text>
+                      </TouchableOpacity>
+
+                  </View>
+        </View>
+      )
     }
-    />
+
+    function SecondRow(){
+      return (
+        <View style={{flex:1,width:'90%',flexDirection:'row',marginBottom:scale(4)}}>
+                  <View style={{width:'50%',marginRight:scale(2),backgroundColor:'#F29325',borderRadius:scale(4)}}>
+                  <TouchableOpacity style={{height:'100%',width:'100%',justifyContent: 'center', alignItems: 'center'}} onPressOut={()=>props.navigation.navigate('MyPatientTrendsScreen')}>
+
+                      <Text adjustsFontSizeToFit={true} numberOfLines={1} style={{color:'white',fontSize:scale(18),fontWeight:'700'}}>{'TRENDS'}</Text>
+                      </TouchableOpacity>
+
+                  </View>
+
+                  <View style={{width:'50%', marginLeft:scale(2),backgroundColor:'#D94F04',borderRadius:scale(4)}}>
+                   <TouchableOpacity style={{height:'100%',width:'100%',justifyContent: 'center', alignItems: 'center'}} onPressOut={()=>props.navigation.navigate('DashboardScreens')}>
+
+                      <Text adjustsFontSizeToFit={true} numberOfLines={1} style={{color:'white',fontSize:scale(18),fontWeight:'700'}}>{'LIVEVIEW'}</Text>
+                      </TouchableOpacity>
+
+                  </View>
+        </View>
+      )
+    }
+
+    return(
+        <View style={{flex:1,paddingBottom:'15%',paddingTop:'10%'}}>
+              <FirstRow/>
+              <SecondRow/>
+
+        </View>
     )
   }
  
@@ -62,7 +84,7 @@ function MyPatientProfileScreen(props) {
       }
     ]
     return(
-      <View style={{flex:1,alignSelf:'center',flexDirection:'row',alignItems:'center',justifyContent:'center',width:'100%',alignContent:'center'}}>
+      <View style={{flex:1,alignSelf:'center',marginTop:'10%',flexDirection:'row',alignItems:'center',justifyContent:'center',width:'100%',alignContent:'center'}}>
           {
             menuIcons.map((v,i)=>{
               return(
