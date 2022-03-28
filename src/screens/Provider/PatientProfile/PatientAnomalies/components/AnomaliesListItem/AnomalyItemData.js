@@ -1,18 +1,25 @@
 import moment from "moment";
+import { updateModeltriggers } from "../../../../../../apis/modelTriggers/modelTriggers";
 import { convertToDateTime, convertToTime } from "../../utils";
+import {store} from '../../../../../../redux/index'
 
 export class AnomalyItemData{
-    #itemData
-    #labeledRanges = new Map()
-    constructor(data = {}){
-        this.#itemData = data;
+
+    itemData
+    labeledRanges = new Map()
+    assID
+
+    constructor(data = {},ID){
+        this.itemData = data;
+        this.assID = ID;
+        this.labeledRanges = new Map()
     }
     getLabel(){
-       const {label = null} = this.#itemData;
-       return label === null ?this.#itemData.rhythm === "Normal"?'PVC':this.#itemData.rhythm :label
+       const {label = null} = this.itemData;
+       return label === null ?this.itemData.rhythm === "Normal"?'PVC':this.itemData.rhythm :label
     }
     getLabelTime(){
-        const {time = null} = this.#itemData;
+        const {time = null} = this.itemData;
         if(time !== null){
           
 
@@ -22,13 +29,13 @@ export class AnomalyItemData{
     }
 
     getAnomalyPredList(){
-        const {pvc_pred= null} = this.#itemData;
+        const {pvc_pred= null} = this.itemData;
         
        return pvc_pred === null?[]:pvc_pred
     }
 
   getFirstLabeledData(){ //returns the first labeled segment in the data
-    const {beat_positions = [],signal = []} = this.#itemData;
+    const {beat_positions = [],signal = []} = this.itemData;
     let result = []
     if(beat_positions.length > 0){
         beat_positions.forEach((v,i)=>{
@@ -38,11 +45,11 @@ export class AnomalyItemData{
                 max:v+217
             }
             const value = signal.slice(key.min,key.max + 1)
-            this.#labeledRanges.set(key,[...value])
+            this.labeledRanges.set(key,[...value])
 
         })
-        const [firstKey] =  this.#labeledRanges.keys()
-        result = [...this.#labeledRanges.get(firstKey)]
+        const [firstKey] =  this.labeledRanges.keys()
+        result = [...this.labeledRanges.get(firstKey)]
     }else{
        const firtAnomalyIndex =  getLabelTypeIndex(this.getAnomalyPredList());
        const labeledValues = retrieveLabelValues(signal,firtAnomalyIndex)
@@ -55,7 +62,7 @@ export class AnomalyItemData{
        }
 
        
-       this.#labeledRanges.set(key,[...labeledValues.result])
+       this.labeledRanges.set(key,[...labeledValues.result])
 
     }
     return result
@@ -63,9 +70,10 @@ export class AnomalyItemData{
     getAllDataPoints(){
         const result = []
 
-        const {signal} = this.#itemData
+        const {signal} = this.itemData
         const values = [...signal];
-        let iterator = this.#labeledRanges.keys();
+        let iterator = this.labeledRanges.keys();
+        console.log('iterator',iterator)
         let {value} = iterator.next()
         let key = value;
         let hasLabel = key !== undefined?true:false
@@ -101,26 +109,69 @@ export class AnomalyItemData{
     }
 
     hasBeenReviewed(){
-        const {prov_seen = ''} = this.#itemData
+        const {prov_seen = ''} = this.itemData
         return prov_seen.length > 0 ?prov_seen:"Needs Review"
     }
 
+    async setHasBeenReviewed(){
+        if(this.itemData.hasOwnProperty('prov_seen')){
+            const token = store.getState().authRespObject.token;
+            const {time = ''} = this.itemData
+            this.itemData['prov_seen'] = "Reviewed"
+
+          try{
+            await updateModeltriggers(this.itemData,this.assID,time,token)
+          }catch(err){
+              console.log('updateProviderAnomaly',err)
+          }
+        }
+    }
+
     getPatientNotesForProvider(){
-        const {pat_notes_for_prov=null} = this.#itemData
+        const {pat_notes_for_prov=null} = this.itemData
 
 
         return pat_notes_for_prov === null || pat_notes_for_prov === ''?'':pat_notes_for_prov
     }
     getProviderNotesForPatient(){
-        const {prov_notes_for_pat=null} = this.#itemData
+        const {prov_notes_for_pat=null} = this.itemData
 
         return prov_notes_for_pat === null || prov_notes_for_pat === ''?'':prov_notes_for_pat
     }
 
     getProviderNotes(){
-        const {prov_notes_for_prov=null} = this.#itemData
+        const {prov_notes_for_prov=null} = this.itemData
 
         return prov_notes_for_prov === null || prov_notes_for_prov === ''?'':prov_notes_for_prov
+    }
+   
+    setPatientNotesForProvider(note){
+        if(this.itemData.hasOwnProperty('pat_notes_for_prov') && typeof note === 'string')
+            this.itemData['pat_notes_for_prov'] = note
+    }
+
+    setProviderNotesForPatient(note){
+        if(this.itemData.hasOwnProperty('prov_notes_for_pat') && typeof note === 'string')
+            this.itemData['prov_notes_for_pat'] = note
+        
+    }
+    setProviderNotesForProvider(note){
+        if(this.itemData.hasOwnProperty('prov_notes_for_prov') && typeof note === 'string')
+            this.itemData['prov_notes_for_prov'] = note
+    }
+    async updateProviderAnomaly(){
+        const token = store.getState().authRespObject.token;
+        const {time = ''} = this.itemData
+      try{
+        await updateModeltriggers(this.itemData,this.assID,time,token)
+      }catch(err){
+          console.log('updateProviderAnomaly',err)
+      }
+    }
+
+    getLabelDateTime(){
+        const {time = ''} = this.itemData
+       return convertToDateTime(time)
     }
 }
 

@@ -1,5 +1,5 @@
-import { View, Text, Dimensions } from 'react-native'
-import React,{memo, useCallback, useEffect, useMemo, useState} from 'react'
+import { View, Text, Dimensions,StyleSheet } from 'react-native'
+import React,{memo, useCallback, useEffect, useMemo, useRef, useState} from 'react'
 import moment from 'moment'
 import { ECGUtils } from '../../../../../../model/SignalComputation/utils'
 import { TouchableOpacity } from 'react-native-gesture-handler'
@@ -8,8 +8,11 @@ import { scale } from 'react-native-size-matters'
 import { AnomalyItemData } from './AnomalyItemData'
 import {Avatar} from 'react-native-elements'
 
-export default function GridItem({itemProps,props,selectedFilter}) {
-  const [itemData,setItemData] = useState(new AnomalyItemData(itemProps))
+export default function GridItem({itemProps,props,selectedFilter,navigation,assID}) {
+
+  const itemData = new AnomalyItemData(itemProps,assID)
+  
+
 
     const labeledAnomaly = useMemo(()=>{
         return itemData.getFirstLabeledData()
@@ -32,13 +35,13 @@ export default function GridItem({itemProps,props,selectedFilter}) {
           <LineChart
           style={{ height: '80%',paddingLeft:'3%',paddingRight:'3%',width: 0.95 * Dimensions.get('screen').width }}
           data={labeledAnomaly}
-          svg={{ stroke: 'white' }}
+          svg={{ stroke: '#F2668B',strokeWidth:scale(2) }}
           contentInset={{ top: 20, bottom: 20 }}
           key={JSON.stringify(itemProps.signal)}
       >
       <View style={{margin:'1%'}}>
         
-         <Text style={{color:'white',fontWeight:'bold',fontSize:scale(12)}}>{itemData.getLabel()}</Text>
+         <Text style={{color:'black',fontWeight:'bold',fontSize:scale(12)}}>{itemData.getLabel()}</Text>
         
 
       </View>
@@ -49,18 +52,26 @@ export default function GridItem({itemProps,props,selectedFilter}) {
       function ReviewComponent(){
         return(
          <View style={{height:'15%',flexDirection:'row',width:'100%',}}>
-             <Text numberOfLines={1} allowFontScaling={true} style={{color:'white',flex:1,fontWeight:'bold',paddingLeft:scale(10),fontSize:scale(11),textAlign:'left'}}>{itemData.getLabelTime()}</Text>
-            <Text style={{color:'white',fontWeight:'bold',fontStyle:'italic',fontSize:scale(14),flex:1,textAlign:'right',paddingRight:scale(10)}}>{itemData.hasBeenReviewed()}</Text>
+             <Text numberOfLines={1} allowFontScaling={true} style={{color:'black',flex:1,fontWeight:'bold',paddingLeft:scale(10),fontSize:scale(11),textAlign:'left'}}>{itemData.getLabelTime()}</Text>
+            <Text style={{color:itemData.hasBeenReviewed() === 'Reviewed'?'#03A688':'black',fontWeight:'bold',fontStyle:'italic',fontSize:scale(14),flex:1,textAlign:'right',paddingRight:scale(10)}}>{itemData.hasBeenReviewed()}</Text>
          </View>
 
         )
       }
   
       function NotesItem(){
+        
+
+
+
         return(
           <View style={{flexDirection:'row'}}>
             <View style={{flex:2}}></View>
-              <TouchableOpacity style={{alignSelf:'flex-end',paddingLeft:'5%',paddingRight:"5%",}}>
+              <TouchableOpacity style={{alignSelf:'flex-end',paddingLeft:'5%',paddingRight:"5%",}} onPress={()=>{
+                props.navigation.navigate('EditNotesScreen',{
+                  item:itemData
+                })
+              }}>
                 <Avatar 
                 source={require("../../../../../../assets/icons/item_notes.png")}
                 containerStyle={{}}
@@ -80,11 +91,10 @@ export default function GridItem({itemProps,props,selectedFilter}) {
    
       function Item(){ 
           return (
-           <View style={{borderWidth:scale(3),borderRadius:scale(5),borderColor:'grey',marginTop:scale(10),marginBottom:scale(10),width:'100%',height:scale(170),backgroundColor:`${backgroundColor}`}}>
+           <View style={styles.cardItem}>
                <TouchableOpacity onPress={()=>{
                 props.navigation.navigate('FocusAnomalyScreen',{
-                    anamoly:itemProps,
-                    AnomalyItemData:itemData.getAllDataPoints()
+                    item:itemData
                 })
             }}  style={{height:'90%'}}>
                  <View style={{flexDirection:'column',}}>
@@ -95,7 +105,6 @@ export default function GridItem({itemProps,props,selectedFilter}) {
             </TouchableOpacity>
 
             <NotesItem/>
-
            </View>
           )
       }
@@ -105,3 +114,18 @@ export default function GridItem({itemProps,props,selectedFilter}) {
        <Item/> 
   )
 }
+
+const styles = StyleSheet.create({
+  cardItem:{
+    borderWidth:scale(3),
+    borderRadius:scale(5),
+    borderColor:'grey',
+    marginTop:scale(10),
+    marginBottom:scale(10),
+    width:'100%',
+    height:scale(170),
+    backgroundColor:`#DBE2E9`,
+    shadowRadius:scale(45),
+  
+  }
+})

@@ -6,10 +6,9 @@ import LoadingShimmer from '../../../../../../components/LoadingShimmer'
 import { scale } from 'react-native-size-matters'
 import { generateUniqueID } from '../../../../../../model/Utils/IDGenerator'
 import { OrientationListener } from '../../../../../ScreenOrientations'
-import { FlatList } from 'react-native-gesture-handler'
 import { convertDataToSectionList } from './controller'
 
-export default function AnomaliesGrid({props,filteredAnomaliesList,refreshingData,setIsrefreshing,loadingData}) {
+export default function AnomaliesGrid({props,filteredAnomaliesList,refreshingData,setIsrefreshing,loadingData,assID}) {
 
   const [hasChangedOrientation,setOrientation] = useState(null)
   const [data,setData] = useState([])
@@ -47,25 +46,29 @@ export default function AnomaliesGrid({props,filteredAnomaliesList,refreshingDat
 
 
         return (
-                    <SectionList
-        sections={data}
-        refreshing={refreshingData}
-        onRefresh={()=>{
-            setIsrefreshing(true)
-          }}
-        ListEmptyComponent={loadingData === true?<LoadingShimmer/>:<NoAnomalies/>}
-       
-        keyExtractor={(item, index) => `${item}` + index}
+          <View style={{flex:1}}>
+               <SectionList
+              sections={data}
+              refreshing={refreshingData}
+              onRefresh={()=>{
+                  setIsrefreshing(true)
+                }}
+              ListEmptyComponent={loadingData === true?<LoadingShimmer/>:<NoAnomalies/>}
+            stickyHeaderIndices={[1]}
+            stickySectionHeadersEnabled={true}
+            
+              keyExtractor={(item, index) => `${item}` + index}
 
-        renderItem={({ item,index }) =>{
-          return <GridItem itemProps={item} props={props} key={index} index={index}/>
-        }}
-        renderSectionHeader={({ section: { title } }) => (
-          <Text style={{color:'white',fontSize:scale(18),fontWeight:'bold',opacity:0.7}}>{title}</Text>
-        )}
-        ref={gridRef}
-        initialNumToRender={10}
-        />
+              renderItem={({ item,index }) =>{
+                return <GridItem itemProps={item} props={props} key={index} index={index} assID={assID}/>
+              }}
+              renderSectionHeader={({ section: { title } }) => (
+                <Text style={{color:'white',backgroundColor:'black',fontSize:scale(14),fontWeight:'bold',textAlign:'right',paddingBottom:'2%',paddingRight:'3%'}}>{title}</Text>
+              )}
+              ref={gridRef}
+              initialNumToRender={10}
+              />
+          </View>
         )
     }
   return (

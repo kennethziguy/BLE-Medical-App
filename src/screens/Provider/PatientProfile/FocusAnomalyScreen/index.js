@@ -17,7 +17,7 @@ const {height,width} = Dimensions.get('screen');
 
  function FocusAnomalyScreen(props) {
     const [scaleGraph,setScaleGraph] = useState(new Animated.Value(1))
-    const {anamoly,AnomalyItemData} = props.route.params;
+    const {item:AnomalyItemData} = props.route.params;
    
 
     useEffect(() => {
@@ -40,12 +40,16 @@ const {height,width} = Dimensions.get('screen');
         }
         },[props.navigation]);
 
+        useEffect(()=>{
+          AnomalyItemData.setHasBeenReviewed().then().catch()
+        },[props.navigation])
+
       
        const processSignal  = useCallback((signal = [])=>{
         
         return BLESignalProcessingBridge.getInstance().displayECGData(signal,333.333)
     
-      },[anamoly.signal,props.signalType])
+      },[props.route.params,props.signalType])
       
     
 
@@ -57,7 +61,7 @@ const {height,width} = Dimensions.get('screen');
     <View style={{flex:1,backgroundColor:"black"}}>
     <SafeAreaView style={{flex:1}}>
   <ECGGraphHeader navigation={props.navigation}/>
-  <Text style={{fontSize:scale(26),color:"#8DC9AA",textAlign:"center",justifyContent:"center"}}>Label:  {anamoly.rhythm}</Text>
+  <Text style={{fontSize:scale(26),color:"#8DC9AA",textAlign:"center",justifyContent:"center"}}> {AnomalyItemData.getLabelDateTime()}</Text>
 
    <View style={{flexDirection:"row",justifyContent:"center",marginBottom:scale(8)}}>
    
@@ -71,7 +75,7 @@ const {height,width} = Dimensions.get('screen');
        ]}>mVolts</Text>
       
         
-            <GraphList data={AnomalyItemData}/>
+            <GraphList data={AnomalyItemData.getAllDataPoints()}/>
       </View>
       <Text style={{color:"white",textAlign:"center",marginRight:scale(30),justifyContent:"flex-end"}}>Time(ms)</Text>
       

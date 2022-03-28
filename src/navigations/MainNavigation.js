@@ -36,6 +36,7 @@ import MyPatientProfileScreen from '../screens/Provider/PatientProfile/Profile';
 import MyPatientAnomaliesScreen from '../screens/Provider/PatientProfile/PatientAnomalies';
 import MyPatientTrendsScreen from '../screens/Provider/PatientProfile/PatientTrends';
 import FocusAnomalyScreen from '../screens/Provider/PatientProfile/FocusAnomalyScreen';
+import EditNotes from '../screens/Provider/PatientProfile/PatientAnomalies/components/AnomaliesListItem/components/EditNotes';
 
 
 const Stack = createStackNavigator();
@@ -89,7 +90,8 @@ const Stack = createStackNavigator();
           <Stack.Screen name="MyPatientAnomaliesScreen" component={MyPatientAnomaliesScreen} />         
           <Stack.Screen name="MyPatientTrendsScreen" component={MyPatientTrendsScreen} />     
           <Stack.Screen name="FocusAnomalyScreen" component={FocusAnomalyScreen} />         
-    
+          <Stack.Screen name="EditNotesScreen" component={EditNotes} />         
+
 
  
       </Stack.Navigator>
@@ -118,7 +120,8 @@ const Stack = createStackNavigator();
              <Stack.Screen name="ViewDataSnapshotsScreen" component={ViewDataSnapshotsScreen} /> 
              <Stack.Screen name="MyPatientAnomaliesScreen" component={MyPatientAnomaliesScreen} />  
              <Stack.Screen name="FocusAnomalyScreen" component={FocusAnomalyScreen} />         
-       
+             <Stack.Screen name="EditNotesScreen" component={EditNotes} />         
+
 
         </Stack.Navigator>
     )

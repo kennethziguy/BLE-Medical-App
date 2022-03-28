@@ -31,6 +31,7 @@ import { FilterAnomalyList } from './components/Filter/FilterAnomalyList'
        type:defaultFilter
      })
      let slidingPannelRef = useRef()
+     const [assID,setAssID] = useState()
 
  
     const patient = new MyPatient()
@@ -42,6 +43,7 @@ import { FilterAnomalyList } from './components/Filter/FilterAnomalyList'
       if(isProvider){
           providerRequestModeltriggers(patient.getAssID(),props.token).then((result)=>{
             updateTheUIWithResul(result)
+            setAssID(patient.getAssID())
         }).catch((err)=>{
             console.log('MyPatientAnomaliesScreen',err)
         })
@@ -49,6 +51,8 @@ import { FilterAnomalyList } from './components/Filter/FilterAnomalyList'
           get_user_profile_assID(props.token).then((ass_id)=>{
           return providerRequestModeltriggers(ass_id).then((result)=>{
               updateTheUIWithResul(result)
+              setAssID(ass_id)
+
           }).catch((err)=>{
               console.log('MyPatientAnomaliesScreen',err)
           })
@@ -118,7 +122,7 @@ import { FilterAnomalyList } from './components/Filter/FilterAnomalyList'
                   <TouchableOpacity style={{alignSelf:'center',}} onPress={()=>{
                     if(slidingPannelRef.current === undefined)return;
 
-                    slidingPannelRef.current.show()
+                    slidingPannelRef.current.show(Dimensions.get('screen').height)
                   }}>
                       <Avatar 
                               source={require("../../../../assets/icons/filter.png")}
@@ -132,10 +136,9 @@ import { FilterAnomalyList } from './components/Filter/FilterAnomalyList'
                             />    
                   </TouchableOpacity>
                </View>
-               <AnomaliesGrid props={props} filteredAnomaliesList={filteredAnomaliesList} 
+               <AnomaliesGrid props={props} assID={assID} filteredAnomaliesList={filteredAnomaliesList} 
                         refreshingData={refreshingData} setIsrefreshing={setIsrefreshing} loadingData={loadingData} selectedFilter={selectedFilter}/>
                <FilterLabeledData selectedFilter={selectedFilter} setSelectedFilter={setSelectedFilter} filters={filters} slidingPannelRef={slidingPannelRef}/>
-
               </SafeAreaView>
     </View>
   )
