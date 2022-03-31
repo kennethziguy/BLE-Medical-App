@@ -3,7 +3,6 @@ import * as Endpoints from './remoteDatabaseEndpoints';
 import {NativeModules,Platform} from 'react-native'
 import Pako from 'pako';
 import Reactotron from 'reactotron-react-native';
-import { AppState,AppRegistry } from 'react-native';
 import BackgroundFetch from "react-native-background-fetch";
 import NetInfo from "@react-native-community/netinfo";
 import { isCollectingDeviceData } from '../redux/actions/DeviceActions/actions';

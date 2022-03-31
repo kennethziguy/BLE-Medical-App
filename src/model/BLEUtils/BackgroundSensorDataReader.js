@@ -34,9 +34,6 @@ export const BackgroundSensorDataReader = (()=>{
         let deviceID = null;
     
            //Sensor data UI events
-           let ECGDataEvents = null;
-           let IMUDataEvents = null;
-           let SOP2DataEvents = null;
     
     
         // Sensors data observers list
@@ -50,6 +47,39 @@ export const BackgroundSensorDataReader = (()=>{
              deviceIsConnected = true;
              bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
              deviceID = id;
+        }
+
+        async function cancelBackgroundReading(){
+            try{
+                if(bleManagerEmitter instanceof NativeEventEmitter){
+                 bleManagerEmitter.removeAllListeners("BleManagerDidUpdateValueForCharacteristic");
+                 bleManagerEmitter.removeAllListeners("BleManagerDisconnectPeripheral");
+                 bleManagerEmitter.removeAllListeners("BleManagerDiscoverPeripheral");
+     
+                }
+          
+             await BleManager.stopNotification(deviceID,ECG_SERVICE,ECG_CHARACTERISTICS).catch((err)=>{
+                 console.log('BackgroundSensorDataReader',err)
+             })
+             await BleManager.stopNotification(deviceID,ECG_SERVICE,IMU_CHARACTERISTCS).catch((err)=>{
+                 console.log('BackgroundSensorDataReader',err)
+             })
+             await BleManager.stopNotification(deviceID,ECG_SERVICE,SPO2_CHARACTERISTICS).catch((err)=>{
+                 console.log('BackgroundSensorDataReader',err)
+             })
+ 
+ 
+             reset()
+ 
+             // SensorDataObserversSubject.removeAllObservers()
+             eliminateECGLeadsObservers()
+             eliminateIMUSensorsObservers()
+             eliminateSPO2SensorsObservers()
+            
+ 
+            }catch(err){
+                console.log('BackgroundSensorDataReader',err)
+            }
         }
     
         /**
@@ -69,6 +99,7 @@ export const BackgroundSensorDataReader = (()=>{
     
         }
         function eliminateECGLeadsObservers(){
+            console.log('ECGSensorObsersers.length',ECGSensorObsersers.length)
             for(let i = 0; i < ECGSensorObsersers.length;i++){
                 ECGSensorObsersers[i].reset()
             }
@@ -222,10 +253,8 @@ export const BackgroundSensorDataReader = (()=>{
             deviceID = null;
     
     
-            ECGDataEvents = null;
-            IMUDataEvents = null;
-            SOP2DataEvents = null;
         }
+        
     
         return{
             async readECGSignalInBackground(token="",deviceInformation,appVersion,deviceID){
@@ -281,43 +310,13 @@ export const BackgroundSensorDataReader = (()=>{
                 
             },
            async stopReadingSensorsData(){
-               try{
-                   if(bleManagerEmitter instanceof NativeEventEmitter){
-                    bleManagerEmitter.removeAllListeners("BleManagerDidUpdateValueForCharacteristic");
-                    bleManagerEmitter.removeAllListeners("BleManagerDisconnectPeripheral");
-                    bleManagerEmitter.removeAllListeners("BleManagerDiscoverPeripheral");
-        
-                   }
-             
-                await BleManager.stopNotification(deviceID,ECG_SERVICE,ECG_CHARACTERISTICS).catch((err)=>{
-                    console.log('BackgroundSensorDataReader',err)
-                })
-                await BleManager.stopNotification(deviceID,ECG_SERVICE,IMU_CHARACTERISTCS).catch((err)=>{
-                    console.log('BackgroundSensorDataReader',err)
-                })
-                await BleManager.stopNotification(deviceID,ECG_SERVICE,SPO2_CHARACTERISTICS).catch((err)=>{
-                    console.log('BackgroundSensorDataReader',err)
-                })
-    
-                if(ECGDataEvents instanceof EventEmitter) ECGDataEvents.removeListener()
-                if(IMUDataEvents instanceof EventEmitter) IMUDataEvents.removeListener()
-                if(SOP2DataEvents instanceof EventEmitter) SOP2DataEvents.removeListener()
-    
-                reset()
-    
-                // SensorDataObserversSubject.removeAllObservers()
-                eliminateECGLeadsObservers()
-                eliminateIMUSensorsObservers()
-                eliminateSPO2SensorsObservers()
-               
-    
-               }catch(err){
-                   console.log('BackgroundSensorDataReader',err)
-               }
+              await cancelBackgroundReading()
             },
             BleManagerDisconnectPeripheral:()=>{ // This method gets triggered upon device disconnection including self-disconnection
-                BackgroundSensorDataReader.stopReadingSensorsData().then().catch()
-                console.log('BackgroundSensorDataReader: BleManagerDisconnectPeripheral',)
+                
+                    cancelBackgroundReading().then().catch()
+                
+               
             }
     
         }
