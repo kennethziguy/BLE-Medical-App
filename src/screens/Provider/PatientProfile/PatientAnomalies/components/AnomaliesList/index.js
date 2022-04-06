@@ -42,7 +42,6 @@ export default function AnomaliesSectionList({props,filteredAnomaliesList,refres
               refreshing={refreshingData}
               onRefresh={()=>{
                   setIsrefreshing(true)
-                  setData([])
                 }}
               ListEmptyComponent={loadingData === true || refreshingData === true?<LoadingShimmer/>:<NoAnomalies/>}
             stickyHeaderIndices={[1]}
@@ -51,13 +50,13 @@ export default function AnomaliesSectionList({props,filteredAnomaliesList,refres
               keyExtractor={(item, index) => `${item}` + index}
 
               renderItem={({ item,index }) =>{
-                return <AnomalyListItem itemProps={item} props={props} key={index} index={index} assID={assID}/>
+                return <AnomalyListItem itemProps={item} props={props} key={JSON.stringify(item)} index={index} assID={assID}/>
               }}
               renderSectionHeader={({ section: { title } }) => (
                 <Text style={{color:'white',backgroundColor:'black',fontSize:scale(14),fontWeight:'bold',textAlign:'right',paddingBottom:'2%',paddingRight:'3%'}}>{title}</Text>
               )}
               ref={gridRef}
-              initialNumToRender={10}
+              initialNumToRender={5}
               />
           </View>
         )
