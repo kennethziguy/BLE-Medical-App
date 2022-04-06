@@ -13,7 +13,7 @@ import {RadioButton} from 'react-native-paper'
 import { MainUserManagement } from '../../../../model/UserManagement/MainUserManagement'
 import { get_user_profile, get_user_profile_assID } from '../../../../apis/userprofile/Profile'
 import { store } from '../../../../redux'
-import AnomaliesGrid from './components/AnomaliesList'
+import AnomaliesSectionList from './components/AnomaliesList'
 import moment from 'moment'
 import FilterLabeledData from './components/Filter'
 import { FilterAnomalyList } from './components/Filter/FilterAnomalyList'
@@ -25,7 +25,7 @@ import { FilterAnomalyList } from './components/Filter/FilterAnomalyList'
      const [filteredAnomaliesList,setFilteredAnomaliesList] = useState([])
      const [anomaliesList,setAnomaliesList] = useState([])
      const [loadingData,setLoadingData] = useState(true)
-     const [refreshingData,setIsrefreshing] = useState(false)
+     const [refreshingData,setIsrefreshing] = useState(true)
      const [filters,setFilters] = useState([defaultFilter])
      const [selectedFilter,setSelectedFilter] = useState({
        type:defaultFilter
@@ -40,14 +40,14 @@ import { FilterAnomalyList } from './components/Filter/FilterAnomalyList'
     useEffect(()=>{
       const mainUserManagemnt = new MainUserManagement(store.getState().userDataStorageObject.userProfile)
       const isProvider = mainUserManagemnt.getUserType() === 'Provider'?true:false
-      if(isProvider){
+      if(isProvider && refreshingData){
           providerRequestModeltriggers(patient.getAssID(),props.token).then((result)=>{
             updateTheUIWithResul(result)
             setAssID(patient.getAssID())
         }).catch((err)=>{
             console.log('MyPatientAnomaliesScreen',err)
         })
-      }else{
+      }else if(refreshingData && isProvider === false){
           get_user_profile_assID(props.token).then((ass_id)=>{
           return providerRequestModeltriggers(ass_id).then((result)=>{
               updateTheUIWithResul(result)
@@ -102,9 +102,8 @@ import { FilterAnomalyList } from './components/Filter/FilterAnomalyList'
       setAnomaliesList([...data])
       setLoadingData(false)
 
-      if(refreshingData === true){
         setIsrefreshing(false)
-      }
+      
 
 
       }
@@ -136,7 +135,7 @@ import { FilterAnomalyList } from './components/Filter/FilterAnomalyList'
                             />    
                   </TouchableOpacity>
                </View>
-               <AnomaliesGrid props={props} assID={assID} filteredAnomaliesList={filteredAnomaliesList} 
+               <AnomaliesSectionList props={props} assID={assID} filteredAnomaliesList={filteredAnomaliesList} 
                         refreshingData={refreshingData} setIsrefreshing={setIsrefreshing} loadingData={loadingData} selectedFilter={selectedFilter}/>
                <FilterLabeledData navigation={props.navigation} selectedFilter={selectedFilter} setSelectedFilter={setSelectedFilter} filters={filters} slidingPannelRef={slidingPannelRef}/>
               </SafeAreaView>

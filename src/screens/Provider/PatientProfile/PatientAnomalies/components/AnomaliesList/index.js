@@ -1,31 +1,23 @@
 import { View, Text, SectionList } from 'react-native'
-import React, { memo, useMemo,useRef,useEffect,useState } from 'react'
+import React, { memo, useMemo,useRef,useEffect,useState, useCallback } from 'react'
 import { FlatGrid } from 'react-native-super-grid'
-import GridItem from '../AnomaliesListItem'
 import LoadingShimmer from '../../../../../../components/LoadingShimmer'
 import { scale } from 'react-native-size-matters'
 import { generateUniqueID } from '../../../../../../model/Utils/IDGenerator'
-import { OrientationListener } from '../../../../../ScreenOrientations'
 import { convertDataToSectionList } from './controller'
+import AnomalyListItem from '../AnomaliesListItem'
 
-export default function AnomaliesGrid({props,filteredAnomaliesList,refreshingData,setIsrefreshing,loadingData,assID}) {
+export default function AnomaliesSectionList({props,filteredAnomaliesList,refreshingData,setIsrefreshing,loadingData,assID}) {
 
-  const [hasChangedOrientation,setOrientation] = useState(null)
   const [data,setData] = useState([])
 
-  useEffect(()=>{
-    const subscription =   OrientationListener(()=>{
-      setOrientation(!hasChangedOrientation)
-      })
 
-      return ()=>{
-        subscription.remove()
-      }
-  })
 
   useEffect(()=>{
     const sectionListData = convertDataToSectionList(filteredAnomaliesList)
-    setData(sectionListData)
+
+    if(JSON.stringify(sectionListData) !== JSON.stringify(data))setData(sectionListData)
+
   },[filteredAnomaliesList])
 
    
@@ -41,9 +33,7 @@ export default function AnomaliesGrid({props,filteredAnomaliesList,refreshingDat
       const gridRef = useRef()
 
 
-
-    function AnomaliesGrid(){
-
+    const  AnomaliesGrid = useCallback(()=>{
 
         return (
           <View style={{flex:1}}>
@@ -52,15 +42,16 @@ export default function AnomaliesGrid({props,filteredAnomaliesList,refreshingDat
               refreshing={refreshingData}
               onRefresh={()=>{
                   setIsrefreshing(true)
+                  setData([])
                 }}
-              ListEmptyComponent={loadingData === true?<LoadingShimmer/>:<NoAnomalies/>}
+              ListEmptyComponent={loadingData === true || refreshingData === true?<LoadingShimmer/>:<NoAnomalies/>}
             stickyHeaderIndices={[1]}
             stickySectionHeadersEnabled={true}
             
               keyExtractor={(item, index) => `${item}` + index}
 
               renderItem={({ item,index }) =>{
-                return <GridItem itemProps={item} props={props} key={index} index={index} assID={assID}/>
+                return <AnomalyListItem itemProps={item} props={props} key={index} index={index} assID={assID}/>
               }}
               renderSectionHeader={({ section: { title } }) => (
                 <Text style={{color:'white',backgroundColor:'black',fontSize:scale(14),fontWeight:'bold',textAlign:'right',paddingBottom:'2%',paddingRight:'3%'}}>{title}</Text>
@@ -70,7 +61,7 @@ export default function AnomaliesGrid({props,filteredAnomaliesList,refreshingDat
               />
           </View>
         )
-    }
+    },[data])
   return (
     <AnomaliesGrid/>
   )

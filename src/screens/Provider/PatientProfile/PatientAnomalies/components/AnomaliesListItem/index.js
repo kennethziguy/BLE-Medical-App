@@ -8,7 +8,7 @@ import { scale } from 'react-native-size-matters'
 import { AnomalyItemData } from './AnomalyItemData'
 import {Avatar} from 'react-native-elements'
 
-export default function GridItem({itemProps,props,selectedFilter,navigation,assID}) {
+export default function AnomalyItem({itemProps,props,selectedFilter,navigation,assID}) {
 
   const itemData = new AnomalyItemData(itemProps,assID)
   
@@ -99,9 +99,12 @@ export default function GridItem({itemProps,props,selectedFilter,navigation,assI
           )
       }
 
+      const ItemCallback = useCallback(()=>{
+        return <Item/>
+      },[itemProps])
 
   return (
-       <Item/> 
+       <ItemCallback/> 
   )
 }
 
