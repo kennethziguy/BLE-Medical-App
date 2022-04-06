@@ -13,7 +13,7 @@ import Reactotron from '../../reactotron'
 const persistConfig = {
     key: 'root',
     storage:AsyncStorage,
-    whitelist: ['authRespObject','userDataStorageObject','deviceReducer','firebasePushNotificationReducer','remoteUserDataReducer']
+    whitelist: ['authRespObject','userDataStorageObject','deviceReducer','firebasePushNotificationDataReducer','remoteUserDataReducer']
   }
   
 

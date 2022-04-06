@@ -63,12 +63,12 @@ const Stack = createStackNavigator();
   }, []);
 
   useEffect( ()=>{
-    const foregroundUnsubscribe =   FirebasePushNotificationSingleton.listenForegroundNotifications()
-
-    const tokenUnsubscribe = foregroundUnsubscribe[0];
-    const onMessageUnsubscribe = foregroundUnsubscribe[1]
-    return ()=>{tokenUnsubscribe();onMessageUnsubscribe()}
-  })
+     FirebasePushNotificationSingleton.checkNotificationPermission()
+     const unsubscribe = FirebasePushNotificationSingleton.listenForegroundNotifications()
+   
+  
+     return ()=>unsubscribe() 
+  },[])
   function ProviderScreens(){
     useEffect(()=>{
       LockOrientationToPortrait();

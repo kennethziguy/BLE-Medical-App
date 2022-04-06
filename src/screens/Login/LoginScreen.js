@@ -105,15 +105,14 @@ function Login(props) {
 
                          })
                         // return
-                     }).then(()=>{ 
-                        return  FirebasePushNotificationSingleton.signinExpireToken(response.session_token)
-                     }).catch((err)=>{
-                         reactotron.error('2222222222222222222222______ Login error',err)
+                     }).then(()=>{
+                         FirebasePushNotificationSingleton.requestNotificationPermission()
                      }).finally(()=>{
-                        update_auth_state(true,response.session_token);
+                            update_auth_state(true,response.session_token);
 
-                        setIsLoading(false);
-                        return FirebasePushNotificationSingleton.requestUserPermission()
+                            setIsLoading(false);
+                        
+                       
 
                      })
                      
@@ -232,8 +231,7 @@ function Login(props) {
                                                  loginUser()        
                                             }}
                                 title="Sign In"
-                                titleStyle={{color:"black",textAlign:"center"}}
-                                loading={isLoading}/>
+                               />
                         
                     </BoxShadow>
             <TouchableOpacity onPress={()=>props.navigation.navigate("ForgotPasswordScreen")}

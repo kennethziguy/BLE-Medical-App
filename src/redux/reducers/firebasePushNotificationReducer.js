@@ -4,7 +4,7 @@ const stateObject = {
     push_notification_action:null,
     push_notification_user_profile:"",
     provider_patient_recording_list:[],
-    deviceToken:''
+    hasNotificationPermission:false
 
 }
 
@@ -16,7 +16,7 @@ export  const firebasePushNotificationReducer = (state = stateObject,action)=>{
                 push_notification_action: action.push_notification_action,
                 push_notification_user_profile:action.push_notification_user_profile,
                 provider_patient_recording_list:state.provider_patient_recording_list,
-                deviceToken:state.deviceToken
+                hasNotificationPermission:state.hasNotificationPermission
             }
             state = currentState;
             break;
@@ -28,7 +28,8 @@ export  const firebasePushNotificationReducer = (state = stateObject,action)=>{
                 push_notification_action: state.push_notification_action,
                 push_notification_user_profile:state.push_notification_user_profile,
                 provider_patient_recording_list:list,
-                deviceToken:state.deviceToken
+                hasNotificationPermission:state.hasNotificationPermission
+
             }
                 state = addPatientState;
                 break;
@@ -43,18 +44,20 @@ export  const firebasePushNotificationReducer = (state = stateObject,action)=>{
                     push_notification_action: state.push_notification_action,
                     push_notification_user_profile:state.push_notification_user_profile,
                     provider_patient_recording_list:patientList,
-                    deviceToken:state.deviceToken
+                    hasNotificationPermission:state.hasNotificationPermission
                 }
                 state = removePatientState;
                 break;
-            case type.DEVICE_PUSH_NOTIFICATION_TOKEN:
-                const deviceTokenState = {
+          
+            case type.ACTIVATE_NOTIFICATION_PERMISSION:
+                const notificationPermission = {
                     push_notification_action: state.push_notification_action,
                     push_notification_user_profile:state.push_notification_user_profile,
                     provider_patient_recording_list:state.provider_patient_recording_list,
-                    deviceToken:action.deviceToken
+                    hasNotificationPermission:action.hasNotificationPermission
+
                 }
-                state = deviceTokenState;
+                state = notificationPermission;
             break;
         default:
             return state;

@@ -9,7 +9,8 @@ import { WindowECGHealthMetrics } from '../SignalComputation/WindowProcessing/He
 import { generateUniqueID } from '../Utils/IDGenerator';
 import { BASEURL } from './BASEURL';
 import { CENTRE_NAMESPACE } from './namespaces';
- 
+import * as NotificationAPI from '../../apis/notification/index'
+
 export const  ECGLiveView = (function(){
     var instance;
     function init(){
@@ -115,16 +116,24 @@ export const  ECGLiveView = (function(){
     
        
         return{
-            initialize:(id,userProfile)=>{
+            initialize:async (id,userProfile)=>{
                 disconnectFromSocket()
                 const uniqueConnectionID = generateUniqueID();
+
+                //Get user type
                 user_profile = userProfile;
                 const {user_type} = user_profile;
+
+                //Get Notification target IDs
+                const authToken = store.getState().authRespObject.token
+                const {notification_target_id}  = await  NotificationAPI.getNotificationIDList(authToken)
+
                 socket = io(BASEURL + CENTRE_NAMESPACE,{
                     query:{
                         assoc_id:id,
                         user_type:user_type,
-                        user_profile:JSON.stringify(user_profile)
+                        user_profile:JSON.stringify(user_profile),
+                        notification_target_id:notification_target_id
                     },
                     path: "/centre/liveview/",
                     timeout:50000

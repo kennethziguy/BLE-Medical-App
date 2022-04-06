@@ -2,6 +2,7 @@ import { View, Text } from 'react-native'
 import React from 'react'
 import {G,Line} from 'react-native-svg'
 import { scale } from 'react-native-size-matters'
+
 export default function CustomGrid ({ x, y, data, ticks }){
     function getIndexGrid(index){
         if(index % 160 === 0){

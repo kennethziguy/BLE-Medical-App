@@ -28,7 +28,6 @@ import RNFetchBlob from 'rn-fetch-blob';
                 const {notification_ids} = json
                 const data = json.user_profile;
                 data["ass_id"] = ass_id;
-                data["provider_noti_id"] = notification_ids;
                 store_user_information(data)
                 return json.user_profile
               }else{

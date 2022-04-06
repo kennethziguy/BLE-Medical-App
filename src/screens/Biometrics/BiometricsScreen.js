@@ -112,10 +112,12 @@ function BiometricsScreen(props) {
                                   const {notification_ids} = profile
                                   providerProfile["patient_noti_ids"] = notification_ids
                                   
-                                  ECGLiveView.getInstance().initialize(ass_id,providerProfile)
+                                  ECGLiveView.getInstance().initialize(ass_id,providerProfile).then().catch().finally(()=>{
+                                    props.navigation.navigate("DashboardScreens") 
+                                    setHasSelectedABatch(false)
+                                  })
               
-                                props.navigation.navigate("DashboardScreens") 
-                                setHasSelectedABatch(false)
+                              
                                 })
                                 setHasSelectedABatch(true)
                                 
