@@ -9,11 +9,14 @@ export class AnomalyItemData{
     itemData
     labeledRanges 
     assID
+    firstLabelData
 
     constructor(data = {},ID){
         this.itemData = data;
         this.assID = ID;
         this.labeledRanges = labeledMap
+        this.firstLabelData = []
+        this.initFirstLabeledData()
     }
     getLabel(){
        const {label = null} = this.itemData;
@@ -35,7 +38,7 @@ export class AnomalyItemData{
        return pvc_pred === null?[]:pvc_pred
     }
 
-  getFirstLabeledData(){ //returns the first labeled segment in the data
+  initFirstLabeledData(){ //returns the first labeled segment in the data
     const {beat_positions = [],signal = []} = this.itemData;
     let result = []
     if(beat_positions.length > 0){
@@ -46,6 +49,7 @@ export class AnomalyItemData{
                 max:v+217
             }
             const value = signal.slice(key.min,key.max + 1)
+            this.firstLabelData = [...value]
             this.labeledRanges.set(key,[...value])
 
         })
@@ -55,6 +59,7 @@ export class AnomalyItemData{
        const firtAnomalyIndex =  getLabelTypeIndex(this.getAnomalyPredList());
        const labeledValues = retrieveLabelValues(signal,firtAnomalyIndex)
        result  =  [...labeledValues.result]
+       this.firstLabelData = [...labeledValues.result]
 
        const key ={
            min:labeledValues.min,
@@ -68,6 +73,9 @@ export class AnomalyItemData{
     }
     return result
   }
+  getFirstLabeledData(){
+        return this.firstLabelData
+    }
     getAllDataPoints(){
         const result = []
  

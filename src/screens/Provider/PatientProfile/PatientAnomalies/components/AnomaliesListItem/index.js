@@ -7,7 +7,7 @@ import { LineChart,Grid } from 'react-native-svg-charts'
 import { scale } from 'react-native-size-matters'
 import { AnomalyItemData } from './AnomalyItemData'
 import {Avatar} from 'react-native-elements'
-
+import LabeledChart from '../LabeledChart.js'
 export default function AnomalyItem({itemProps,props,selectedFilter,navigation,assID}) {
 
   const itemData = new AnomalyItemData(itemProps,assID)
@@ -20,24 +20,7 @@ export default function AnomalyItem({itemProps,props,selectedFilter,navigation,a
 
     
     
-      function LabeledChart(){
-        return(
-          <LineChart
-          style={{ height: '85%',paddingLeft:'3%',paddingRight:'3%',width: 0.95 * Dimensions.get('screen').width }}
-          data={labeledAnomaly}
-          svg={{ stroke: '#F2668B',strokeWidth:scale(2) }}
-          contentInset={{ top: 20, bottom: 20 }}
-          key={JSON.stringify(itemProps.signal)}
-      >
-      <View style={{margin:'1%'}}>
-        
-         <Text style={{color:'black',fontWeight:'bold',fontSize:scale(12)}}>{itemData.getLabel()}</Text>
-        
-
-      </View>
-      </LineChart>
-        )
-      }
+   
       
       function ReviewComponent(){
         return(
@@ -83,18 +66,17 @@ export default function AnomalyItem({itemProps,props,selectedFilter,navigation,a
           return (
            <View style={styles.cardItem}>
                <TouchableOpacity onPress={()=>{
-                props.navigation.navigate('FocusAnomalyScreen',{
+                props.navigation.navigate('EditNotesScreen',{
                     item:itemData
                 })
-            }}  style={{height:'90%'}}>
+            }}  style={{height:'95%'}}>
                  <View style={{flexDirection:'column',}}>
 
-                <LabeledChart/>
+                <LabeledChart label={itemData.getLabel()} labeledAnomalyData={itemData.getFirstLabeledData()} height={'85%'}/>
                 <ReviewComponent/>
              </View>
             </TouchableOpacity>
 
-            <NotesItem/>
            </View>
           )
       }
@@ -115,6 +97,7 @@ const styles = StyleSheet.create({
     borderColor:'grey',
     marginTop:scale(10),
     marginBottom:scale(10),
+    paddingBottom:scale(10),
     width:'100%',
     height:scale(170),
     backgroundColor:`#DBE2E9`,

@@ -8,7 +8,7 @@ import { mean, range } from 'mathjs'
 
 const {height,width} = Dimensions.get('screen');
 
-export default function GraphItem({data,index,dataLength,scrollToIndex,FlatListRef}) {
+export default function GraphItem({data,index,dataLength,scrollToIndex,FlatListRef,hasHeight,stroke}) {
 
   const {label,signal,rhythm} = data;
   const [labelRange,setLabelRange] = useState([])
@@ -54,42 +54,49 @@ export default function GraphItem({data,index,dataLength,scrollToIndex,FlatListR
     return BLESignalProcessingBridge.getInstance().displayECGData(signal,333.333)
 
   },[data])
-  return (
-    <View style={{flex:1}}>
+
+  const verticalHeight = height/dataLength
+    const GaphItemCallback = useCallback(()=>{
+      return(
+        <View style={{flex:1}}>
            
-    <LineChart
-      ref={chartRef}
-             style={[{ alignSelf:"center",width:(height*2.5)/dataLength,height:'90%',alignSelf:"center",borderBottomWidth:scale(2),borderColor:"white",},index === 0?{
-              borderLeftWidth:scale(2),
-             }:{}]}
-             data={ processSignal(signal) }
-             
-             svg={{ 
-                 scale:0,
-                 strokeOpacity:10,
-                 stroke: label?'#ED3102':'#8DC9AA',
+        <LineChart
+          ref={chartRef}
+                 style={[{ alignSelf:"center",width:hasHeight?verticalHeight:(height*2.5)/dataLength,height:'90%',alignSelf:"center",borderBottomWidth:scale(2),borderColor:"white",},index === 0?{
+                  borderLeftWidth:scale(2),
+                 }:{}]}
+                 data={ processSignal(signal) }
                  
-             }}
-             animate={false}
-             animationDuration={1000}
-             numberOfTicks={50}
-           >
-             <CustomGrid />
-             
-      </LineChart>
-      <XAxis
-                    style={{ marginHorizontal: scale(-10) }}
-                    data={labelRange}
-                    formatLabel={(value, index) => {
-
-                     return labelRange[value]
-                    }}
-                    
-                    contentInset={{ left: scale(12), right: scale(0) }}
-                    svg={{ fontSize: scale(12), fill: label?'#ED3102':'#8DC9AA',fillOpacity:1,fontWeight:'700' }}
-
-                />
-        
-    </View>
+                 svg={{ 
+                     scale:0,
+                     strokeOpacity:10,
+                     stroke: label?'#ED3102':'#8DC9AA',
+                     
+                 }}
+                 animate={false}
+                 animationDuration={1000}
+                 numberOfTicks={50}
+               >
+                 <CustomGrid />
+                 
+          </LineChart>
+          <XAxis
+                        style={{ marginHorizontal: scale(-10) }}
+                        data={labelRange}
+                        formatLabel={(value, index) => {
+    
+                         return labelRange[value]
+                        }}
+                        
+                        contentInset={{ left: scale(12), right: scale(0) }}
+                        svg={{ fontSize: scale(12), fill: label?'#ED3102':'#8DC9AA',fillOpacity:1,fontWeight:'700' }}
+    
+                    />
+            
+        </View>
+      )
+    },[data])
+  return (
+   <GaphItemCallback/>
   )
 }

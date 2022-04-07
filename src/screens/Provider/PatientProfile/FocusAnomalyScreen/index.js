@@ -40,10 +40,7 @@ const {height,width} = Dimensions.get('screen');
         }
         },[props.navigation]);
 
-        useEffect(()=>{
-          AnomalyItemData.setHasBeenReviewed().then().catch()
-        },[props.navigation])
-
+       
       
        const processSignal  = useCallback((signal = [])=>{
         

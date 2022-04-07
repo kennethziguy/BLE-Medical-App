@@ -20,7 +20,7 @@ export default function AnomaliesSectionList({props,filteredAnomaliesList,refres
 
   },[filteredAnomaliesList])
 
-   
+  
     function NoAnomalies(){
         return(
           <View style={{flex:1,alignItems:"center",justifyContent:"center",alignSelf:"center",margin:scale(10),marginTop:"55%"}}>

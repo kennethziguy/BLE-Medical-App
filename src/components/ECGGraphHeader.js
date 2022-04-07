@@ -34,7 +34,7 @@ import { set_push_notification_data } from '../redux/actions/firebasePushNotific
      )
     return (
         <View style={{flexDirection:"row",alignItems:"center",paddingBottom:'1%'}}>
-           <View style={{width:'28.57%',flexDirection:'row'}}>
+           <View style={{width:'22%',flexDirection:'row'}}>
               <Pressable style={{alignSelf:"center",position:'relative',top:scale(10),padding:scale(10),zIndex:1}} onPressOut={()=>props.navigation.goBack()}>
                     <Image style={{width:scale(32),marginLeft:'3%',height:scale(32),alignSelf:'center'}} source={require("../assets/icons/left-arrow.png")}/>
                 </Pressable>

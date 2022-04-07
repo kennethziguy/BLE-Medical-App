@@ -109,7 +109,19 @@ import { FilterAnomalyList } from './components/Filter/FilterAnomalyList'
       }
   
    
-
+      function AnomaliesCount(){
+        return(
+          <View
+          style={{width:'95%',padding:scale(10),borderRadius:scale(10),alignSelf:'center',marginTop:'5%',alignContent:'center',alignItems:'center',backgroundColor:'rgba(20,38,78,200)'}}>
+          <Text style={{color:'white',width:'100%',fontWeight:'900',fontSize:scale(20),textAlign:'left'}}> Health Status</Text>
+         
+          <View style={{marginTop:scale(20),width:'100%'}}>
+              <Text style={{color:'white',width:'100%',fontWeight:'300',fontSize:scale(12),textAlign:'left'}}> This patient has had 5 PVC</Text>
+          </View>
+    
+        </View>
+        )
+      }
     
     
   return (
