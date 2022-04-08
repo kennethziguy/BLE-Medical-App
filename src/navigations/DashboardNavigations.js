@@ -9,10 +9,11 @@ import {connect} from 'react-redux'
 import {  setConnectedDevice } from '../redux/actions/DeviceActions/actions'
 import {store_user_information} from '../redux/actions/UserDataStorageActions/actions'
 import {MainUserManagement} from '../model/UserManagement/MainUserManagement'
-import { registerCustomIconType,Divider,Icon } from 'react-native-elements';
+import { registerCustomIconType,Divider,Icon,Avatar } from 'react-native-elements';
 import Heartbottomnavigation from '../assets/icons/HeartbottomnavigationIcon'
 import CompanyIcon from '../assets/icons/CompanyIcon';
 import { scale } from 'react-native-size-matters';
+import TrendsBottomNavigationIcon from '../assets/icons/TrendsIcon';
 
 // MaterialCommunityIcons: chart-timeline-variant
 function CustomButtonTab({ state, descriptors, navigation,connectedDevice,isPatient,isProvider,isDeviceConnected }) {
@@ -89,12 +90,8 @@ function CustomButtonTab({ state, descriptors, navigation,connectedDevice,isPati
                 {label === "ECG"?
                 <Heartbottomnavigation width={scale(43)} height={scale(43)} fill={"white"} alignSelf="center"/>:
                 label === "Dashboard"?<CompanyIcon width={scale(43)} height={scale(43)} fill={isFocused ? '#8DC9AA' : 'white'} alignSelf="center"/>:
-                <Icon
-                  name='timeline'
-                  type='MaterialIcons'
-                  color={isFocused ? '#8DC9AA' : 'white'}
-                  size={scale(43)}
-                />}
+                <TrendsBottomNavigationIcon fill={isFocused ? '#8DC9AA' : 'white'} alignSelf="center" width={scale(43)} height={scale(43)}/>    
+                }
                   <Divider style={{height:2,marginLeft:scale(30),marginRight:scale(30),marginTop:scale(10),backgroundColor: isFocused ? '#8DC9AA' : 'white'}}/>
                   <Text style={{ color: isFocused ? '#8DC9AA' : 'white' ,fontSize:scale(16),textAlign:"center"}}>
                     {label}
