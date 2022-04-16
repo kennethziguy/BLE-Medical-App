@@ -66,7 +66,6 @@ export class AnomalyItemData{
            rpeak:labeledValues.rpeak,
            max:labeledValues.max
        }
-        console.log('mmmmmmm',Object.keys(key))
        
        this.labeledRanges.set(key,[...labeledValues.result])
 

@@ -11,10 +11,15 @@ import LabeledChart from '../../LabeledChart.js'
 import Animated from 'react-native-reanimated';
 import GraphList from '../../../../FocusAnomalyScreen/components/GraphList';
 import { Card, ListItem, Button, Icon } from 'react-native-elements'
+import { LineChart,XAxis } from 'react-native-svg-charts'
+import CustomGrid from '../../../../FocusAnomalyScreen/components/CustomGrid';
+import { PinchGestureHandler, State } from 'react-native-gesture-handler'
+import ECGPaperScale from '../../../../../../../components/ECGPaperScale';
 
 export default function EditNotes(props){
     const [open, setOpen] = useState(false);
     const management = new MainUserManagement(store.getState().userDataStorageObject.userProfile)
+    const [scaleGraph,setScaleGraph] = useState(new Animated.Value(1))
 
     const {route} = props
     const {params} = route
@@ -177,24 +182,17 @@ export default function EditNotes(props){
       )
     }
 
-   
-
 function GridGraph(){
+    const {signal} = AnomalyItemData.getAllDataPoints()[0]
   return(
     <View style={{flex:2,}}>
     <View style={{flexDirection:"row",flex:1}}>
-     <Text style={[
-         {color:"white",textAlign:"center",justifyContent:"center",height:scale(20),marginTop:scale(110),fontSize:scale(8)},
-         {transform: [{ rotate: '-90deg'}]}
-        
-     ]}>mVolts</Text>
+ 
     
       
-          <GraphList data={AnomalyItemData.getAllDataPoints()} hasHeight={true} />
+          <ECGPaperScale data={signal}/>
     </View>
-    <View style={{flexDirection:'row',marginTop:'-2%'}}>
-    <Text style={{color:"white",textAlign:"center",marginLeft:scale(30),justifyContent:"flex-end",fontSize:scale(8),width:'80%'}}>Time(ms)</Text>
-
+    <View style={{flexDirection:'row',justifyContent:'flex-end',marginTop:'-2%'}}>
     <TouchableOpacity onPressOut={()=>  props.navigation.navigate('FocusAnomalyScreen',{
                     item:AnomalyItemData
                 })}>
@@ -251,7 +249,7 @@ function GridGraph(){
 
              <TouchableOpacity    containerStyle={{
               alignSelf:'center',marginTop:scale(20),width:'60%',
-              alignItems:'center',height:'8%',marginBottom:scale(50),
+              alignItems:'center',height:'7%',marginBottom:scale(50),
               backgroundColor:'#8DC9AA',borderRadius:scale(10)
             }} 
             onPress={async () => {
@@ -338,5 +336,7 @@ function GridGraph(){
           fontSize:scale(15),
           padding:scale(3),
           textAlignVertical:'top',
+          minHeight:'20%',
+          marginBottom:'10%'
         }
   })

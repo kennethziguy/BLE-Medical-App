@@ -3,11 +3,12 @@ import React from 'react'
 import {G,Line} from 'react-native-svg'
 import { scale } from 'react-native-size-matters'
 
-export default function CustomGrid ({ x, y, data, ticks }){
+export default function CustomGrid (props){
+  const { x, y, data, ticks,belowChart,path,line } = props
     function getIndexGrid(index){
-        if(index % 160 === 0){
+        if(index % 66 === 0){
           return 'EXTRA 1 SECOND'
-        }else if(index % 32 === 0 && index % 160 !== 0){
+        }else if(index % 13 === 0 || index === 0){
 
           return 'EXTRA 100 MS'
         }else{
@@ -16,19 +17,19 @@ export default function CustomGrid ({ x, y, data, ticks }){
     }
     
         return(
-          <G>
+          <G >
             
             {// Horizontal grid
-            ticks.map((v,tick) =>{
-              return tick % 5 === 0?<Line key={tick} x1={'0%'} x2={'100%'} y1={y(v)} y2={y(v)} stroke={'white'} strokeOpacity={0.3} strokeWidth={scale(3)}/>:
-              <Line key={tick} x1={'0%'} x2={'100%'} y1={y(v)} y2={y(v)} stroke={'white'} strokeOpacity={0.2} strokeWidth={scale(1)}/>
+            ticks.map((v,index) =>{
+              return index % 5 === 0?<Line key={index} x1={'0%'} y2={y(v)} x2={'200%'} y1={y(v)} stroke={'#BF665E'} strokeOpacity={1} strokeWidth={scale(2)}/>:
+                                 <Line key={index} x1={'0%'} y2={y(v)} x2={'200%'} y1={y(v)} stroke={'#BF665E'} strokeOpacity={0.6} strokeWidth={scale(1)}/>
 
             }
             )}
             {// Vertical grid
           data.map((v, index) => {
-            return getIndexGrid(index) === 'EXTRA 1 SECOND'?<Line key={index} y1={'0%'} y2={'100%'} x1={x(index)} x2={x(index)} stroke={'white'} strokeOpacity={0.3} strokeWidth={scale(3)} />:
-            getIndexGrid(index) === 'EXTRA 100 MS'?<Line key={index} y1={'0%'} y2={'100%'} x1={x(index)} x2={x(index)} stroke={'white'} strokeOpacity={0.2} strokeWidth={scale(1)} />:<></>
+            return index % 65 === 0?<Line key={index} y1={'0%'} y2={'100%'} x1={x(index)} x2={x(index)} stroke={'#BF665E'} strokeOpacity={1} strokeWidth={scale(2)} />:
+                   index%13 === 0?<Line key={index} y1={'0%'} y2={'100%'} x1={x(index)} x2={x(index)} stroke={'#BF665E'} strokeOpacity={0.6} strokeWidth={scale(1)} />:<></>
 
             })}
         </G>

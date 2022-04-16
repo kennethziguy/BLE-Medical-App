@@ -48,7 +48,6 @@ export default function GraphItem({data,index,dataLength,scrollToIndex,FlatListR
       animated:true,
     })
   }
-
   const processSignal  = useCallback((signal = [])=>{
         
     return BLESignalProcessingBridge.getInstance().displayECGData(signal,333.333)
@@ -56,28 +55,34 @@ export default function GraphItem({data,index,dataLength,scrollToIndex,FlatListR
   },[data])
 
   const verticalHeight = height/dataLength
+
     const GaphItemCallback = useCallback(()=>{
       return(
         <View style={{flex:1}}>
            
         <LineChart
           ref={chartRef}
-                 style={[{ alignSelf:"center",width:hasHeight?verticalHeight:(height*2.5)/dataLength,height:'90%',alignSelf:"center",borderBottomWidth:scale(2),borderColor:"white",},index === 0?{
+                 style={[{ alignSelf:"center",width:hasHeight?verticalHeight:(height*2.5)/dataLength,height:'90%',alignSelf:"center",borderBottomWidth:scale(2),borderColor:"white",backgroundColor:'white'},index === 0?{
                   borderLeftWidth:scale(2),
                  }:{}]}
                  data={ processSignal(signal) }
                  
                  svg={{ 
-                     scale:0,
-                     strokeOpacity:10,
-                     stroke: label?'#ED3102':'#8DC9AA',
+                     strokeOpacity:2,
+                     stroke: '#001542',//label?'#ED3102':'#8DC9AA',
+                     strokeWidth:scale(1.5),
+                   scaleX:scale(0.8),
+                   scaleY:scale(0.6),
+                   translateY:scale(30)
+
+                    
+
                      
                  }}
                  animate={false}
                  animationDuration={1000}
-                 numberOfTicks={50}
                >
-                 <CustomGrid />
+                 <CustomGrid  belowChart={true}/>
                  
           </LineChart>
           <XAxis

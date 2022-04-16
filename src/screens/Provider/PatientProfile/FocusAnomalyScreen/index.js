@@ -12,6 +12,7 @@ import { LockOrientationInLandscape, LockOrientationToPortrait } from '../../../
 import { mean, range } from 'mathjs';
 import CustomGrid from './components/CustomGrid';
 import GraphList from './components/GraphList';
+import ECGPaperScale from '../../../../components/ECGPaperScale';
 
 const {height,width} = Dimensions.get('screen');
 
@@ -48,6 +49,8 @@ const {height,width} = Dimensions.get('screen');
     
       },[props.route.params,props.signalType])
       
+      const {signal = []} = AnomalyItemData.getAllDataPoints()[0]
+
     
 
         
@@ -63,20 +66,13 @@ const {height,width} = Dimensions.get('screen');
    <View style={{flexDirection:"row",justifyContent:"center",marginBottom:scale(8)}}>
    
    </View>
-   <View style={{flex:2,}}>
-      <View style={{flexDirection:"row",flex:1}}>
-       <Text style={[
-           {color:"white",textAlign:"center",justifyContent:"center",height:scale(30),marginTop:scale(80)},
-           {transform: [{ rotate: '-90deg'}]}
-          
-       ]}>mVolts</Text>
+     
       
         
-            <GraphList data={AnomalyItemData.getAllDataPoints()}/>
-      </View>
-      <Text style={{color:"white",textAlign:"center",marginRight:scale(30),justifyContent:"flex-end"}}>Time(ms)</Text>
+          <View style={{flex:1}}>
+            <ECGPaperScale data={processSignal(signal)}/>
+          </View>
       
-   </View>
     
     </SafeAreaView>
   
