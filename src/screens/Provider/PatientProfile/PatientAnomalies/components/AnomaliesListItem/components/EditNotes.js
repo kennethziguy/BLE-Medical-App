@@ -189,11 +189,11 @@ function GridGraph(){
  
     
       
-          <ECGPaperScale firstAnomalySegment={AnomalyItemData.getAllDataPoints()[0].signal} />
+          <ECGPaperScale firstAnomalySegment={AnomalyItemData.getAllDataPoints()[0].signal} type={AnomalyItemData.getLabel()}/>
     </View>
     <View style={{flexDirection:'row',justifyContent:'flex-end',marginTop:'-2%'}}>
     <TouchableOpacity onPressOut={()=>  props.navigation.navigate('FocusAnomalyScreen',{
-                    item:AnomalyItemData
+                    item:AnomalyItemData,
                 })}>
           <Avatar 
                   source={require("../../../../../../../assets/icons/expand.png")}

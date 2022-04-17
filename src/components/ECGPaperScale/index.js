@@ -1,4 +1,4 @@
-import { View, Text,Animated,Dimensions,InteractionManager } from 'react-native'
+import { View, Text,Animated,Dimensions,InteractionManager, Vibration } from 'react-native'
 import React, { useState,useEffect, memo, useMemo, useCallback } from 'react'
 import { G, Line,Svg,Polyline,LinearGradient,Defs,Stop,Circle,Rect } from 'react-native-svg'
 import { PinchGestureHandler } from 'react-native-gesture-handler'
@@ -11,8 +11,9 @@ import { chooseSignalComputation } from '../../redux/actions/SignalComputation/a
 import { BLESignalProcessingBridge } from '../../model/SignalComputation/BLESignalProcessingBridge'
 import { connect } from 'react-redux'
 import { Slider } from 'react-native-elements';
+import { e } from 'mathjs'
 
-function ECGPaperScale({anomalySegementList,firstAnomalySegment}){
+function ECGPaperScale({anomalySegementList,firstAnomalySegment,type}){
     const [scaleGraph,setScaleGraph] = useState(new Animated.Value(1))
     const [displayData,setDisplayData] = useState(defineGraphWidth())
 
@@ -45,10 +46,11 @@ function ECGPaperScale({anomalySegementList,firstAnomalySegment}){
         const [labelData,setLabeledData] = useState([])
 
         useEffect(()=>{
-            InteractionManager.runAfterInteractions(
+            InteractionManager.runAfterInteractions(()=>{
                 FocusAnomalyMethods.extractGradientPercentages(anomalySegementList).then((data)=>{
                     setLabeledData(data) 
-                }))
+                })
+            })
          
                
               
@@ -71,8 +73,8 @@ function ECGPaperScale({anomalySegementList,firstAnomalySegment}){
         const [graphScale,setGraphScale] = useState(0.1)
       
         return(
-            <View style={{  justifyContent: 'center',position:'absolute',width:'70%',height:'7%',top:'83%',alignSelf:'center', }}>
-            <Text style={{color:'#EFDD8D',width:'25%',textAlign:'center',fontSize:scale(12),fontWeight:'900',paddingTop:scale(1.5)}}>{Math.round(graphScale * 10)}x</Text>
+            <View style={{  justifyContent: 'center',position:'absolute',width:'70%',height:'8%',top:'82%',alignSelf:'center',padding:scale(3) }}>
+            <Text style={{color:'#EFDD8D',width:'25%',textAlign:'center',fontSize:scale(12),fontWeight:'900',paddingTop:scale(2),marginTop:scale(1)}}>{Math.round(graphScale * 10)}x</Text>
 
             <Slider
             value={graphScale}
@@ -86,7 +88,7 @@ function ECGPaperScale({anomalySegementList,firstAnomalySegment}){
                }
 
             }}
-            thumbStyle={{ height: scale(20), width: scale(20), backgroundColor: '#BF4904' }}
+            thumbStyle={{ height: scale(20), width: scale(20), backgroundColor: '#BFBFBF' }}
             thumbProps={{
               Component: Animated.Image,
               source: require('../../assets/icons/button.png'),
@@ -97,6 +99,8 @@ function ECGPaperScale({anomalySegementList,firstAnomalySegment}){
         )
     },[])
 
+       
+    
     function Graph(){
 
         return(
@@ -112,7 +116,6 @@ function ECGPaperScale({anomalySegementList,firstAnomalySegment}){
         }
       )}
   onHandlerStateChange={(event)=>{
-   console.log(event)
   }}
   >
      <Animated.ScrollView 
@@ -136,9 +139,9 @@ function ECGPaperScale({anomalySegementList,firstAnomalySegment}){
                    strokeOpacity:1,
                    stroke: anomalySegementList === undefined?'#FA141D':"url(#gradient)",
                    strokeWidth:scale(2),
-                   scaleX:scale(0.84),
-                   scaleY:scale(0.6),
-                   translateY:scale(30),
+                   scaleX:0.99,
+                   scaleY:0.80,
+                   translateY:scale(25)
                    
    
                    
@@ -148,6 +151,7 @@ function ECGPaperScale({anomalySegementList,firstAnomalySegment}){
                >
                <CustomGrid  belowChart={true}/>
                <Gradient />
+               {type?<Text style={{fontWeight:'900',fontSize:scale(12),paddingLeft:scale(10),color:'#FA141D'}}>{type}</Text>:<></>}
            </LineChart>
        </View>
          

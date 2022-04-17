@@ -63,7 +63,7 @@ export default function FocusAnomalyScreen(props) {
       
         
           <View style={{flex:1}}>
-            <ECGPaperScale data={signal} anomalySegementList={AnomalyItemData.getAllDataPoints()}/>
+            <ECGPaperScale data={signal} anomalySegementList={AnomalyItemData.getAllDataPoints()} type={AnomalyItemData.getLabel()}/>
           </View>
       
     
