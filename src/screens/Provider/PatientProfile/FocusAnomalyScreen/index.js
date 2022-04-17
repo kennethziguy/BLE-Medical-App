@@ -56,11 +56,9 @@ export default function FocusAnomalyScreen(props) {
     <View style={{flex:1,backgroundColor:"black"}}>
     <SafeAreaView style={{flex:1}}>
   <ECGGraphHeader navigation={props.navigation}/>
-  <Text style={{fontSize:scale(26),color:"#8DC9AA",textAlign:"center",justifyContent:"center"}}> {AnomalyItemData.getLabelDateTime()}</Text>
+  <Text style={{fontSize:scale(12),color:"#BFBFBF",textAlign:"right",justifyContent:"center"}}> {AnomalyItemData.getLabelDateTime()}</Text>
 
-   <View style={{flexDirection:"row",justifyContent:"center",marginBottom:scale(8)}}>
-   
-   </View>
+ 
      
       
         

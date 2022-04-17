@@ -1,5 +1,5 @@
 import { View, Text,Animated,Dimensions,InteractionManager } from 'react-native'
-import React, { useState,useEffect } from 'react'
+import React, { useState,useEffect, memo, useMemo, useCallback } from 'react'
 import { G, Line,Svg,Polyline,LinearGradient,Defs,Stop,Circle,Rect } from 'react-native-svg'
 import { PinchGestureHandler } from 'react-native-gesture-handler'
 import { LineChart,Path } from 'react-native-svg-charts'
@@ -10,6 +10,7 @@ import * as FocusAnomalyMethods from './controller'
 import { chooseSignalComputation } from '../../redux/actions/SignalComputation/actions'
 import { BLESignalProcessingBridge } from '../../model/SignalComputation/BLESignalProcessingBridge'
 import { connect } from 'react-redux'
+import { Slider } from 'react-native-elements';
 
 function ECGPaperScale({anomalySegementList,firstAnomalySegment}){
     const [scaleGraph,setScaleGraph] = useState(new Animated.Value(1))
@@ -65,6 +66,37 @@ function ECGPaperScale({anomalySegementList,firstAnomalySegment}){
        )
     }
  
+    
+    const GraphScaleMemo = useCallback(()=>{
+        const [graphScale,setGraphScale] = useState(0.1)
+      
+        return(
+            <View style={{  justifyContent: 'center',position:'absolute',width:'70%',height:'7%',top:'83%',alignSelf:'center', }}>
+            <Text style={{color:'#EFDD8D',width:'25%',textAlign:'center',fontSize:scale(12),fontWeight:'900',paddingTop:scale(1.5)}}>{Math.round(graphScale * 10)}x</Text>
+
+            <Slider
+            value={graphScale}
+            step={0.1}
+            minimumValue={0.1}
+            style={{position:'absolute',width:'60%',height:'5%',top:'83%',alignSelf:'center',padding:scale(2)}}
+            onValueChange={(value) => {
+                console.log(value)
+               if(value > 0){
+                setGraphScale(value )
+                setDisplayData(defineGraphWidth() * Math.round((graphScale * 10)))
+               }
+
+            }}
+            thumbStyle={{ height: scale(20), width: scale(20), backgroundColor: '#BF4904' }}
+            thumbProps={{
+              Component: Animated.Image,
+              source: require('../../assets/icons/button.png'),
+            }}
+          />
+
+          </View>
+        )
+    },[])
 
     function Graph(){
 
@@ -139,7 +171,7 @@ function ECGPaperScale({anomalySegementList,firstAnomalySegment}){
           
            
            <Text style={{color:"white",textAlign:"center",flex:1,justifyContent:"flex-end"}}>Time(ms)</Text>
-
+                <GraphScaleMemo/>
       </View>
     )
   }
