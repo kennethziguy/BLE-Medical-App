@@ -35,7 +35,7 @@ export  function displayFilteredData(list = [],hasAnomalyLabels){
     }
 }
 
-export  function extractGradientPercentages(anomalySegementList = []){
+export async function extractGradientPercentages(anomalySegementList = []){
   const total =   extractEveryDataPoints(anomalySegementList).length
     let result = [];
     let percentageStart = 0

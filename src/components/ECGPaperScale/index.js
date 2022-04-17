@@ -45,14 +45,14 @@ function ECGPaperScale({anomalySegementList,firstAnomalySegment}){
         const [labelData,setLabeledData] = useState([])
 
         useEffect(()=>{
-           
-            InteractionManager.runAfterInteractions(()=>{
-             
-                const gradientList =  FocusAnomalyMethods.extractGradientPercentages(anomalySegementList)
-                setLabeledData(gradientList)            })
+            InteractionManager.runAfterInteractions(
+                FocusAnomalyMethods.extractGradientPercentages(anomalySegementList).then((data)=>{
+                    setLabeledData(data) 
+                }))
+         
                
-            
-        },[])
+              
+        },[anomalySegementList,firstAnomalySegment])
      
        return(
         <Defs key={'gradient'}>
@@ -80,7 +80,6 @@ function ECGPaperScale({anomalySegementList,firstAnomalySegment}){
             minimumValue={0.1}
             style={{position:'absolute',width:'60%',height:'5%',top:'83%',alignSelf:'center',padding:scale(2)}}
             onValueChange={(value) => {
-                console.log(value)
                if(value > 0){
                 setGraphScale(value )
                 setDisplayData(defineGraphWidth() * Math.round((graphScale * 10)))
@@ -135,7 +134,7 @@ function ECGPaperScale({anomalySegementList,firstAnomalySegment}){
                
                svg={{ 
                    strokeOpacity:1,
-                   stroke: anomalySegementList !== undefined?`url(#gradient)`:'#FA141D',
+                   stroke: anomalySegementList === undefined?'#FA141D':"url(#gradient)",
                    strokeWidth:scale(2),
                    scaleX:scale(0.84),
                    scaleY:scale(0.6),
@@ -145,8 +144,7 @@ function ECGPaperScale({anomalySegementList,firstAnomalySegment}){
                    
                }}
                numberOfTicks={20}
-               animate={true}
-               animationDuration={1000}
+             
                >
                <CustomGrid  belowChart={true}/>
                <Gradient />
