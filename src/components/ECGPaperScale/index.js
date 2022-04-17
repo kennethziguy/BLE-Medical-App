@@ -1,18 +1,22 @@
-import { View, Text,Animated,Dimensions } from 'react-native'
+import { View, Text,Animated,Dimensions,InteractionManager } from 'react-native'
 import React, { useState,useEffect } from 'react'
-import { G, Line,Svg,Polyline,LinearGradient,Defs,Stop } from 'react-native-svg'
+import { G, Line,Svg,Polyline,LinearGradient,Defs,Stop,Circle,Rect } from 'react-native-svg'
 import { PinchGestureHandler } from 'react-native-gesture-handler'
 import { LineChart,Path } from 'react-native-svg-charts'
 import { scale } from 'react-native-size-matters'
 import CustomGrid from '../../screens/Provider/PatientProfile/FocusAnomalyScreen/components/CustomGrid'
 import * as ScreenOrientation from 'expo-screen-orientation'
+import * as FocusAnomalyMethods from './controller'
+import { chooseSignalComputation } from '../../redux/actions/SignalComputation/actions'
+import { BLESignalProcessingBridge } from '../../model/SignalComputation/BLESignalProcessingBridge'
+import { connect } from 'react-redux'
 
-export default function ECGPaperScale({data}){
+function ECGPaperScale({anomalySegementList,firstAnomalySegment}){
     const [scaleGraph,setScaleGraph] = useState(new Animated.Value(1))
     const [displayData,setDisplayData] = useState(defineGraphWidth())
 
     useEffect(()=>{
-        const unsubscribe = ScreenOrientation.addOrientationChangeListener((data)=>{
+        const unsubscribe = ScreenOrientation.addOrientationChangeListener(()=>{
             const graphWidth = defineGraphWidth()
 
             setDisplayData(graphWidth)
@@ -20,42 +24,49 @@ export default function ECGPaperScale({data}){
         })
        
         return ()=>unsubscribe.remove()
-    },[data])
-  
+    },[anomalySegementList,firstAnomalySegment])
+    
     
     function defineGraphWidth(){
         const {height,width} = Dimensions.get('window');
 
         let result;
         if(height > width){
-            result =  width * 1.5
+            result =  width * 1.2
         }else{
-            result = width 
+            result = width
         }
 
         return result
     }
     
-    const Gradient = () => (
+    function  Gradient() {
+        const [labelData,setLabeledData] = useState([])
+
+        useEffect(()=>{
+           
+            InteractionManager.runAfterInteractions(()=>{
+             
+                const gradientList =  FocusAnomalyMethods.extractGradientPercentages(anomalySegementList)
+                setLabeledData(gradientList)            })
+               
+            
+        },[])
+     
+       return(
         <Defs key={'gradient'}>
             <LinearGradient id={'gradient'} x1={'0'} y1={'0%'} x2={'100%'} y2={'0%'}>
-                <Stop offset={'0%'}  stopColor={'#02733E'}/>
-                <Stop offset={'33%'} stopColor={'#02733E'}/>
-                <Stop offset={'34%'} stopColor={'red'}/>
-                <Stop offset={'67%'} stopColor={'red'}/>
-                <Stop offset={'68%'}  stopColor={'#02733E'}/>
-                <Stop offset={'100%'} stopColor={'#02733E'}/>
+        
+            { labelData.length > 0?labelData:<></>}
 
+        </LinearGradient>
 
-            </LinearGradient>
-         
-        </Defs>
-    )
-
-  
+    </Defs>
+       )
+    }
+ 
 
     function Graph(){
-
 
         return(
             <PinchGestureHandler
@@ -88,11 +99,11 @@ export default function ECGPaperScale({data}){
        
        <LineChart
                style={{ alignSelf:"center",width:displayData,alignSelf:"center",borderColor:"white",backgroundColor:'white'}}
-               data={data}
+               data={FocusAnomalyMethods.displayFilteredData(anomalySegementList !== undefined?anomalySegementList:firstAnomalySegment,anomalySegementList)}
                
                svg={{ 
                    strokeOpacity:1,
-                   stroke:  'url(#gradient)',
+                   stroke: anomalySegementList !== undefined?`url(#gradient)`:'#FA141D',
                    strokeWidth:scale(2),
                    scaleX:scale(0.84),
                    scaleY:scale(0.6),
@@ -102,11 +113,11 @@ export default function ECGPaperScale({data}){
                    
                }}
                numberOfTicks={20}
-               animate={false}
+               animate={true}
                animationDuration={1000}
                >
                <CustomGrid  belowChart={true}/>
-               <Gradient/>
+               <Gradient />
            </LineChart>
        </View>
          
@@ -123,7 +134,7 @@ export default function ECGPaperScale({data}){
                     {transform: [{ rotate: '-90deg'}]}
                     
                 ]}>mVolts</Text>  
-              <Graph/>
+              <Graph />
           </View>
           
            
@@ -133,3 +144,11 @@ export default function ECGPaperScale({data}){
     )
   }
   
+  const mapStateToProps = state =>({
+    signalType:state.signalCompuationReducer.signalType
+
+})
+
+export default connect(mapStateToProps,{
+    chooseSignalComputation
+})(ECGPaperScale)

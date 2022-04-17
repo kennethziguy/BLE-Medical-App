@@ -183,14 +183,13 @@ export default function EditNotes(props){
     }
 
 function GridGraph(){
-    const {signal} = AnomalyItemData.getAllDataPoints()[0]
   return(
     <View style={{flex:2,}}>
     <View style={{flexDirection:"row",flex:1}}>
  
     
       
-          <ECGPaperScale data={signal}/>
+          <ECGPaperScale firstAnomalySegment={AnomalyItemData.getAllDataPoints()[0].signal} />
     </View>
     <View style={{flexDirection:'row',justifyContent:'flex-end',marginTop:'-2%'}}>
     <TouchableOpacity onPressOut={()=>  props.navigation.navigate('FocusAnomalyScreen',{

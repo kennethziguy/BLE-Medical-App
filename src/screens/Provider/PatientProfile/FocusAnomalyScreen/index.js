@@ -16,7 +16,7 @@ import ECGPaperScale from '../../../../components/ECGPaperScale';
 
 const {height,width} = Dimensions.get('screen');
 
- function FocusAnomalyScreen(props) {
+export default function FocusAnomalyScreen(props) {
     const [scaleGraph,setScaleGraph] = useState(new Animated.Value(1))
     const {item:AnomalyItemData} = props.route.params;
    
@@ -42,12 +42,7 @@ const {height,width} = Dimensions.get('screen');
         },[props.navigation]);
 
        
-      
-       const processSignal  = useCallback((signal = [])=>{
-        
-        return BLESignalProcessingBridge.getInstance().displayECGData(signal,333.333)
-    
-      },[props.route.params,props.signalType])
+   
       
       const {signal = []} = AnomalyItemData.getAllDataPoints()[0]
 
@@ -70,7 +65,7 @@ const {height,width} = Dimensions.get('screen');
       
         
           <View style={{flex:1}}>
-            <ECGPaperScale data={processSignal(signal)}/>
+            <ECGPaperScale data={signal} anomalySegementList={AnomalyItemData.getAllDataPoints()}/>
           </View>
       
     
@@ -79,12 +74,3 @@ const {height,width} = Dimensions.get('screen');
 </View>
   )
 }
-
-const mapStateToProps = state =>({
-    signalType:state.signalCompuationReducer.signalType
-
-})
-
-export default connect(mapStateToProps,{
-    chooseSignalComputation
-})(FocusAnomalyScreen)
