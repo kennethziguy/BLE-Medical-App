@@ -23,7 +23,7 @@ import { StackActions } from '@react-navigation/native';
 import {acceptPatientRequestEvent,ACCEPT_REQUEST_EVENT} from '../../model/Utils/ProviderEvents'
 import { store } from '../../redux'
 import { updateMyPatientProfile } from '../../redux/ProviderRedux/Patient/actions/actions'
-
+import AddPersonIcon from '../../assets/icons/AddFriend'
 
 
 const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient)
@@ -120,17 +120,19 @@ function ShowShimmers(){
  )
 }
 function NoAssociatedPatientComponent({navigation}){
+  function AddServiceRequestIcon(){
+    return(
+      <TouchableOpacity   onPress={()=>navigation.navigate("ProviderServiceRequestScreen")}>
+                  <AddPersonIcon height={scale(36)} width={scale(36)} fill='#517fa4'/>
+
+      </TouchableOpacity>
+    )
+  }
   return(
     <View style={{flex:1,alignItems:"center",justifyContent:"center",alignSelf:"center",marginTop:"30%"}}>
         <Text style={{color:"grey",fontSize:scale(18),textAlign:"center",alignSelf:"center",marginBottom:scale(10)}}>No associated patients</Text>
         <Text style={{color:"grey",fontSize:scale(12),textAlign:"center",alignSelf:"center",marginBottom:scale(10)}}>Check your patients request</Text>
-        <Icon
-        name='person-add-alt-1'
-        type='MaterialIcons'
-        color='#517fa4'
-        size={scale(36)}
-        onPress={()=>navigation.navigate("ProviderServiceRequestScreen")}
-      />
+        <AddServiceRequestIcon/>
     </View>
   )
 }

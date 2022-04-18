@@ -1,7 +1,8 @@
 import React,{useState,useEffect} from 'react'
-import { View, Text,FlatList,Animated,SafeAreaView,TouchableOpacity } from 'react-native'
+import { View, Text,FlatList,Animated,SafeAreaView } from 'react-native'
 import CentreAI from '../../components/CentreAI'
 import {Avatar,ListItem} from 'react-native-elements'
+import {TouchableOpacity} from 'react-native-gesture-handler'
 import { get_patient_biometrics, list_user_biometrics_parts } from '../../apis/centreProvider/CentreProvider'
 import { RemoteUserManagement } from '../../model/UserManagement/RemoteUserManagement'
 import {connect} from 'react-redux'
@@ -20,6 +21,10 @@ import { store } from '../../redux'
 import { deleteCurrentFile, listFiles, listSnapshots, readCurrentFile, readCurrentSnapshot, shareDataFile } from '../../model/ShareData/SnapPVC'
 import { Icon } from 'react-native-elements'
 import LoadingSpinner from '../../components/LoadingSpinner'
+import BinIcon from '../../assets/icons/BinIcon'
+import ShareIcon from '../../assets/icons/Share'
+import EyeIcon from '../../assets/icons/EyeIcon'
+
 
  function SavedFilesScreen(props) {
     const remoteUserManager= new RemoteUserManagement(props.remoteUser)
@@ -55,54 +60,30 @@ import LoadingSpinner from '../../components/LoadingSpinner'
                      <ListItem.Content >
                      <ListItem.Title numberOfLines={1} style={{fontSize:scale(20),fontWeight:'900'}} allowFontScaling={true} adjustsFontSizeToFit={true}>On {item.get_ingest_time()}</ListItem.Title>
                         <View style={{flexDirection:'row',justifyContent:'flex-end',paddingLeft:scale(10)}}>
-                            <Icon
-                                name='delete'
-                                type='MaterialIcons'
-                                color='#5B9880'
-                                size={scale(25)}
-                                iconStyle={{padding:scale(5)}}
-                                style={{flex:1,margin:scale(5),color:'white',justifyContent:"center",textAlignVertical:"center",textAlign:"center",}}
-                                onPress={()=>{
-                                    // deleteCurrentFile(item.getFilePath()).finally(()=>{
-                                    //     setLoadingData(true)
-                                    // })
-                                    
-                                }}
-                                />
-                                 <Icon
-                                name='share'
-                                type='MaterialIcons'
-                                color='#5B9880'
-                                size={scale(25)}
-                                iconStyle={{padding:scale(5)}}
-                                style={{flex:1,margin:scale(5),color:'white',justifyContent:"center",textAlignVertical:"center",textAlign:"center",}}
-                                onPress={()=>{
-                                    shareDataFile(item.get_snap_id(),item.convert_ingest_time_to_timestamp()).then((sucess)=>{
-                                    }).finally(()=>{
-                                        setLoadingData(true)
-                                    })
-                                    
-                                }}
-                                />
-                                 <Icon
-                                  name='eye'
-                                  type='entypo'
-                                  color='#5B9880'
-                                  size={scale(25)}
-                                  iconStyle={{padding:scale(5)}}
-                                  style={{flex:1,margin:scale(5),color:'white',justifyContent:"center",textAlignVertical:"center",textAlign:"center",}}
-                                  onPress={()=>{
-                                    readCurrentSnapshot(item.get_snap_id()).then((data)=>{
-                                      props.navigation.navigate("ViewDataSnapshotsScreen",{data:data})
-                                      setHasSelectedABatch(false)
-                                    }).catch((err)=>{
-                                      console.log("SNAPSHOT ERROR mmmm",err)
-                                    })
-                                   
-                                      setHasSelectedABatch(true)
+                            <TouchableOpacity  onPress={()=>{
+                                        shareDataFile(item.get_snap_id(),item.convert_ingest_time_to_timestamp()).then((sucess)=>{
+                                        }).finally(()=>{
+                                            setLoadingData(true)
+                                        })
+                                        
+                                    }}>
+                                <ShareIcon fill='#5B9880' height={scale(20)} width={scale(20)}   />
+                            </TouchableOpacity>
+                             
+                              <TouchableOpacity  onPress={()=>{
+                                        readCurrentSnapshot(item.get_snap_id()).then((data)=>{
+                                          props.navigation.navigate("ViewDataSnapshotsScreen",{data:data})
+                                          setHasSelectedABatch(false)
+                                        }).catch((err)=>{
+                                          console.log("SNAPSHOT ERROR mmmm",err)
+                                        })
                                       
-                                  }}
-                                  />
+                                          setHasSelectedABatch(true)
+                                          
+                                      }}>
+                                  <EyeIcon fill='#5B9880' height={scale(20)} width={scale(20)} style={{marginLeft:scale(10)}} />
+                              </TouchableOpacity>
+                           
                         </View>
                      </ListItem.Content>
                  </ListItem>

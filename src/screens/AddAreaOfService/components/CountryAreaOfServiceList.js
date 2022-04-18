@@ -13,6 +13,9 @@ import { ProviderAreaOfService } from '../containers/addAreaOfService';
 import { store_user_information } from '../../../redux/actions/UserDataStorageActions/actions';
 import {useToast} from 'native-base'
 import { MainUserManagement } from '../../../model/UserManagement/MainUserManagement';
+import { TouchableOpacity } from 'react-native-gesture-handler';
+import DeleteIcon from  '../../../assets/icons/BinIcon'
+import NoLocationIcon from  '../../../assets/icons/NoLocation'
 
 const {height} = Dimensions.get("screen")
 
@@ -114,48 +117,56 @@ const {height} = Dimensions.get("screen")
       function renderPostalCode({ item,index }){
         const countryID = servicesList[index].country_id;
         const zipcode = servicesList[index].zip_code;
+
+        function DeletePostalCode(){
+          return(
+            <TouchableOpacity  onPress={()=>{
+              if(userManager.getSignedUser_zip_code() !== zipcode){
+                remove_area_of_service(props.token,countryID,zipcode).then((result)=>{
+                  if(result === true){
+                    servicesList.splice(index,1);
+                    const newList = servicesList.map((value)=>{
+                      return value;
+                    })
+                    if(servicesList.length === 0){
+                      ProviderAreaOfService.removeAnAreaOfService(countryID)
+                      setCountries(defineCountries())
+                      setCountryName(ProviderAreaOfService.getAreaOfServicesByKeys().length > 0 ?countriesByKeys[0]:'')
+
+                    }
+
+                    if(ProviderAreaOfService.getAreaOfServicesByKeys().length === 0){
+                      props.setOpenModal(true)
+                    }
+
+                    setServicesList(newList)
+                  }
+                })
+              }
+           
+            }}
+            style={{flex:1,margin:scale(5),color:'white',justifyContent:"center",textAlignVertical:"center",textAlign:"center",}}
+            >
+              <DeleteIcon height={scale(18)} width={scale(18)} fill='rgba(251,41,58,255)'/>
+            </TouchableOpacity>
+          )
+        }
         return(
               <View style={[{color:'white',margin:scale(20),marginBottom:scale(5),borderRadius:scale(10),elevation:scale(20),flexDirection:'row',justifyContent:'center',alignItems:'center'},styles.postal_code_item]}>
                   <Text style={{flex:5,color:'white',fontWeight:'900',justifyContent:"center",textAlignVertical:"center",padding:scale(20),textAlign:"center",}}>{`${item.country_name},${item.zip_code}`}</Text>
-                 {userManager.getSignedUser_zip_code() !== zipcode? <Icon
-                    name='delete'
-                    type='MaterialIcons'
-                    color='rgba(251,41,58,255)'
-                    size={scale(25)}
-                    iconStyle={{padding:scale(5)}}
-                    style={{flex:1,margin:scale(5),color:'white',justifyContent:"center",textAlignVertical:"center",textAlign:"center",}}
-                    onPress={()=>{
-                      if(userManager.getSignedUser_zip_code() !== zipcode){
-                        remove_area_of_service(props.token,countryID,zipcode).then((result)=>{
-                          if(result === true){
-                            servicesList.splice(index,1);
-                            const newList = servicesList.map((value)=>{
-                              return value;
-                            })
-                            if(servicesList.length === 0){
-                              ProviderAreaOfService.removeAnAreaOfService(countryID)
-                              setCountries(defineCountries())
-                              setCountryName(ProviderAreaOfService.getAreaOfServicesByKeys().length > 0 ?countriesByKeys[0]:'')
-  
-                            }
-  
-                            if(ProviderAreaOfService.getAreaOfServicesByKeys().length === 0){
-                              props.setOpenModal(true)
-                            }
-  
-                            setServicesList(newList)
-                          }
-                        })
-                      }
-                   
-                    }}
-                  />:<></>}
+                 {userManager.getSignedUser_zip_code() !== zipcode? <DeletePostalCode/>:<></>}
               </View>
             
         )
     }
 
     function NoPostalCodeList(){
+
+      function NoLocationStatus(){
+        return(
+            <NoLocationIcon height={scale(42)} width={scale(42)} fill='#AEF2AC'/>
+        )
+      }
         return(
           <View style={{height:height * 0.6,alignItems:"center",justifyContent:'center',flexDirection:'column',elevation:scale(20), shadowColor: 'white',
           shadowOffset: { width: 2, height: 2 },
@@ -163,12 +174,7 @@ const {height} = Dimensions.get("screen")
           shadowRadius: 10}}>
 
           <View style={{height:"65%",alignItems:"center",justifyContent:'center',flexDirection:'column',}}>
-              <Icon
-                name='location-off'
-                type='MaterialIcons'
-                color='#AEF2AC'
-                size={scale(45)}
-              />
+              <NoLocationStatus/>
               <Text style={{textAlign:'center',color:'white',fontSize:scale(16),marginTop:scale(10),elevation:scale(20), shadowColor: 'white',
               shadowOffset: { width: 2, height: 2 },
               shadowOpacity: 0.8,

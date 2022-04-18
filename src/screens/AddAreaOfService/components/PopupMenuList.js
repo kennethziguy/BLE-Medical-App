@@ -50,7 +50,6 @@ export default function PopupMenuList(props) {
                 _web={{
                   _focus: { borderColor: 'muted.300', style: { boxShadow: 'none' } },
                   }}
-                InputLeftElement={<Icon size='sm' ml={2} size={5} color="gray.400" />}
                 onChangeText={(text)=>{
                     setCountry(text)
                 

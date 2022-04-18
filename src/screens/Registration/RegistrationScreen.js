@@ -23,6 +23,9 @@ import { SafeAreaView } from 'react-native';
 import CentreAIBack from '../../components/CentreAIBack';
  import {useToast} from 'native-base';
 import { Platform } from 'react-native';
+import CheckedBox from '../../assets/icons/CheckedBox'
+import UnCheckedBox from '../../assets/icons/UnCheckedBox'
+import QRCodeIcon from '../../assets/icons/QRCode'
 
 function RegistrationScreen(props) {
     const [firstname,setFirstName] = useState('');
@@ -381,14 +384,13 @@ function RegistrationScreen(props) {
                     }
                     
                 }}
-                uncheckedIcon={<Icon type='MaterialIcons' name='radio-button-unchecked' color="#C4C4C4"/>}
-                checkedIcon={<Icon type='MaterialIcons' name='check-circle-outline' color="#8DC9AA"/>}
+                uncheckedIcon={<UnCheckedBox  fill="#C4C4C4" width={scale(25)} height={scale(25)}/>}
+                checkedIcon={<CheckedBox  fill="#8DC9AA" width={scale(18)} height={scale(18)}/>}
                 />
                 <CheckBox
                 title='Provider'
                 checked={isProvider}
                 containerStyle={{width:scale(120),backgroundColor:"#000000",borderColor:'#000000'}}
-                textStyle={{fontSize:scale(18),color:"white"}}
                 onPress={()=>{
                    if(isProvider === true){
                     setIsPatient(false)
@@ -400,8 +402,8 @@ function RegistrationScreen(props) {
                 }}
                 checkedColor="#8DC9AA"
                 textStyle={{fontSize:scale(18),color:isProvider===true?"#8DC9AA":"white"}}
-                uncheckedIcon={<Icon type='MaterialIcons' name='radio-button-unchecked' color="#C4C4C4"/>}
-                checkedIcon={<Icon type='MaterialIcons' name='check-circle-outline' color="#8DC9AA"/>}
+                uncheckedIcon={<UnCheckedBox  fill="#C4C4C4" width={scale(25)} height={scale(25)}/>}
+                checkedIcon={<CheckedBox  fill="#8DC9AA" width={scale(18)} height={scale(18)}/>}
                 />
             </View>
             <Input
@@ -478,11 +480,9 @@ function RegistrationScreen(props) {
                 value={typeof registrationCode === "string"?registrationCode:""}
                 rightIcon={
                     <TouchableOpacity style={{marginRight:scale(20),padding:scale(5)}} onPress={()=>scanQRCode()}>
-                        <Icon
-                        name='qrcode'
-                        type='antdesign'
-                        color='grey'
-                        />
+                                <QRCodeIcon fill='grey' width={scale(18)} height={scale(18)}/>
+
+                       
                     </TouchableOpacity>
                 }/>
                

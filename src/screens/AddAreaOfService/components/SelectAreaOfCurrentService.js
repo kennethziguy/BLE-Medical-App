@@ -10,6 +10,8 @@ import { ProviderAreaOfService } from '../containers/addAreaOfService';
 import { useToast } from 'native-base';
 
 export default function SelectAreaOfCurrentService(props) {
+
+    console.log('///////////////////////////////////')
     const [open, setOpen] = useState(false);
     const searchBarRef = useRef(null)
     const toast= useToast()

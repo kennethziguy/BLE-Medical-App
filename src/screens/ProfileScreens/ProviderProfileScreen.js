@@ -18,11 +18,10 @@ import { add_area_of_service,list_area_of_service, remove_area_of_service } from
 import { Chip } from 'react-native-paper';
 import { scale } from 'react-native-size-matters';
 import CentreAIBack from '../../components/CentreAIBack';
-import {  Fab } from 'native-base';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ProviderAreaOfService } from '../AddAreaOfService/containers/addAreaOfService';
 import { store } from '../../redux';
-
+import AddLocationIcon from '../../assets/icons/Location'
 
 function ProviderProfileScreen(props) {
     const userManager = new MainUserManagement(props.userProfile)
@@ -81,7 +80,16 @@ function ProviderProfileScreen(props) {
 
       
     
-     
+      function AddLocationFab(){
+        return(
+  
+          <View style={{justifyContent:'center',position:'absolute',top:'90%',marginLeft:scale(5),backgroundColor:'#FF5D5C',width:scale(50),height:scale(50),borderRadius:scale(50)}}>
+          <TouchableOpacity  onPress={()=>props.navigation.navigate("AddAreaOfServiceScreen")}>
+            <AddLocationIcon  height={scale(20)} width={scale(20)} fill='white' style={{alignSelf:'center'}}/>
+          </TouchableOpacity>
+         </View>
+        )
+      }
 
     
 
@@ -200,14 +208,7 @@ function ProviderProfileScreen(props) {
            </View>
          
             <NoInternetModal visible={props.hasInternet}/> 
-            <Fab
-                placement="bottom-left"
-                colorScheme="black"
-                size="lg"
-                backgroundColor="#FF5D5C"
-                icon={<Icon name="add-location" type="MaterialIcons" solid={true} size={scale(30)} color="white"/>}
-                onPress={()=>props.navigation.navigate("AddAreaOfServiceScreen")}
-                />
+            <AddLocationFab/>
 
             </SafeAreaView>
         </View>

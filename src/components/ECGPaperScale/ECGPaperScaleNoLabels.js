@@ -31,9 +31,7 @@ onGestureEvent={Animated.event(
      }
    )}
 onHandlerStateChange={(event)=>{
- if (event.nativeEvent.oldState === State.ACTIVE) {
-     
-   }
+
 }}
 >
 <Animated.ScrollView  

@@ -1,6 +1,5 @@
 import React,{useState} from 'react'
 import { View, Dimensions,SafeAreaView,Text,TouchableOpacity } from 'react-native'
-import {  Fab ,Slide,Box, Center, Stack, KeyboardAvoidingView, } from 'native-base';
 import {Icon,Input,Button} from 'react-native-elements'
 import { scale } from 'react-native-size-matters';
 import {connect} from 'react-redux'
@@ -14,7 +13,9 @@ import CountryAreaOfServiceList from './components/CountryAreaOfServiceList';
 import SelectAreaOfCurrentService from './components/SelectAreaOfCurrentService';
 import { ProviderAreaOfService } from './containers/addAreaOfService';
 import CentreAIBack from '../../components/CentreAIBack'
-
+import {Avatar,ListItem} from 'react-native-elements'
+import AddIcon from '../../assets/icons/Add'
+import CloseIcon from '../../assets/icons/Close'
 
  function index(props) {
     const userManager = new MainUserManagement(props.userProfile)
@@ -36,6 +37,28 @@ import CentreAIBack from '../../components/CentreAIBack'
     }
 
 
+    function AddFab(){
+      return(
+
+        <View style={{justifyContent:'center',position:'absolute',top:'90%',backgroundColor:'#FF5D5C',width:scale(50),height:scale(50),borderRadius:scale(50),marginLeft:scale(5)}}>
+        <TouchableOpacity   onPress={() => openPostalCodeArea()}>
+          <AddIcon  height={scale(20)} width={scale(20)} fill='white' style={{alignSelf:'center'}}/>
+        </TouchableOpacity>
+       </View>
+      )
+    }
+
+    function CancelFab(){
+      return(
+
+        <View style={{justifyContent:'center',position:'absolute',top:'90%',backgroundColor:'#FF5D5C',width:scale(50),height:scale(50),borderRadius:scale(50),marginLeft:scale(5)}}>
+        <TouchableOpacity   onPress={() => closePostalCodeArea()}>
+          <CloseIcon  height={scale(20)} width={scale(20)} fill='white' style={{alignSelf:'center'}}/>
+        </TouchableOpacity>
+       </View>
+      )
+    }
+ 
     
  
     return (
@@ -45,21 +68,7 @@ import CentreAIBack from '../../components/CentreAIBack'
                  <AddPostalCode showPostalCode={showPostalCode} token={props.token}/>
                  <SelectAreaOfCurrentService openModal={openModal} setOpenModal={setOpenModal}/>
                {showFAB === true?
-                <Fab
-                placement="bottom-left"
-                colorScheme="black"
-                backgroundColor="#FF5D5C"
-                size="lg"
-                icon={<Icon name="add" type="MaterialIcons" solid={true} size={scale(30)} color="white"/>}
-                onPress={() => openPostalCodeArea()}
-                />: <Fab
-                placement="bottom-left"
-                colorScheme="black"
-                backgroundColor="#FF5D5C"
-                size="lg"
-                icon={<Icon name="cancel" type="MaterialIcons" solid={true} size={scale(30)} color="white"/>}
-                onPress={() => closePostalCodeArea()}
-                />}
+              <AddFab/>: <CancelFab/>}
         </SafeAreaView>
     )
 }
