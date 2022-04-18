@@ -8,20 +8,23 @@ import { scale } from 'react-native-size-matters';
 import DatePicker  from 'react-native-date-picker'
 import moment from 'moment';
 import { FilterAnomalyList } from './FilterAnomalyList';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-export default function FilterLabeledData({selectedFilter,setSelectedFilter,filters,slidingPannelRef,navigation}){
+export default function FilterLabeledData({route,navigation}){
+    const {params} = route
+
+    const {selectedFilter,setSelectedFilter,filters} = params
     const {type='ALL'} = selectedFilter
-    const [checked, setChecked] = useState(type);
-    const [reviewChecked, setReviewedChecked] = useState(type);
+    const [checked, setChecked] = useState(`${type}`);
+    const [reviewChecked, setReviewedChecked] = useState(`${type}`);
     const [open, setOpen] = useState(false)
-    const ReviewFilters = ['All',"Needs Review","Reviewed"]
+    const ReviewFilters = ['All','Needs Review','Reviewed']
     
     function CancelButton(){
         return(
           <View style={{width:'90%',paddingTop:'5%',alignItems:'flex-end'}}>
              <TouchableOpacity onPress={()=>{
-                slidingPannelRef.current.hide()
-                slidingPannelRef.current.hide()
+                 navigation.goBack()
                }}>
              <Avatar 
                   source={require("../../../../../../assets/icons/close.png")}
@@ -47,16 +50,17 @@ export default function FilterLabeledData({selectedFilter,setSelectedFilter,filt
                  <Text allowFontScaling={true} numberOfLines={1} style={[styles.filterTitle]}>Filter By Reviewed Item</Text>
                  <View style={{alignItems:'center'}}>
                  {ReviewFilters.map((v,i)=>{
+                     const {review} = FilterAnomalyList.getActiveFilter()
                         return(
                             <TouchableOpacity style={{height:scale(40),flexDirection:'row',width:'90%',backgroundColor:'#262626',borderBottomColor:'black',borderWidth:scale(1)}} onPress={() => {
-                                FilterAnomalyList.setFilterReview(v)
                                 setReviewedChecked(v)
+                                FilterAnomalyList.setFilterReview(v)
                                 }}>
                                 <Text allowFontScaling={true} numberOfLines={1} style={[styles.anomalyFilter]}>{v}</Text>
 
                             <RadioButton
                                 value={`${v}`}
-                                status={ `${reviewChecked}`.toLocaleLowerCase() === `${v}`.toLocaleLowerCase() ? 'checked' : 'unchecked' }
+                                status={ `${review}`.toLocaleLowerCase() === `${v}`.toLocaleLowerCase() ? 'checked' : 'unchecked' }
                                
                                 color='#FAFAFA'
                                 uncheckedColor='white'
@@ -78,6 +82,8 @@ export default function FilterLabeledData({selectedFilter,setSelectedFilter,filt
 
                   <View style={{alignItems:'center'}}>
                       {filters.map((v,i)=>{
+                        const {type} = FilterAnomalyList.getActiveFilter()
+
                       return(
                           <TouchableOpacity style={{height:scale(40),flexDirection:'row',width:'90%',backgroundColor:'#262626',borderBottomColor:'black',borderWidth:scale(1)}} onPress={() => {
                               FilterAnomalyList.setAnomalyTypeFilter(v)
@@ -87,7 +93,7 @@ export default function FilterLabeledData({selectedFilter,setSelectedFilter,filt
 
                           <RadioButton
                               value={`${v}`}
-                              status={ `${checked}`.toLocaleLowerCase() === `${v}`.toLocaleLowerCase() ? 'checked' : 'unchecked' }
+                              status={ `${type}`.toLocaleLowerCase() === `${v}`.toLocaleLowerCase() ? 'checked' : 'unchecked' }
                              
                               color='#FAFAFA'
                               uncheckedColor='white'
@@ -102,8 +108,10 @@ export default function FilterLabeledData({selectedFilter,setSelectedFilter,filt
     }
 
     function ComposedHeaderText({title}){
-        const [date, setDate] = useState(null)
-        const [time,setTime] = useState(null)
+        const {date: dateResult,time:timeResult} = FilterAnomalyList.getActiveFilter()
+
+        const [date, setDate] = useState(false)
+        const [time,setTime] = useState(false)
         const [open, setOpen] = useState(false)
 
         function CancellableTimeFilter({time}){
@@ -124,7 +132,8 @@ export default function FilterLabeledData({selectedFilter,setSelectedFilter,filt
                                 marginLeft:'60%',
                             }}
                             onPress={()=>{
-                                setTime(null)
+                               const hasTime =  FilterAnomalyList.getActiveFilter().time === undefined?false:true
+                                setTime(hasTime)
                                 FilterAnomalyList.setTimeFilter(null)
 
                             }}
@@ -151,7 +160,9 @@ export default function FilterLabeledData({selectedFilter,setSelectedFilter,filt
                                 marginLeft:'60%',
                             }}
                             onPress={()=>{
-                                setDate(null)
+                                const hasDate =  FilterAnomalyList.getActiveFilter().date === undefined?false:true
+
+                                setDate(hasDate)
                                 FilterAnomalyList.setDateFilter(null)
 
                             }}
@@ -160,6 +171,7 @@ export default function FilterLabeledData({selectedFilter,setSelectedFilter,filt
               </View>
             )
         }
+        
         return(
             <View style={{flex:1}}>
             <TouchableOpacity style={{flexDirection:'row',justifyContent:'flex-start'}} onPress={()=>{
@@ -181,7 +193,7 @@ export default function FilterLabeledData({selectedFilter,setSelectedFilter,filt
             </View>
             </TouchableOpacity >
              {
-                 time !== null?<CancellableTimeFilter time={time}/>:date!==null?<CancellableDateFilter date={date}/>:<></>
+                dateResult!== undefined && title === 'Date Filter'?<CancellableDateFilter date={dateResult?new Date(dateResult):null}/>:timeResult !== undefined && title === 'Time Filter' ?<CancellableTimeFilter time={timeResult?new Date(timeResult):null}/>:<></>
 
              }               
 
@@ -189,7 +201,7 @@ export default function FilterLabeledData({selectedFilter,setSelectedFilter,filt
               title === 'Date Filter'?  <DatePicker
               modal
               open={open}
-              date={date === null?new Date():date}
+              date={dateResult === undefined?new Date():new Date(dateResult)}
               mode='date'
               onConfirm={(date) => {
                 FilterAnomalyList.setDateFilter(date)
@@ -205,7 +217,7 @@ export default function FilterLabeledData({selectedFilter,setSelectedFilter,filt
           modal
           mode='time'
           open={open}
-          date={date === null?new Date():date}
+          date={timeResult === undefined?new Date():new Date(timeResult)}
           onConfirm={(date) => {
             FilterAnomalyList.setTimeFilter(date)
             setOpen(false)
@@ -223,19 +235,17 @@ export default function FilterLabeledData({selectedFilter,setSelectedFilter,filt
         )
     }
     const ComposedHeaderTextMemo = useCallback(ComposedHeaderText,[])
+    const ReviewFilterMemo = useCallback(ReviewFilter,[reviewChecked])
+    const ChooseAnomalyFilterMemo = useCallback(ChooseAnomalyFilter,[checked])
 
     return(
-         <SlidingUpPanel ref={slidingPannelRef} allowDragging={false}
-         height={Dimensions.get('screen').height }
-         containerStyle={{backgroundColor:'#0D0D0D'}}
-         draggableRange={{top:Dimensions.get('screen').height ,bottom:0}}
-         friction={10}
-         >
-            <View style={{flex:2}}>
+         <View style={{flex:1}}>
+             <SafeAreaView style={{flex:1,backgroundColor:'black'}}>
+             <View style={{flex:2}}>
                 
                 <CancelButton/>
-                        <ChooseAnomalyFilter/>
-                        <ReviewFilter/>
+                        <ChooseAnomalyFilterMemo/>
+                        <ReviewFilterMemo/>
                         <ComposedHeaderTextMemo title='Date Filter'/>
                         <ComposedHeaderTextMemo title='Time Filter'/>
            
@@ -246,18 +256,14 @@ export default function FilterLabeledData({selectedFilter,setSelectedFilter,filt
                   alignItems:'center',height:'7%',marginBottom:scale(20),
                   backgroundColor:'#8C8C8C',
                 }} onPress={() => {
-                    if(slidingPannelRef.current === undefined)return;
-  
-                    slidingPannelRef.current.hide()
-                    slidingPannelRef.current.hide()
-                    setTimeout(()=>{
                         const filters = FilterAnomalyList.getActiveFilter()
                         // console.log('BBB__________FilterLabeledData',filters)
 
                       setSelectedFilter(filters)
                       setChecked(`${checked}`)
 
-                    },600)
+                      navigation.goBack()
+
                     
                     
 
@@ -265,7 +271,8 @@ export default function FilterLabeledData({selectedFilter,setSelectedFilter,filt
                          <Text style={{color:'black',flex:1,alignSelf:'center',lineHeight:scale(30),textAlign:'center',fontSize:scale(16),textAlignVertical:'center'}}>Search</Text>
 
                   </TouchableOpacity>
-        </SlidingUpPanel>
+             </SafeAreaView>
+        </View>
      
     )
   }

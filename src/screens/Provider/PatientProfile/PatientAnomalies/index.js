@@ -30,7 +30,6 @@ import { FilterAnomalyList } from './components/Filter/FilterAnomalyList'
      const [selectedFilter,setSelectedFilter] = useState({
        type:defaultFilter
      })
-     let slidingPannelRef = useRef()
      const [assID,setAssID] = useState()
 
  
@@ -131,9 +130,11 @@ import { FilterAnomalyList } from './components/Filter/FilterAnomalyList'
                <View style={{flexDirection:'row',alignSelf:'center',alignItems:'center'}}>
                   <Text allowFontScaling={true} numberOfLines={1} style={{textAlign:'center',fontSize:scale(24),fontWeight:'bold',padding:scale(10),marginBottom:'3%',color:'white',borderRadius:scale(15)}}>Heart Anomalies</Text>
                   <TouchableOpacity style={{alignSelf:'center',}} onPress={()=>{
-                    if(slidingPannelRef.current === undefined)return;
-
-                    slidingPannelRef.current.show()
+                    props.navigation.navigate("FilterAnomalyListScreen",{
+                      selectedFilter:selectedFilter,
+                      setSelectedFilter:setSelectedFilter,
+                      filters:filters
+                    })
                   }}>
                       <Avatar 
                               source={require("../../../../assets/icons/filter.png")}
@@ -149,7 +150,6 @@ import { FilterAnomalyList } from './components/Filter/FilterAnomalyList'
                </View>
                <AnomaliesSectionList props={props} assID={assID} filteredAnomaliesList={filteredAnomaliesList} 
                         refreshingData={refreshingData} setIsrefreshing={setIsrefreshing} loadingData={loadingData} selectedFilter={selectedFilter}/>
-               <FilterLabeledData navigation={props.navigation} selectedFilter={selectedFilter} setSelectedFilter={setSelectedFilter} filters={filters} slidingPannelRef={slidingPannelRef}/>
               </SafeAreaView>
     </View>
   )
