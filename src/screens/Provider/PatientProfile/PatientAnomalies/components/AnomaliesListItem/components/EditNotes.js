@@ -15,6 +15,7 @@ import { LineChart,XAxis } from 'react-native-svg-charts'
 import CustomGrid from '../../../../FocusAnomalyScreen/components/CustomGrid';
 import { PinchGestureHandler, State } from 'react-native-gesture-handler'
 import ECGPaperScale from '../../../../../../../components/ECGPaperScale';
+import {material} from 'react-native-typography'
 
 export default function EditNotes(props){
     const [open, setOpen] = useState(false);
@@ -35,7 +36,7 @@ export default function EditNotes(props){
     function displayEditableSection(text){
       if( text === 'Patient Notes' && management.getUserType() === 'Patient' )
         return true
-      else if( (text === 'To Patient' || text === 'My Notes') && management.getUserType() === 'Provider')
+      else if( (text === 'To Patient' || text === 'My Notes' || text === 'Clinical Notes') && management.getUserType() === 'Provider')
         return true
       else
         return false
@@ -61,9 +62,9 @@ export default function EditNotes(props){
 
       
       return(
-        <View style={{flexDirection:'row'}}>
+        <View style={{flexDirection:'row',marginBottom:'-3%',}}>
        
-           <Text allowFontScaling={true} numberOfLines={1} style={[styles.filterTitle]}>{text}</Text>
+           <Text allowFontScaling={true} numberOfLines={1} style={[styles.filterTitle,material.subheadingWhiteObject]}>{text}</Text>
 
     {displayEditableSection(text)? <Avatar 
                 source={require("../../../../../../../assets/icons/pencil.png")}
@@ -79,52 +80,64 @@ export default function EditNotes(props){
       )
     }
     function PatientNotesToProvider({text}){
+      const [charactersLength,setCharactersLength] = useState(AnomalyItemData.getPatientNotesForProvider().length)
+
       return(
-        <View style={{flexGrow:5}}>
+        <View style={{flexGrow:5,marginBottom:'4%'}}>
             <Headers text={text}/>
              <TextInput
-                style={styles.TextEditStyle}
+                style={[styles.TextEditStyle]}
                 onChangeText={(text)=>{
                   AnomalyItemData.setPatientNotesForProvider(text)
+                  setCharactersLength(text.length)
                 }}
                 accessibilityRole='text'
                 scrollEnabled={true}
                 keyboardType="default"
                 multiline={true}
-                maxLength={200}
+                maxLength={250}
                 allowFontScaling={true}
                 placeholderTextColor='white'
                 defaultValue={`${AnomalyItemData.getPatientNotesForProvider()}`}
                 editable={management.getUserType() === 'Patient'?true:false}
+                
               />
+              <Text style={[styles.NotesLength,material.captionWhite]}>{charactersLength}/250</Text>
         </View> 
       )
     }
     function ProviderNotesToPatient({text}){
+      const [charactersLength,setCharactersLength] = useState(AnomalyItemData.getProviderNotesForPatient().length)
+      
       return(
-        <View style={{flexGrow:5}}>
+        <View style={{flexGrow:5,marginBottom:'4%'}}>
          <Headers text={text}/>
         
              <TextInput
-                style={styles.TextEditStyle}
+                style={[styles.TextEditStyle]}
                 onChangeText={(text)=>{
                   AnomalyItemData.setProviderNotesForPatient(text)
+                  setCharactersLength(text.length)
                 }}
                 accessibilityRole='text'
                 scrollEnabled={true}
                 keyboardType="default"
                 multiline={true}
-                maxLength={200}
+                maxLength={250}
                 allowFontScaling={true}
                 placeholderTextColor='white'
                 defaultValue={`${AnomalyItemData.getProviderNotesForPatient()}`}
                 editable={management.getUserType()=== 'Provider'?true:false}
 
               />
+              <Text style={[styles.NotesLength,material.captionWhite]}>{charactersLength}/250</Text>
+
         </View>
       )
     }
     function ProviderOnlyNotes({text}){
+      const [charactersLength,setCharactersLength] = useState(AnomalyItemData.getProviderNotes().length)
+
       return(
         <View style={{flexGrow:5}}>
            <Headers text={text}/>
@@ -132,6 +145,7 @@ export default function EditNotes(props){
                 style={styles.TextEditStyle}
                 onChangeText={(text)=>{
                   AnomalyItemData.setProviderNotesForProvider(text)
+                  setCharactersLength(text.length)
                 }}
                 accessibilityRole='text'
                 scrollEnabled={true}
@@ -140,45 +154,59 @@ export default function EditNotes(props){
                 placeholderTextColor='white'
                 defaultValue={`${AnomalyItemData.getProviderNotes()}`}
                 allowFontScaling={true}
-                maxLength={200}
+                maxLength={250}
 
               />
+            <Text style={[styles.NotesLength,material.captionWhite]}>{charactersLength}/250</Text>
+
         </View>
       )
     }
 
     function CancelButton(){
-      return(
-        <View style={{height:'6%',flexDirection:'row',width:'100%',alignItems:'flex-end',borderRadius:scale(2),borderBottomWidth:scale(3),marginLeft:scale(5),marginRight:scale(5),borderBottomColor:'grey'}}>
-            <TouchableOpacity onPress={()=>{
-         
-             props.navigation.goBack()
-             }}>
-           <Avatar 
-                source={require("../../../../../../../assets/icons/close.png")}
-                containerStyle={{}}
+      const [lengthOfRecording,setLengthOfRecording] = useState(0.1)
 
-                size='small'
-                avatarStyle={{
-                  resizeMode:'contain',
-                  tintColor:'grey',
-                  width:'60%',
-                  marginLeft:scale(10)
-                }}
+      useEffect(()=>{
+        const seconds = (AnomalyItemData.getAllDataPointsList().length/33)/10
+        setLengthOfRecording(seconds.toFixed(2))
+      },[])
+      return(
+        <View style={{height:'8%',borderRadius:scale(2),borderBottomWidth:scale(3),marginLeft:scale(5),marginRight:scale(5),borderBottomColor:'grey'}}>
+              <View style={{ flexDirection:'row',width:'100%',alignItems:'flex-end'}}>
+                <TouchableOpacity onPress={()=>{
             
-              
-              />    
-           </TouchableOpacity>
-          <Text style={{flex:1,color:'white',textAlign:'center',fontWeight:'bold',
-                      fontSize:scale(18),
-                      textDecorationColor:'grey',
-                      paddingBottom:scale(5),
-                      fontWeight:'900',
-                      marginRight:scale(40)
-                     }} >Add A Note</Text>
+                props.navigation.goBack()
+                }}>
+              <Avatar 
+                    source={require("../../../../../../../assets/icons/close.png")}
+                    containerStyle={{}}
+
+                    size='small'
+                    avatarStyle={{
+                      resizeMode:'contain',
+                      tintColor:'grey',
+                      width:'60%',
+                      marginLeft:scale(10)
+                    }}
+                
+                  
+                  />    
+              </TouchableOpacity>
+              <Text style={{flex:1,color:'white',textAlign:'center',fontWeight:'bold',
+                          fontSize:scale(18),
+                          textDecorationColor:'grey',
+                          paddingBottom:scale(5),
+                          fontWeight:'900',
+                          marginRight:scale(40)
+                        }} >Add A Note</Text>
+                
             
-        
-      </View>
+            </View>
+          <View style={{justifyContent:'center',flex:1}}>
+          <Text style={[{flex:1,color:'white',textAlign:'center',width:'100%'},material.captionWhite]}>The length of recording is {lengthOfRecording} seconds</Text>
+
+          </View>
+        </View>
       )
     }
 
@@ -189,7 +217,7 @@ function GridGraph(){
  
     
       
-          <ECGPaperScale firstAnomalySegment={AnomalyItemData.getAllDataPoints()[0].signal} type={AnomalyItemData.getLabel()}/>
+          <ECGPaperScale firstAnomalySegment={AnomalyItemData.getAllDataPointsList()} type={AnomalyItemData.getLabel()}/>
     </View>
     <View style={{flexDirection:'row',justifyContent:'flex-end',marginTop:'-2%'}}>
     <TouchableOpacity onPressOut={()=>  props.navigation.navigate('FocusAnomalyScreen',{
@@ -233,7 +261,7 @@ function GridGraph(){
       return(
             <View style={{flex:1}}>
             <ScrollView  scrollEnabled={true}   contentContainerStyle={{flexGrow:1,paddingBottom:'6%'}}>
-            <Text style={{color:'#85B4F2',textAlign:'center',fontSize:scale(16),fontWeight:'900',opacity:1,padding:scale(10)}}>{AnomalyItemData.getLabel()}  ON</Text>
+            <Text style={[material.titleWhite,{color:'#85B4F2',textAlign:'center',padding:scale(10)},]}>{AnomalyItemData.getLabel()}  ON</Text>
 
               <Text style={{color:'white',textAlign:'center',fontSize:scale(10),opacity:.8,marginTop:'-2%',marginBottom:'2%'}}>{AnomalyItemData.getLabelDateTime()}</Text>
 
@@ -242,14 +270,15 @@ function GridGraph(){
               <Graph/>
               <View style={{flexGrow:1,marginTop:'-5%'}}>
                     <PatientNotesToProvider text={'Patient Notes'}/>
-                    <ProviderNotesToPatient text={'To Patient'}/>
+                    <ProviderNotesToPatient text={'Clinical Notes'}/>
                     {management.getUserType()=== 'Provider'?<ProviderOnlyNotes text={'My Notes'}/>:< ></>}
               </View>
 
              <TouchableOpacity    containerStyle={{
-              alignSelf:'center',marginTop:scale(20),width:'60%',
-              alignItems:'center',height:'7%',marginBottom:scale(50),
-              backgroundColor:'#8DC9AA',borderRadius:scale(10)
+              alignSelf:'center',marginTop:'10%',width:'60%',
+              alignItems:'center',height:'6%',marginBottom:scale(50),
+              backgroundColor:'#8DC9AA',borderRadius:scale(10),
+              
             }} 
             onPress={async () => {
 
@@ -271,7 +300,10 @@ function GridGraph(){
                 
                 >
                   <View style={{justifyContent:'center',alignItems:'center',alignContent:'center',flex:1,}}>
-                    <Text style={{color:'black',alignSelf:'center',lineHeight:scale(30),textAlign:'center',fontSize:scale(14),textAlignVertical:'center',fontWeight:'bold'}}>Save Notes</Text>
+                    <Text style={[
+                      {color:'black',alignSelf:'center',lineHeight:scale(30),textAlign:'center',fontSize:scale(14),textAlignVertical:'center',fontWeight:'bold',},
+                      material.button
+                    ]}>Save Notes</Text>
                   </View>
                 </TouchableOpacity>
             
@@ -336,6 +368,11 @@ function GridGraph(){
           padding:scale(3),
           textAlignVertical:'top',
           minHeight:'20%',
-          marginBottom:'10%'
+        },
+        NotesLength:{
+          color:'white',
+          textAlign:'right',
+          paddingRight:'5%',
+          paddingTop:'1%',
         }
   })

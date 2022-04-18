@@ -10777,6 +10777,11 @@
   dependencies:
     "prop-types" "^15.7.2"
 
+"react-native-typography@^1.4.1":
+  "integrity" "sha512-dc9Zfs4jUdq4ygx4/KwO6jKTERBu6cRrfPJGntw/pA+D6BMjlWfMNuhZ/69vf4Zpsnt9s4AGe+Z/V1QFYaCXAA=="
+  "resolved" "https://registry.npmjs.org/react-native-typography/-/react-native-typography-1.4.1.tgz"
+  "version" "1.4.1"
+
 "react-native-unimodules@^0.14.10":
   "integrity" "sha512-QpNyxdK81qtu9Y2omj7QRAnfoOGzDUC3iFCHwjFDew7J2KMn7RvlMs6hBj3lFTcee60TRB6gUY69lFL+DpPBFQ=="
   "resolved" "https://registry.npmjs.org/react-native-unimodules/-/react-native-unimodules-0.14.10.tgz"
