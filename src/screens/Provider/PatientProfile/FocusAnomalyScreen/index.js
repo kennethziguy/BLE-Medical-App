@@ -1,4 +1,4 @@
-import { View, Text,SafeAreaView, Dimensions,Animated } from 'react-native'
+import { View, Text,SafeAreaView, Dimensions,Animated, InteractionManager } from 'react-native'
 import CentreAIBack from '../../../../components/CentreAIBack'
 import React,{useEffect,useState,useRef, useCallback, useMemo} from 'react';
 import {BLESignalProcessingBridge, BLESignalProcessingBridgeConstants} from '../../../../model/SignalComputation/BLESignalProcessingBridge'
@@ -17,8 +17,10 @@ import {material,} from 'react-native-typography'
 const {height,width} = Dimensions.get('screen');
 
 export default function FocusAnomalyScreen(props) {
+  const {item:AnomalyItemData} = props.route.params;
+
     const [scaleGraph,setScaleGraph] = useState(new Animated.Value(1))
-    const {item:AnomalyItemData} = props.route.params;
+    const [anomalyArray,setAnomanlyArray] =  useState([])
    
 
     useEffect(() => {
@@ -41,16 +43,13 @@ export default function FocusAnomalyScreen(props) {
         }
         },[props.navigation]);
 
-       
-   
-      
-      const {signal = []} = AnomalyItemData.getAllDataPoints()[0]
+      useEffect(()=>{
+       const interactionPromise =  InteractionManager.runAfterInteractions(()=>{
+          setAnomanlyArray(AnomalyItemData.getAllDataPoints())
 
-    
-
-        
-          
-      
+          return ()=>interactionPromise.done()
+        })
+      },[])
 
   return ( 
     <View style={{flex:1,backgroundColor:"black"}}>
@@ -66,7 +65,7 @@ export default function FocusAnomalyScreen(props) {
       
         
           <View style={{flex:1}}>
-            <ECGPaperScale data={signal} anomalySegementList={AnomalyItemData.getAllDataPoints()} type={AnomalyItemData.getLabel()}/>
+            <ECGPaperScale anomalySegementList={anomalyArray} type={AnomalyItemData.getLabel()}/>
           </View>
       
     

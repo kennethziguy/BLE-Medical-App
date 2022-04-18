@@ -32,9 +32,11 @@ import { set_push_notification_data } from '../redux/actions/firebasePushNotific
          </ListItem.Content>
        </ListItem>
      )
+     const {hasNoBackButton = false,hasNoProfilePic=false} = props
+
     return (
         <View style={{flexDirection:"row",alignItems:"center",paddingBottom:'1%'}}>
-           <View style={{width:'22%',flexDirection:'row'}}>
+           {hasNoBackButton === true?<></>:<View style={{width:'22%',flexDirection:'row'}}>
               <Pressable style={{alignSelf:"center",position:'relative',top:scale(10),padding:scale(10),zIndex:1}} onPressOut={()=>props.navigation.goBack()}>
                     <Image style={{width:scale(32),marginLeft:'3%',height:scale(32),alignSelf:'center'}} source={require("../assets/icons/left-arrow.png")}/>
                 </Pressable>
@@ -42,7 +44,7 @@ import { set_push_notification_data } from '../redux/actions/firebasePushNotific
                   <Image  source={require("../assets/icons/company.png")} resizeMode='contain' style={{marginLeft:'-25%',height:scale(77),width:'100%', }}/>
                   <Divider style={{height:scale(2),marginLeft:'3%',marginTop:'-5%',alignSelf:'flex-start',width:'80%',}}/>
               </View>
-           </View>
+           </View> }
 
           <FlatList
           keyExtractor={keyExtractor}
@@ -55,38 +57,44 @@ import { set_push_notification_data } from '../redux/actions/firebasePushNotific
             ]}
           horizontal= {true}
           renderItem={renderItem}
-        style={{width:'57.14%',marginTop:'3%',marginLeft:scale(30),paddingRight:scale(100),paddingLeft:scale(20)}}
+        style={{width: hasNoBackButton?'100%':'57.14%',marginTop:hasNoBackButton?'-2%':'3%',
+                marginLeft:hasNoBackButton?0:scale(30),
+                paddingRight:scale(100),
+                paddingLeft:scale(20),marginBottom:hasNoBackButton?'5%':0}}
         />
-            <View style={{flexDirection:"row",justifyContent:"flex-end",width:'14.29%'}}>
-               {
-                 userManager.getUserType() === "Provider"? 
-                 <Avatar
+          {
+            hasNoProfilePic === false?  <View style={{flexDirection:"row",justifyContent:"flex-end",width:'14.29%'}}>
+            {
+              userManager.getUserType() === "Provider"? 
+              <Avatar
+              rounded
+              source={remoteUserManager.getRemoteUser_profile_picture()}
+              containerStyle={{marginTop:scale(20),marginStart:scale(-20)}}
+              size='medium'
+              />
+             :
+              <>
+                <Avatar 
                  rounded
-                 source={remoteUserManager.getRemoteUser_profile_picture()}
-                 containerStyle={{marginTop:scale(20),marginStart:scale(-20)}}
+                 source={typeof profilePicture === "string" && profilePicture.length > 0?{uri:"data:image/png;base64," + profilePicture}:require("../assets/icons/dummy_profile_pic.png")}
+                 containerStyle={{marginTop:scale(20)}}
                  size='medium'
-                 />
-                :
-                 <>
+                     />
+                   {props.push_notification_action === "provider_watching"?
                    <Avatar 
-                    rounded
-                    source={typeof profilePicture === "string" && profilePicture.length > 0?{uri:"data:image/png;base64," + profilePicture}:require("../assets/icons/dummy_profile_pic.png")}
-                    containerStyle={{marginTop:scale(20)}}
-                    size='medium'
-                        />
-                      {props.push_notification_action === "provider_watching"?
-                      <Avatar 
-                      rounded
-                      source={typeof providerImg === "string" && providerImg.length > 0?{uri:"data:image/png;base64," + providerImg}:require("../assets/icons/doctor.png")}
-                      containerStyle={{marginTop:scale(20),marginStart:scale(-20)}}
-                      size='medium'
-                      />:<></>}
-                 </> 
-               }
-            </View>
+                   rounded
+                   source={typeof providerImg === "string" && providerImg.length > 0?{uri:"data:image/png;base64," + providerImg}:require("../assets/icons/doctor.png")}
+                   containerStyle={{marginTop:scale(20),marginStart:scale(-20)}}
+                   size='medium'
+                   />:<></>}
+              </> 
+            }
+         </View>:<></>
+          }
         </View>
     )
 }
+
 
 const mapStateToProps = state =>({
     userProfile:state.userDataStorageObject.userProfile,

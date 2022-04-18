@@ -1,4 +1,4 @@
-import { View, Text,Dimensions,StyleSheet,TextInput,KeyboardAvoidingView,ScrollView, Platform } from 'react-native'
+import { View, Text,Dimensions,StyleSheet,TextInput,KeyboardAvoidingView,ScrollView, Platform, InteractionManager } from 'react-native'
 import React,{useState,useRef, useEffect} from 'react'
 import SlidingUpPanel from 'rn-sliding-up-panel';
 import { TouchableOpacity } from 'react-native-gesture-handler'
@@ -16,6 +16,7 @@ import CustomGrid from '../../../../FocusAnomalyScreen/components/CustomGrid';
 import { PinchGestureHandler, State } from 'react-native-gesture-handler'
 import ECGPaperScale from '../../../../../../../components/ECGPaperScale';
 import {material} from 'react-native-typography'
+import ECGGraphHeader from '../../../../../../../components/ECGGraphHeader';
 
 export default function EditNotes(props){
     const [open, setOpen] = useState(false);
@@ -58,13 +59,13 @@ export default function EditNotes(props){
     }
     
 
-    function Headers({text}){
+    function Headers({text,hasFilters}){
 
       
       return(
-        <View style={{flexDirection:'row',marginBottom:'-3%',}}>
+        <View style={{flexDirection:'row',marginBottom:'-3%',marginTop:hasFilters?'-10%':0}}>
        
-           <Text allowFontScaling={true} numberOfLines={1} style={[styles.filterTitle,material.subheadingWhiteObject]}>{text}</Text>
+           <Text allowFontScaling={true} numberOfLines={1} style={[styles.filterTitle,material.subheadingWhiteObject,{marginLeft:hasFilters?'3%':0}]}>{text}</Text>
 
     {displayEditableSection(text)? <Avatar 
                 source={require("../../../../../../../assets/icons/pencil.png")}
@@ -211,18 +212,29 @@ export default function EditNotes(props){
     }
 
 function GridGraph(){
+  const [anomalyArray,setAnomanlyArray] =  useState([])
+
+  useEffect(()=>{
+    const result =  InteractionManager.runAfterInteractions(()=>{
+      setAnomanlyArray(AnomalyItemData.getAllDataPoints())
+
+      return result.done()
+    },()=>{
+
+    })
+  },[])
   return(
     <View style={{flex:2,}}>
     <View style={{flexDirection:"row",flex:1}}>
  
     
       
-          <ECGPaperScale firstAnomalySegment={AnomalyItemData.getAllDataPointsList()} type={AnomalyItemData.getLabel()}/>
+          <ECGPaperScale anomalySegementList={anomalyArray} type={AnomalyItemData.getLabel()}/>
     </View>
-    <View style={{flexDirection:'row',justifyContent:'flex-end',marginTop:'-2%'}}>
+    <View style={{flexDirection:'row',justifyContent:'flex-end',marginTop:'-2%',position:'absolute',top:'85%',left:'90%'}}>
     <TouchableOpacity onPressOut={()=>  props.navigation.navigate('FocusAnomalyScreen',{
                     item:AnomalyItemData,
-                })}>
+                })} >
           <Avatar 
                   source={require("../../../../../../../assets/icons/expand.png")}
                   size='small'
@@ -230,9 +242,6 @@ function GridGraph(){
                   resizeMode:'contain', 
                   tintColor:'white',
                   opacity:0.8,
-                  width:'80%',
-                  marginRight:'5%',
-                  marginTop:'-46%'
                 }}/>
         </TouchableOpacity>
     </View>
@@ -257,10 +266,19 @@ function GridGraph(){
       </View>
     )
   }
+  function FiltersSection(){
+    return(
+      <View style={{marginBottom:'-6%',borderBottomColor:'grey',borderBottomWidth:scale(2),marginLeft:'-4%'}}>
+            <Headers text={'Filters'} hasFilters={true}/>
+              <ECGGraphHeader hasNoBackButton={true} hasNoProfilePic={true}/>
+      </View>
+    )
+  }
     function SlideNotes(){
       return(
             <View style={{flex:1}}>
             <ScrollView  scrollEnabled={true}   contentContainerStyle={{flexGrow:1,paddingBottom:'6%'}}>
+
             <Text style={[material.titleWhite,{color:'#85B4F2',textAlign:'center',padding:scale(10)},]}>{AnomalyItemData.getLabel()}  ON</Text>
 
               <Text style={{color:'white',textAlign:'center',fontSize:scale(10),opacity:.8,marginTop:'-2%',marginBottom:'2%'}}>{AnomalyItemData.getLabelDateTime()}</Text>
@@ -268,7 +286,9 @@ function GridGraph(){
 
 
               <Graph/>
-              <View style={{flexGrow:1,marginTop:'-5%'}}>
+             <FiltersSection/>
+
+              <View style={{flexGrow:1,marginTop:'5%'}}>
                     <PatientNotesToProvider text={'Patient Notes'}/>
                     <ProviderNotesToPatient text={'Clinical Notes'}/>
                     {management.getUserType()=== 'Provider'?<ProviderOnlyNotes text={'My Notes'}/>:< ></>}
@@ -276,7 +296,7 @@ function GridGraph(){
 
              <TouchableOpacity    containerStyle={{
               alignSelf:'center',marginTop:'10%',width:'60%',
-              alignItems:'center',height:'6%',marginBottom:scale(50),
+              alignItems:'center',height:'6%',marginBottom:scale(70),
               backgroundColor:'#8DC9AA',borderRadius:scale(10),
               
             }} 
