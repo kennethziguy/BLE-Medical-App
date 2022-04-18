@@ -11,8 +11,8 @@ import { store } from '../../redux';
 import { LockOrientationInLandscape, LockOrientationToPortrait } from '../ScreenOrientations';
 import ECGGraphHeader from '../../components/ECGGraphHeader';
 import {getSnapshotData, getSnapshotIDs} from '../../apis/snapshot/snapshotAPI'
-import ECGPaperScale from '../../components/ECGPaperScale';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import ECGPaperScaleNoLabels from '../../components/ECGPaperScale/ECGPaperScaleNoLabels';
   //reset the streaming buffer
   const {height} = Dimensions.get('screen');
 
@@ -55,19 +55,12 @@ function ViewDataSnapshotsScreen(props){
      
         function updateUI(eventData){
 
-            let signalType = store.getState().signalCompuationReducer.signalType
-            const tempData = [];  
-            if(BLESignalProcessingBridgeConstants.RAW_SIGNAL === signalType){
-             eventData.forEach(ele=>{
-                tempData.push(ele);
-              })
-
-            }else {
+      
               BLESignalProcessingBridge.getInstance().displayECGData(eventData,333.333)
              
-            }
+            
 
-              setGraphData(tempData);
+              setGraphData( BLESignalProcessingBridge.getInstance().displayECGData(eventData,333.333));
            }
 
       
@@ -78,8 +71,7 @@ function ViewDataSnapshotsScreen(props){
         <View style={{flex:1,backgroundColor:'black'}} key={1}>
            <SafeAreaView style={{flex:1}}>
            <ECGGraphHeader navigation={props.navigation}/>
-            <ECGPaperScale data={graphData} height={height}/>
-            <Text key={6} style={{color:"white",textAlign:"right",marginRight:scale(30),alignSelf:"center"}}>Time(ms)</Text>
+            <ECGPaperScaleNoLabels data={graphData} />
 
            </SafeAreaView>
           

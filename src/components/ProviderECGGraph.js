@@ -19,7 +19,7 @@ import { scale } from 'react-native-size-matters';
 import { ECGUtils } from '../model/SignalComputation/utils';
 import { BLESignalProcessingBridge, BLESignalProcessingBridgeConstants } from '../model/SignalComputation/BLESignalProcessingBridge';
 import { chooseSignalComputation } from '../redux/actions/SignalComputation/actions';
-import ECGPaperScale from './ECGPaperScale';
+import ECGPaperScaleNoLabels from './ECGPaperScale/ECGPaperScaleNoLabels';
 
 
 const {height} = Dimensions.get("screen");
@@ -106,6 +106,70 @@ function ProviderECGGraph(props){
 
      }
 
+   
+     function Controls(){
+         return(
+            <View style={{flexDirection:"row",alignSelf:"center",marginTop:scale(10),marginRight:scale(30)}} >
+                
+            <TouchableOpacity onPress={()=>{
+               const bioPart = biometricNPart - 1;
+               if(bioPart > -1){
+                setSequencePart(props.biometricParts[bioPart])
+                setBiometricNPart(bioPart)
+                setGraphDataSectionN(0)
+               }
+               
+           }} style={{width:scale(30),height:scale(30)}}
+           disabled={biometricNPart === 0?true:false}>
+               <PrevSequenceIcon height={scale(20)} style={{alignSelf:"center"}} fill={biometricNPart === 0?"grey":"#8DC9AA"}/>
+               
+           </TouchableOpacity>
+           <TouchableOpacity onPress={()=>{
+               const part = graphDataSectionN - 1;
+               if(part > -1){
+                setGraphDataSectionN(part)
+              
+               
+               }
+               
+           }} style={{width:scale(30),height:scale(30),marginLeft:scale(30)}}
+           disabled={graphDataSectionN  === 0?true:false}>
+               <PrevPartIcon height={scale(20)} style={{alignSelf:"center"}} fill={graphDataSectionN  === 0?"grey":"white"}/>
+               
+           </TouchableOpacity>
+           <TouchableOpacity onPress={()=>{
+               const part = graphDataSectionN + 1;
+               if(part < graphDataSections.length){
+                setGraphDataSectionN(part)
+              
+               
+               }
+               
+           }} style={{width:scale(30),height:scale(30),marginLeft:scale(10)}}
+            disabled={graphDataSectionN + 1 === graphDataSections.length?true:false}>
+               <NextPartIcon height={scale(20)} style={{alignSelf:"center"}} fill={graphDataSectionN + 1 === graphDataSections.length?"grey":"white"}/>
+               
+           </TouchableOpacity>
+           <TouchableOpacity onPress={()=>{
+               const bioPart = biometricNPart + 1;
+               if(bioPart < totalSequenceParts){
+                //    console.log("bioPart",bioPart)
+                   setSequencePart(props.biometricParts[bioPart])
+                setBiometricNPart(bioPart)
+                
+                setGraphDataSectionN(0)
+               }
+               
+           }}
+           disabled={biometricNPart + 1 === totalSequenceParts?true:false}
+         style={{width:scale(30),height:scale(30),marginLeft:scale(30)}}
+           >
+               <NextSequenceIcon height={scale(20)} style={{alignSelf:"center"}} fill={biometricNPart + 1 === totalSequenceParts?"grey":"#8DC9AA"}/>
+               
+           </TouchableOpacity>
+            </View>
+         )
+     }
     return(
         <View style={{flex:1}}>
            <SafeAreaView style={{flex:1}}>
@@ -115,69 +179,10 @@ function ProviderECGGraph(props){
                 <Text style={{color:"white",alignSelf:"center",marginLeft:scale(10),marginRight:scale(10),fontSize:scale(12),fontWeight:"bold",backgroundColor:"#404CCC",padding:scale(5),borderRadius:scale(10)}}>Part: {graphDataSectionN+ 1}/{graphDataSections.length}</Text>
             </View>
             <View style={{flex:2}}>
-              
-               <ECGPaperScale data={graphDataSections.length > 0 ?processSignal(graphDataSections[graphDataSectionN]):[]} height={height}/>
-
-               <Text style={{color:"white",textAlign:"center",marginRight:scale(30),justifyContent:"flex-end"}}>Time(ms)</Text>
-                <View style={{flexDirection:"row",alignSelf:"center",marginTop:scale(10),marginRight:scale(30)}} >
-                
-                <TouchableOpacity onPress={()=>{
-                   const bioPart = biometricNPart - 1;
-                   if(bioPart > -1){
-                    setSequencePart(props.biometricParts[bioPart])
-                    setBiometricNPart(bioPart)
-                    setGraphDataSectionN(0)
-                   }
-                   
-               }} style={{width:scale(30),height:scale(30)}}
-               disabled={biometricNPart === 0?true:false}>
-                   <PrevSequenceIcon height={scale(20)} style={{alignSelf:"center"}} fill={biometricNPart === 0?"grey":"#8DC9AA"}/>
-                   
-               </TouchableOpacity>
-               <TouchableOpacity onPress={()=>{
-                   const part = graphDataSectionN - 1;
-                   if(part > -1){
-                    setGraphDataSectionN(part)
-                  
-                   
-                   }
-                   
-               }} style={{width:scale(30),height:scale(30),marginLeft:scale(30)}}
-               disabled={graphDataSectionN  === 0?true:false}>
-                   <PrevPartIcon height={scale(20)} style={{alignSelf:"center"}} fill={graphDataSectionN  === 0?"grey":"white"}/>
-                   
-               </TouchableOpacity>
-               <TouchableOpacity onPress={()=>{
-                   const part = graphDataSectionN + 1;
-                   if(part < graphDataSections.length){
-                    setGraphDataSectionN(part)
-                  
-                   
-                   }
-                   
-               }} style={{width:scale(30),height:scale(30),marginLeft:scale(10)}}
-                disabled={graphDataSectionN + 1 === graphDataSections.length?true:false}>
-                   <NextPartIcon height={scale(20)} style={{alignSelf:"center"}} fill={graphDataSectionN + 1 === graphDataSections.length?"grey":"white"}/>
-                   
-               </TouchableOpacity>
-               <TouchableOpacity onPress={()=>{
-                   const bioPart = biometricNPart + 1;
-                   if(bioPart < totalSequenceParts){
-                    //    console.log("bioPart",bioPart)
-                       setSequencePart(props.biometricParts[bioPart])
-                    setBiometricNPart(bioPart)
-                    
-                    setGraphDataSectionN(0)
-                   }
-                   
-               }}
-               disabled={biometricNPart + 1 === totalSequenceParts?true:false}
-             style={{width:scale(30),height:scale(30),marginLeft:scale(30)}}
-               >
-                   <NextSequenceIcon height={scale(20)} style={{alignSelf:"center"}} fill={biometricNPart + 1 === totalSequenceParts?"grey":"#8DC9AA"}/>
-                   
-               </TouchableOpacity>
-                </View>
+                <ECGPaperScaleNoLabels data={graphDataSections.length > 0 ?processSignal(graphDataSections[graphDataSectionN]):[]}/>
+                <Controls/>
+                <View/>
+            
             </View>
              
            </SafeAreaView>

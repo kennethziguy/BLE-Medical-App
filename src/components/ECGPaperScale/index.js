@@ -46,14 +46,16 @@ function ECGPaperScale({anomalySegementList,firstAnomalySegment,type}){
         const [labelData,setLabeledData] = useState([])
 
         useEffect(()=>{
-            InteractionManager.runAfterInteractions(()=>{
+           const InteractionManagerPromise =  InteractionManager.runAfterInteractions(()=>{
                 FocusAnomalyMethods.extractGradientPercentages(anomalySegementList).then((data)=>{
                     setLabeledData(data) 
                 })
+
             })
          
                
-              
+            return ()=>InteractionManagerPromise.done()
+
         },[anomalySegementList,firstAnomalySegment])
      
        return(

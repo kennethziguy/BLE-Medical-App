@@ -21,7 +21,7 @@ import { Pressable,Dimensions } from 'react-native';
 import {ECGUtils} from "../../model/SignalComputation/utils";
 import { chooseSignalComputation } from '../../redux/actions/SignalComputation/actions';
 import ECGGraphHeader from '../../components/ECGGraphHeader';
-import ECGPaperScale from '../../components/ECGPaperScale';
+import ECGPaperScaleNoLabels from '../../components/ECGPaperScale/ECGPaperScaleNoLabels';
 
 
  function PatientECGHistory(props) {
@@ -142,8 +142,7 @@ import ECGPaperScale from '../../components/ECGPaperScale';
                 <Text style={{color:"white",alignSelf:"center",marginLeft:scale(10),marginRight:scale(10),fontSize:scale(12),fontWeight:"bold",backgroundColor:"#404CCC",padding:scale(5),borderRadius:scale(10)}}>Part: {graphDataSectionN+ 1}/{graphDataSections.length}</Text>
             </View>
             <View style={{flex:2,}}>
-              <ECGPaperScale data={graphDataSections.length > 0 ?processSignal(graphDataSections[graphDataSectionN]):[]} height={height}/>
-               <Text style={{color:"white",textAlign:"center",marginRight:scale(30),justifyContent:"flex-end"}}>Time(ms)</Text>
+              <ECGPaperScaleNoLabels data={graphDataSections.length > 0 ?processSignal(graphDataSections[graphDataSectionN]):[]} />
                 <View style={{flexDirection:"row",alignSelf:"center",marginTop:scale(10),marginRight:scale(30)}} >
                 
                 <TouchableOpacity onPress={()=>{

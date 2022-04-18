@@ -1,6 +1,8 @@
 import { BLESignalProcessingBridge } from "../../model/SignalComputation/BLESignalProcessingBridge"
 import { G, Line,Svg,Polyline,LinearGradient,Defs,Stop } from 'react-native-svg'
 import React from 'react'
+import { generateUniqueID } from "../../model/Utils/IDGenerator"
+import { AppStyles, AppStylesConstant } from "../../screens/AppStyles"
 
 /**
  * 
@@ -45,12 +47,13 @@ export async function extractGradientPercentages(anomalySegementList = []){
         const percentage = (signal.length/total) * 100
 
         percentageEnd  = percentageEnd + percentage
-        
+        const strokeColor = label?AppStylesConstant.ECGStroke.AbnormalStroke:AppStylesConstant.ECGStroke.NormalStroke
+
             result.push(
-                <Stop offset={`${percentageStart}%`} stopColor={`${label?'#FA141D':'#072040'}`}/>
+                <Stop key={`${generateUniqueID()}`} offset={`${percentageStart}%`} stopColor={`${strokeColor}`}/>
             )
             result.push(
-                <Stop offset={`${percentageEnd}%`} stopColor={`${label?'#FA141D':'#072040'}`}/>
+                <Stop key={`${generateUniqueID()}`} offset={`${percentageEnd}%`} stopColor={`${strokeColor}`}/>
             )
            
         percentageStart = percentage + percentageStart
