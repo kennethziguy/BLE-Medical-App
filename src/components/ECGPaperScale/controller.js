@@ -44,8 +44,7 @@ export async function extractGradientPercentages(anomalySegementList = []){
         const {signal=[],label=false} = anomalySegementList[i]
         const percentage = (signal.length/total) * 100
 
-        percentageEnd  = percentageStart + percentage
-        
+        percentageEnd  = percentageEnd + percentage
         
             result.push(
                 <Stop offset={`${percentageStart}%`} stopColor={`${label?'#FA141D':'#072040'}`}/>
@@ -54,9 +53,9 @@ export async function extractGradientPercentages(anomalySegementList = []){
                 <Stop offset={`${percentageEnd}%`} stopColor={`${label?'#FA141D':'#072040'}`}/>
             )
            
-     
-        percentageStart = percentage 
+        percentageStart = percentage + percentageStart
 
     }
+
    return result
 }

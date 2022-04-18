@@ -3,19 +3,20 @@ import { updateModeltriggers } from "../../../../../../apis/modelTriggers/modelT
 import { convertToDateTime, convertToTime } from "../../utils";
 import {store} from '../../../../../../redux/index'
 
-const labeledMap = new Map()
 export class AnomalyItemData{
 
     itemData
-    labeledRanges 
+    labeledRanges = new Map()
     assID
     firstLabelData
+    originalSignal
 
     constructor(data = {},ID){
+        const {signal} = data
         this.itemData = data;
         this.assID = ID;
-        this.labeledRanges = labeledMap
         this.firstLabelData = []
+        this.originalSignal = signal
         this.initFirstLabeledData()
     }
     getLabel(){
@@ -51,13 +52,15 @@ export class AnomalyItemData{
             const value = signal.slice(key.min,key.max + 1)
             this.firstLabelData = [...value]
             this.labeledRanges.set(key,[...value])
-
         })
+
         const [firstKey] =  this.labeledRanges.keys()
         result = [...this.labeledRanges.get(firstKey)]
     }else{
        const firtAnomalyIndex =  getLabelTypeIndex(this.getAnomalyPredList());
+
        const labeledValues = retrieveLabelValues(signal,firtAnomalyIndex)
+
        result  =  [...labeledValues.result]
        this.firstLabelData = [...labeledValues.result]
 
@@ -66,69 +69,73 @@ export class AnomalyItemData{
            rpeak:labeledValues.rpeak,
            max:labeledValues.max
        }
-       
+
        this.labeledRanges.set(key,[...labeledValues.result])
 
     }
+
     return result
   }
   getFirstLabeledData(){
         return this.firstLabelData
     }
     getAllDataPoints(){
+       
         const result = []
  
         const {signal} = this.itemData
         const values = [...signal];
-        let iterator = this.labeledRanges.keys();
-        let {value} = iterator.next()
 
-        let key = value
+        let iterator = Array.from(this.labeledRanges.keys());
+        let prevMin;
+        let prevMax;
+        let count = 0;
+        const isFalseLabel = iterator[0].min === 0
 
-        let hasLabel = key !== undefined?true:false
-        let window = null
-
-        try{
-            window = key.max
-        }catch(err){
-            window=435
-        }
-       
-     while(values.length > 0 ){
-
-        const newValues = values.splice(0,window + 1 )
-        if(newValues.length >= window){
+        if(isFalseLabel === true){
             result.push({
-                label:hasLabel,
-                signal:values.splice(0,window + 1 ),
+                label:false,
+                signal:signal,
                 rhythm:this.getLabel()
-            })
+            }) 
         }else{
-            const list = values.splice(0,window + 1 );
-            list.fill(0,list.length,Math.abs(window - list.length))
-            result.push({
-                label:hasLabel,
-                signal:values.splice(0,window + 1 ),
-                rhythm:this.getLabel()
-            })
+            for(let i = 0;i <= iterator.length;i++){
+                //Get the index of the non-labelled graph 
+            
+                  prevMin = iterator[i - 1] !== undefined?iterator[i - 1].max + 1:0
+         
+                  prevMax = iterator[i] === undefined? signal.length:iterator[i].min - 1
+      
+                  result.push({
+                      label:false,
+                      signal:signal.slice(prevMin,prevMax + 1),
+                      rhythm:this.getLabel()
+                  })
+                  count += signal.slice(prevMin,prevMax + 1).length
+
+      
+                    if(iterator[i] !== undefined){
+
+                        result.push({
+                            label:true,
+                            signal:signal.slice(iterator[i].min,iterator[i].max ),
+                            rhythm:this.getLabel()
+                        })
+                        count += signal.slice(iterator[i].min,iterator[i].max + 1).length
+                    }
+                   
+
+              
+      
+          
+            //   console.log(`orignal:${signal.length},left:${signal.length - count},iterator:${JSON.stringify(iterator[i])},length:${iterator.length},prevMin:${prevMin},prevMax:${prevMax}`)
+      
+                
+             }
         }
-
-        key = iterator.next().value
-
-        if(key !== undefined){
-            window =  key.max
-            hasLabel =  true
-
-        }else{
-            hasLabel = false
-        }
-        
-     }
-
-
-        return result.filter((v)=>{
-            return v.signal.length > 0
-         });
+      
+        return result
+   
     }
 
     hasBeenReviewed(){
@@ -196,6 +203,12 @@ export class AnomalyItemData{
         const {time = ''} = this.itemData
        return convertToDateTime(time)
     }
+
+      getAllDataPointsList(){
+       
+       return this.originalSignal
+    }
+    
 }
 
 

@@ -13,7 +13,7 @@ import { mean, range } from 'mathjs';
 import CustomGrid from './components/CustomGrid';
 import GraphList from './components/GraphList';
 import ECGPaperScale from '../../../../components/ECGPaperScale';
-
+import {material,} from 'react-native-typography'
 const {height,width} = Dimensions.get('screen');
 
 export default function FocusAnomalyScreen(props) {
@@ -56,7 +56,10 @@ export default function FocusAnomalyScreen(props) {
     <View style={{flex:1,backgroundColor:"black"}}>
     <SafeAreaView style={{flex:1}}>
   <ECGGraphHeader navigation={props.navigation}/>
-  <Text style={{fontSize:scale(12),color:"#BFBFBF",textAlign:"right",justifyContent:"center"}}> {AnomalyItemData.getLabelDateTime()}</Text>
+  <Text style={[
+    {fontSize:scale(12),color:"#BFBFBF",textAlign:"right",justifyContent:"center"},
+    material.captionWhite
+  ]}> {AnomalyItemData.getLabelDateTime()}</Text>
 
  
      
