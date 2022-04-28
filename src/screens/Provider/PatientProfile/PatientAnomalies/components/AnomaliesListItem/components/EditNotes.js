@@ -215,13 +215,9 @@ function GridGraph(){
   const [anomalyArray,setAnomanlyArray] =  useState([])
 
   useEffect(()=>{
-    const result =  InteractionManager.runAfterInteractions(()=>{
-      setAnomanlyArray(AnomalyItemData.getAllDataPoints())
+    setAnomanlyArray(AnomalyItemData.getAllDataPoints())
 
-      return result.done()
-    },()=>{
-
-    })
+   
   },[])
   return(
     <View style={{flex:2,}}>
