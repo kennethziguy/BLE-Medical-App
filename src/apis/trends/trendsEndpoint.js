@@ -1,0 +1,1 @@
+export const TRENDS_ENDPOINT = "centre/trends/get_trends"
