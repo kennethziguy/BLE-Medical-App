@@ -685,7 +685,7 @@ export const ECGUtils = {
    mediumFilter(signal = []){
 
     return signal.map((v,i)=>{
-       const range =  signal.slice(i - 20,i + 20)
+       const range =  signal.slice(i - 10,i + 10)
        try{
             const mediumValue = median(range);
   
@@ -698,7 +698,8 @@ export const ECGUtils = {
   liveMediumFilter(signal = []){
 
     return signal.map((v,i)=>{
-       const range =  signal.slice(i - 10,i + 10)
+       const range =  signal.slice(i - 5,i + 5)
+       console.log('range',range)
        try{
             const mediumValue = median(range);
   

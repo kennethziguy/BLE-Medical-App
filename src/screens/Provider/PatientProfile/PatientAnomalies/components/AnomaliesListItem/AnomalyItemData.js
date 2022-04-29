@@ -10,18 +10,20 @@ export class AnomalyItemData{
     assID
     firstLabelData
     originalSignal
+    newLabel
 
     constructor(data = {},ID){
-        const {signal} = data
+        const {signal,newLabel = undefined} = data
         this.itemData = data;
         this.assID = ID;
         this.firstLabelData = []
         this.originalSignal = signal
+        this.newLabel = newLabel
         this.initFirstLabeledData()
     }
     getLabel(){
        const {label = null} = this.itemData;
-       return label === null ?this.itemData.rhythm === "Normal"?'PVC':this.itemData.rhythm :label
+       return this.newLabel?this.newLabel:label === null ?this.itemData.rhythm === "Normal"?'PVC':this.itemData.rhythm :label
     }
     getLabelTime(){
         const {time = null} = this.itemData;
@@ -148,6 +150,7 @@ export class AnomalyItemData{
             const token = store.getState().authRespObject.token;
             const {time = ''} = this.itemData
             this.itemData['prov_seen'] = "Reviewed"
+            this.itemData['newLabel'] = this.newLabel
 
           try{
             await updateModeltriggers(this.itemData,this.assID,time,token)
@@ -155,6 +158,10 @@ export class AnomalyItemData{
               console.log('updateProviderAnomaly',err)
           }
         }
+    }
+    setNewLabel(newLabel){
+        console.log('newLabel',newLabel)
+        this.newLabel = newLabel
     }
 
     getPatientNotesForProvider(){

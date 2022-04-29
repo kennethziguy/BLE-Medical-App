@@ -82,7 +82,7 @@ function ECGPaperScale({anomalySegementList,firstAnomalySegment,type}){
             value={graphScale}
             step={0.1}
             minimumValue={0.1}
-            style={{position:'absolute',width:'60%',height:'5%',top:'83%',alignSelf:'center',padding:scale(2)}}
+            style={{position:'absolute',width:'60%',height:'5%',top:'83%',alignSelf:'center',padding:scale(6)}}
             onValueChange={(value) => {
                if(value > 0){
                 setGraphScale(value )

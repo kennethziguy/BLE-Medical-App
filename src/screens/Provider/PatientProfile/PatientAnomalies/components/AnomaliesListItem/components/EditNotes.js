@@ -17,6 +17,7 @@ import { PinchGestureHandler, State } from 'react-native-gesture-handler'
 import ECGPaperScale from '../../../../../../../components/ECGPaperScale';
 import {material} from 'react-native-typography'
 import ECGGraphHeader from '../../../../../../../components/ECGGraphHeader';
+import AnomalyCorrectionDropdown from './AnomalyCorrectionDropdown'
 
 export default function EditNotes(props){
     const [open, setOpen] = useState(false);
@@ -84,7 +85,7 @@ export default function EditNotes(props){
       const [charactersLength,setCharactersLength] = useState(AnomalyItemData.getPatientNotesForProvider().length)
 
       return(
-        <View style={{flexGrow:5,marginBottom:'4%'}}>
+        <View style={{flexGrow:5,marginBottom:'10%'}}>
             <Headers text={text}/>
              <TextInput
                 style={[styles.TextEditStyle]}
@@ -107,11 +108,21 @@ export default function EditNotes(props){
         </View> 
       )
     }
+    function LabelCorrection({text}){
+
+      return(
+        <View style={{flexGrow:5,marginTop:'5%'}}>
+            <Headers text={text}/>
+              <AnomalyCorrectionDropdown item={AnomalyItemData}/>
+        </View> 
+      )
+    }
+    
     function ProviderNotesToPatient({text}){
       const [charactersLength,setCharactersLength] = useState(AnomalyItemData.getProviderNotesForPatient().length)
       
       return(
-        <View style={{flexGrow:5,marginBottom:'4%'}}>
+        <View style={{flexGrow:5,marginBottom:'10%'}}>
          <Headers text={text}/>
         
              <TextInput
@@ -221,6 +232,7 @@ function GridGraph(){
   },[])
   return(
     <View style={{flex:2,}}>
+      {/* <AnomalyCorrectionDropdown/> */}
     <View style={{flexDirection:"row",flex:1}}>
  
     
@@ -265,8 +277,10 @@ function GridGraph(){
   function FiltersSection(){
     return(
       <View style={{marginBottom:'-6%',borderBottomColor:'grey',borderBottomWidth:scale(2),}}>
+
             <Headers text={'Filters'} hasFilters={true}/>
             <View style={{width:'100%',}}>
+
              <ECGGraphHeader hasNoBackButton={true} hasNoProfilePic={true}/>
 
             </View>
@@ -276,7 +290,7 @@ function GridGraph(){
     function SlideNotes(){
       return(
             <View style={{flex:1}}>
-            <ScrollView  scrollEnabled={true}   contentContainerStyle={{flexGrow:1,paddingBottom:'6%'}}>
+            <ScrollView  scrollEnabled={true}   contentContainerStyle={{flexGrow:1,paddingBottom:'10%'}}>
 
             <Text style={[material.titleWhite,{color:'#85B4F2',textAlign:'center',padding:scale(10)},]}>{AnomalyItemData.getLabel()}  ON</Text>
 
@@ -287,14 +301,17 @@ function GridGraph(){
               <Graph/>
              <FiltersSection/>
 
-              <View style={{flexGrow:1,marginTop:'5%'}}>
+              <View style={{flexGrow:1}}>
+              {management.getUserType()=== 'Provider'? <LabelCorrection text={'Choose Valid Label'} />:<></>}
+
                     <PatientNotesToProvider text={'Patient Notes'}/>
                     <ProviderNotesToPatient text={'Clinical Notes'}/>
                     {management.getUserType()=== 'Provider'?<ProviderOnlyNotes text={'My Notes'}/>:< ></>}
+
               </View>
 
              <TouchableOpacity    containerStyle={{
-              alignSelf:'center',marginTop:'10%',width:'60%',
+              alignSelf:'center',marginTop:'15%',width:'60%',
               alignItems:'center',height:'6%',marginBottom:scale(70),
               backgroundColor:'#8DC9AA',borderRadius:scale(10),
               

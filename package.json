@@ -58,6 +58,7 @@
     "react-native-chart-kit": "^6.10.0",
     "react-native-config": "^1.4.5",
     "react-native-date-picker": "^4.2.0",
+    "react-native-dropdown-picker": "^5.4.0",
     "react-native-elements": "^3.0.1",
     "react-native-exception-handler": "^2.10.10",
     "react-native-fs": "^2.18.0",
