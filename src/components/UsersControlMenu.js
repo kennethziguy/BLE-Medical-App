@@ -25,7 +25,7 @@ function UsersControlMenu(props) {
     
     
     return (
-        <View style={{flexDirection:"row",width:"100%",justifyContent:"space-between",flex:1,marginTop:scale(-20)}}>
+        <View style={[{flexDirection:"row",width:"100%",justifyContent:"space-between",flex:1,marginTop:scale(-20)},props.style]}>
               <NavigationOverlayMenu visible={visible} setVisible={setVisible} navigation={props.navigation} setHelpMessageVisible={props.setHelpMessageVisible}/>  
         <TouchableOpacity style={{alignSelf:"center",marginLeft:scale(20)}} onPress={()=>setVisible(!visible)}>
             <Image style={{width:scale(30),height:scale(30),marginTop:scale(20)}} resizeMode="contain"

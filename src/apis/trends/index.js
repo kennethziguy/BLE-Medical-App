@@ -20,7 +20,7 @@ export const getTrends = async (token = "",assID = "")=>{
 
         const result = await response.text()
 
-       return  result
+       return  JSON.parse(result)
        
       }catch(err){
           return null

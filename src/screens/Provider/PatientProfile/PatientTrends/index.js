@@ -18,6 +18,7 @@ import CentreAIBack from '../../../../components/CentreAIBack';
 import { TrendsDataManager } from '../../../Trends/model';
 import { update_auth_state } from '../../../../redux/actions/AuthActions/authActions';
 import { getTrends } from '../../../../apis/trends';
+import TrendsGraph from '../../../../components/TrendsGraph';
 
 function MyPatientTrendsScreen(props)   {
 
@@ -152,19 +153,17 @@ function MyPatientTrendsScreen(props)   {
     return (
 
             <SafeAreaView style={{flex:1,backgroundColor:"#000000"}}>
-          
-            
-            {userManager.getUserType() === "Patient"?<CentreAI/>:<CentreAIBack navigation={props.navigation}/>}          
-          <HelpMessage />
-          <View style={{height:"60%",}}>
-          <UsersControlMenu visible={visible} setVisible={setVisible} navigation={props.navigation} remoteUser={props.remoteUser} setHelpMessageVisible={setHelpMessageVisible}/>
-                <Text style={{color:"#8DC9AA",fontSize:scale(24),justifyContent:"center",textAlign:"center",paddingTop:scale(20),marginBottom:scale(0)}}>Trends (Coming Soon)</Text>
+           {userManager.getUserType() === "Patient"?<CentreAI/>:<CentreAIBack navigation={props.navigation}/>}
+                <View style={{height:'15%'}}>
+                <UsersControlMenu visible={visible} setVisible={setVisible} navigation={props.navigation} remoteUser={props.remoteUser} setHelpMessageVisible={setHelpMessageVisible}/>
+                <Text style={{color:"#8DC9AA",fontSize:scale(24),justifyContent:"center",textAlign:"center",paddingTop:scale(20),marginBottom:scale(0)}}>Trends</Text>
                 <Divider style={{height:2,marginLeft:scale(50),marginRight:scale(50)}}/>
-                <Stats/>
-             </View>
-            
-           
-          <NoInternetModal visible={props.hasInternet}/> 
+            </View>
+                <View style={{height:'80%'}}>
+                <TrendsGraph/>
+
+            </View>
+                <NoInternetModal visible={props.hasInternet}/>
             </SafeAreaView>
 
     )
