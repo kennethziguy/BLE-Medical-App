@@ -264,9 +264,12 @@ function GridGraph(){
   }
   function FiltersSection(){
     return(
-      <View style={{marginBottom:'-6%',borderBottomColor:'grey',borderBottomWidth:scale(2),marginLeft:'-4%'}}>
+      <View style={{marginBottom:'-6%',borderBottomColor:'grey',borderBottomWidth:scale(2),}}>
             <Headers text={'Filters'} hasFilters={true}/>
-              <ECGGraphHeader hasNoBackButton={true} hasNoProfilePic={true}/>
+            <View style={{width:'100%',}}>
+             <ECGGraphHeader hasNoBackButton={true} hasNoProfilePic={true}/>
+
+            </View>
       </View>
     )
   }

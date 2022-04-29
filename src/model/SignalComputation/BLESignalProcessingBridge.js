@@ -17,7 +17,8 @@ export const BLESignalProcessingBridgeConstants = {
     CARTOONY : 1,
     SMOOTHING: 2,
     BASELINE:3,
-    WAVELETS:4
+    WAVELETS:4,
+    MEDIUM:5
 }
 
 //Timer constants
@@ -337,6 +338,9 @@ export  const BLESignalProcessingBridge = (function() {
                 return removingBaselineWander()
             }else if(display === BLESignalProcessingBridgeConstants.WAVELETS){
                 return DiscreteWaveletForECGNoiseRemoval.discreteNoiseCancellation(remove4000Above())
+            } else if(display === BLESignalProcessingBridgeConstants.MEDIUM){
+                const result = ECGUtils.liveMediumFilter(remove4000Above()).filter((v)=> !isNaN(v))
+                return result
             } 
         }
 
@@ -353,7 +357,10 @@ export  const BLESignalProcessingBridge = (function() {
                 return removingBaselineWanderWithData(signal)
             }else if( display === BLESignalProcessingBridgeConstants.WAVELETS){
                 return DiscreteWaveletForECGNoiseRemoval.discreteNoiseCancellation(signal)
-            }
+            }else if(display === BLESignalProcessingBridgeConstants.MEDIUM){
+                const result = ECGUtils.mediumFilter(signal)
+                return result.filter((v)=> !isNaN(v))
+            } 
         }
 
       

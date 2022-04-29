@@ -1,5 +1,5 @@
 import { cartoonyArray } from "./cartoonyList";
-import {max,mean,mod, std} from 'mathjs'
+import {max,mean,mod, std,median} from 'mathjs'
 import slayer from "slayer"
 
 
@@ -681,6 +681,32 @@ export const ECGUtils = {
       },
   removeBaselineWander(signal =[]){
     return baselineCorrection(slidingWindowFilter(signal))
+  },
+   mediumFilter(signal = []){
+
+    return signal.map((v,i)=>{
+       const range =  signal.slice(i - 20,i + 20)
+       try{
+            const mediumValue = median(range);
+  
+            return signal[i] - mediumValue
+       }catch(err){
+            return NaN
+       }
+     })
+  },
+  liveMediumFilter(signal = []){
+
+    return signal.map((v,i)=>{
+       const range =  signal.slice(i - 10,i + 10)
+       try{
+            const mediumValue = median(range);
+  
+            return signal[i] - mediumValue
+       }catch(err){
+            return NaN
+       }
+     })
   }
     
 }

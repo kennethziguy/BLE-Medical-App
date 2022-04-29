@@ -12,6 +12,7 @@ import {store_user_information,store_profile_picture, set_selected_provider_img}
 import {get_remote_user_data} from '../redux/actions/RemoteUserData/actions'
 import {connect} from 'react-redux';
 import { set_push_notification_data } from '../redux/actions/firebasePushNotificationsActions/actions';
+import { TouchableOpacity } from 'react-native-gesture-handler';
 
  function ECGGraphHeader(props) {
     const [profilePicture,setProfilePicture] = useState(props.profilePicture)
@@ -23,15 +24,15 @@ import { set_push_notification_data } from '../redux/actions/firebasePushNotific
     const keyExtractor = (item, index) => index.toString()
 
     const renderItem = ({ item,index }) => (
-     
-       <ListItem bottomDivider containerStyle={{backgroundColor:index === props.signalType?"#8DC9AA":"white",borderRadius:10,margin:1}} onPress={()=>{
-         chooseSignalComputation(index)
-       }}>
-         <ListItem.Content>
-           <ListItem.Title style={{fontSize:scale(10),textAlign:"center",alignSelf:"center"}}>{item}</ListItem.Title>
-         </ListItem.Content>
-       </ListItem>
-     )
+     <TouchableOpacity  onPress={()=>{
+      chooseSignalComputation(index)
+    }}>
+<View  style={{backgroundColor:index === props.signalType?"#8DC9AA":"white",borderRadius:10,margin:1,height:scale(30),width:scale(50)}}>
+          <Text   allowFontScaling={true}   style={{fontSize:scale(10),flex:1,textAlign:"center",alignSelf:"center",textAlignVertical:'center'}}>{item}</Text>
+      </View>
+     </TouchableOpacity>
+      
+    )
      const {hasNoBackButton = false,hasNoProfilePic=false} = props
 
     return (
@@ -53,7 +54,8 @@ import { set_push_notification_data } from '../redux/actions/firebasePushNotific
             "Cartoony",
             "Smoothing",
             "Baseline",
-            "Wavelet"
+            "Wavelet",
+            "Medium"
             ]}
           horizontal= {true}
           renderItem={renderItem}

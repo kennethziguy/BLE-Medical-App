@@ -21,7 +21,7 @@ export const providerRequestModeltriggers = async (ass_id,session_token)=>{
           console.log('Status',response.status)
 
           const json = await response.json()
-
+          console.log('json',json)
           return json
    }catch(err){
        return []
