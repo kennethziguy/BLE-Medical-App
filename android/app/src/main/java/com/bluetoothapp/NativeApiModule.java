@@ -3,18 +3,24 @@ package com.bluetoothapp;
 import android.app.Notification;
 import android.app.PendingIntent;
 import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.widget.Toast;
 
+import androidx.annotation.RequiresApi;
 import androidx.core.content.ContextCompat;
 
 import com.facebook.react.bridge.Callback;
 import com.facebook.react.bridge.Promise;
+import com.facebook.react.bridge.WritableArray;
 import com.facebook.react.bridge.ReactApplicationContext;
 import com.facebook.react.bridge.ReactContextBaseJavaModule;
 import com.facebook.react.bridge.ReactMethod;
+import com.facebook.react.bridge.ReadableArray;
 import com.facebook.react.bridge.ReadableMap;
+import com.facebook.react.bridge.WritableArray;
 import com.facebook.react.bridge.WritableNativeMap;
 import com.google.android.gms.common.api.Api;
 
@@ -23,6 +29,10 @@ import java.io.IOException;
 import java.io.ObjectOutputStream;
 import java.io.OutputStream;
 import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 import java.util.zip.GZIPOutputStream;
 
 import okhttp3.MediaType;
@@ -47,12 +57,6 @@ public String getName() {
 @ReactMethod
 public void ingestMedicalData(String url, String token, String data, Promise result){
    try{
-       System.out.println("NativeApiModule: Create event called with name: " + token
-               + " and data: " + data);
-
-       //convert the data to a byte array/ or gzip compression
-        System.out.println("Data in gzip format" + gzip(String.valueOf(data).getBytes()));
-
        //Make the api call
        OkHttpClient client = new OkHttpClient().newBuilder()
                .build();
@@ -110,4 +114,7 @@ public void ingestMedicalData(String url, String token, String data, Promise res
         Intent serviceIntent = new Intent(getReactApplicationContext(), DataUploadService.class);
         getReactApplicationContext().stopService(serviceIntent);
     }
+
+
 }
+

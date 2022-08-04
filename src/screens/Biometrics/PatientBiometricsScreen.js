@@ -50,6 +50,7 @@ function PatientBiometricsScreen(props) {
                  <ListItem  key={i} bottomDivider containerStyle={{margin:scale(5),backgroundColor:"#DBE2E9",borderRadius:scale(10)}}
                  onPress={()=>{
                     list_user_biometrics_parts(props.token,item.sequence_id,).then((bio_parts)=>{
+                      console.log(Object.keys(bio_parts))
                         props.navigation.navigate("PatientECGHistory",{bioparts: bio_parts,token:props.token})
                         setHasSelectedABatch(false)
                     })

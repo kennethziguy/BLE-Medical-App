@@ -338,9 +338,6 @@ export  const BLESignalProcessingBridge = (function() {
                 return removingBaselineWander()
             }else if(display === BLESignalProcessingBridgeConstants.WAVELETS){
                 return DiscreteWaveletForECGNoiseRemoval.discreteNoiseCancellation(remove4000Above())
-            } else if(display === BLESignalProcessingBridgeConstants.MEDIUM){
-                const result = ECGUtils.liveMediumFilter(remove4000Above()).filter((v)=> !isNaN(v))
-                return result
             } 
         }
 
@@ -369,10 +366,20 @@ export  const BLESignalProcessingBridge = (function() {
             const promises = []
             for(let i = 0;i < observerList.count();i ++){
                 promises.push(new Promise((resolve,reject)=>{
-                    observerList.get(i).BLESignalProcessingBridgeUpdate({
-                        data:displayStreamedECGData(),
-                        signalType:store.getState().signalCompuationReducer.signalType
-                    })
+                    if(BLESignalProcessingBridgeConstants.MEDIUM === store.getState().signalCompuationReducer.signalType){
+                        ECGUtils.liveMediumFilter(remove4000Above(),(data)=>{
+                            console.log('nnn',data)
+                            observerList.get(i).BLESignalProcessingBridgeUpdate({
+                                data:data,
+                                signalType:store.getState().signalCompuationReducer.signalType
+                            })
+                        })
+                    }else{
+                        observerList.get(i).BLESignalProcessingBridgeUpdate({
+                            data:displayStreamedECGData(),
+                            signalType:store.getState().signalCompuationReducer.signalType
+                        })
+                    }
                     resolve()
                 }))
             }

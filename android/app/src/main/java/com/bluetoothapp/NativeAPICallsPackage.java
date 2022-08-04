@@ -21,6 +21,7 @@ public class NativeAPICallsPackage implements ReactPackage{
        List<NativeModule> modules = new ArrayList<>();
 
        modules.add(new NativeApiModule(reactContext));
+       modules.add(new FiltersManager(reactContext));
 
        return modules;
    }

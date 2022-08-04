@@ -1,7 +1,7 @@
 import { cartoonyArray } from "./cartoonyList";
 import {max,mean,mod, std,median} from 'mathjs'
 import slayer from "slayer"
-
+import {NativeModules} from "react-native"
 
 //https://www.youtube.com/watch?v=v4FFfxAOIEM&t=826s
 const PERIOD = 0.003; //Defines the time interval the device collects data, unit is in seconds
@@ -683,31 +683,58 @@ export const ECGUtils = {
     return baselineCorrection(slidingWindowFilter(signal))
   },
    mediumFilter(signal = []){
+    const {FiltersManager} = NativeModules;
+    const {mediumFilter} = FiltersManager
+    // console.log('original',signal)
+    let t0 =  performance.now()
+    FiltersManager.mediumFilter(signal,(data )=>{
+        let result = []
+        if(typeof data === "string"){
+            const array = data.replace("[","").replace("]","").split(",")
+            result = array.map((v)=>{
+                return parseFloat(v)
+            })
+        }else if(Array.isArray(data)){
+            result = data
+        }
+        console.log('array',result )
 
-    return signal.map((v,i)=>{
-       const range =  signal.slice(i - 10,i + 10)
-       try{
-            const mediumValue = median(range);
+        // console.log('num',result.length )
+        // return r
+    })
+    let t1 =  performance.now()
+    // let t0 =  performance.now()
+    // const result =  signal.map((v,i)=>{
+    //    const range =  signal.slice(i - 10,i + 10)
+    //    try{
+    //         const mediumValue = median(range);
   
-            return signal[i] - mediumValue
-       }catch(err){
-            return NaN
-       }
-     })
+    //         return signal[i] - mediumValue
+    //    }catch(err){
+    //         return NaN
+    //    }
+    //  })
+    // let t1 =  performance.now()
+    console.log('Time taken to execute add function:'+ (t1-t0) +' milliseconds on ' + signal.length + ' data points');
+
+    return []
   },
-  liveMediumFilter(signal = []){
+  liveMediumFilter(signal = [],callback){
 
-    return signal.map((v,i)=>{
-       const range =  signal.slice(i - 5,i + 5)
-       console.log('range',range)
-       try{
-            const mediumValue = median(range);
-  
-            return signal[i] - mediumValue
-       }catch(err){
-            return NaN
-       }
-     })
+    const {FiltersManager} = NativeModules;
+    FiltersManager.mediumFilter(signal,(data )=>{
+        let result = []
+        if(typeof data === "string"){
+            const array = data.replace("[","").replace("]","").split(",")
+            result = array.map((v)=>{
+                return parseFloat(v)
+            })
+        }else if(Array.isArray(data)){
+            result = data
+        }
+        callback(signal)
+
+    })
   }
     
 }
