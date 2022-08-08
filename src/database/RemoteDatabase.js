@@ -51,8 +51,8 @@ function uploadDataFromAndroid(token = "",batch = {}){
            var status = ajax.status;
            if (status === 0 || (status >= 200 && status < 400)) {
              // The request has been completed successfully
-             console.log("batch upload response",ajax.responseText);
-             console.log("batch upload status",ajax.status);
+            //  console.log("batch upload response",ajax.responseText);
+            //  console.log("batch upload status",ajax.status);
            } else {
              console.log("batch upload failure",ajax.responseText);
            }

@@ -1,7 +1,7 @@
 import { BASE_URL } from "../BaseUrls"
 import { TRENDS_ENDPOINT } from "./trendsEndpoint"
 
-export const getTrends = async (token = "",assID = "")=>{
+export const getTrends = async (authToken,assID )=>{
 
       try{
         const url = BASE_URL + TRENDS_ENDPOINT
@@ -10,11 +10,11 @@ export const getTrends = async (token = "",assID = "")=>{
             method:'POST',
             headers: {
              'Content-Type': 'application/json',
-             'N1-Session-Token': token
+             'N1-Session-Token': authToken
            },
             body:JSON.stringify({
              assoc_id:assID,
-             session_token:token
+             session_token:authToken
             })
         })
 

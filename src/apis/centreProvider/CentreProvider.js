@@ -105,15 +105,10 @@ export function get_patient_biometrics(session_token = "",association_id= ""){
   }
  }
 
- export function add_area_of_service(session_token = "",countrId = "",zipCode= ""){
+ export function add_area_of_service(session_token,countrId,code){
 
-  if(countrId.length > 0 && zipCode.length > 0 && session_token.length > 0){
+  if(countrId.length > 0 && code.length > 0 && session_token.length > 0){
    return get_user_notifications(session_token).then(()=>{
-     const resultEndpoint = {
-      country_id: countrId,
-      zip_code:zipCode
-   }
-  //  console.log("resultEndpoint",resultEndpoint)
    
    return fetch(BASE_URL + CentreEndpoints.ADD_AREA_OF_SERVICE, {
      method: 'POST',
@@ -121,7 +116,10 @@ export function get_patient_biometrics(session_token = "",association_id= ""){
        'Content-Type': 'application/json',
        'N1-Session-Token': session_token
      },
-     body: JSON.stringify(resultEndpoint)   
+     body: JSON.stringify({
+      country_id: countrId,
+      zip_code:code
+   })   
    }).then((response) => {
     
      return response.json()
