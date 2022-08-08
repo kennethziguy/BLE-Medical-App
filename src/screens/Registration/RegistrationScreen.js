@@ -2,14 +2,13 @@ import React,{useState,useEffect} from 'react'
 import { View, 
     ScrollView,KeyboardAvoidingView,TouchableOpacity
 } from 'react-native'
-
+import { Camera, CameraType } from 'expo-camera';
 // import { TouchableOpacity } from 'react-native-gesture-handler';
 import { Input,CheckBox,Overlay,Icon,Button,Text } from 'react-native-elements';
 import {BoxShadow} from 'react-native-shadow';
 import CompanySignatureComponent from '../../components/CompanySignatureComponent'
 import {USER_IS_PATIENT,USER_IS_PROVIDER} from '../../redux/actions/UserDataStorageActions/type'
 import CentreAI from '../../components/CentreAI';
-import  * as Permissions from 'expo-permissions';
 import QRCodeScanner from 'react-native-qrcode-scanner';
 import { RNCamera } from 'react-native-camera';
 import { update_internet_state } from '../../redux/actions/AppState/actions';
@@ -39,7 +38,6 @@ function RegistrationScreen(props) {
     const [isPatient,setIsPatient] = useState(false)
     const [isProvider,setIsProvider] = useState(false)
     const [isLoading,setIsLoading] = useState(false)
-    const [permission, askForPermission ] = Permissions.usePermissions(Permissions.CAMERA, { ask: false });
     const [isScanning,setIsScanning] = useState(false);
     const [noInternetConnection,setNoInternetConnection] = useState(!props.hasInternet)
     const [registrationError,setRegistionError] = useState(false)
@@ -68,7 +66,7 @@ function RegistrationScreen(props) {
 
       
       function scanQRCode(){
-        askForPermission().then((boolean)=>{
+        Camera.requestCameraPermissionsAsync().then((boolean)=>{
             return Permissions.getAsync(Permissions.CAMERA)
 
         }).then((permission)=>{

@@ -52,7 +52,7 @@ function Login(props) {
       async function initBackgroundFetch(session_token) {
         // BackgroundFetch event handler.
         const onEvent = async (taskId) => {
-          console.log('[BackgroundFetch] task: ', taskId);          
+        //   console.log('[BackgroundFetch] task: ', taskId);          
            get_user_notifications(session_token).then().catch().finally(()=>{
             return RNBackgroundFetch.finish(taskId);
            })
@@ -62,7 +62,7 @@ function Login(props) {
         // Timeout callback is executed when your Task has exceeded its allowed running-time.
         // You must stop what you're doing immediately BackgorundFetch.finish(taskId)
         const onTimeout = async (taskId) => {
-          console.warn('[BackgroundFetch] TIMEOUT task: ', taskId);
+        //   console.warn('[BackgroundFetch] TIMEOUT task: ', taskId);
           RNBackgroundFetch.finish(taskId);
         }
     
@@ -73,7 +73,7 @@ function Login(props) {
             requiredNetworkType:RNBackgroundFetch.NETWORK_TYPE_ANY
         }, onEvent, onTimeout);
     
-        console.log('[BackgroundFetch] configure status: ', status);
+        // console.log('[BackgroundFetch] configure status: ', status);
         return status;
       }
       function loginUser(){
@@ -121,7 +121,7 @@ function Login(props) {
                 }
                 
             }).catch((err)=>{
-                console.log("sign in err",err)
+                // console.log("sign in err",err)
                 setIsLoading(false)
             })
             

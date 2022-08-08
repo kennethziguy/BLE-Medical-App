@@ -5,7 +5,6 @@ import {update_auth_state} from "../../redux/actions/AuthActions/authActions"
 import {connect} from 'react-redux';
 import {  update_device_information} from '../../redux/actions/UserDataStorageActions/actions'
 import {addDevice,deviceIsConnected,setConnectedDevice} from '../../redux/actions/DeviceActions/actions';
-import  * as Permissions from 'expo-permissions';
 import BLEDevicesListComponent from './component/BLEDevicesList';
 import { BackgroundSensorDataReader, } from '../../model/BLEUtils/BackgroundSensorDataReader';
 import {  update_internet_state } from '../../redux/actions/AppState/actions';
@@ -19,6 +18,7 @@ import { diconnectFromDevice, isBluetoothOn } from '../../model/Utils/DeviceUtil
 import { store } from '../../redux';
 import { ECGLiveView } from '../../model/MedicalDataStreamer/index';
 import { get_user_profile, update_user_profile_for_push_notification } from '../../apis/userprofile/Profile';
+import * as Location from 'expo-location';
 
 
 const BleManagerModule = NativeModules.BleManager;
@@ -31,7 +31,6 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
     //Hooks
     const [device,setDevice] = useState(props.connectedDevice);
     const [pairing,setPairing] = useState(false);
-    const [permission, askForPermission ] = Permissions.usePermissions(Permissions.LOCATION, { ask: true });
     const [scrollViewEnabled,setScrollViewEnabled] = useState(true)
     const [noInternetConnection,setNoInternetConnection] = useState(!props.hasInternet)
     const [reloadMainComponent,setReloadMainComponent] = useState(false)
@@ -66,7 +65,7 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
 
 // Methods
   function discoverDevices(){
-    return askForPermission().then(()=>{
+    return Location.requestForegroundPermissionsAsync().then(()=>{
       return Permissions.getAsync(Permissions.LOCATION)
     }).then((result)=>{
 
