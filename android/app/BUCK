@@ -35,12 +35,12 @@ android_library(
 
 android_build_config(
     name = "build_config",
-    package = "com.bluetoothapp",
+    package = "com.centreai.bluetoothapp",
 )
 
 android_resource(
     name = "res",
-    package = "com.bluetoothapp",
+    package = "com.centreai.bluetoothapp",
     res = "src/main/res",
 )
 
