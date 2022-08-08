@@ -28,6 +28,6 @@ jobs:
         java-version: 1.8
 
     - name: Analyze application with ShiftLeft
-      run: ${GITHUB_WORKSPACE}/sl analyze --app CentreMobile --tag branch=${{ github.head_ref || steps.extract_branch.outputs.branch }} --js $(pwd)
+      run: ${GITHUB_WORKSPACE}/sl analyze --app CentreMobile --verbose --tag branch=${{ github.head_ref || steps.extract_branch.outputs.branch }} --js $(pwd)
       env:
         SHIFTLEFT_ACCESS_TOKEN: ${{ secrets.SHIFTLEFT_ACCESS_TOKEN }}
