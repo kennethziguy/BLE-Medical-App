@@ -92,7 +92,6 @@ export function update_user_profile(profile = {},session_token= ""){
         resultEndpoint.profile_metadata[`${key}`] = profile[`${key}`];
       } 
   
-      console.log("update user profile endpoint",BASE_URL + ProfileAPI.UPDATE_USER_PROFILE_ENDPOINT)
         return fetch(BASE_URL + ProfileAPI.UPDATE_USER_PROFILE_ENDPOINT, {
           method: 'POST',
           headers: {
@@ -131,7 +130,6 @@ export function update_user_profile_for_push_notification(profile = {},session_t
         resultEndpoint.profile_metadata[`${key}`] = profile[`${key}`];
       } 
   
-      console.log("update user profile endpoint",BASE_URL + ProfileAPI.UPDATE_USER_PROFILE_ENDPOINT)
         return fetch(BASE_URL + ProfileAPI.UPDATE_USER_PROFILE_ENDPOINT, {
           method: 'POST',
           headers: {

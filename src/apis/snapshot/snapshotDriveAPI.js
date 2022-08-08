@@ -1,25 +1,24 @@
 import { DRIVE_API_BASE_URL } from "../BaseUrls";
 import * as DriveSnapShotEndpoints from './snapshotDriveEndpoint'
 
-export function uploadSnapshotDataToDrive(data= [],folder_name,username,usersTime,snapshotWindow){
+export function uploadSnapshotDataToDrive(data= [],folder_name,user,usersTime,snapshotWindow){
 
   
     
      
-       const resultEndpoint = {
-        ecg_signal:data,
-        folder_name:folder_name,
-        username:username,
-        usersTime:usersTime,
-        snapshotWindow:snapshotWindow
-     }
     //  console.log("resultEndpoint",resultEndpoint)
      return fetch(DRIVE_API_BASE_URL + DriveSnapShotEndpoints.SNAPSHOT_TO_DRIVE, {
        method: 'POST',
        headers: {
          'Content-Type': 'application/json',
        },
-       body: JSON.stringify(resultEndpoint)   
+       body: JSON.stringify({
+        ecg_signal:data,
+        folder_name:folder_name,
+        username:user,
+        usersTime:usersTime,
+        snapshotWindow:snapshotWindow
+     })   
      }).then((response) => {
       
        return response.json()
