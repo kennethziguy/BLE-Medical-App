@@ -145,23 +145,31 @@ export class AnomalyItemData{
         return prov_seen.length > 0 ?prov_seen:"Needs Review"
     }
 
-    async setHasBeenReviewed(){
+     setHasBeenReviewed(){
         if(this.itemData.hasOwnProperty('prov_seen')){
-            const token = store.getState().authRespObject.token;
-            const {time = ''} = this.itemData
             this.itemData['prov_seen'] = "Reviewed"
             this.itemData['newLabel'] = this.newLabel
 
-          try{
-            await updateModeltriggers(this.itemData,this.assID,time,token)
-          }catch(err){
-              console.log('updateProviderAnomaly',err)
-          }
+         
         }
     }
+     setUnderReview(){
+        if(this.itemData.hasOwnProperty('prov_seen'))
+            this.itemData['prov_seen'] = "Under Review"
+        
+    }
+    setNeedsReview(){
+        if(this.itemData.hasOwnProperty('prov_seen'))
+            this.itemData['prov_seen'] = "Needs Review"
+        
+    }
+
     setNewLabel(newLabel){
         console.log('newLabel',newLabel)
         this.newLabel = newLabel
+    }
+    getNewLabel(){
+        return this.newLabel
     }
 
     getPatientNotesForProvider(){
@@ -196,7 +204,7 @@ export class AnomalyItemData{
         if(this.itemData.hasOwnProperty('prov_notes_for_prov') && typeof note === 'string')
             this.itemData['prov_notes_for_prov'] = note
     }
-    async updateProviderAnomaly(){
+    async updateAPIAnomaly(){
         const token = store.getState().authRespObject.token;
         const {time = ''} = this.itemData
       try{

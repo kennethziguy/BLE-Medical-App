@@ -72,16 +72,13 @@ function MyPatientProfileScreen(props) {
     const menuIcons = [
       {
         source: require("../../../../assets/icons/chatting.png"),
-        type:'message'
+        type:'Send SMS'
       },
       {
         source: require("../../../../assets/icons/report.png"),
         type:'reports'
       },
-      {
-        source: require("../../../../assets/icons/draft.png"),
-        type:'notes'
-      }
+     
     ]
     return(
       <View style={{flex:1,alignSelf:'center',marginTop:'10%',flexDirection:'row',alignItems:'center',justifyContent:'center',width:'100%',alignContent:'center'}}>
