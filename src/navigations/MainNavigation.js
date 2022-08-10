@@ -38,6 +38,7 @@ import MyPatientTrendsScreen from '../screens/Provider/PatientProfile/PatientTre
 import FocusAnomalyScreen from '../screens/Provider/PatientProfile/FocusAnomalyScreen';
 import EditNotes from '../screens/Provider/PatientProfile/PatientAnomalies/components/AnomaliesListItem/components/EditNotes';
 import FilterLabeledData from '../screens/Provider/PatientProfile/PatientAnomalies/components/Filter';
+import ProviderSendSmsScreen from '../screens/ProviderSendSms';
 
 
 const Stack = createStackNavigator();
@@ -93,6 +94,7 @@ const Stack = createStackNavigator();
           <Stack.Screen name="FocusAnomalyScreen" component={FocusAnomalyScreen} />         
           <Stack.Screen name="EditNotesScreen" component={EditNotes} />         
           <Stack.Screen name="FilterAnomalyListScreen" component={FilterLabeledData} />         
+          <Stack.Screen name="ProviderSendSmsScreen" component={ProviderSendSmsScreen} />         
 
 
  

@@ -314,7 +314,7 @@ const {height,width,fontScale} = Dimensions.get('screen')
 
                </View> 
 
-               <View style={{flexDirection:"row",flexWrap:"nowrap",height:"50%",flex:1,margin:scale(1)}}>
+               {/* <View style={{flexDirection:"row",flexWrap:"nowrap",height:"50%",flex:1,margin:scale(1)}}>
 
                    <View style={{alignSelf:"center",backgroundColor:'#43464B',justifyContent:"center",flex:1,height:"100%",marginLeft:scale(1),marginRight:scale(3)}}>
                        <TextInput  ref={movementRef} allowFontScaling={true} numberOfLines={1}  adjustsFontSizeToFit={true}  style={{fontSize:scale(52),color:"#E3A69F",textAlign:'center'}} value={`0`} editable={false}/>
@@ -326,7 +326,7 @@ const {height,width,fontScale} = Dimensions.get('screen')
                        <Text  allowFontScaling={true} numberOfLines={1}  adjustsFontSizeToFit={true}  style={styles.readingSubtitles}>Sp02</Text>
                    </View> 
 
-               </View>
+               </View> */}
  
             </View>
         )

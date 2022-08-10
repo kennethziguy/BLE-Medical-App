@@ -72,7 +72,7 @@ function MyPatientProfileScreen(props) {
     const menuIcons = [
       {
         source: require("../../../../assets/icons/chatting.png"),
-        type:'Send SMS'
+        type:'Send SMS',
       },
       {
         source: require("../../../../assets/icons/report.png"),
@@ -85,7 +85,7 @@ function MyPatientProfileScreen(props) {
           {
             menuIcons.map((v,i)=>{
               return(
-                  <TouchableOpacity style={{padding:'5%'}}>
+                  <TouchableOpacity style={{padding:'5%'}} onPress={()=>props.navigation.navigate('ProviderSendSmsScreen')}>
                       <View style={{alignItems:'center'}}>
                               <Avatar 
                           source={v.source}
