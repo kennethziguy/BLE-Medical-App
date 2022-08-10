@@ -123,7 +123,7 @@ function DashboardNavigations(prop) {
 
       return <CustomButtonTab {...props}/>}
     }>
-      <Tab.Screen name="ECG" component={ECGScreen} />
+      {userManager.getUserType() === "Patient" ?<Tab.Screen name="ECG" component={ECGScreen} />:<></>}
         <Tab.Screen name="Dashboard" component={DashboardScreen} />
         <Tab.Screen name="Trends" component={TrendsScreen} />
     </Tab.Navigator>

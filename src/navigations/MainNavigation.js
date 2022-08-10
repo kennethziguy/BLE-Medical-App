@@ -39,6 +39,7 @@ import FocusAnomalyScreen from '../screens/Provider/PatientProfile/FocusAnomalyS
 import EditNotes from '../screens/Provider/PatientProfile/PatientAnomalies/components/AnomaliesListItem/components/EditNotes';
 import FilterLabeledData from '../screens/Provider/PatientProfile/PatientAnomalies/components/Filter';
 import ProviderSendSmsScreen from '../screens/ProviderSendSms';
+import UnreadNotificationsScreen from '../screens/UnreadNotifications';
 
 
 const Stack = createStackNavigator();
@@ -94,8 +95,9 @@ const Stack = createStackNavigator();
           <Stack.Screen name="FocusAnomalyScreen" component={FocusAnomalyScreen} />         
           <Stack.Screen name="EditNotesScreen" component={EditNotes} />         
           <Stack.Screen name="FilterAnomalyListScreen" component={FilterLabeledData} />         
-          <Stack.Screen name="ProviderSendSmsScreen" component={ProviderSendSmsScreen} />         
-
+          <Stack.Screen name="ProviderSendSmsScreen" component={ProviderSendSmsScreen} />      
+          <Stack.Screen name="UnreadNotificationsScreen" component={UnreadNotificationsScreen} />         
+   
 
  
       </Stack.Navigator>
@@ -126,6 +128,7 @@ const Stack = createStackNavigator();
              <Stack.Screen name="FocusAnomalyScreen" component={FocusAnomalyScreen} />         
              <Stack.Screen name="EditNotesScreen" component={EditNotes} />         
              <Stack.Screen name="FilterAnomalyListScreen" component={FilterLabeledData} />         
+             <Stack.Screen name="UnreadNotificationsScreen" component={UnreadNotificationsScreen} />         
 
 
         </Stack.Navigator>

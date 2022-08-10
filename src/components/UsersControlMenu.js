@@ -1,7 +1,7 @@
 import React,{useState,useEffect} from 'react'
 import { View, Text,Image } from 'react-native'
 import {TouchableOpacity} from 'react-native-gesture-handler'
-import {Divider,Avatar} from 'react-native-elements'
+import {Divider,Avatar,Badge} from 'react-native-elements'
 import NavigationOverlayMenu from '../components/NavigationOverlayMenu'
 import {RemoteUserManagement} from "../model/UserManagement/RemoteUserManagement"
 import {connect} from 'react-redux';
@@ -66,7 +66,7 @@ function UsersControlMenu(props) {
                  <Avatar
                 rounded
                 source={typeof profilePicture === "string" && profilePicture.length > 0?{uri:"data:image/png;base64," + profilePicture}:require("../assets/icons/doctor.png")}
-                containerStyle={{marginBottom:scale(10),alignSelf:"center",marginRight:scale(35)}}
+                containerStyle={{marginBottom:scale(-10),alignSelf:"center",marginRight:scale(0)}}
                 size={scale(50)}
                 />
             
@@ -81,11 +81,33 @@ function UsersControlMenu(props) {
            <Image style={{width:scale(36),height:scale(36)}}
            source={require("../assets/icons/device.png")} resizeMode="contain"/>
        </TouchableOpacity>:
-        <View style={{alignSelf:"center",marginRight:scale(20),marginTop:scale(20)}} />
+        <></>
         }
        
+       <TouchableOpacity style={{alignSelf:"center",marginRight:scale(10),marginTop:scale(15)}} onPress={()=>props.navigation.navigate("UnreadNotificationsScreen")}>
+                <NotificationBadge/>
+        </TouchableOpacity>
        
     </View>
+    )
+}
+
+function NotificationBadge(){
+    return(
+        <View style={{paddingTop:'2%',}}>
+            <Avatar
+                rounded
+                source={require('../assets/icons/notificationBadge.png')}
+                size={30}
+            />
+
+            <Badge
+                status="error"
+                containerStyle={{ position: 'absolute', top: -4, right: -4 }}
+                value={2}
+            />
+     </View>
+
     )
 }
 
