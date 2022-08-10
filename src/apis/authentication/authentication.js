@@ -60,10 +60,8 @@ export const login = (loginInput = {username:"",password:""}) => {
 
 
   export const logout = (logoutInput={session_token:""}) => {
-    if(logoutInput.session_token.length > 0){
-      console.log("logout token",logoutInput)
-      // don't forget to use dispatch here!
-      return FirebasePushNotificationSingleton.logoutExpireToken().then(()=>{
+
+    return FirebasePushNotificationSingleton.logoutExpireToken().then(()=>{
         return fetch(BASE_URL + AuthEndpoints.LOGOUT_ENDPOINT, {
           method: 'POST',
           headers: {  // these could be different for your API call
@@ -92,7 +90,7 @@ export const login = (loginInput = {username:"",password:""}) => {
               return {logout_succeeded:false,previous_token:logoutInput.session_token}
           });
       })
-    }  
+     
   };
 
   export const register = (backendData = {username:"",
