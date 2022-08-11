@@ -2,6 +2,9 @@ require File.join(File.dirname(`node --print "require.resolve('expo/package.json
 require File.join(File.dirname(`node --print "require.resolve('react-native/package.json')"`), "scripts/react_native_pods")
 require File.join(File.dirname(`node --print "require.resolve('@react-native-community/cli-platform-ios/package.json')"`), "native_modules")
 
+
+
+
 platform :ios, '12.0'
 
 require 'json'
@@ -9,6 +12,13 @@ podfile_properties = JSON.parse(File.read('./Podfile.properties.json')) rescue {
 
 target 'bluetoothapp' do
   use_expo_modules!
+  post_integrate do |installer|
+    begin
+      expo_patch_react_imports!(installer)
+    rescue => e
+      Pod::UI.warn e
+    end
+  end
   config = use_native_modules!
 
   use_react_native!(
@@ -16,6 +26,12 @@ target 'bluetoothapp' do
     :hermes_enabled => podfile_properties['expo.jsEngine'] == 'hermes'
   )
 
+  # post_install do |pi|
+  #   t = pi.pods_project.targets.find { |t| t.name == 'MyPod' }
+  #   t.build_configurations.each do |bc|
+  #     bc.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+  #   end
+  # end
   # Uncomment to opt-in to using Flipper
   #
   # if !ENV['CI']
@@ -37,6 +53,8 @@ target 'bluetoothapp' do
       end
     end
   end
+
+ 
 
   pod 'RNVectorIcons', :path => '../node_modules/react-native-vector-icons'
 

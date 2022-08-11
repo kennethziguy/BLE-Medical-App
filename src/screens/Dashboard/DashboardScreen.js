@@ -43,9 +43,9 @@ const {height,width,fontScale} = Dimensions.get('screen')
     const [helpMessageVisible,setHelpMessageVisible] = useState(false)
     const [state,setState] = useState(false);
     const tilesMenuRef = useRef(null);
-    const movementRef = useRef(null)
+    // const movementRef = useRef(null)
     const hrRef = useRef(null);
-    const oxRef = useRef(null)
+    // const oxRef = useRef(null)
     const hrvRef = useRef(null)
 
     function HelpMessage(){
@@ -109,16 +109,16 @@ const {height,width,fontScale} = Dimensions.get('screen')
     useEffect(()=>{
         if(userManager.getUserType() === "Patient" && props.connectedToDevice === false){
             const unsubscribe = props.navigation.addListener("focus",()=>{
-                movementRef.current.setNativeProps({
-                    text:'0'
-                })
+                // movementRef.current.setNativeProps({
+                //     text:'0'
+                // })
                 hrRef.current.setNativeProps({
                     text: '0' 
                 })
         
-                oxRef.current.setNativeProps({
-                    text:'0'
-                })
+                // oxRef.current.setNativeProps({
+                //     text:'0'
+                // })
                 hrvRef.current.setNativeProps({
                     text:'0'
                 })
@@ -248,17 +248,17 @@ const {height,width,fontScale} = Dimensions.get('screen')
             if(userManager.getUserType() === 'Patient'){
                 WindowECGHealthMetrics.getInstance().addObserver(this)
                   const raw_imu = (emittedData)=>{
-                    movementRef.current.setNativeProps({
-                        text:'' + emittedData.motion_vectors.ax
-                    })
+                    // movementRef.current.setNativeProps({
+                    //     text:'' + emittedData.motion_vectors.ax
+                    // })
                   }
             
                   const raw_sop = (emittedData)=>{
                     
                    
-                    oxRef.current.setNativeProps({
-                        text:'' + emittedData.sop_vectors.OX
-                    })
+                    // oxRef.current.setNativeProps({
+                    //     text:'' + emittedData.sop_vectors.OX
+                    // })
                   }
             
                 

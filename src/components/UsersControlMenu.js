@@ -83,10 +83,11 @@ function UsersControlMenu(props) {
        </TouchableOpacity>:
         <></>
         }
-       
+         {
+           userManager.getUserType() === "Provider"?
        <TouchableOpacity style={{alignSelf:"center",marginRight:scale(10),marginTop:scale(15)}} onPress={()=>props.navigation.navigate("UnreadNotificationsScreen")}>
                 <NotificationBadge/>
-        </TouchableOpacity>
+        </TouchableOpacity>:<></>}
        
     </View>
     )

@@ -63,18 +63,19 @@ const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
       }, [props.navigation]);
       
 
-// Methods
+// Methods 
   function discoverDevices(){
-    return Location.requestForegroundPermissionsAsync().then(()=>{
-      return Permissions.getAsync(Permissions.LOCATION)
-    }).then((result)=>{
+    return Location.requestForegroundPermissionsAsync().then((result)=>{
 
       return isBluetoothOn().then((hasBluetooth)=>{
         if(hasBluetooth === true){
           const {granted} = result;
           triggerBLEToDiscover(granted)
         }else{
-          displayAlertMessage("Turn your bluetooth on","Bluetooth is required to connect to our devices","infor")
+          toast.show({
+            title:"Turn your bluetooth on",
+            description:"Bluetooth is required to connect to our devices"
+          })
         }
       })
      
@@ -89,7 +90,9 @@ function triggerBLEToDiscover(granted){
         BleManager2.scan(["3368ffa9-77bf-46b2-a148-1cbeb8ca490c"],10, true).then(()=>{
         }).catch((err)=>{
           console.log("Peripherals ", err)
-          displayAlertMessage('Scanning devices failed',"","error")
+          toast.show({
+            description:'Scanning devices failed'
+          })
         })
       })
     }else if(Platform.OS === "android"){
@@ -99,14 +102,18 @@ function triggerBLEToDiscover(granted){
           BleManager2.scan(["3368ffa9-77bf-46b2-a148-1cbeb8ca490c"],10, true).then(()=>{
           }).catch((err)=>{
             console.log("Peripherals ", err)
-              displayAlertMessage("Scanning devices failed","","error")
+            toast.show({
+              description:"Scanning devices failed"
+            })
           })
         })
       })
     }
    
   }else{
-    displayAlertMessage("Reactivate the location permission to find our devices","","info")
+    toast.show({
+      description:"Reactivate the location permission to find our devices"
+    })
   }
 }
  
@@ -121,20 +128,7 @@ function triggerBLEToDiscover(granted){
     }
    
   } 
-
-  function displayAlertMessage(text1 = "",text2 = "",type = ""){
-    toast.show({
-      title: text1,
-      description:text2,
-      id:Date.now(),
-      placement:"top",
-      status:type,
-      style:{
-        width:"100%",
-        alignSelf:"center"
-      }
-    })
-  }      
+     
       //Component values
       const devicesListValues = {
         setDevice: setDevice
@@ -195,7 +189,9 @@ function triggerBLEToDiscover(granted){
                     titleStyle={{color:"black"}}
                     onPress={()=>{
                         if(props.connectedDevice !== null){
-                          displayAlertMessage("Connecting to device " + props.connectedDevice.id,"","info")
+                          toast.show({
+                            description: "Connecting to device " + props.connectedDevice.id,
+                          })
                             return BleManager2.connect(props.connectedDevice.id).then(()=>{
                               bleManagerEmitter.removeAllListeners("BleManagerDidUpdateValueForCharacteristic");
                               if(Platform.OS === "android"){
@@ -216,12 +212,16 @@ function triggerBLEToDiscover(granted){
                           }).then(()=>{
                             props.connectedDevice.connected = true;
                             console.log("connected to ",props.connectedDevice)
-                            displayAlertMessage(`Device ${props.connectedDevice.id} connection succeeded`,"","success")
+                            toast.show({
+                              description:`Device ${props.connectedDevice.id} connection succeeded`
+                            })
                             deviceIsConnected(true)
                             props.navigation.navigate("DashboardScreens")
                           }).catch((err)=>{
                             console.log("device connection err",err)
-                            displayAlertMessage('Device connection failed',"","error")
+                            toast.show({
+                              description:'Device connection failed'
+                            })
                             deviceIsConnected(false)
                             setConnectedDevice(-1)
                             disconnectSocket()
