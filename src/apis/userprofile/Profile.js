@@ -272,31 +272,26 @@ export function get_user_notifications(session_token = ""){
     }
 }
 
-export function mark_notification_read(session_token= "",notificationIDs = []){
+export async function mark_notification_read(session_token= "",notificationIDs = []){
   if(session_token.length > 0 ){
-    const request = {
-      n_ids: notificationIDs
-   }
-    return fetch(BASE_URL + ProfileAPI.MARK_NOTIFICATION_ENDPOINT, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'N1-Session-Token': session_token
-      },
-      body:JSON.stringify(request)
-    }).then((response) => {
-      
-      return response.json()
-    })
-      .then((json) => {
-        console.log("get_user_profile response",json)
-        return json;
-      
+    
+    try{
+      const request = {
+        n_ids: notificationIDs
+     }
+      const response = await fetch(BASE_URL + ProfileAPI.MARK_NOTIFICATION_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'N1-Session-Token': session_token
+        },
+        body:JSON.stringify(request)
       })
-      .catch((err) => {
-        // console.log.console.log('Login Failed', 'Some error occured, please retry');
-        console.log(err);
-      });
+      return await response.json();
+    }catch(err){}
+
+
+
   }
 }
 

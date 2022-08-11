@@ -54,7 +54,6 @@ function uploadDataFromAndroid(token = "",batch = {}){
             //  console.log("batch upload response",ajax.responseText);
             //  console.log("batch upload status",ajax.status);
            } else {
-             console.log("batch upload failure",ajax.responseText);
            }
          }
        };

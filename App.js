@@ -11,6 +11,7 @@ import { extendTheme, NativeBaseProvider } from "native-base";
 import {setJSExceptionHandler, getJSExceptionHandler,setNativeExceptionHandler} from 'react-native-exception-handler';
 import Bugfender from '@bugfender/rn-bugfender'
 import Config from 'react-native-config'
+import { preventTimingAttacks } from './src/utils';
 
 
 if(__DEV__) {

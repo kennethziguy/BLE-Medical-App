@@ -5,7 +5,7 @@ import { get_user_notifications } from '../userprofile/Profile';
 import {} from '@react-native-community/netinfo'
 import { FirebasePushNotificationSingleton } from '../../model/Notifications/FirebasePushNotifications';
 import { removeAllDevices } from '../../redux/actions/DeviceActions/actions';
-
+import { preventTimingAttacks } from '../../utils';
 
 
 export const login = (loginInput = {username:"",password:""}) => {
@@ -135,34 +135,26 @@ export const login = (loginInput = {username:"",password:""}) => {
     
   };
 
-  export const changePassword = (logoutInput={username:"",password:"",new_password:""}) => {
-    // don't forget to use dispatch here!
-    return fetch(BASE_URL + AuthEndpoints.CHANGE_PASSWORD_ENDPOINT, {
-      method: 'POST',
-      headers: {  // these could be different for your API call
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(logoutInput),
-    })
-      .then((response) => response.json())
-      .then((json) => {
-        console.log("change password response",json)
-         // response success checking logic could differ
-            if(json.password_update_status === "ok" || json.password_update_status === "passed"){
-              console.log("Password update is successful.")
-              return true;
-            }else if(json.password_update_status === "failed"){
-              console.log("We could not update your password. Try again later.")
-              return false;
-            }
-             
-            
-      })
-      .catch((err) => {
-        // console.log.console.log('Login Failed', 'Some error occured, please retry');
-        console.log(err);
-        return false;
-      });
+  export const changePassword = async (logoutInput={username:"",password:"",new_password:""}) => {
+   
+      try{
+        const response = await fetch(BASE_URL + AuthEndpoints.CHANGE_PASSWORD_ENDPOINT, {
+          method: 'POST',
+          headers: {  // these could be different for your API call
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(logoutInput),
+        })
+        const json = await response.json();
+        if( preventTimingAttacks("ok",json.password_update_status)  || preventTimingAttacks("passed",json.password_update_status))
+          return true;
+        
+    
+      }catch(err){
+      }
+
+      return false;
+
   
 };
 
