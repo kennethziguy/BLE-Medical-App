@@ -60,19 +60,7 @@ export default function RegisterPatientProfile(props) {
             setProfilePicture(pickerResult.base64)
       }
     
-      function displayAlertMessage(text1 = "",text2 = "",type = ""){
-        toast.show({
-          title: text1,
-          description:text2,
-          id:1,
-          placement:"top",
-          status:type,
-          style:{
-            width:"100%",
-            alignSelf:"center"
-          }
-        })
-      }
+      
     return (
         <KeyboardAvoidingView style={{flex:1,backgroundColor:"black"}} behavior={Platform.OS === "android"?"height":"padding"} enabled={true} contentContainerStyle={{marginBottom:scale(10)}}>
 
@@ -137,7 +125,7 @@ export default function RegisterPatientProfile(props) {
                    <Text style={{color:"#8DC9AA",margin:scale(5),marginLeft:scale(19),marginTop:scale(12),paddingRight:scale(30)}}>Age</Text>
                    <Input
                        value={age}
-                       placeholder={"45"}
+                       placeholder={""}
                        inputStyle={{color:"black",height:scale(42)}}
                        onChangeText={(text)=>{
                            if(!isNaN(text))
@@ -151,7 +139,7 @@ export default function RegisterPatientProfile(props) {
                    <Text style={{color:"#8DC9AA",margin:scale(5),marginLeft:scale(18),marginTop:scale(12),paddingRight:scale(15)}}>Weight</Text>
                    <Input
                        value={weight}
-                       placeholder={"195"}
+                       placeholder={""}
                        inputStyle={{color:"black",height:scale(42)}}
                        onChangeText={(text)=>{
                            if(!isNaN(text) )
@@ -167,7 +155,7 @@ export default function RegisterPatientProfile(props) {
                    <Text style={{color:"#8DC9AA",margin:scale(5),marginTop:scale(12),marginLeft:scale(18),paddingRight:scale(16)}}>Height</Text>
                    <Input
                        value={heightinFeet}
-                       placeholder={"5"}
+                       placeholder={""}
                        inputStyle={{color:"black",height:scale(42)}}
                        onChangeText={(text)=>{
                        
@@ -180,7 +168,7 @@ export default function RegisterPatientProfile(props) {
                        <Text style={{color:"white",margin:scale(5),marginTop:scale(12),fontSize:scale(16)}}>Feet</Text>
                        <Input
                            value={heightinInches}
-                           placeholder={ "11"}
+                           placeholder={ ""}
                            inputStyle={{color:"black",height:scale(42)}}
                            onChangeText={(text)=>{
                                if(!isNaN(text))
@@ -193,11 +181,13 @@ export default function RegisterPatientProfile(props) {
                </View>
                <Button 
                TouchableComponent={TouchableOpacity}
+               disabled={zipcodeRegex.test(zipCode) === true && zipCode.length > 0
+                && country.length > 0 && age.length > 0 && weight.length > 0
+                && heightinFeet.length > 0 && heightinInches.length > 0?false:true}
                buttonStyle={{backgroundColor:registrationError === false?"#8DC9AA":"#EA2F11",width:scale(300), height:scale(52),borderRadius:scale(100),elevation:scale(200),alignItems:"center",justifyContent:'center',
                    shadowColor:"#000",shadowOffset:{width:scale(0),height:scale(2)},
                        shadowOpacity:0.1,shadowRadius:scale(2) ,elevation:scale(2),alignSelf:"center",marginTop:scale(30)}}
                title="Register"
-               titleStyle={{color:"black"}}
                titleStyle={{color:registrationError === false?"black":"white"}}
                loading={isLoading}
                onPress={()=>{
@@ -232,15 +222,15 @@ export default function RegisterPatientProfile(props) {
                                                        if(result === true){
                                                            store_user_information(userProfile);
                                                            store_profile_picture(profilePicture)
-                                                           displayAlertMessage('Registration successful','You can now sign in',"success")
-                                                           
+                                                        toast.show({
+                                                            description:'Registration successful'
+                                                           })
                                                            props.navigation.navigate("LoginScreen")
                                                        }else{
                                                            setTimeout(()=>{
                                                                setRegistionError(false);  
                                                            },1000)
-                                                           displayAlertMessage('Registration failed',"","error")
-                                                         
+                                                          
                                                            setRegistionError(true);
                                                            setIsLoading(false)
                                                        }
@@ -248,8 +238,10 @@ export default function RegisterPatientProfile(props) {
                                                    setIsLoading(true)
 
                        }else{
-                           displayAlertMessage('Required step','Complete all fields to register',"info")
-                           
+                           toast.show({
+                            title:'Required step',
+                            description:'Complete all fields to register'
+                           })
 
                            
                        }

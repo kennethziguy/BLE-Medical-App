@@ -23,7 +23,6 @@ function UsersControlMenu(props) {
     const selectedProviderImg = props.selectedProviderImg;
     
     
-    
     return (
         <View style={[{flexDirection:"row",width:"100%",justifyContent:"space-between",flex:1,marginTop:scale(-20)},props.style]}>
               <NavigationOverlayMenu visible={visible} setVisible={setVisible} navigation={props.navigation} setHelpMessageVisible={props.setHelpMessageVisible}/>  
@@ -37,12 +36,14 @@ function UsersControlMenu(props) {
             {userManager.getUserType() === "Patient"?
             <View style={{flexDirection:"column",justifyContent:"center"}} >
                     <View style={{flexDirection:"row",justifyContent:"center"}} >
+                    <TouchableOpacity onPress={()=>props.navigation.navigate("PatientProfileScreen")}>
                     <Avatar
                         rounded
                         source={typeof profilePicture === "string" && profilePicture.length > 0?{uri:"data:image/png;base64," + profilePicture}:require("../assets/icons/dummy_profile_pic.png")}
                         containerStyle={{position:"relative",left:scale(1)}}
                         size={scale(50)}
                     />
+                    </TouchableOpacity>
                    {props.push_notification_action === "provider_watching"? <Avatar
                         rounded
                         source={ selectedProviderImg === undefined || selectedProviderImg === null || selectedProviderImg === "" || selectedProviderImg.length === 0? require("../assets/icons/doctor.png"):{uri:"data:image/png;base64," + selectedProviderImg}}

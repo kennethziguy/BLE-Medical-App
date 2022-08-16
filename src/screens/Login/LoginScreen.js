@@ -1,4 +1,4 @@
-import React,{useState,useEffect} from 'react'
+import React,{useState,useEffect,useRef} from 'react'
 import { View, Text,TouchableOpacity,Image,ScrollView,KeyboardAvoidingView } from 'react-native'
 import {connect} from 'react-redux'
 import { Input,Divider,Button } from 'react-native-elements';
@@ -17,7 +17,7 @@ import {validateEmail} from '../../model/Utils/validators'
 import { SafeAreaView } from 'react-native';
 import { FirebasePushNotificationSingleton } from '../../model/Notifications/FirebasePushNotifications';
 import reactotron from 'reactotron-react-native';
-
+import {useToast} from 'native-base'
 
 function Login(props) {
 
@@ -25,12 +25,12 @@ function Login(props) {
     const [pssword,setpssword] = useState('')
     const [psswordSecure,setPsswordSecure] = useState(true)
     const [isLoading,setIsLoading] = useState(false);
-    const [registrationError,setRegistionError] = useState(false)
+    const [hasLoginFailed,setHasLoginFailed] = useState(false)
     const [emailFocus,setEmailFocus] = useState(true);
     const [passwordFocus,setPasswordFocus] = useState(false)
 
-    let secondInputRef = null;
-    
+    const passwordInputRef = useRef()
+    const toast = useToast()
     
     
 
@@ -76,57 +76,41 @@ function Login(props) {
         // console.log('[BackgroundFetch] configure status: ', status);
         return status;
       }
-      function loginUser(){
+      
+     async function loginUser(){
         if(validateEmail(email) === true && pssword.length >= 6){
-            AuthAPI.login({username:email.toLowerCase().trim(),password:pssword.trim()}).then((response)=>{
-               
-                if(response.login_succeeded === false){
-                    
-                   
-                        setTimeout(()=>{
-                                setRegistionError(false); 
-                                setIsLoading(false); 
-                            },1000)
-                    setIsLoading(true);
-                    setRegistionError(true)
-                }else if (response.login_succeeded === true){
-                    setIsLoading(true);
-                     return get_user_profile(response.session_token).then(()=>{
-                        return get_user_config(response.session_token);
-                     }).then(()=>{
-                        return get_profile_img(response.session_token)
-                     }).then(()=>{
-                        return initBackgroundFetch(response.session_token)
-                     }).then(()=>{
-                       
-                         return RNBackgroundFetch.scheduleTask({
-                             taskId:"com.transistorsoft.notificationfetch",
-                             periodic:true,
+            const response = await AuthAPI.login({username:email.toLowerCase().trim(),password:pssword.trim()})
+            if(response.login_succeeded === false){
 
-                         })
-                        // return
-                     }).then(()=>{
-                         FirebasePushNotificationSingleton.requestNotificationPermission()
-                     }).finally(()=>{
-                            update_auth_state(true,response.session_token);
+                setTimeout(()=>{setHasLoginFailed(false); setIsLoading(false);},1000)
+                setIsLoading(true);
+                setHasLoginFailed(true)
+                toast.show({
+                    description:'Email address or password incorrect. Please try again.',
+                    style:{
+                        backgroundColor:'red'
+                    }
+                })
+                if(passwordInputRef)passwordInputRef.current.clear()
+            }else if (response.login_succeeded === true){
 
-                            setIsLoading(false);
-                        
-                       
+               try{
+                setIsLoading(true);
+                await get_user_profile(response.session_token)
+                await get_user_config(response.session_token);
+                await get_profile_img(response.session_token)
+                // await initBackgroundFetch(response.session_token)
+                // await  RNBackgroundFetch.scheduleTask({taskId:"com.transistorsoft.notificationfetch",periodic:true})
+                await FirebasePushNotificationSingleton.requestNotificationPermission()
+                update_auth_state(true,response.session_token);
+               }catch(err){}
 
-                     })
-                     
-                    
-                      
-                }
-                
-            }).catch((err)=>{
-                // console.log("sign in err",err)
-                setIsLoading(false)
-            })
-            
-         }
-      }
+               setIsLoading(false);
+
+            }
+        }
+    }
+
     return (
         <View style={{flex:1,backgroundColor:'#000000'}}>
             <SafeAreaView style={{flex:1}}>
@@ -178,7 +162,7 @@ function Login(props) {
                     returnKeyType="next" 
                     blurOnSubmit={false}
                     onSubmitEditing={()=>{
-                        secondInputRef.focus()
+                        passwordInputRef.current.focus()
                         setEmailFocus(false)
                     }}
                         />
@@ -203,7 +187,7 @@ function Login(props) {
                     autoCorrect={false}
                     autoFocus={passwordFocus}
                     returnKeyType="done" 
-                    ref={(input)=>secondInputRef = input}
+                    ref={passwordInputRef}
                     onSubmitEditing={()=>{
                         loginUser()
                     }}
@@ -221,12 +205,13 @@ function Login(props) {
                         <Button 
                         TouchableComponent={TouchableOpacity}
                         containerStyle={{marginTop:scale(-30)}}
-                        buttonStyle={{backgroundColor:registrationError === false?"#8DC9AA":"#EA2F11",width:scale(255), height:scale(52),borderRadius:scale(100),elevation:scale(200),alignItems:"center",justifyContent:'center',
+                        buttonStyle={{backgroundColor:hasLoginFailed === false?"#8DC9AA":"#EA2F11",width:scale(255), height:scale(52),borderRadius:scale(100),elevation:scale(200),alignItems:"center",justifyContent:'center',
                             shadowColor:"#000",shadowOffset:{width:scale(0),height:scale(2)},
                                 shadowOpacity:0.1,shadowRadius:scale(2),elevation:scale(2),alignSelf:"center"}} 
                                 
-                                titleStyle={{color:registrationError === false?"black":"white"}}
+                                titleStyle={{color:hasLoginFailed === false?"black":"white"}}
                         loading={isLoading}
+                        disabled={validateEmail(email) && psswordSecure?false:true}
                                 onPress={()=>{
                                                  loginUser()        
                                             }}

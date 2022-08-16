@@ -121,11 +121,12 @@ export default function RegisterPatientProfile(props) {
                 
                   <Button 
                         TouchableComponent={TouchableOpacity}
+                        disabled={zipcodeRegex.test(zipCode) === true && zipCode.length > 0
+                          && country.length > 0?false:true}
                         buttonStyle={{backgroundColor:registrationError === false?"#8DC9AA":"#EA2F11",width:scale(300), height:scale(52),borderRadius:scale(100),elevation:scale(200),alignItems:"center",justifyContent:'center',
                             shadowColor:"#000",shadowOffset:{width:scale(0),height:scale(2)},
                                 shadowOpacity:0.1,shadowRadius:scale(2) ,elevation:scale(2),alignSelf:"center"}}
                         title="Register"
-                        titleStyle={{color:"black"}}
                         titleStyle={{color:registrationError === false?"black":"white"}}
                         loading={isLoading}
                         onPress={()=>{
@@ -157,7 +158,9 @@ export default function RegisterPatientProfile(props) {
                                                                     setTimeout(()=>{
                                                                         setRegistionError(false);  
                                                                     },1000)
-                                                                    displayAlertMessage("Registration failed","","error")
+                                                                    toast.show({
+                                                                      description:"Registration failed"
+                                                                    })
                                                                     setRegistionError(true);
                                                                     setIsLoading(false)
                                                                 }
@@ -165,10 +168,10 @@ export default function RegisterPatientProfile(props) {
                                                             setIsLoading(true)
 
                                 }else{
-                                  displayAlertMessage('Required step','You must add an area of service',"error")
-                                   
-
-                                   
+                                  toast.show({
+                                    title:'Required step',
+                                    description:"You must add an area of service"
+                                  }) 
                                 }
                         }}
                         

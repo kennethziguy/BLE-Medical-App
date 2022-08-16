@@ -65,23 +65,23 @@ function RegistrationScreen(props) {
       }
 
       
-      function scanQRCode(){
-        Camera.requestCameraPermissionsAsync().then((boolean)=>{
-            return Permissions.getAsync(Permissions.CAMERA)
-
-        }).then((permission)=>{
-           const {granted} = permission;
-
-           if(granted === true){
-            setIsScanning(true)
-
-           }else{
-               alert("You can manually enter your registration code or reactivate camera permission in your settings")
-           }
- 
-        }).catch((err)=>{
+      async function scanQRCode(){
+        const permission = await Camera.requestCameraPermissionsAsync()
+        const {granted} = permission;
+        try{
+            if(granted === true){
+                setIsScanning(true)
+    
+               }else{
+                
+                   toast.show({
+                    description:"You can manually enter your registration code or reactivate camera permission in your settings"
+                   })
+               }
+    
+        }catch(err){
             setIsScanning(false)
-        })
+        }
       }
 
      
@@ -477,7 +477,7 @@ function RegistrationScreen(props) {
                 onChangeText={(text)=>setRegistrationCode(text)}
                 value={typeof registrationCode === "string"?registrationCode:""}
                 rightIcon={
-                    <TouchableOpacity style={{marginRight:scale(20),padding:scale(5)}} onPress={()=>scanQRCode()}>
+                    <TouchableOpacity style={{marginRight:scale(20),padding:scale(5)}} onPress={async ()=>await scanQRCode()}>
                                 <QRCodeIcon fill='grey' width={scale(18)} height={scale(18)}/>
 
                        
@@ -488,10 +488,12 @@ function RegistrationScreen(props) {
                     <BoxShadow setting={shadowOpt}>
                         <Button 
                         TouchableComponent={TouchableOpacity}
-                       
-                        buttonStyle={{backgroundColor:"#E3A69F",width:scale(311), height:scale(52),borderRadius:scale(100),elevation:scale(200),alignItems:"center",justifyContent:'center',
+                        disabled={firstname.length > 0 && lastname.length && validateEmail(email) && 
+                                pssword.length> 0 && registrationCode.length > 0 && 
+                                (isPatient  || isProvider )?false:true}
+                        buttonStyle={{backgroundColor:"#E3A69F",width:scale(255), height:scale(52),borderRadius:scale(100),elevation:scale(200),alignItems:"center",justifyContent:'center',
                             shadowColor:"#000",shadowOffset:{width:scale(0),height:scale(2)},
-                                shadowOpacity:0.1,shadowRadius:scale(2) ,elevation:scale(2)}} 
+                                shadowOpacity:0.1,shadowRadius:scale(2) ,elevation:scale(2),alignSelf:'center'}} 
                                 onPress={()=>setConsentScreenVisible(!consentScreenVisible)}
                                 title="Data Sharing Consent"
                                 titleStyle={{color:"black"}}
@@ -501,10 +503,12 @@ function RegistrationScreen(props) {
                    : <BoxShadow setting={shadowOpt}>
                         <Button 
                         TouchableComponent={TouchableOpacity}
-                       
-                        buttonStyle={{backgroundColor:registrationError === false?"#8DC9AA":"#EA2F11",width:scale(311), height:scale(52),borderRadius:scale(100),elevation:scale(200),alignItems:"center",justifyContent:'center',
+                        disabled={firstname.length > 0 && lastname.length && validateEmail(email) && 
+                            pssword.length> 0 && registrationCode.length > 0 && 
+                            (isPatient  || isProvider )?false:true}
+                        buttonStyle={{backgroundColor:registrationError === false?"#8DC9AA":"#EA2F11",width:scale(255), height:scale(52),borderRadius:scale(100),elevation:scale(200),alignItems:"center",justifyContent:'center',
                             shadowColor:"#000",shadowOffset:{width:scale(0),height:scale(2)},
-                                shadowOpacity:0.1,shadowRadius:scale(2) ,elevation:scale(2)}} 
+                                shadowOpacity:0.1,shadowRadius:scale(2) ,elevation:scale(2),alignSelf:'center'}} 
                                 onPress={()=>{
                                                 //implement it with the registration code 
                                             if(firstname.length > 0 && lastname.length > 0 

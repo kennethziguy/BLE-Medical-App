@@ -8,53 +8,34 @@ import { removeAllDevices } from '../../redux/actions/DeviceActions/actions';
 import { preventTimingAttacks } from '../../utils';
 
 
-export const login = (loginInput = {username:"",password:""}) => {
-   // don't forget to use dispatch here!
-      return fetch(BASE_URL + AuthEndpoints.LOGIN_ENDPOINT, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-          // 'Content-Type': 'application/x-www-form-urlencoded',
-        },
-        body: JSON.stringify(loginInput),
-      }).then((response) => {
-        console.log("loging response",response)
-        return response.json()
-      })
-        .then((json) => {
-          console.log("login response",json)
-          if (json.auth_status === 'passed' ||  json.auth_status === 'ok') { // response success checking logic could differ
-            console.log("login was successful",json)
-            return {
-                  login_succeeded:true,
-                  session_token:json.session_token,
-                  user_profile: json.user_profile
-                  }
-            
-          }else if(json.auth_status === 'failed' ){
-            if(json.reason === 'account_not_activated'){
-              console.log("This account is not yet activated !")
-            }else if(json.reason === 'invalid_credentials'){
-              console.log("The credentials specified are invalid.")
-            }
-            return {
-              login_succeeded:false,
-              session_token:null,
-              user_profile: null
-              }
-          }
-        })
-        .catch((err) => {
-          // console.log.console.log('Login Failed', 'Some error occured, please retry');
-          console.log('logging error',err);
+export const login = async (loginInput = {username:"",password:""}) => {
+    try{
+         // don't forget to use dispatch here!
+   const response = await fetch(BASE_URL + AuthEndpoints.LOGIN_ENDPOINT, {method: 'POST',headers: {'Content-Type': 'application/json'},body: JSON.stringify(loginInput),})
+   const json = await response.json()
 
-          return {
-            login_succeeded:false,
-            session_token:null,
-            user_profile: null
-            }
-        });
+  if (preventTimingAttacks(json.auth_status,'passed')  ||  preventTimingAttacks(json.auth_status,'ok')) { // response success checking logic could differ
+    return {
+          login_succeeded:true,
+          session_token:json.session_token,
+          user_profile: json.user_profile
+          }
     
+  }else if(preventTimingAttacks(json.auth_status,'failed') ){
+   
+    return {
+      login_succeeded:false,
+      session_token:null,
+      user_profile: null
+      }
+  }
+    }catch(err){
+      return {
+        login_succeeded:false,
+        session_token:null,
+        user_profile: null
+        }
+    }
   };
 
 
