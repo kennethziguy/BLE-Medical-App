@@ -95,7 +95,7 @@ import { diconnectFromDevice } from '../model/Utils/DeviceUtils';
     {
         userManager.getUserType() === "Provider"?
         <>
-        <Divider style={{height:scale(2),marginRight:"70%",marginTop:scale(5)}}/>
+        {/* <Divider style={{height:scale(2),marginRight:"70%",marginTop:scale(5)}}/> */}
         <TouchableOpacity onPress={()=>{
             const token = get_invite_token({session_token:props.token,requested_user_type:userManager.getUserType() === "Provider"? "patient":"provider"});
             token.then((token)=>{
