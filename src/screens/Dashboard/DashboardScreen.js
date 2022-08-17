@@ -29,6 +29,7 @@ import BluetoothStateManager from 'react-native-bluetooth-state-manager';
 import CentreAIBack from '../../components/CentreAIBack'
 import { ECGLiveView } from '../../model/MedicalDataStreamer/index';
 import { WindowECGHealthMetrics } from '../../model/SignalComputation/WindowProcessing/HealthMetrics';
+import HelpMessage from '../../components/HelpMessage';
 
 const {height,width,fontScale} = Dimensions.get('screen')
 
@@ -48,29 +49,7 @@ const {height,width,fontScale} = Dimensions.get('screen')
     // const oxRef = useRef(null)
     const hrvRef = useRef(null)
 
-    function HelpMessage(){
-        return (
-            <Overlay isVisible={helpMessageVisible} onBackdropPress={toggleOverlayHelpMessage} overlayStyle={{backgroundColor:"#D9D9D9",height:"60%"}} >
-                <View style={{margin:scale(10)}}> 
-                    <Text style={{alignSelf:"center",fontSize:scale(26),marginBottom:scale(20)}}>Help</Text>
-                    <Text style={{alignSelf:"center",fontSize:scale(18),marginBottom:scale(20)}}>NumberOne AI, Inc. takes customer support very seriously. If you have a question, please email us at shared@numberone.ai.</Text>
-                    <Button 
-                        TouchableComponent={TouchableOpacity}
-                        buttonStyle={{backgroundColor:"grey",width:scale(120), height:scale(52),borderRadius:scale(100),elevation:scale(200),alignItems:"center",justifyContent:'center',
-                        shadowColor:"#000",shadowOffset:{width:0,height:scale(2)},
-                            shadowOpacity:0.1,shadowRadius:scale(2) ,elevation:scale(2),alignSelf:"center"}}
-                            onPress={()=>{setHelpMessageVisible(false)}}
-                                title="OK"
-                                titleStyle={{color:"black"}}
-                                />
-                </View>
-            </Overlay>
-        )
-    }
-
-    const toggleOverlayHelpMessage = () => {
-        setHelpMessageVisible(false);
-      };
+   
     
     
 
@@ -194,7 +173,6 @@ const {height,width,fontScale} = Dimensions.get('screen')
         <UsersControlMenu  visible={visible} setVisible={setVisible} navigation={props.navigation} remoteUser={props.remoteUser} setHelpMessageVisible={setHelpMessageVisible}/>
         {/* <Text style={{color:"#CCFFE5",fontSize:scale(15),justifyContent:"center",alignSelf:"center",}}>Patient</Text> */}
 
-        <HelpMessage />
 
         {
         userManager.getUserType() === "Patient"?
@@ -363,11 +341,12 @@ const {height,width,fontScale} = Dimensions.get('screen')
      }
      const HealthDashboardComponentMemo = memo(HealthDashboardComponent)
 
+
     return (
         <SafeAreaView  style={{backgroundColor:"#000000",flex:1,flexDirection:"column"}}> 
-
                 <FirstComponentMemo />
                 <HealthDashboardComponentMemo />
+                <HelpMessage isVisible={helpMessageVisible} setIsVisible={setHelpMessageVisible}/>
         </SafeAreaView>
 
     )

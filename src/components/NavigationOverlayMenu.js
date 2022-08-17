@@ -14,12 +14,13 @@ import { diconnectFromDevice } from '../model/Utils/DeviceUtils';
  function NavigationOverlayMenu(props) {
     const [navigation,setNavigation] = useState(props.navigation)
     const [inviteToken,setInviteToken] = useState('')
-    
+
+
     const toggleOverlay = () => {
       props.setVisible(!props.visible);
     };
 
-
+ 
     const userManager = new MainUserManagement(props.userProfile)
 
 
@@ -33,7 +34,7 @@ import { diconnectFromDevice } from '../model/Utils/DeviceUtils';
     <ScrollView style={{flex:1}}>
     
 
-    {
+    {/* {
         userManager.getUserType() === "Patient"  ? <TouchableOpacity onPress={()=>{
             if(props.connectedDevice === null)
                 navigation.navigate("DevicesScreen")
@@ -45,9 +46,9 @@ import { diconnectFromDevice } from '../model/Utils/DeviceUtils';
         <Text style={{fontSize:scale(22),padding:scale(8),color:"white"}}>ECG</Text>
     </TouchableOpacity>:<></>
 
-    }
+    } */}
 
-    {
+    {/* {
         userManager.getUserType() === "Patient"?
         <TouchableOpacity onPress={()=>{
             navigation.navigate("Dashboard")
@@ -64,18 +65,18 @@ import { diconnectFromDevice } from '../model/Utils/DeviceUtils';
         </TouchableOpacity>
     
 
-    }
-    {
+    } */}
+    {/* {
         userManager.getUserType() === "Patient"? <TouchableOpacity onPress={()=>{
             navigation.navigate("Trends")
             toggleOverlay()
          }}>
             <Text style={{fontSize:scale(22),padding:scale(8),color:"white"}}>Trends</Text>
         </TouchableOpacity>:<></>
-    }
-    <Divider style={{height:scale(2),marginRight:"70%",marginTop:scale(5)}}/>
+    } */}
+    {/* <Divider style={{height:scale(2),marginRight:"70%",marginTop:scale(5)}}/> */}
 
-    {
+    {/* {
         userManager.getUserType() === "Patient"?
         <TouchableOpacity onPress={()=>{
             navigation.navigate("PatientProfileScreen");
@@ -89,7 +90,7 @@ import { diconnectFromDevice } from '../model/Utils/DeviceUtils';
         }}>
             <Text style={{fontSize:scale(22),padding:scale(8),color:"white"}}>Profile</Text>
         </TouchableOpacity>
-    }
+    } */}
     
     {
         userManager.getUserType() === "Provider"?
@@ -119,13 +120,13 @@ import { diconnectFromDevice } from '../model/Utils/DeviceUtils';
         :<></>
     }
     
-    {userManager.getUserType() === "Patient"?
+    {/* {userManager.getUserType() === "Patient"?
         <TouchableOpacity onPress={()=>{
             navigation.navigate("PatientDashboardSettingsScreen");
             toggleOverlay()
         }}>
             <Text style={{fontSize:scale(22),padding:scale(8),color:"white"}}>Settings</Text>
-        </TouchableOpacity>: <></>}
+        </TouchableOpacity>: <></>} */}
 
     {userManager.getUserType() === "Patient"?
         <TouchableOpacity onPress={()=>{

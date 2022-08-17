@@ -24,6 +24,7 @@ import {acceptPatientRequestEvent,ACCEPT_REQUEST_EVENT} from '../../model/Utils/
 import { store } from '../../redux'
 import { updateMyPatientProfile } from '../../redux/ProviderRedux/Patient/actions/actions'
 import AddPersonIcon from '../../assets/icons/AddFriend'
+import HelpMessage from '../../components/HelpMessage'
 
 
 const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient)
@@ -195,9 +196,9 @@ function ProviderDashboardScreen(props) {
       
     }
 
-    const toggleOverlayHelpMessage = () => {
-      setHelpMessageVisible(false);
-    };
+    // const toggleOverlayHelpMessage = () => {
+    //   setHelpMessageVisible(false);
+    // };
     function hasProviderChangedLiveView(previousPatient,new_assID){
       try{
           //notify socket if a different patient was selected
@@ -242,25 +243,25 @@ function ProviderDashboardScreen(props) {
        )
     }
 
-    function HelpMessage(){
-      return (
-          <Overlay isVisible={helpMessageVisible} onBackdropPress={toggleOverlayHelpMessage} overlayStyle={{backgroundColor:"#D9D9D9"}} fullScreen={false}>
-              <View style={{margin:scale(10)}}> 
-                  <Text style={{alignSelf:"center",fontSize:scale(26),marginBottom:scale(20)}}>Help</Text>
-                  <Text style={{alignSelf:"center",fontSize:scale(18),marginBottom:scale(20)}}>NumberOne AI, Inc. takes customer support very seriously. If you have a question, please email us at shared@numberone.ai.</Text>
-                  <Button 
-                      TouchableComponent={TouchableOpacity}
-                      buttonStyle={{backgroundColor:"grey",width:scale(120), height:scale(52),borderRadius:scale(100),elevation:scale(200),alignItems:"center",justifyContent:'center',
-                      shadowColor:"#000",shadowOffset:{width:scale(0),height:scale(2)},
-                          shadowOpacity:0.1,shadowRadius:scale(2) ,elevation:scale(2),alignSelf:"center"}}
-                          onPress={()=>{setHelpMessageVisible(false)}}
-                              title="OK"
-                              titleStyle={{color:"black"}}
-                              />
-              </View>
-          </Overlay>
-      )
-  }
+  //   function HelpMessage(){
+  //     return (
+  //         <Overlay isVisible={helpMessageVisible} onBackdropPress={toggleOverlayHelpMessage} overlayStyle={{backgroundColor:"#D9D9D9"}} fullScreen={false}>
+  //             <View style={{margin:scale(10)}}> 
+  //                 <Text style={{alignSelf:"center",fontSize:scale(26),marginBottom:scale(20)}}>Help</Text>
+  //                 <Text style={{alignSelf:"center",fontSize:scale(18),marginBottom:scale(20)}}>NumberOne AI, Inc. takes customer support very seriously. If you have a question, please email us at shared@numberone.ai.</Text>
+  //                 <Button 
+  //                     TouchableComponent={TouchableOpacity}
+  //                     buttonStyle={{backgroundColor:"grey",width:scale(120), height:scale(52),borderRadius:scale(100),elevation:scale(200),alignItems:"center",justifyContent:'center',
+  //                     shadowColor:"#000",shadowOffset:{width:scale(0),height:scale(2)},
+  //                         shadowOpacity:0.1,shadowRadius:scale(2) ,elevation:scale(2),alignSelf:"center"}}
+  //                         onPress={()=>{setHelpMessageVisible(false)}}
+  //                             title="OK"
+  //                             titleStyle={{color:"black"}}
+  //                             />
+  //             </View>
+  //         </Overlay>
+  //     )
+  // }
 
   
     return (
@@ -268,7 +269,7 @@ function ProviderDashboardScreen(props) {
           <SafeAreaView style={{flex:1}}>
           <CentreAI />
                 <UsersControlMenu  visible={visible} setVisible={setVisible} navigation={props.navigation} remoteUser={props.remoteUser} setHelpMessageVisible={setHelpMessageVisible}/>
-                <HelpMessage />
+                <HelpMessage isVisible={helpMessageVisible} setIsVisible={setHelpMessageVisible}/>
         <View style={{flex:6}}>   
                 <Text style={{alignSelf:"center",color:"#CCFFE5",fontSize:scale(18)}}>Dr. {userManager.getSignedUser_firstName() + " " + userManager.getSignedUser_last_name()}</Text>
                <View style={{margin:scale(10),flex:2}}>

@@ -19,6 +19,7 @@ import { TrendsDataManager } from '../../../Trends/model';
 import { update_auth_state } from '../../../../redux/actions/AuthActions/authActions';
 import { getTrends } from '../../../../apis/trends';
 import TrendsGraph from '../../../../components/TrendsGraph';
+import HelpMessage from '../../../../components/HelpMessage'
 
 function MyPatientTrendsScreen(props)   {
 
@@ -91,29 +92,7 @@ function MyPatientTrendsScreen(props)   {
         },
     ]
 
-    function HelpMessage(){
-        return (
-            <Overlay isVisible={helpMessageVisible} onBackdropPress={toggleOverlayHelpMessage} overlayStyle={{backgroundColor:"#D9D9D9"}}>
-                <View style={{margin:scale(10)}}> 
-                    <Text style={{alignSelf:"center",fontSize:scale(26),marginBottom:scale(20)}}>Help</Text>
-                    <Text style={{alignSelf:"center",fontSize:scale(18),marginBottom:scale(20)}}>NumberOne AI, Inc. takes customer support very seriously. If you have a question, please email us at shared@numberone.ai.</Text>
-                    <Button 
-                        TouchableComponent={TouchableOpacity}
-                        buttonStyle={{backgroundColor:"grey",width:scale(120), height:scale(52),borderRadius:scale(100),elevation:scale(200),alignItems:"center",justifyContent:'center',
-                        shadowColor:"#000",shadowOffset:{width:scale(0),height:scale(2)},
-                            shadowOpacity:0.1,shadowRadius:scale(2) ,elevation:scale(2),alignSelf:"center"}}
-                            onPress={()=>{setHelpMessageVisible(false)}}
-                                title="OK"
-                                titleStyle={{color:"black"}}
-                                />
-                </View>
-            </Overlay>
-        )
-    }
-  
-    const toggleOverlayHelpMessage = () => {
-        setHelpMessageVisible(false);
-      };
+
       function TrendsMenu(){
         return(
           <View style={{flexWrap:"wrap",flexDirection:"row",justifyContent:"center",height:"45%"}}>
@@ -153,16 +132,16 @@ function MyPatientTrendsScreen(props)   {
     return (
 
             <SafeAreaView style={{flex:1,backgroundColor:"#000000"}}>
-           {userManager.getUserType() === "Patient"?<CentreAI/>:<CentreAIBack navigation={props.navigation}/>}
+                {userManager.getUserType() === "Patient"?<CentreAI/>:<CentreAIBack navigation={props.navigation}/>}
+                <HelpMessage isVisible={helpMessageVisible} setIsVisible={setHelpMessageVisible}/>
                 <View style={{height:'15%'}}>
-                <UsersControlMenu visible={visible} setVisible={setVisible} navigation={props.navigation} remoteUser={props.remoteUser} setHelpMessageVisible={setHelpMessageVisible}/>
-                <Text style={{color:"#8DC9AA",fontSize:scale(24),justifyContent:"center",textAlign:"center",paddingTop:scale(20),marginBottom:scale(0)}}>Trends</Text>
-                <Divider style={{height:2,marginLeft:scale(50),marginRight:scale(50)}}/>
-            </View>
-                <View style={{height:'80%'}}>
-                <TrendsGraph/>
-
-            </View>
+                    <UsersControlMenu visible={visible} setVisible={setVisible} navigation={props.navigation} remoteUser={props.remoteUser} setHelpMessageVisible={setHelpMessageVisible}/>
+                    <Text style={{color:"#8DC9AA",fontSize:scale(24),justifyContent:"center",textAlign:"center",paddingTop:scale(20),marginBottom:scale(0)}}>Trends</Text>
+                    <Divider style={{height:2,marginLeft:scale(50),marginRight:scale(50)}}/>
+                </View>
+                    <View style={{height:'80%'}}>
+                    <TrendsGraph/>
+                </View>
                 <NoInternetModal visible={props.hasInternet}/>
             </SafeAreaView>
 
