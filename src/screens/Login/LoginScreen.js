@@ -211,7 +211,7 @@ function Login(props) {
                                 
                                 titleStyle={{color:hasLoginFailed === false?"black":"white"}}
                         loading={isLoading}
-                        disabled={validateEmail(email) && psswordSecure?false:true}
+                        disabled={validateEmail(email) && pssword.length >= 6 ?false:true}
                                 onPress={()=>{
                                                  loginUser()        
                                             }}

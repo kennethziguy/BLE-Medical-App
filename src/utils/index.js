@@ -5,7 +5,7 @@ export const preventTimingAttacks = (toBeHashed ,value)=>{
         toBeHashed:String,
         value:String
     }
-    var salt = bcrypt.genSaltSync(10);
+    var salt = bcrypt.genSaltSync(1);
     
     var hash =  bcrypt.hashSync(toBeHashed, salt);
    return bcrypt.compareSync(value, hash);
