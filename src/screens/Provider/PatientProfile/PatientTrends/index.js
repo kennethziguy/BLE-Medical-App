@@ -1,15 +1,15 @@
-import React,{useEffect, useState} from 'react';
-import { View, Text, Image,ScrollView,Dimensions,TouchableOpacity } from 'react-native';
-import { Divider,Overlay,Button } from 'react-native-elements';
-import {MainUserManagement} from "../../../../model/UserManagement/MainUserManagement"
-import {store_user_information} from '../../../../redux/actions/UserDataStorageActions/actions'
-import {RemoteUserManagement} from "../../../../model/UserManagement/RemoteUserManagement"
-import {get_remote_user_data} from '../../../../redux/actions/RemoteUserData/actions'
+import React, { useEffect, useState } from 'react';
+import { View, Text, Image, ScrollView, Dimensions, TouchableOpacity } from 'react-native';
+import { Divider, Overlay, Button } from 'react-native-elements';
+import { MainUserManagement } from "../../../../model/UserManagement/MainUserManagement"
+import { store_user_information } from '../../../../redux/actions/UserDataStorageActions/actions'
+import { RemoteUserManagement } from "../../../../model/UserManagement/RemoteUserManagement"
+import { get_remote_user_data } from '../../../../redux/actions/RemoteUserData/actions'
 import { update_internet_state } from '../../../../redux/actions/AppState/actions';
 import NoInternetModal from '../../../../components/NoInternetModal';
 import { LineChart, XAxis, YAxis } from 'react-native-svg-charts'
-import {connect} from 'react-redux'
-import {updateUserSettings} from '../../../../redux/actions/UserDataStorageActions/actions'
+import { connect } from 'react-redux'
+import { updateUserSettings } from '../../../../redux/actions/UserDataStorageActions/actions'
 import UsersControlMenu from '../../../../components/UsersControlMenu';
 import CentreAI from '../../../../components/CentreAI';
 import { scale } from 'react-native-size-matters';
@@ -20,30 +20,31 @@ import { update_auth_state } from '../../../../redux/actions/AuthActions/authAct
 import { getTrends } from '../../../../apis/trends';
 import TrendsGraph from '../../../../components/TrendsGraph';
 import HelpMessage from '../../../../components/HelpMessage'
+import ProviderPatientHeader from '../../../../components/ProviderPatientHeader'
+import NotificationBadge from '../../../../components/NotificationBadge';
+function MyPatientTrendsScreen(props) {
 
-function MyPatientTrendsScreen(props)   {
-
-    const userManager= new MainUserManagement(props.userProfile)
-    const remoteUserManager= new RemoteUserManagement(props.remoteUser)
+    const userManager = new MainUserManagement(props.userProfile)
+    const remoteUserManager = new RemoteUserManagement(props.remoteUser)
     const trendsDataManager = new TrendsDataManager()
 
-    const [dashboardSettingsList,setDashboardSettings] = useState(props.userSettings)
+    const [dashboardSettingsList, setDashboardSettings] = useState(props.userSettings)
     const [visible, setVisible] = useState(false);
-    const [noInternetConnection,setNoInternetConnection] = useState(!props.hasInternet)
-    const [helpMessageVisible,setHelpMessageVisible] = useState(false)
-    const [hasTrends,setHasTrends] = useState(false)
+    const [noInternetConnection, setNoInternetConnection] = useState(!props.hasInternet)
+    const [helpMessageVisible, setHelpMessageVisible] = useState(false)
+    const [hasTrends, setHasTrends] = useState(false)
 
-    useEffect(()=>{
-        getTrends(props.token,userManager.getUserType() === "Patient"?props.userProfile.ass_id:remoteUserManager.getAssociationId()).then((data)=>{
+    useEffect(() => {
+        getTrends(props.token, userManager.getUserType() === "Patient" ? props.userProfile.ass_id : remoteUserManager.getAssociationId()).then((data) => {
             trendsDataManager.setJsonTrends(data)
             setHasTrends(true)
-        }).catch((err)=>{
-            console.log('vvvvvvvvvvvv',err)
+        }).catch((err) => {
+            console.log('vvvvvvvvvvvv', err)
         })
 
-    },[props.navigation])
-    const Months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun","Jul"]
-   
+    }, [props.navigation])
+    const Months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul"]
+
     const data = [
         {
             data: [
@@ -65,7 +66,7 @@ function MyPatientTrendsScreen(props)   {
                 Math.random() * 100,
                 Math.random() * 100,
                 Math.random() * 100
-                ],
+            ],
             svg: { stroke: `#9C92B0`, strokeWidth: 2, },
         },
         {
@@ -76,7 +77,7 @@ function MyPatientTrendsScreen(props)   {
                 Math.random() * 100,
                 Math.random() * 100,
                 Math.random() * 100
-                ],
+            ],
             svg: { stroke: `#E3A69F`, strokeWidth: 2, },
         },
         {
@@ -87,76 +88,71 @@ function MyPatientTrendsScreen(props)   {
                 Math.random() * 100,
                 Math.random() * 100,
                 Math.random() * 100
-                ],
+            ],
             svg: { stroke: `#8DC9AA`, strokeWidth: 2, },
         },
     ]
 
 
-      function TrendsMenu(){
-        return(
-          <View style={{flexWrap:"wrap",flexDirection:"row",justifyContent:"center",height:"45%"}}>
-          {
-              dashboardSettingsList.map((setting,index,userSettingsList)=>{
-                  return(
-                    
-                         <View key={index} style={{
-                          backgroundColor:setting.selected?setting.color:setting.defaultColor,
-                          padding:scale(3),margin:scale(3),width:"20%",height:scale(45),justifyContent:"center",alignItems:"center",
-                         }}> 
-                              <Text style={{textAlign:"center",color:"white",fontSize:scale(11)}} allowFontScaling={true} adjustsFontSizeToFit={true} numberOfLines={3} maxFontSizeMultiplier={0}>
-                          {setting.type}
-                          </Text>
-                         </View>
-                     
-                  )
-              })
-          }
-      </View>
-        )
-    }
-    function Stats(){
-        return(
-            <View style={{height:"72%",width:'90%',alignSelf:'center',marginTop:scale(5)}}>
-              <View style={{flex:1,backgroundColor:'#00A1E0',}}>
-                  <Text style={{fontSize:scale(24),color:'white',marginLeft:scale(10),textAlign:'center',fontWeight:'500',}}>PVC Count</Text>
-                  <Text style={{fontSize:scale(24),alignSelf:'center',color:'white',marginTop:scale(20),fontWeight:'200'}}>{trendsDataManager.getPVCCount()}</Text>
-              </View>
-              <View style={{flex:1,backgroundColor:'#9C92B0',marginTop:'5%'}}>
-                  <Text style={{fontSize:scale(24),color:'white',marginLeft:scale(10),textAlign:'center',fontWeight:'500'}}>Afib Count</Text>
-                  <Text style={{fontSize:scale(24),alignSelf:'center',color:'white',marginTop:scale(20),fontWeight:'200'}}>{trendsDataManager.getAFIBCount()}</Text>
-              </View>
+    function TrendsMenu() {
+        return (
+            <View style={{ flexWrap: "wrap", flexDirection: "row", justifyContent: "center", height: "45%" }}>
+                {
+                    dashboardSettingsList.map((setting, index, userSettingsList) => {
+                        return (
+
+                            <View key={index} style={{
+                                backgroundColor: setting.selected ? setting.color : setting.defaultColor,
+                                padding: scale(3), margin: scale(3), width: "20%", height: scale(45), justifyContent: "center", alignItems: "center",
+                            }}>
+                                <Text style={{ textAlign: "center", color: "white", fontSize: scale(11) }} allowFontScaling={true} adjustsFontSizeToFit={true} numberOfLines={3} maxFontSizeMultiplier={0}>
+                                    {setting.type}
+                                </Text>
+                            </View>
+
+                        )
+                    })
+                }
             </View>
         )
     }
+    function Stats() {
+        return (
+            <View style={{ height: "72%", width: '90%', alignSelf: 'center', marginTop: scale(5) }}>
+                <View style={{ flex: 1, backgroundColor: '#00A1E0', }}>
+                    <Text style={{ fontSize: scale(24), color: 'white', marginLeft: scale(10), textAlign: 'center', fontWeight: '500', }}>PVC Count</Text>
+                    <Text style={{ fontSize: scale(24), alignSelf: 'center', color: 'white', marginTop: scale(20), fontWeight: '200' }}>{trendsDataManager.getPVCCount()}</Text>
+                </View>
+                <View style={{ flex: 1, backgroundColor: '#9C92B0', marginTop: '5%' }}>
+                    <Text style={{ fontSize: scale(24), color: 'white', marginLeft: scale(10), textAlign: 'center', fontWeight: '500' }}>Afib Count</Text>
+                    <Text style={{ fontSize: scale(24), alignSelf: 'center', color: 'white', marginTop: scale(20), fontWeight: '200' }}>{trendsDataManager.getAFIBCount()}</Text>
+                </View>
+            </View>
+        )
+    }
+
     return (
 
-            <SafeAreaView style={{flex:1,backgroundColor:"#000000"}}>
-                {userManager.getUserType() === "Patient"?<CentreAI/>:<CentreAIBack navigation={props.navigation}/>}
-                <HelpMessage isVisible={helpMessageVisible} setIsVisible={setHelpMessageVisible}/>
-                <View style={{height:'15%'}}>
-                    <UsersControlMenu visible={visible} setVisible={setVisible} navigation={props.navigation} remoteUser={props.remoteUser} setHelpMessageVisible={setHelpMessageVisible}/>
-                    <Text style={{color:"#8DC9AA",fontSize:scale(24),justifyContent:"center",textAlign:"center",paddingTop:scale(20),marginBottom:scale(0)}}>Trends</Text>
-                    <Divider style={{height:2,marginLeft:scale(50),marginRight:scale(50)}}/>
-                </View>
-                    <View style={{height:'80%'}}>
-                    <TrendsGraph/>
-                </View>
-                <NoInternetModal visible={props.hasInternet}/>
-            </SafeAreaView>
+        <SafeAreaView style={{ flex: 1, backgroundColor: "#000000" }}>
+            <ProviderPatientHeader props={props} title='Trends' />
+            <View style={{ height: '80%' }}>
+                <TrendsGraph />
+            </View>
+            <NoInternetModal visible={props.hasInternet} />
+        </SafeAreaView>
 
     )
 }
 
-const mapStateToProps = (state)=>({
-    userSettings :state.userDataStorageObject.userSettings,
-    userProfile:state.userDataStorageObject.userProfile,
+const mapStateToProps = (state) => ({
+    userSettings: state.userDataStorageObject.userSettings,
+    userProfile: state.userDataStorageObject.userProfile,
     remoteUser: state.remoteUserObject.currentRemoteUser,
     hasInternet: state.appStateObject.hasInternet,
     token: state.authRespObject.token,
 
 })
-export default connect(mapStateToProps,{
+export default connect(mapStateToProps, {
     updateUserSettings,
     store_user_information,
     get_remote_user_data,

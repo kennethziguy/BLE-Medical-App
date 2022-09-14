@@ -63,7 +63,6 @@ function TrendsComponent(props)   {
 
     return (
         <View style={{flex:1}}>
-            <RefreshTrends/>
               <ScrollView style={{flexGrow:1,marginBottom:'10%'}} horizontal={false}>
                    
                    {
@@ -91,7 +90,7 @@ function TrendsComponent(props)   {
                                    r: "6",
                                    strokeWidth: "2",
                                    stroke: "#ffa726"
-                                 }
+                                 },
                                }}
                                style={{
                                  marginVertical: 8,

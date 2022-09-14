@@ -107,7 +107,7 @@ import { diconnectFromDevice } from '../model/Utils/DeviceUtils';
             })
             toggleOverlay()
         }}>
-            <Text style={{fontSize:scale(22),padding:scale(8),color:"white"}}>QR Code </Text>
+            <Text style={{fontSize:scale(22),padding:scale(8),color:"white"}}>Patient QR Codes</Text>
         </TouchableOpacity>
         <TouchableOpacity onPress={()=>{
             

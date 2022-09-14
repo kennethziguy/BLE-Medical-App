@@ -11,8 +11,8 @@ import { alignSelf } from 'styled-system'
 function MyPatientProfileScreen(props) {
   
   const patient = new MyPatient(props.myPatientProfile)
-
-
+ 
+ 
   function GridParent(){
 
     function FirstRow(){
@@ -21,7 +21,7 @@ function MyPatientProfileScreen(props) {
                   <View style={{width:'50%',marginRight:scale(2),backgroundColor:'#025259',borderRadius:scale(4)}}>
                   <TouchableOpacity style={{height:'100%',width:'100%',justifyContent: 'center', alignItems: 'center',justifyContent:'center',}} onPressOut={()=>props.navigation.navigate('BiometricsScreen')}>
 
-                      <Text adjustsFontSizeToFit={true} numberOfLines={1} style={{color:'white',fontSize:scale(18),fontWeight:'700'}}>{'HISTORY'}</Text>
+                      <Text adjustsFontSizeToFit={true} numberOfLines={1} style={{color:'white',fontSize:scale(14),fontWeight:'700'}}>{'RECORDING HISTORY'}</Text>
                       </TouchableOpacity>
 
                   </View>
@@ -29,7 +29,7 @@ function MyPatientProfileScreen(props) {
                   <View style={{width:'50%', marginLeft:scale(2),backgroundColor:'#007172',borderRadius:scale(4)}}>
                    <TouchableOpacity style={{height:'100%',width:'100%',justifyContent: 'center', alignItems: 'center',justifyContent:'center'}} onPressOut={()=>props.navigation.navigate('MyPatientAnomaliesScreen')}>
 
-                      <Text adjustsFontSizeToFit={true} numberOfLines={1} style={{color:'white',fontSize:scale(18),fontWeight:'700'}}>{'ANOMALIES'}</Text>
+                      <Text adjustsFontSizeToFit={true} numberOfLines={1} style={{color:'white',fontSize:scale(18),fontWeight:'700'}}>{'EVENTS'}</Text>
                       </TouchableOpacity>
 
                   </View>
@@ -49,7 +49,7 @@ function MyPatientProfileScreen(props) {
                   </View>
 
                   <View style={{width:'50%', marginLeft:scale(2),backgroundColor:'#D94F04',borderRadius:scale(4)}}>
-                   <TouchableOpacity style={{height:'100%',width:'100%',justifyContent: 'center', alignItems: 'center'}} onPressOut={()=>props.navigation.navigate('DashboardScreens')}>
+                   <TouchableOpacity style={{height:'100%',width:'100%',justifyContent: 'center', alignItems: 'center'}} onPressOut={()=>props.navigation.navigate('ProviderPatientDashboardScreen')}>
 
                       <Text adjustsFontSizeToFit={true} numberOfLines={1} style={{color:'white',fontSize:scale(18),fontWeight:'700'}}>{'LIVEVIEW'}</Text>
                       </TouchableOpacity>
@@ -132,6 +132,8 @@ function MyPatientProfileScreen(props) {
     </View>
   )
 }
+
+
 
 const styles = StyleSheet.create({
   gridView: {

@@ -40,6 +40,7 @@ import EditNotes from '../screens/Provider/PatientProfile/PatientAnomalies/compo
 import FilterLabeledData from '../screens/Provider/PatientProfile/PatientAnomalies/components/Filter';
 import ProviderSendSmsScreen from '../screens/ProviderSendSms';
 import UnreadNotificationsScreen from '../screens/UnreadNotifications';
+import ProviderPatientDashboard from '../screens/Provider/PatientProfile/ProviderPatientDashboard';
 
 
 const Stack = createStackNavigator();
@@ -96,7 +97,9 @@ const Stack = createStackNavigator();
           <Stack.Screen name="EditNotesScreen" component={EditNotes} />         
           <Stack.Screen name="FilterAnomalyListScreen" component={FilterLabeledData} />         
           <Stack.Screen name="ProviderSendSmsScreen" component={ProviderSendSmsScreen} />      
-          <Stack.Screen name="UnreadNotificationsScreen" component={UnreadNotificationsScreen} />         
+          <Stack.Screen name="UnreadNotificationsScreen" component={UnreadNotificationsScreen} />       
+          <Stack.Screen name="ProviderPatientDashboardScreen" component={ProviderPatientDashboard} />         
+  
    
 
  

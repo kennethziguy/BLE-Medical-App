@@ -11,6 +11,7 @@ import { update_auth_state } from '../redux/actions/AuthActions/authActions'
 import { update_selected_provider } from '../apis/centrePatient/CentrePatient'
 import { scale } from 'react-native-size-matters'
 import { set_push_notification_data } from '../redux/actions/firebasePushNotificationsActions/actions'
+import NotificationBadge from './NotificationBadge'
 
 function UsersControlMenu(props) {
     const [visible, setVisible] = useState(false);
@@ -94,24 +95,6 @@ function UsersControlMenu(props) {
     )
 }
 
-function NotificationBadge(){
-    return(
-        <View style={{paddingTop:'2%',}}>
-            <Avatar
-                rounded
-                source={require('../assets/icons/notificationBadge.png')}
-                size={30}
-            />
-
-            <Badge
-                status="error"
-                containerStyle={{ position: 'absolute', top: -4, right: -4 }}
-                value={2}
-            />
-     </View>
-
-    )
-}
 
 const mapStateToProps = state=>({
     userProfile:state.userDataStorageObject.userProfile,

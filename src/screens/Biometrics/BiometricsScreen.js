@@ -1,11 +1,11 @@
-import React,{useState,useEffect} from 'react'
-import { View, Text,FlatList,Animated,SafeAreaView,TouchableOpacity } from 'react-native'
-import {ListItem} from 'react-native-elements'
+import React, { useState, useEffect } from 'react'
+import { View, Text, FlatList, Animated, SafeAreaView, TouchableOpacity } from 'react-native'
+import { ListItem, Header, Avatar } from 'react-native-elements'
 import { get_patient_biometrics, list_patients_for_provider, list_user_biometrics_parts } from '../../apis/centreProvider/CentreProvider'
 import { RemoteUserManagement } from '../../model/UserManagement/RemoteUserManagement'
-import {connect} from 'react-redux'
-import {get_remote_user_data} from '../../redux/actions/RemoteUserData/actions'
-import {update_auth_state} from '../../redux/actions/AuthActions/authActions'
+import { connect } from 'react-redux'
+import { get_remote_user_data } from '../../redux/actions/RemoteUserData/actions'
+import { update_auth_state } from '../../redux/actions/AuthActions/authActions'
 import moment from 'moment'
 import { update_patient_biometric_parts } from '../../redux/actions/BiometricsActions/actions'
 import { scale } from 'react-native-size-matters'
@@ -14,145 +14,155 @@ import { convertTimestampsToDays, convertTimestampsToHours, convertTimestampsToM
 import LoadingShimmer from '../../components/LoadingShimmer'
 import LoadingSpinner from '../../components/LoadingSpinner'
 import { ECGLiveView } from '../../model/MedicalDataStreamer/index'
-import { Button,} from 'react-native-elements'
+import { Button, } from 'react-native-elements'
 import { add_patient_recording_associationID, remove_patient_recording_associationID } from '../../redux/actions/firebasePushNotificationsActions/actions'
+import { updateMyPatientProfile } from '../../redux/ProviderRedux/Patient/actions/actions'
+import { MyPatient } from '../../model/UserManagement/MyPatientProfile'
+import ProviderPatientHeader from '../../components/ProviderPatientHeader'
 
 function BiometricsScreen(props) {
-    const remoteUserManager= new RemoteUserManagement(props.remoteUser)
-     
-    const [biometrics,setBiometrics] = useState([])
-    const [loadingData,setLoadingData] = useState(true)
-    const [refreshingData,setIsrefreshing] = useState(false)
-    const [hasSelectedABatch,setHasSelectedABatch] = useState(false);
+  const remoteUserManager = new RemoteUserManagement(props.remoteUser)
 
-    useEffect(()=>{
-        get_patient_biometrics(props.token,remoteUserManager.getAssociationId()).then((bios)=>{
-          const biosDataList = Object.values(bios);
+  const [biometrics, setBiometrics] = useState([])
+  const [loadingData, setLoadingData] = useState(true)
+  const [refreshingData, setIsrefreshing] = useState(false)
+  const [hasSelectedABatch, setHasSelectedABatch] = useState(false);
+
+  useEffect(() => {
+    get_patient_biometrics(props.token, remoteUserManager.getAssociationId()).then((bios) => {
+      const biosDataList = Object.values(bios);
 
 
-            setBiometrics(biosDataList.sort((a, b) => b.start_time - a.start_time))
-            setLoadingData(false)
-            if(refreshingData === true){
-              setIsrefreshing(false)
-            }
-
-        })
-
-    },[props.navigation,refreshingData])
-    
-    console.log('WOOWWWWWWWWWW',',,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,')
-    useEffect(()=>{
-      const unsubscribe = props.navigation.addListener('focus', () => {
-       ECGLiveView.getInstance().reset()
-        // do something
-      });
-  
-      return unsubscribe;
-    },[props.navigation])
-
-  
-    function renderElement({item,i}){
-   
-        return(
-                 <ListItem key={i} bottomDivider containerStyle={{margin:scale(5),backgroundColor:"#DBE2E9",borderRadius:scale(10)}}
-                 onPress={()=>{
-                  //  console.log("hasSelectedABatch",hasSelectedABatch)
-                  list_user_biometrics_parts(props.token,item.sequence_id,item.ass_id).then((bio_parts)=>{
-                    update_patient_biometric_parts(Object.values(bio_parts))
-                    setHasSelectedABatch(false)
-                    props.navigation.navigate("ECGScreen")
-                })
-                setHasSelectedABatch(true)
-  
-                 }}> 
-                     <ListItem.Content >
-                     <ListItem.Title style={{fontSize:scale(20),fontWeight:'900'}} allowFontScaling={true} adjustsFontSizeToFit={true}>{moment(item.start_time).format('dddd Do YYYY')}</ListItem.Title>
-                  <ListItem.Subtitle style={{fontSize:scale(16)}} allowFontScaling={true} numberOfLines={1} adjustsFontSizeToFit={true}>Start Time: {moment(item.start_time).format('MMMM Do YYYY, h:mm:ss a')}</ListItem.Subtitle>
-                     <ListItem.Subtitle style={{fontSize:scale(16)}} allowFontScaling={true} numberOfLines={1} adjustsFontSizeToFit={true}>End Time: {moment(item.end_time).format('MMMM Do YYYY, h:mm:ss a')}</ListItem.Subtitle>
-                     <ListItem.Subtitle style={{fontSize:scale(12)}} allowFontScaling={true} numberOfLines={1} adjustsFontSizeToFit={true}>recording length: {convertTimestampsToDays(item.start_time,item.end_time) + " days," + 
-                     convertTimestampsToHours(item.start_time,item.end_time) + " hours," + convertTimestampsToMinutes(item.start_time,item.end_time) + " minutes," + convertTimestampsToSeconds(item.start_time,item.end_time) + " seconds"}</ListItem.Subtitle>
-                     </ListItem.Content>
-                 </ListItem>
-        )
-     }
-   
-
-     function NoBiometricsComponent(){
-        return(
-          <View style={{flex:1,alignItems:"center",justifyContent:"center",alignSelf:"center",margin:scale(10),marginTop:"55%"}}>
-              <Text style={{color:"grey",fontSize:scale(24),textAlign:"center",alignSelf:"center",marginBottom:scale(10)}}>Patient {remoteUserManager.getRemoteUser_firstName()} {remoteUserManager.getRemoteUser_lastName()} has no medical data recorded</Text>
-              <Text style={{color:"grey",fontSize:scale(14),textAlign:"center",alignSelf:"center",marginBottom:scale(10)}}>Request medical data</Text>
-             
-          </View>
-        )
+      setBiometrics(biosDataList.sort((a, b) => b.start_time - a.start_time))
+      setLoadingData(false)
+      if (refreshingData === true) {
+        setIsrefreshing(false)
       }
+
+    })
+
+  }, [props.navigation, refreshingData])
+
+  console.log('WOOWWWWWWWWWW', ',,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,')
+  useEffect(() => {
+    const unsubscribe = props.navigation.addListener('focus', () => {
+      ECGLiveView.getInstance().reset()
+      // do something
+    });
+
+    return unsubscribe;
+  }, [props.navigation])
+
+
+  function renderElement({ item, i }) {
+
     return (
-        <View style={{flex:1,backgroundColor:"#000000"}}>
-           {hasSelectedABatch === true?<LoadingSpinner/>:<SafeAreaView style={{flex:1}}>
-            <CentreAIBack navigation ={props.navigation}/>
-            <View style={{flexDirection:'row',width:'90%',alignSelf:'center',justifyContent:'center',alignContent:'center',alignItems:'center'}}>
-              <Text numberOfLines={1} adjustsFontSizeToFit={true} style={{color:"white",width:"60%",fontSize:scale(24),textAlign:"right",alignSelf:"center"}}>{remoteUserManager.getRemoteUser_firstName()} {remoteUserManager.getRemoteUser_lastName()} Biometrics</Text>
-              {props.provider_patient_recording_list.includes(props.remoteUser.ass_id)?<Button 
-                      TouchableComponent={TouchableOpacity}
-                      buttonStyle={{backgroundColor:"#E8615A",width:"65%",marginLeft:"1%", height:scale(52),borderRadius:scale(10),elevation:scale(200),alignItems:"center",justifyContent:'center',
-                      shadowColor:"#000",shadowOffset:{width:scale(0),height:scale(2)},
-                      shadowOpacity:0.1,shadowRadius:scale(2) ,elevation:scale(2),alignSelf:"center"}}
-                      title="Live ECG"
-                      titleStyle={{color:"white",fontSize:scale(16)}}
-                      onPress={()=>{
-                                const userSocket = ECGLiveView.getInstance();
+      <ListItem key={i} bottomDivider containerStyle={{ margin: scale(5), backgroundColor: "#DBE2E9", borderRadius: scale(10) }}
+        onPress={() => {
+          //  console.log("hasSelectedABatch",hasSelectedABatch)
+          list_user_biometrics_parts(props.token, item.sequence_id, item.ass_id).then((bio_parts) => {
+            update_patient_biometric_parts(Object.values(bio_parts))
+            setHasSelectedABatch(false)
+            props.navigation.navigate("ECGScreen")
+          })
+          setHasSelectedABatch(true)
 
-                                if(!userSocket)userSocket.disconnectFromSocket()
-
-                                const {providerProfile,ass_id} = props.route.params
-                                 list_patients_for_provider(props.token).then((patients)=>{
-                                 const {profile} =  patients.find((patient)=>{
-                                    return patient.ass_id === ass_id;
-                                  })
-                                  const {notification_ids} = profile
-                                  providerProfile["patient_noti_ids"] = notification_ids
-                                  
-                                  ECGLiveView.getInstance().initialize(ass_id,providerProfile).then().catch().finally(()=>{
-                                    props.navigation.navigate("DashboardScreens") 
-                                    setHasSelectedABatch(false)
-                                  })
-              
-                              
-                                })
-                                setHasSelectedABatch(true)
-                                
-                        
-                      }}/>:<></>}
-                  
-            </View>
-            <FlatList
-                  data={biometrics}
-                  onRefresh={()=>{
-                    setIsrefreshing(true)
-                  }}
-                  refreshing={refreshingData}
-                  renderItem={renderElement}
-                  showsVerticalScrollIndicator={false}
-                  showsHorizontalScrollIndicator={false}
-                  style={{margin:scale(10),height:"80%"}}
-                  ListEmptyComponent={loadingData === true?<LoadingShimmer/>:<NoBiometricsComponent/>}
-                    />
-                   
-            </SafeAreaView>}
-            
-        </View>
+        }}>
+        <ListItem.Content >
+          <ListItem.Title style={{ fontSize: scale(20), fontWeight: '900' }} allowFontScaling={true} adjustsFontSizeToFit={true}>{moment(item.start_time).format('dddd Do YYYY')}</ListItem.Title>
+          <ListItem.Subtitle style={{ fontSize: scale(16) }} allowFontScaling={true} numberOfLines={1} adjustsFontSizeToFit={true}>Start Time: {moment(item.start_time).format('MMMM Do YYYY, h:mm:ss a')}</ListItem.Subtitle>
+          <ListItem.Subtitle style={{ fontSize: scale(16) }} allowFontScaling={true} numberOfLines={1} adjustsFontSizeToFit={true}>End Time: {moment(item.end_time).format('MMMM Do YYYY, h:mm:ss a')}</ListItem.Subtitle>
+          <ListItem.Subtitle style={{ fontSize: scale(12) }} allowFontScaling={true} numberOfLines={1} adjustsFontSizeToFit={true}>recording length: {convertTimestampsToDays(item.start_time, item.end_time) + " days," +
+            convertTimestampsToHours(item.start_time, item.end_time) + " hours," + convertTimestampsToMinutes(item.start_time, item.end_time) + " minutes," + convertTimestampsToSeconds(item.start_time, item.end_time) + " seconds"}</ListItem.Subtitle>
+        </ListItem.Content>
+      </ListItem>
     )
+  }
+
+
+  function NoBiometricsComponent() {
+    return (
+      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", alignSelf: "center", margin: scale(10), marginTop: "55%" }}>
+        <Text style={{ color: "grey", fontSize: scale(24), textAlign: "center", alignSelf: "center", marginBottom: scale(10) }}>Patient {remoteUserManager.getRemoteUser_firstName()} {remoteUserManager.getRemoteUser_lastName()} has no medical data recorded</Text>
+        <Text style={{ color: "grey", fontSize: scale(14), textAlign: "center", alignSelf: "center", marginBottom: scale(10) }}>Request medical data</Text>
+
+      </View>
+    )
+  } 
+
+
+  return (
+    <View style={{ flex: 1, backgroundColor: "#000000" }}>
+      {hasSelectedABatch === true ? <LoadingSpinner /> : <SafeAreaView style={{ flex: 1 }}>
+        <ProviderPatientHeader props={props} title='Recording History'/>
+        <View style={{ flexDirection: 'row', width: '90%', alignSelf: 'center', justifyContent: 'center', alignContent: 'center', alignItems: 'center' }}>
+          {props.provider_patient_recording_list.includes(props.remoteUser.ass_id) ? <Button
+            TouchableComponent={TouchableOpacity}
+            buttonStyle={{
+              backgroundColor: "#E8615A", width: "65%", marginLeft: "1%", height: scale(52), borderRadius: scale(10), elevation: scale(200), alignItems: "center", justifyContent: 'center',
+              shadowColor: "#000", shadowOffset: { width: scale(0), height: scale(2) },
+              shadowOpacity: 0.1, shadowRadius: scale(2), elevation: scale(2), alignSelf: "center"
+            }}
+            title="Live ECG"
+            titleStyle={{ color: "white", fontSize: scale(16) }}
+            onPress={() => {
+              const userSocket = ECGLiveView.getInstance();
+
+              if (!userSocket) userSocket.disconnectFromSocket()
+
+              const { providerProfile, ass_id } = props.route.params
+              list_patients_for_provider(props.token).then((patients) => {
+                const { profile } = patients.find((patient) => {
+                  return patient.ass_id === ass_id;
+                })
+                const { notification_ids } = profile
+                providerProfile["patient_noti_ids"] = notification_ids
+
+                ECGLiveView.getInstance().initialize(ass_id, providerProfile).then().catch().finally(() => {
+                  props.navigation.navigate("DashboardScreens")
+                  setHasSelectedABatch(false)
+                })
+
+
+              })
+              setHasSelectedABatch(true)
+
+
+            }} /> : <></>}
+
+        </View>
+        <FlatList
+          data={biometrics}
+          onRefresh={() => {
+            setIsrefreshing(true)
+          }}
+          refreshing={refreshingData}
+          renderItem={renderElement}
+          showsVerticalScrollIndicator={false}
+          showsHorizontalScrollIndicator={false}
+          style={{ margin: scale(10), height: "80%" }}
+          ListEmptyComponent={loadingData === true ? <LoadingShimmer /> : <NoBiometricsComponent />}
+        />
+
+      </SafeAreaView>}
+
+    </View>
+  )
 }
 
-const mapStateToProps = state=>({
-    remoteUser: state.remoteUserObject.currentRemoteUser,
-    token: state.authRespObject.token,
-    provider_patient_recording_list:state.firebasePushNotificationDataReducer.provider_patient_recording_list
-    
+
+const mapStateToProps = state => ({
+  remoteUser: state.remoteUserObject.currentRemoteUser,
+  token: state.authRespObject.token,
+  provider_patient_recording_list: state.firebasePushNotificationDataReducer.provider_patient_recording_list,
+  myPatientProfile: state.myPatientReducer.myPatientProfile
+
+
 })
-export default connect(mapStateToProps,{
-    get_remote_user_data,
-    update_auth_state,
-    add_patient_recording_associationID,
-    remove_patient_recording_associationID
-  })(BiometricsScreen)
+export default connect(mapStateToProps, {
+  get_remote_user_data,
+  update_auth_state,
+  add_patient_recording_associationID,
+  remove_patient_recording_associationID,
+  updateMyPatientProfile
+})(BiometricsScreen)

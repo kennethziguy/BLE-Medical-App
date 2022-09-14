@@ -45,7 +45,7 @@ import { KeyboardAvoidingView } from 'react-native';
                 <ScrollView contentContainerStyle={{flex:1}}> 
                 <KeyboardAvoidingView behavior="height" enabled={true} contentContainerStyle={{flex:1}}>
 
-           <Text style={{color:"#8DC9AA",fontSize:scale(32),textAlign:"center",alignSelf:"center",marginTop:scale(10)}}>Registration Code</Text>
+           <Text style={{color:"#8DC9AA",fontSize:scale(32),textAlign:"center",alignSelf:"center",marginTop:scale(10)}}>Patient QR Codes</Text>
             <Text  style={{color:"white",fontSize:scale(18),textAlign:"center",alignSelf:"center"}}>Scan your registration code</Text>
             <Image
                 style={{height:"60%",width:"90%",alignSelf:"center",marginTop:scale(10),marginBottom:scale(-5)}}
