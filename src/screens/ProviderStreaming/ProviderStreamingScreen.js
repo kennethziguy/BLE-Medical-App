@@ -1,25 +1,25 @@
 import React, {
-    useState,
-    useEffect,
-    memo
-  } from 'react';
-  import {
-    StyleSheet, Text, View,Image,
-    ScrollView,FlatList,SafeAreaView,Pressable
-  } from 'react-native';
-import {connect} from 'react-redux';
-import {BLESignalProcessingBridge, BLESignalProcessingBridgeConstants} from '../../model/SignalComputation/BLESignalProcessingBridge'
+  useState,
+  useEffect,
+  memo
+} from 'react';
+import {
+  StyleSheet, Text, View, Image,
+  ScrollView, FlatList, SafeAreaView, Pressable
+} from 'react-native';
+import { connect } from 'react-redux';
+import { BLESignalProcessingBridge, BLESignalProcessingBridgeConstants } from '../../model/SignalComputation/BLESignalProcessingBridge'
 import { setConnectedDevice } from '../../redux/actions/DeviceActions/actions'
 import ECGChart from '../../components/ECGGraph';
-import {Divider,Avatar,ListItem} from 'react-native-elements'
-import {store_user_information,store_profile_picture, set_selected_provider_img} from '../../redux/actions/UserDataStorageActions/actions'
-import {get_remote_user_data} from '../../redux/actions/RemoteUserData/actions'
-import {update_auth_state} from '../../redux/actions/AuthActions/authActions'
-import {MainUserManagement} from "../../model/UserManagement/MainUserManagement"
-import {RemoteUserManagement} from "../../model/UserManagement/RemoteUserManagement"
+import { Divider, Avatar, ListItem } from 'react-native-elements'
+import { store_user_information, store_profile_picture, set_selected_provider_img } from '../../redux/actions/UserDataStorageActions/actions'
+import { get_remote_user_data } from '../../redux/actions/RemoteUserData/actions'
+import { update_auth_state } from '../../redux/actions/AuthActions/authActions'
+import { MainUserManagement } from "../../model/UserManagement/MainUserManagement"
+import { RemoteUserManagement } from "../../model/UserManagement/RemoteUserManagement"
 import { LockOrientationInLandscape, LockOrientationToPortrait } from '../ScreenOrientations';
-import {scale} from 'react-native-size-matters'
-import {useToast} from 'native-base'
+import { scale } from 'react-native-size-matters'
+import { useToast } from 'native-base'
 import { chooseSignalComputation } from '../../redux/actions/SignalComputation/actions';
 import ProviderLiveECGGraph from '../../components/ProviderLiveECGGraph';
 import ECGGraphHeader from '../../components/ECGGraphHeader';
@@ -28,42 +28,42 @@ import ECGGraphHeader from '../../components/ECGGraphHeader';
 
 
 
-function HorizontalMetrics(props) {
+function ProviderStreamingScreen(props) {
 
   const userManager = new MainUserManagement(props.userProfile)
   const remoteUserManager = new RemoteUserManagement(props.remoteUser)
 
 
-  const [runningState,setRunningState] = useState(false);
+  const [runningState, setRunningState] = useState(false);
   const [visible, setVisible] = useState(false);
-  const [secondaryProfilePicture,setSecondaryProfilePicture] = useState('')
-  const [profilePicture,setProfilePicture] = useState(props.profilePicture)
-  const [providerImg,setProviderImg] = useState(props.selectedProviderImg)
-  const [selectedFilter,setSelectedFilter] = useState(BLESignalProcessingBridgeConstants.RAW_SIGNAL)
+  const [secondaryProfilePicture, setSecondaryProfilePicture] = useState('')
+  const [profilePicture, setProfilePicture] = useState(props.profilePicture)
+  const [providerImg, setProviderImg] = useState(props.selectedProviderImg)
+  const [selectedFilter, setSelectedFilter] = useState(BLESignalProcessingBridgeConstants.RAW_SIGNAL)
 
 
   const toast = useToast()
-  
+
 
   const toggleOverlay = () => {
     setVisible(!visible);
   };
-  
-   
+
+
   useEffect(() => {
 
     const subscribe = props.navigation.addListener('focus', () => {
-      
-      LockOrientationInLandscape()      
-    });
-    
-    const unsubscribe = props.navigation.addListener('blur', () => {
-      LockOrientationToPortrait()
-      
+
+      LockOrientationInLandscape()
     });
 
-   
-    return ()=>{subscribe,unsubscribe};
+    const unsubscribe = props.navigation.addListener('blur', () => {
+      LockOrientationToPortrait()
+
+    });
+
+
+    return () => { subscribe, unsubscribe };
   }, [props.navigation]);
 
   // useEffect(()=>{
@@ -87,54 +87,54 @@ function HorizontalMetrics(props) {
   //   })
   // }
 
-    return (
-      <View style={styles.container}>
-      
-      <SafeAreaView style={{flex:1}}>
-      <ScrollView contentContainerStyle={{height:"100%"}}>
-      <ECGGraphHeader navigation={props.navigation}/>
-        <Text style={{fontSize:scale(26),color:"#8DC9AA",textAlign:"center",justifyContent:"center"}}>ECG</Text>
-        <View style={{flex:10,width:"100%",margin:scale(5)}}>
-            <ProviderLiveECGGraph  navigation={props.navigation} token={props.token} selectedFilter={selectedFilter} />
-          
-        </View>
+  return (
+    <View style={styles.container}>
+
+      <SafeAreaView style={{ flex: 1 }}>
+        <ScrollView contentContainerStyle={{ height: "100%" }}>
+          <ECGGraphHeader navigation={props.navigation} />
+          <Text style={{ fontSize: scale(26), color: "#8DC9AA", textAlign: "center", justifyContent: "center" }}>ECG</Text>
+          <View style={{ flex: 10, width: "100%", margin: scale(5) }}>
+            <ProviderLiveECGGraph navigation={props.navigation} token={props.token} selectedFilter={selectedFilter} />
+
+          </View>
         </ScrollView>
       </SafeAreaView>
-       
-  
+
+
     </View>
-    );
-    
-  }
-  
-  const styles = StyleSheet.create({
-    scrollViewContainer: {
-      height: scale(360),
-      backgroundColor: '#fff',
-    },
-    container: {
-      flex: 1,
-      backgroundColor: 'black',
-     
-    
-    },
-  });
+  );
 
-  const mapStateToProps = state =>({
-    userProfile:state.userDataStorageObject.userProfile,
-    remoteUser: state.remoteUserObject.currentRemoteUser,
-    token: state.authRespObject.token,
-    profilePicture: state.userDataStorageObject.profilePicture,
-    selectedProviderImg:state.providerReducer.selectedProviderImg,
-    signalType:state.signalCompuationReducer.signalType
+}
 
-  })
-  export default connect(mapStateToProps,{
-    store_user_information,
-    get_remote_user_data,
-    update_auth_state,
-    store_profile_picture,
-    set_selected_provider_img,
-    chooseSignalComputation
-  }
-    )(HorizontalMetrics);
+const styles = StyleSheet.create({
+  scrollViewContainer: {
+    height: scale(360),
+    backgroundColor: '#fff',
+  },
+  container: {
+    flex: 1,
+    backgroundColor: 'black',
+
+
+  },
+});
+
+const mapStateToProps = state => ({
+  userProfile: state.userDataStorageObject.userProfile,
+  remoteUser: state.remoteUserObject.currentRemoteUser,
+  token: state.authRespObject.token,
+  profilePicture: state.userDataStorageObject.profilePicture,
+  selectedProviderImg: state.providerReducer.selectedProviderImg,
+  signalType: state.signalCompuationReducer.signalType
+
+})
+export default connect(mapStateToProps, {
+  store_user_information,
+  get_remote_user_data,
+  update_auth_state,
+  store_profile_picture,
+  set_selected_provider_img,
+  chooseSignalComputation
+}
+)(ProviderStreamingScreen);
