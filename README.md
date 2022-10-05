@@ -1,4 +1,20 @@
-<h1>Changelog</h1>
+<h1>Getting started </h1>
+First follow these instructions <a href='https://reactnative.dev/docs/environment-setup'>setting up the development environment</a>
+<p>Clone the project</p>
+<p>run the npm install command to install all dependencies</p>
+
+<h4>Set up slayer package used for data filtering algorithms </h4>
+<p>run the npm install command to install all dependencies</p>
+<p>Copy shim.js and paste it in node_modules/slayer/ directory</p>
+<p>import the shim.js in slayer index.js file using require('./shim')</p>
+
+<h5>Slayer package</h5>
+<ol>
+  <li>Navigate to the node_modules/slayer/lib/readers/array.js</li>
+  <li>change fromArray function to return just the array rather than a promise </li>
+</ol>
+
+<h3>Changelog</h3>
 
 <h3>Version 0.1.0-alpha03</h3>
 <ul>
