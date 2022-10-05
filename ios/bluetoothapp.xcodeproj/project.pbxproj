@@ -10,9 +10,9 @@
 		13B07FBC1A68108700A75B9A /* AppDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB01A68108700A75B9A /* AppDelegate.m */; };
 		13B07FC11A68108700A75B9A /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB71A68108700A75B9A /* main.m */; };
 		3E461D99554A48A4959DE609 /* SplashScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */; };
-		5E58FFE628A159380077CF12 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 5E58FFE528A159380077CF12 /* GoogleService-Info.plist */; };
 		5E58FFE828A187B90077CF12 /* Launch Screen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 5E58FFE728A187B90077CF12 /* Launch Screen.storyboard */; };
 		5E58FFEE28A18D5E0077CF12 /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5E58FFED28A18D5D0077CF12 /* Images.xcassets */; };
+		5EA151B428E7B0D5001F9C3F /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 5EA151B328E7B0D5001F9C3F /* GoogleService-Info.plist */; };
 		96905EF65AED1B983A6B3ABC /* libPods-bluetoothapp.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 58EEBF8E8E6FB1BC6CAF49B5 /* libPods-bluetoothapp.a */; };
 		B18059E884C0ABDD17F3DC3D /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAC715A2D49A985799AEE119 /* ExpoModulesProvider.swift */; };
 		BB2F792D24A3F905000567C9 /* Expo.plist in Resources */ = {isa = PBXBuildFile; fileRef = BB2F792C24A3F905000567C9 /* Expo.plist */; };
@@ -28,9 +28,9 @@
 		13B07FB71A68108700A75B9A /* main.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = main.m; path = bluetoothapp/main.m; sourceTree = "<group>"; };
 		3B9EA283687E4028AC2DFE6C /* noop-file.swift */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = sourcecode.swift; name = "noop-file.swift"; path = "bluetoothapp/noop-file.swift"; sourceTree = "<group>"; };
 		58EEBF8E8E6FB1BC6CAF49B5 /* libPods-bluetoothapp.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-bluetoothapp.a"; sourceTree = BUILT_PRODUCTS_DIR; };
-		5E58FFE528A159380077CF12 /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		5E58FFE728A187B90077CF12 /* Launch Screen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; path = "Launch Screen.storyboard"; sourceTree = "<group>"; };
 		5E58FFED28A18D5D0077CF12 /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = bluetoothapp/Images.xcassets; sourceTree = "<group>"; };
+		5EA151B328E7B0D5001F9C3F /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		6C2E3173556A471DD304B334 /* Pods-bluetoothapp.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-bluetoothapp.debug.xcconfig"; path = "Target Support Files/Pods-bluetoothapp/Pods-bluetoothapp.debug.xcconfig"; sourceTree = "<group>"; };
 		7A4D352CD337FB3A3BF06240 /* Pods-bluetoothapp.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-bluetoothapp.release.xcconfig"; path = "Target Support Files/Pods-bluetoothapp/Pods-bluetoothapp.release.xcconfig"; sourceTree = "<group>"; };
 		85768933789E4C57A40746A7 /* bluetoothapp-Bridging-Header.h */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = sourcecode.c.h; name = "bluetoothapp-Bridging-Header.h"; path = "bluetoothapp/bluetoothapp-Bridging-Header.h"; sourceTree = "<group>"; };
@@ -89,7 +89,7 @@
 		83CBB9F61A601CBA00E9B192 = {
 			isa = PBXGroup;
 			children = (
-				5E58FFE528A159380077CF12 /* GoogleService-Info.plist */,
+				5EA151B328E7B0D5001F9C3F /* GoogleService-Info.plist */,
 				13B07FAE1A68108700A75B9A /* bluetoothapp */,
 				832341AE1AAA6A7D00B99B32 /* Libraries */,
 				83CBBA001A601CBA00E9B192 /* Products */,
@@ -209,7 +209,7 @@
 			files = (
 				BB2F792D24A3F905000567C9 /* Expo.plist in Resources */,
 				5E58FFEE28A18D5E0077CF12 /* Images.xcassets in Resources */,
-				5E58FFE628A159380077CF12 /* GoogleService-Info.plist in Resources */,
+				5EA151B428E7B0D5001F9C3F /* GoogleService-Info.plist in Resources */,
 				5E58FFE828A187B90077CF12 /* Launch Screen.storyboard in Resources */,
 				3E461D99554A48A4959DE609 /* SplashScreen.storyboard in Resources */,
 			);

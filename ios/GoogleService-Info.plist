@@ -3,21 +3,21 @@
 <plist version="1.0">
 <dict>
 	<key>CLIENT_ID</key>
-	<string>692677586997-c9ljfkehshbosrgr2viej1b5i8vmkufs.apps.googleusercontent.com</string>
+	<string>514066417523-7t6aqfhnrc3oa976t3hg396gp91kat1m.apps.googleusercontent.com</string>
 	<key>REVERSED_CLIENT_ID</key>
-	<string>com.googleusercontent.apps.692677586997-c9ljfkehshbosrgr2viej1b5i8vmkufs</string>
+	<string>com.googleusercontent.apps.514066417523-7t6aqfhnrc3oa976t3hg396gp91kat1m</string>
 	<key>API_KEY</key>
-	<string>AIzaSyDd850ekdGkDu2hiEOqVRRcwamYzIYNEdI</string>
+	<string>AIzaSyDAe9kuQBAcbGSPoIZLRuYt4webiQLjo30</string>
 	<key>GCM_SENDER_ID</key>
-	<string>692677586997</string>
+	<string>514066417523</string>
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
 	<string>ai.numberone.centre</string>
 	<key>PROJECT_ID</key>
-	<string>centre-15e48</string>
+	<string>secure-sensor-305718</string>
 	<key>STORAGE_BUCKET</key>
-	<string>centre-15e48.appspot.com</string>
+	<string>secure-sensor-305718.appspot.com</string>
 	<key>IS_ADS_ENABLED</key>
 	<false></false>
 	<key>IS_ANALYTICS_ENABLED</key>
@@ -29,6 +29,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:692677586997:ios:9d33e97f7412661a46017c</string>
+	<string>1:514066417523:ios:4cb7f9f1cf307a95792706</string>
 </dict>
 </plist>

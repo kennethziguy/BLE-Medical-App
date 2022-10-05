@@ -101,7 +101,7 @@ function Login(props) {
                 await get_profile_img(response.session_token)
                 // await initBackgroundFetch(response.session_token)
                 // await  RNBackgroundFetch.scheduleTask({taskId:"com.transistorsoft.notificationfetch",periodic:true})
-                await FirebasePushNotificationSingleton.requestNotificationPermission()
+                await FirebasePushNotificationSingleton.requestNotificationPermission(response.session_token)
                 update_auth_state(true,response.session_token);
                }catch(err){}
 

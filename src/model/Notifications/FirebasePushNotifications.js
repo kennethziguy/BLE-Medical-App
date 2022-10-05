@@ -4,22 +4,22 @@ import { add_patient_recording_associationID, reinitialize_push_notification_dat
 import { RemoteNotifications } from './RemoteNotifications';
 import * as NotificationAPI from '../../apis/notification/index'
 
-
+ 
 export var FirebasePushNotificationSingleton = (function(){
   const localNotification = new RemoteNotifications()
 
 
-  async function saveNotificationToken(){
+  async function saveNotificationToken(authToken){
     try{
       await messaging().deleteToken()
       const notification_target_id =  await messaging().getToken()
 
       //update database notification
-      const authToken = store.getState().authRespObject.token
-      await NotificationAPI.addNotificationTargetID(authToken,notification_target_id)
-      const {notification_target_id:notification_id} = await NotificationAPI.getNotificationIDList(authToken)
+     const response =  await NotificationAPI.addNotificationTargetID(authToken,notification_target_id)
+     console.log('****************** add not id add *****************',response)
+     const notList =  await NotificationAPI.getNotificationIDList(authToken)
+     console.log('****************** Notification list *****************',notList)
 
-  
 
       //update the local cache
       update_notification_state(true)
@@ -31,7 +31,7 @@ export var FirebasePushNotificationSingleton = (function(){
 
  
     return{
-        requestNotificationPermission: async ()=> {
+        requestNotificationPermission: async (authToken)=> {
             const authStatus = await messaging().requestPermission({
                 alert:true,
                 announcement:true,
@@ -45,7 +45,7 @@ export var FirebasePushNotificationSingleton = (function(){
               authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
               authStatus === messaging.AuthorizationStatus.PROVISIONAL;
             if (enabled) {
-              await saveNotificationToken()
+              await saveNotificationToken(authToken)
             }
           },
           listenForBackgroundNotifications:()=>{
