@@ -21,7 +21,7 @@ const stateObject = {
     deviceInformation: {
         firmware:"unknown",
         hardware:"unknown",
-        manufacturer:"NUMBERONE AI"
+        manufacturer:"UNKNOWN"
     },
     appVersion:"5.8.0",
     selectedProvider:{},

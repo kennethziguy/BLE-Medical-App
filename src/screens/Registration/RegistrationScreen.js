@@ -176,7 +176,7 @@ function RegistrationScreen(props) {
           
           <ScrollView >
               <Text h3  style={{color:"#8DC9AA",textAlign:"center",marginBottom:scale(10),marginTop:scale(20),textDecorationLine:"underline"}}>TERMS OF SERVICE</Text>
-              <Text style={{color:"black",fontSize:scale(12),lineHeight:scale(20),margin:scale(2)}}>This Notice and Consent describes how medical information about you may be used and Disclosed by NumberOne AI, Inc., and how you can get access to this information. Please review this document carefully before consenting.</Text>
+              <Text style={{color:"black",fontSize:scale(12),lineHeight:scale(20),margin:scale(2)}}>This Notice and Consent describes how medical information about you may be used and Disclosed by UNKNOWN, Inc., and how you can get access to this information. Please review this document carefully before consenting.</Text>
 
               <Text h4 style={{color:"#8DC9AA",fontSize:scale(16),marginTop:scale(30)}}>Patient Health Information (PHI)</Text>
               <Text style={{color:"black",fontSize:scale(12),lineHeight:scale(20),margin:scale(2),marginTop:scale(10)}}>
@@ -298,7 +298,7 @@ function RegistrationScreen(props) {
               If you have any questions, requests, or complaints, please contact:
               </Text>
               <Text style={{color:"black",fontSize:scale(12),lineHeight:scale(20),marginTop:scale(10),margin:scale(2),fontStyle:"italic"}}>
-              NumberOne AI, Inc.
+              UNKNOWN, Inc.
               </Text>
               <Text style={{color:"black",fontSize:scale(12),lineHeight:scale(20),margin:scale(2),marginTop:scale(1)}}>
               Attn: Privacy Office

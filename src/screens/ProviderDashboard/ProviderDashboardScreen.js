@@ -248,7 +248,7 @@ function ProviderDashboardScreen(props) {
   //         <Overlay isVisible={helpMessageVisible} onBackdropPress={toggleOverlayHelpMessage} overlayStyle={{backgroundColor:"#D9D9D9"}} fullScreen={false}>
   //             <View style={{margin:scale(10)}}> 
   //                 <Text style={{alignSelf:"center",fontSize:scale(26),marginBottom:scale(20)}}>Help</Text>
-  //                 <Text style={{alignSelf:"center",fontSize:scale(18),marginBottom:scale(20)}}>NumberOne AI, Inc. takes customer support very seriously. If you have a question, please email us at shared@numberone.ai.</Text>
+  //                 <Text style={{alignSelf:"center",fontSize:scale(18),marginBottom:scale(20)}}>UNKNOWN, Inc. takes customer support very seriously. If you have a question, please email us at shared@numberone.ai.</Text>
   //                 <Button 
   //                     TouchableComponent={TouchableOpacity}
   //                     buttonStyle={{backgroundColor:"grey",width:scale(120), height:scale(52),borderRadius:scale(100),elevation:scale(200),alignItems:"center",justifyContent:'center',

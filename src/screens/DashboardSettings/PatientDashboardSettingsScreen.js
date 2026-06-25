@@ -48,7 +48,7 @@ import CentreAIBack from '../../components/CentreAIBack';
                             })
                         }
                     </View>
-                    <Text style={{color:"white",textAlign:"center",marginTop:scale(12),marginBottom:scale(2),fontSize:scale(18)}}>Centre AI</Text>
+                    <Text style={{color:"white",textAlign:"center",marginTop:scale(12),marginBottom:scale(2),fontSize:scale(18)}}>UN---</Text>
                     <View style={{height:"45%",borderWidth:scale(3),borderColor:"white",margin:scale(10)}}>
                         <View style={{flexDirection:"row",alignItems:"center",alignContent:"center"}}>
                             <Text style={{color:"#8DC9AA",flex:3,fontSize:scale(14),padding:scale(10),marginLeft:scale(10),textAlign:"left"}}>App version:</Text>
